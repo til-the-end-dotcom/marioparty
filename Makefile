@@ -367,6 +367,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_69_GameModeOverworld/2BB5F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
