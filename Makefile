@@ -265,6 +265,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/1784E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/17BDC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1B_HammerDrop/17E710.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/1837D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184450.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
