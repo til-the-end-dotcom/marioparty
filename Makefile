@@ -198,7 +198,9 @@ O0_OBJECTS := $(patsubst %,build/src/%.c.o,)
 $(O0_OBJECTS): OPTFLAGS = -O0
 
 # These files of the main code need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
-MAIN_MUL_OBJECTS :=
+MAIN_MUL_OBJECTS := \
+    $(BUILD_DIR)/src/156F0.c.o \
+    $(BUILD_DIR)/src/6C470.c.o
 $(MAIN_MUL_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
