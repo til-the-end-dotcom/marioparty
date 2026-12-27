@@ -1,45 +1,117 @@
+// The third map of Minigame Island: the ground floor of the castle, with six minigames.
+
 #include "common.h"
 #include "spaces.h"
 #include "engine/process.h"
+#include "2F9710.h"
 
-typedef struct testStruct2 {
-s16 unk_00;
-u16 unk_02;
-} testStruct2;
+typedef struct FlagMasu {
+s16 masuNo;
+u16 flagNo;
+} FlagMasu;
+void minigameIslandMap3_EntrancePassEvent(void);
+void minigameIslandMap3_EntranceEvent(void);
+void minigameIslandMap3_Mg26Event(void);
+void minigameIslandMap3_Mg27Event(void);
+void minigameIslandMap3_Mg28Event(void);
+void minigameIslandMap3_Mg29Event(void);
+void minigameIslandMap3_Mg30Event(void);
+void minigameIslandMap3_Mg31Event(void);
+void minigameIslandMap3_StairsPassEvent(void);
+void minigameIslandMap3_StairsEvent(void);
 
-typedef struct unkUserData {
+// Minigame spaces and the island flag that says whether the minigame is cleared.
+FlagMasu minigameIslandMap3_FlagMasuTbl[] = {
+    { 4, 33 },
+    { 5, 34 },
+    { 6, 35 },
+    { 7, 36 },
+    { 8, 37 },
+    { 9, 38 },
+    { -1, 65535 }
+};
+
+// Spaces around which the two Lava Bubbles jump.
+s16 minigameIslandMap3_BubbleMasuTbl[] = { 3, 2 };
+// Length in frames, speed and gravity of three kinds of jump.
+s16 minigameIslandMap3_JumpTimeTbl[] = { 10, 14, 20, 0 };
+f32 minigameIslandMap3_JumpSpeedTbl[] = { 40.0f, 42.0f, 40.0f };
+f32 minigameIslandMap3_JumpGravityTbl[] = { -8.0f, -6.0f, -4.0f };
+
+EventListEntry minigameIslandMap3_Masu10EventTbl[] = {
+    { 1, 1, minigameIslandMap3_EntrancePassEvent },
+    { 3, 2, minigameIslandMap3_EntranceEvent },
+    { 0, 0, NULL }
+};
+
+EventListEntry minigameIslandMap3_Masu04EventTbl[] = { { 1, 1, minigameIslandMap3_Mg26Event }, { 0, 0, NULL } };
+EventListEntry minigameIslandMap3_Masu05EventTbl[] = { { 1, 1, minigameIslandMap3_Mg27Event }, { 0, 0, NULL } };
+EventListEntry minigameIslandMap3_Masu06EventTbl[] = { { 1, 1, minigameIslandMap3_Mg28Event }, { 0, 0, NULL } };
+EventListEntry minigameIslandMap3_Masu07EventTbl[] = { { 1, 1, minigameIslandMap3_Mg29Event }, { 0, 0, NULL } };
+EventListEntry minigameIslandMap3_Masu08EventTbl[] = { { 1, 1, minigameIslandMap3_Mg30Event }, { 0, 0, NULL } };
+EventListEntry minigameIslandMap3_Masu09EventTbl[] = { { 1, 1, minigameIslandMap3_Mg31Event }, { 0, 0, NULL } };
+
+EventListEntry minigameIslandMap3_Masu11EventTbl[] = {
+    { 1, 1, minigameIslandMap3_StairsPassEvent },
+    { 3, 2, minigameIslandMap3_StairsEvent },
+    { 0, 0, NULL }
+};
+
+EventTableEntry minigameIslandMap3_EventTbl[] = {
+    { 10, minigameIslandMap3_Masu10EventTbl },
+    { 4, minigameIslandMap3_Masu04EventTbl },
+    { 5, minigameIslandMap3_Masu05EventTbl },
+    { 6, minigameIslandMap3_Masu06EventTbl },
+    { 7, minigameIslandMap3_Masu07EventTbl },
+    { 8, minigameIslandMap3_Masu08EventTbl },
+    { 9, minigameIslandMap3_Masu09EventTbl },
+    { 11, minigameIslandMap3_Masu11EventTbl },
+    { -1, NULL }
+};
+
+typedef struct LookWork {
 char unk_00[0x0C];
-Vec3f vec1;
-Vec3f vec2;
-} unkUserData;
+Vec3f pos;
+Vec3f dir;
+} LookWork;
 
-void island_MgSet(s32);
-extern testStruct2 D_800F6F00_MinigameIslandMap3[];
-void island_Init(s32, s32);
+void island_MgSet(s16 index);
+void island_Init(s32 arg0, s16 arg1);
 void island_Start(void);
-void func_800F6610_MinigameIslandMap3(void);
-void func_800F68E8_MinigameIslandMap3(void);
-void func_800F6988_MinigameIslandMap3(void);
-void func_800F6C88_MinigameIslandMap3(void);
-extern EventTableEntry D_800F6FD0_MinigameIslandMap3;
-void func_800F666C_MinigameIslandMap3(void);
-void func_800F683C_MinigameIslandMap3(void);
-void func_800F67CC_MinigameIslandMap3(void);
-extern Object* D_800F7020_MinigameIslandMap3;
-extern Object* D_800F7024_MinigameIslandMap3;
-void func_800F6908_MinigameIslandMap3(void);
+void minigameIslandMap3_ClearMasuSet(void);
+void minigameIslandMap3_TeresaInit(void);
+void minigameIslandMap3_BomheiInit(void);
+void minigameIslandMap3_BubbleInit(void);
+void minigameIslandMap3_MapInit(void);
+void minigameIslandMap3_TeresaCreate(void);
+void minigameIslandMap3_LookMain(void);
+extern Object* minigameIslandMap3_TeresaModel;
+extern Object* minigameIslandMap3_BomheiModel;
+void minigameIslandMap3_BomheiCreate(void);
 
-void func_800F6610_MinigameIslandMap3(void) {
-    testStruct2* temp = D_800F6F00_MinigameIslandMap3;
-    for (; temp->unk_00 >= 0; temp++) {
-        if (island_FlagCheck(temp->unk_02) != 0) {
-            BoardSpaceTypeSet(temp->unk_00, 1);
+// First Lava Bubble. The second one is a copy that shares its data.
+extern Object *minigameIslandMap3_BubbleModel;
+extern Object *minigameIslandMap3_BubbleModels[];
+void minigameIslandMap3_BubbleCreate(s16 no);
+void island_MoveBackSet(s32);
+s16 island_ChoiceWinExec(s32 mess);
+s32 island_MgWinCreate(void *arg0);
+void island_ExitWorldSet(s32, s32, s32, s32);
+void island_MoveNextSet(s32);
+void minigameIslandMap3_BubbleMain(void);
+
+// Turns the spaces of cleared minigames into blue spaces.
+void minigameIslandMap3_ClearMasuSet(void) {
+    FlagMasu* flagMasu = minigameIslandMap3_FlagMasuTbl;
+    for (; flagMasu->masuNo >= 0; flagMasu++) {
+        if (island_FlagCheck(flagMasu->flagNo) != 0) {
+            BoardSpaceTypeSet(flagMasu->masuNo, 1);
         }
     }
 }
 
-void func_800F666C_MinigameIslandMap3(void) {
-    Object* temp_v1;
+// Sets up the map with its characters, its events and its music.
+void minigameIslandMap3_MapInit(void) {
     GW_PLAYER* player;
 
     omInitObjMan(0x50, 0x28);
@@ -54,109 +126,201 @@ void func_800F666C_MinigameIslandMap3(void) {
     player = GetPlayerStruct(0);
     MBModelTempAllocFree(player->player_obj);
     player->player_obj->flags |= 2;
-    func_800F68E8_MinigameIslandMap3();
-    func_800F6988_MinigameIslandMap3();
-    func_800F6C88_MinigameIslandMap3();
-    EventTableHydrate(&D_800F6FD0_MinigameIslandMap3);
-    func_800F6610_MinigameIslandMap3();
+    minigameIslandMap3_TeresaInit();
+    minigameIslandMap3_BomheiInit();
+    minigameIslandMap3_BubbleInit();
+    EventTableHydrate(minigameIslandMap3_EventTbl);
+    minigameIslandMap3_ClearMasuSet();
     island_Start();
     PlayMusic(0x46);
 }
 
-void func_800F6758_MinigameIslandMap3(void) {
-    func_800F666C_MinigameIslandMap3();
+// Back from a minigame or the menu, the player stays where they are.
+void minigameIslandMap3_Enter(void) {
+    minigameIslandMap3_MapInit();
 }
 
-void func_800F6774_MinigameIslandMap3(void) {
+// The player comes in through the entrance.
+void minigameIslandMap3_EnterFront(void) {
     SetPlayerOntoChain(0, 0, 0);
-    func_800F666C_MinigameIslandMap3();
+    minigameIslandMap3_MapInit();
 }
 
-void func_800F67A0_MinigameIslandMap3(void) {
+// The player comes down the stairs.
+void minigameIslandMap3_EnterBack(void) {
     SetPlayerOntoChain(0, 0, 7);
-    func_800F666C_MinigameIslandMap3();
+    minigameIslandMap3_MapInit();
 }
 
-void func_800F67CC_MinigameIslandMap3(void) {
-    unkUserData* temp_s1 = HuPrcCurrentGet()->user_data;
-    GW_PLAYER* temp_s2 = GetPlayerStruct(-1);
-    Vec3f* vec = &temp_s1->vec2;
+// Process of the Boo: it turns towards the player.
+void minigameIslandMap3_LookMain(void) {
+    LookWork* work = HuPrcCurrentGet()->user_data;
+    GW_PLAYER* player = GetPlayerStruct(-1);
+    Vec3f* dir = &work->dir;
 
     while (1) {
         HuPrcVSleep();
-        HuVecSubtract(vec, &temp_s2->player_obj->coords, &temp_s1->vec1);
-        MBVecNormalize(vec);        
+        HuVecSubtract(dir, &player->player_obj->coords, &work->pos);
+        MBVecNormalize(dir);        
     }
 }
 
-void func_800F683C_MinigameIslandMap3(void) {
-    Object* obj;
+// Puts the Boo at its space.
+void minigameIslandMap3_TeresaCreate(void) {
+    Object* model;
 
-    if (D_800F7020_MinigameIslandMap3 == NULL) {
-        obj = MBModelCreate(0x6AU, NULL);
-        MBModelTempAllocFree(obj);
-        D_800F7020_MinigameIslandMap3 = obj;
-        obj->flags |= 2;
-        HuVecCopyXYZ(&obj->xScale, 0.6f, 0.6f, 0.6f);
-        obj->height = 100.0f;
-        HuVecCopy3F(&obj->coords, &BoardSpaceGet(0)->coords);
-        omAddPrcObj(func_800F67CC_MinigameIslandMap3, 0x4800, 0, 0)->user_data = obj;
+    if (minigameIslandMap3_TeresaModel == NULL) {
+        model = MBModelCreate(0x6AU, NULL);
+        MBModelTempAllocFree(model);
+        minigameIslandMap3_TeresaModel = model;
+        model->flags |= 2;
+        HuVecCopyXYZ(&model->xScale, 0.6f, 0.6f, 0.6f);
+        model->height = 100.0f;
+        HuVecCopy3F(&model->coords, &BoardSpaceGet(0)->coords);
+        omAddPrcObj(minigameIslandMap3_LookMain, 0x4800, 0, 0)->user_data = model;
     }
 }
 
-void func_800F68E8_MinigameIslandMap3(void) {
-    D_800F7020_MinigameIslandMap3 = 0;
-    func_800F683C_MinigameIslandMap3();
+void minigameIslandMap3_TeresaInit(void) {
+    minigameIslandMap3_TeresaModel = 0;
+    minigameIslandMap3_TeresaCreate();
 }
 
-void func_800F6908_MinigameIslandMap3(void) {
-    Object* temp_v0;
+// Puts a Bob-omb on the second space.
+void minigameIslandMap3_BomheiCreate(void) {
+    Object* model;
 
-    if (D_800F7024_MinigameIslandMap3 == NULL) {
-        temp_v0 = MBModelCreate(0xEU, NULL);
-        MBModelTempAllocFree(temp_v0);
-        D_800F7024_MinigameIslandMap3 = temp_v0;
-        temp_v0->flags |= 2;
-        HuVecCopyXYZ(&temp_v0->xScale, 1.4f, 1.4f, 1.4f);
-        HuVecCopy3F(&temp_v0->coords, &BoardSpaceGet(1)->coords);
+    if (minigameIslandMap3_BomheiModel == NULL) {
+        model = MBModelCreate(0xEU, NULL);
+        MBModelTempAllocFree(model);
+        minigameIslandMap3_BomheiModel = model;
+        model->flags |= 2;
+        HuVecCopyXYZ(&model->xScale, 1.4f, 1.4f, 1.4f);
+        HuVecCopy3F(&model->coords, &BoardSpaceGet(1)->coords);
     }
 }
 
-void func_800F6988_MinigameIslandMap3(void) {
-    D_800F7024_MinigameIslandMap3 = 0;
-    func_800F6908_MinigameIslandMap3();
+void minigameIslandMap3_BomheiInit(void) {
+    minigameIslandMap3_BomheiModel = 0;
+    minigameIslandMap3_BomheiCreate();
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F69A8_MinigameIslandMap3);
+// Process of a Lava Bubble: it jumps to random points around its space.
+void minigameIslandMap3_BubbleMain(void) {
+    Vec3f pos;
+    s32 no = (s32) HuPrcCurrentGet()->user_data;
+    Object *model = minigameIslandMap3_BubbleModels[no];
+    s32 jumpNo;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6B7C_MinigameIslandMap3);
+    while (1) {
+        HuPrcSleep((rand8() % 20) + 10);
+        HuVecCopy3F(&pos, &BoardSpaceGet(minigameIslandMap3_BubbleMasuTbl[no])->coords);
+        pos.x += (rand8() % 80) - 40;
+        pos.z += (rand8() % 80) - 40;
+        jumpNo = rand8() % 3;
+        model->velY = minigameIslandMap3_JumpSpeedTbl[jumpNo];
+        model->gravity = minigameIslandMap3_JumpGravityTbl[jumpNo];
+        MBVecTurnCreate(&model->coords, &pos, &model->coords, minigameIslandMap3_JumpTimeTbl[jumpNo]);
+        HuPrcSleep(jumpNo + 3);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6C88_MinigameIslandMap3);
+// Puts a lava bubble at its space.
+void minigameIslandMap3_BubbleCreate(s16 no) {
+    Object *model;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6CE8_MinigameIslandMap3);
+    if (minigameIslandMap3_BubbleModels[no] == NULL) {
+        if (minigameIslandMap3_BubbleModel == NULL) {
+            model = MBModelCreate(0x8D, NULL);
+            MBModelTempAllocFree(model);
+            minigameIslandMap3_BubbleModel = model;
+        } else {
+            model = MBModelParamCreate(minigameIslandMap3_BubbleModel);
+        }
+        minigameIslandMap3_BubbleModels[no] = model;
+        model->flags |= 2;
+        if (no > 0) {
+            HuVecCopyXYZ(&model->xScale, 0.6f, 0.6f, 0.6f);
+        }
+        HuVecCopy3F(&model->coords, &BoardSpaceGet(minigameIslandMap3_BubbleMasuTbl[no])->coords);
+        omAddPrcObj(minigameIslandMap3_BubbleMain, 0x4800, 0, 0)->user_data = (void *) (s32) no;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6D0C_MinigameIslandMap3);
+void minigameIslandMap3_BubbleInit(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6D84_MinigameIslandMap3);
+    minigameIslandMap3_BubbleModel = NULL;
+    for (i = 0; i < 2; i++) {
+        minigameIslandMap3_BubbleModels[i] = NULL;
+        minigameIslandMap3_BubbleCreate(i);
+    }
+}
 
-void func_800F6DA0_MinigameIslandMap3(void) {
+void minigameIslandMap3_EntrancePassEvent(void) {
+    island_MgSet(-1);
+    island_MoveBackSet(0);
+}
+
+// Asks whether the player wants to leave the castle through the entrance.
+void minigameIslandMap3_EntranceEvent(void) {
+    s32 mesWin = island_MgWinCreate(0x4B3);
+    s16 choice = island_ChoiceWinExec(0x4A9);
+
+    HuWinKill(mesWin);
+    if (choice == 0) {
+        island_ExitWorldSet(0, 7, 1, 1);
+        MBPlayerVibrate(-1, 0);
+    }
+    EndProcess(NULL);
+}
+
+// Space of island minigame 26.
+void minigameIslandMap3_Mg26Event(void) {
+    island_MgSet(0x1A);
+}
+
+// Space of island minigame 27.
+void minigameIslandMap3_Mg27Event(void) {
     island_MgSet(0x1B);
     PlaySound(0x94);
 }
 
-void func_800F6DC4_MinigameIslandMap3(void) {
+// Space of island minigame 28.
+void minigameIslandMap3_Mg28Event(void) {
     island_MgSet(0x1C);
 }
 
-void func_800F6DE0_MinigameIslandMap3(void) {
+// Space of island minigame 29.
+void minigameIslandMap3_Mg29Event(void) {
     island_MgSet(0x1D);
     PlaySound(0xBF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6E04_MinigameIslandMap3);
+// Space of island minigame 30.
+void minigameIslandMap3_Mg30Event(void) {
+    island_MgSet(0x1E);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6E20_MinigameIslandMap3);
+// Space of island minigame 31.
+void minigameIslandMap3_Mg31Event(void) {
+    island_MgSet(0x1F);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6E3C_MinigameIslandMap3);
+void minigameIslandMap3_StairsPassEvent(void) {
+    island_MgSet(-1);
+    island_MoveNextSet(0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_74_MinigameIslandMap3/2F9710", func_800F6E60_MinigameIslandMap3);
+// Asks whether the player wants to go up to the 2nd floor.
+void minigameIslandMap3_StairsEvent(void) {
+    s32 mesWin = island_MgWinCreate(0x4B4);
+    s16 choice = island_ChoiceWinExec(0);
+
+    HuWinKill(mesWin);
+    if (choice == 0) {
+        island_ExitWorldSet(3, 5, 1, 0);
+        MBPlayerVibrate(-1, 0);
+    }
+    EndProcess(NULL);
+}

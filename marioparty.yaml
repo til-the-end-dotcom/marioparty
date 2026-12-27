@@ -2494,7 +2494,7 @@ segments:
       - [0x2F96E0, c]
       - [0x2F9710, c]
       - [0x2F9FE0, .data, 2F96E0]
-      - [0x2FA000, data, 2F9710]
+      - [0x2FA000, .data, 2F9710]
       - {0x2FA120, type: bss, vram: 0x800F7020, name: ovl_74_bss}
   - type: code
     start: 0x2FA120
