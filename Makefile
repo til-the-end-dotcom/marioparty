@@ -249,7 +249,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_3C_BowsersMagmaMountain/251900.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o \
     $(BUILD_DIR)/src/overlays/ovl_44_UnknownStarPurchaseScene0/280C80.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_45_UnknownBowserScene0/281D40.c.o
+    $(BUILD_DIR)/src/overlays/ovl_45_UnknownBowserScene0/281D40.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
