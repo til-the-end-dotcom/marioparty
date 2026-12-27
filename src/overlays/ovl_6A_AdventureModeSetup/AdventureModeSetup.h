@@ -20,9 +20,16 @@ typedef struct unk_D80102450_AdventureModeSetup {
 } unk_D80102450_AdventureModeSetup;
 
 extern s8 omSysPauseEnableFlag;
-extern unkStructSize14 D_800C59AC[];
+typedef struct unkStructSize14 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ char unk_0C[8];
+} unkStructSize14; //sizeof 0x14
+
+extern unkStructSize14 D_800C59AC[]; // CharFileNoTbl from its second member
 // extern void* D_800C59B0[];
-extern u8 D_800F64F8;
+extern u8 omAllPauseF;
 
 extern board_overlay_entrypoint D_80101840_AdventureModeSetup;
 // extern void* D_80101870_AdventureModeSetup;
@@ -63,9 +70,9 @@ extern Vec3f D_80102004_AdventureModeSetup;
 extern Vec3f D_8010200C_AdventureModeSetup;
 extern Vec3f D_80102010_AdventureModeSetup;
 extern Vec3f D_80102018_AdventureModeSetup;
-extern unk_Struct00* D_80102028_AdventureModeSetup;
+extern HuCamera* D_80102028_AdventureModeSetup;
 extern void* D_8010206C_AdventureModeSetup;
-extern unk_Struct00* D_80102410_AdventureModeSetup;
+extern HuCamera* D_80102410_AdventureModeSetup;
 extern f32 D_80102448_AdventureModeSetup;
 extern unk_D80102450_AdventureModeSetup D_80102450_AdventureModeSetup;
 extern f32 D_80102474_AdventureModeSetup;
@@ -87,7 +94,7 @@ extern s32 D_801025C4_AdventureModeSetup;
 extern s32 D_801025C8_AdventureModeSetup;
 extern s32 D_801025CC_AdventureModeSetup;
 extern void* D_801025D0_AdventureModeSetup;
-extern unk_Struct02* D_801025D4_AdventureModeSetup;
+extern MBSprSet* D_801025D4_AdventureModeSetup;
 extern u16 D_801025D8_AdventureModeSetup[];     // seems wrong... used as u16, s16*
 extern s16 D_801025DA_AdventureModeSetup;
 extern f32 D_801025DC_AdventureModeSetup;
@@ -100,13 +107,13 @@ extern u16 D_801025F4_AdventureModeSetup[];
 extern u16 D_801025FA_AdventureModeSetup[];
 extern omObjData* D_80102610_AdventureModeSetup;
 
-f32 func_80029518(f32);
+f32 HuAngleWrap(f32);
 void MBModelClose();
-void func_800427E4();
-void func_800532E0();
-void func_800532F4();
-void func_8006CE64(s16, s16, s16, s16);
-void func_800A1250(Vec3f*);
+void MBTrailPieceStop();
+void MBSprSetInit();
+void MBSprSetCloseAll();
+void RepeatVibrator(s16, s16, s16, s16);
+void HuVecNormalize(Vec3f*);
 
 void func_800F66A8_AdventureModeSetup();
 void func_800F6EEC_AdventureModeSetup();

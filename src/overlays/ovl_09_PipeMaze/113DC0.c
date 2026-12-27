@@ -2,10 +2,10 @@
 #include "113DC0.h"
 
 void func_800F65E0_PipeMaze(void) {
-    func_80029090(32);
-    func_8001DE70(32);
+    Hu3DAnimInit(32);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_80060088();
+    omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 160);
     D_800F9A34_PipeMaze = 0;
     func_800F6678_PipeMaze();
@@ -19,11 +19,11 @@ void func_800F65E0_PipeMaze(void) {
 void func_800F6678_PipeMaze(void) {
     s16 temp_s0;
     
-    func_800178A0(1);
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(temp_s0, 36.0f, 80.0f, 8000.0f);
+    omCameraInit(1);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(temp_s0, 36.0f, 80.0f, 8000.0f);
 }
 
 void func_800F673C_PipeMaze(void) {
@@ -36,8 +36,8 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_09_PipeMaze/113DC0", func_800F68BC_Pi
 void func_800F6A38_PipeMaze(omObjData* arg0) {
     arg0->func_ptr = &func_800F9134_PipeMaze;
     arg0->trans.x = arg0->trans.y = arg0->trans.z = 0;
-    arg0->model[0] = func_800174C0(0x1B0000, 0x299);
-    func_80025798(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    arg0->model[0] = ModelRead(0x1B0000, 0x299);
+    Hu3DModelPosSet(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
     Center.x = 0.0f;
     Center.y = 200.0f;
     Center.z = -200.0f;
@@ -73,11 +73,11 @@ void func_800F6C34_PipeMaze(omObjData* arg0) {
     D_800F9910_PipeMaze++;
     arg0->trans.z = -960.0f;
     arg0->func_ptr = NULL;
-    temp_v0 = func_800174C0(0x1B0001, 0x289);
+    temp_v0 = ModelRead(0x1B0001, 0x289);
     D_800F9B48_PipeMaze[D_800F9908_PipeMaze] = arg0->model[0] = temp_v0;
-    func_80025798(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
-    func_80026040(D_800F9B48_PipeMaze[D_800F9908_PipeMaze]);
-    func_80025B34(D_800F9B48_PipeMaze[D_800F9908_PipeMaze]);
+    Hu3DModelPosSet(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    Hu3DModelVtxBufferCopy(D_800F9B48_PipeMaze[D_800F9908_PipeMaze]);
+    Hu3DModelDynamicFree(D_800F9B48_PipeMaze[D_800F9908_PipeMaze]);
     D_800F9908_PipeMaze++;
 }
 
@@ -86,11 +86,11 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_09_PipeMaze/113DC0", func_800F6DD8_Pi
 void func_800F7100_PipeMaze(void) {
     omObjData* temp_v0;
 
-    D_800EE984 = 0;
-    D_800F9B80_PipeMaze = func_8006B8A4(1, 0x289, 0x289, 0x289, 1);
-    func_8006B870();
+    MgObjNum = 0;
+    D_800F9B80_PipeMaze = MgModelObjCreate(1, 0x289, 0x289, 0x289, 1);
+    MgModelObjDataInit();
     temp_v0 = omAddObj(1, 8, 0, -1, &func_800F7194_PipeMaze);
-    D_800EDE70[D_800EE984++] = temp_v0;
+    MgObjs[MgObjNum++] = temp_v0;
     omSetStatBit(temp_v0, 0xA0);
 }
 

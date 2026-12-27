@@ -1,14 +1,14 @@
 #include "common.h"
 #include "engine/process.h"
 
-extern u8 D_800C53E0[]; // { 0, 1, 2 }
-extern u8 D_800C53E4[]; // { 1, 2, 3 }
-extern void *D_800C5490[];
-extern u8 D_800C54A8[]; // { 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C }
-extern u8 D_800C54B0[]; // { 0x5E, 0x5F, 0x60, 0x61, 0x62, 0x63 }
-extern s16 D_800D8380;
+extern u8 mbPlayerComLevelTbl[]; // { 0, 1, 2 }
+extern u8 mbPlayerComLevelTbl2[]; // { 1, 2, 3 }
+extern void *mbPlayerMotTbl[];
+extern u8 mbPlayerModelTbl[]; // { 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C }
+extern u8 mbPlayerModelLowTbl[]; // { 0x5E, 0x5F, 0x60, 0x61, 0x62, 0x63 }
+extern s16 mbPlayerModelLowF;
 
-u8 func_80052F6C(s16 index);
+u8 MBPlayerModelLowNoGet(s16 index);
 
 s16 GetCurrentPlayerIndex(void) {
     return GwSystem.curPlayerIndex;
@@ -72,25 +72,25 @@ void SetPlayerAnimation(s32 index, s16 animation, s32 unk) {
     }
 }
 
-void func_80052C44(s32 index, s16 a, s16 b, s16 c, u16 d) {
+void MBDPlayerMotionShiftCur(s32 index, s16 a, s16 b, s16 c, u16 d) {
     GW_PLAYER* player = GetPlayerStruct(index);
     if (player == GetPlayerStruct(-1)) {
         MBMotionShiftSet(player->player_obj, a, b, c, d);
     }
 }
 
-void func_80052CCC(s32 index, u8 b) {
+void MBPlayerComLevelSet(s32 index, u8 b) {
     GW_PLAYER* player = GetPlayerStruct(index);
     player->cpu_difficulty_copy = b;
     if (!_CheckFlag(44)) {
-        player->cpu_difficulty = D_800C53E0[b];
+        player->cpu_difficulty = mbPlayerComLevelTbl[b];
     }
     else {
-        player->cpu_difficulty = D_800C53E4[b];
+        player->cpu_difficulty = mbPlayerComLevelTbl2[b];
     }
 }
 
-void func_80052D34(void) {
+void sMBPlayerScaleProc(void) {
     Process* process = HuPrcCurrentGet();
     GW_PLAYER* player = (GW_PLAYER*)process->user_data;
     u16 flags;
@@ -108,12 +108,12 @@ void func_80052D34(void) {
             val = 0.7f;
         }
 
-        func_800A0D00(&player->player_obj->xScale, val, val, val);
+        HuVecCopyXYZ(&player->player_obj->xScale, val, val, val);
         
     }
 }
 
-void func_80052DC8(s16 index, void *param_2) {
+void MBPlayerModelCreate(s16 index, void *param_2) {
     u8 character;
     Process* process;
 
@@ -121,12 +121,12 @@ void func_80052DC8(s16 index, void *param_2) {
     player->player_index = index;
 
     // This was hard to match, seems awkward still.
-    if (D_800D8380 != 0) {
+    if (mbPlayerModelLowF != 0) {
         if (PlayerIsCurrent(index) != 0) {
             character = player->character;
         }
         else {
-            character = func_80052F6C(index);
+            character = MBPlayerModelLowNoGet(index);
         }
     }
     else {
@@ -135,42 +135,42 @@ void func_80052DC8(s16 index, void *param_2) {
 
     player->player_obj = MBModelCreate(character, param_2);
 
-    process = omAddPrcObj(func_80052D34, 0x5000, 0, 0);
+    process = omAddPrcObj(sMBPlayerScaleProc, 0x5000, 0, 0);
     player->process = process;
     process->user_data = player;
 }
 
-void func_80052E84(s16 index) {
+void MBPlayerModelDefaultCreate(s16 index) {
     GW_PLAYER* player = GetPlayerStruct(index);
-    func_80052DC8(index, D_800C5490[player->character]);
+    MBPlayerModelCreate(index, mbPlayerMotTbl[player->character]);
 }
 
-void func_80052ECC(s16 index, u8 param_2) {
+void MBPlayerModelChange(s16 index, u8 param_2) {
     GW_PLAYER* player = GetPlayerStruct(index);
     MBModelIDSet(player->player_obj, param_2);
 }
 
-u8 func_80052F04(s16 index) {
+u8 MBPlayerModelNoGet(s16 index) {
     GW_PLAYER* player = GetPlayerStruct(index);
-    return D_800C54A8[player->character];
+    return mbPlayerModelTbl[player->character];
 }
 
-void func_80052F34(s16 index) {
-    u8 var1 = func_80052F04(index);
-    func_80052ECC(index, var1);
+void MBPlayerModelNormalSet(s16 index) {
+    u8 var1 = MBPlayerModelNoGet(index);
+    MBPlayerModelChange(index, var1);
 }
 
-u8 func_80052F6C(s16 index) {
+u8 MBPlayerModelLowNoGet(s16 index) {
     GW_PLAYER* player = GetPlayerStruct(index);
-    return D_800C54B0[player->character];
+    return mbPlayerModelLowTbl[player->character];
 }
 
-void func_80052F9C(s16 index) {
-    u8 var1 = func_80052F6C(index);
-    func_80052ECC(index, var1);
+void MBPlayerModelLowSet(s16 index) {
+    u8 var1 = MBPlayerModelLowNoGet(index);
+    MBPlayerModelChange(index, var1);
 }
 
-void func_80052FD4(s16 index) {
+void MBPlayerModelKill(s16 index) {
     GW_PLAYER* player = GetPlayerStruct(index);
     if (player->player_obj != NULL) {
         EndProcess(player->process);
@@ -179,7 +179,7 @@ void func_80052FD4(s16 index) {
     }
 }
 
-void func_80053020(void) {
+void MBPlayerModelInit(void) {
     s32 i;
     GW_PLAYER* player;
 
@@ -187,12 +187,12 @@ void func_80053020(void) {
         player = GetPlayerStruct(i);
         player->player_obj = NULL;
     }
-    D_800D8380 = 0;
+    mbPlayerModelLowF = 0;
 }
 
-void func_80053064(void) {
-    D_800D8380 = 1;
+void MBPlayerModelLowOn(void) {
+    mbPlayerModelLowF = 1;
 }
 
-void func_80053074(void) {
+void MBPlayerClose(void) {
 }

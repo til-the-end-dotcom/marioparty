@@ -1,6 +1,14 @@
 #include "common.h"
 #include "engine/process.h"
 #include "spaces.h"
+
+typedef struct ProcessHeader { //?
+/* 0x00 */ struct Object* prev;
+/* 0x04 */ Process* process;
+/* 0x08 */ s16 unk_08;
+/* 0x0A */ s16 unk_0A;
+} ProcessHeader;
+
 //start of rodata 800F8B80
 //bss 800F9160 - 800F91B0
 
@@ -88,12 +96,12 @@ extern Object* D_800F91DC_EternalStar;
 extern Object* D_800F91E0_EternalStar[];
 // extern s16 D_800F8C38_EternalStar[];
 extern Object* D_800F91E4_EternalStar;
-// extern s16 D_800EE320;
+// extern s16 mbPlayerBtnF;
 extern s32 D_800F91E8_EternalStar;
 extern s32 D_800F91EC_EternalStar;
 extern s32 D_800F91F0_EternalStar;
 extern s32 D_800F91F4_EternalStar;
-extern s16 D_800EE320;
+extern s16 mbPlayerBtnF;
 // extern s32 D_800F91E8_EternalStar;
 // extern s32 D_800F91EC_EternalStar;
 // extern s32 D_800F91F0_EternalStar;

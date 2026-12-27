@@ -3,34 +3,34 @@
 
 #ifdef NON_MATCHING //TODO: sjis strings
 void func_800F65E0_ShellGame(void) {
-    unk_Struct00* temp_s0_2;
+    HuCamera* temp_s0_2;
     s32 temp_s0;
 
-    func_80029090(50);
+    Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_80060088();
-    func_8001DE70(64);
+    omSysObjInit();
+    HmfSprInit(64);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    func_800234B8(0, 0xA0, 0x78, 0x78);
-    func_800234B8(1, 0xFF, 0xA8, 0xA8);
-    func_80023504(1, -96.0f, 100.0f, 26.0f);
-    func_800178A0(1);
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 45.0f, 80.0f, 4000.0f);
+    HmfLightColorSet(0, 0xA0, 0x78, 0x78);
+    HmfLightColorSet(1, 0xFF, 0xA8, 0xA8);
+    HmfLightDirSet(1, -96.0f, 100.0f, 26.0f);
+    omCameraInit(1);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 45.0f, 80.0f, 4000.0f);
     func_800F7034_ShellGame();
     func_800F720C_ShellGame(rand8());
     func_800F7550_ShellGame();
     func_800F828C_ShellGame();
     func_800F87CC_ShellGame();
-    temp_s0_2 = D_800C3110;
-    D_800FF168_ShellGame = func_800AEAC0(temp_s0_2->unk_40 / 2.0) / func_800AEFD0(temp_s0_2->unk_40 / 2.0);
-    func_80086F08(&D_800FF128_ShellGame, &temp_s0_2->unk_138);
-    func_80028510(0x3A5, 0x402, 0xFF, 0xC8, 0xC8);
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
-    D_800EE984 = 0;
+    temp_s0_2 = gCameraList;
+    D_800FF168_ShellGame = sindf(temp_s0_2->unk_40 / 2.0) / cosdf(temp_s0_2->unk_40 / 2.0);
+    guMtxL2F(&D_800FF128_ShellGame, &temp_s0_2->mtxs[0].view);
+    Hu3DFogSet(0x3A5, 0x402, 0xFF, 0xC8, 0xC8);
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgObjNum = 0;
     D_800FF0F8_ShellGame = omAddObj(0x20, 0, 0, -1, &func_800F689C_ShellGame);
     D_800FF9EC_ShellGame = 0;
     D_800FFA3C_ShellGame = 0;
@@ -42,9 +42,9 @@ void func_800F65E0_ShellGame(void) {
     D_800FEC18_ShellGame = 0;
     D_800FEC1C_ShellGame = 0;
     D_800FF784_ShellGame = 0;
-    func_8007B168(&D_800FEC60_ShellGame, 1);
-    func_8007B168(&D_800FEC6C_ShellGame, 1);
-    func_8007B168(&D_800FEC7C_ShellGame, 1);
+    GMesPreload(&D_800FEC60_ShellGame, 1);
+    GMesPreload(&D_800FEC6C_ShellGame, 1);
+    GMesPreload(&D_800FEC7C_ShellGame, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_05_ShellGame/F6AB0", func_800F65E0_ShellGame);
@@ -67,9 +67,9 @@ void func_800F68E8_ShellGame(omObjData* arg0) {
     func_800F6A98_ShellGame(arg0);
     
     if (D_800FEC16_ShellGame == 1) {
-        if (D_800ED430 == D_800FEC16_ShellGame) {
+        if (mgPlayStat == D_800FEC16_ShellGame) {
             if ((func_800F8154_ShellGame()) == 0) {
-                if (D_800F3FB0[0]->trans.y == 0.0f) {
+                if (MgPlayerObjs[0]->trans.y == 0.0f) {
                     D_800FF10C_ShellGame = 0;
                     D_800FFA3C_ShellGame = 0;
                     D_800FEC16_ShellGame = 0;
@@ -77,13 +77,13 @@ void func_800F68E8_ShellGame(omObjData* arg0) {
                     if (D_800FF784_ShellGame == 0) {
                         D_800FF0F8_ShellGame->func_ptr = &func_800F6AC0_ShellGame;
                     } else {
-                        func_800601D4(0x28);
+                        HuAudSeqFadeOut(0x28);
                         D_800FF0F8_ShellGame->func_ptr = &func_800F6EE4_ShellGame;
                     }
                     D_800FF9D6_ShellGame = 5;
-                    D_800ED430 = 0;
+                    mgPlayStat = 0;
                     D_800FF780_ShellGame = 1;
-                    D_800ED430 = 0;                    
+                    mgPlayStat = 0;                    
                 }
             }
         }
@@ -95,9 +95,9 @@ void func_800F6A14_ShellGame(void) {
 
     func_800F87AC_ShellGame();
     func_800F913C_ShellGame();
-    func_80060198();
+    HuAudSeqStop();
     
-    for (i = 0; i < D_800F37DA; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         HuMemDirectFree(D_800FF718_ShellGame[i]);
     }
     
@@ -105,7 +105,7 @@ void func_800F6A14_ShellGame(void) {
 }
 
 void func_800F6A98_ShellGame(omObjData* arg0) {
-    if (D_800F5144 == 1) {
+    if (omSysExitReq == 1) {
         arg0->func_ptr = &func_800F6A14_ShellGame;
     }
 }
@@ -115,7 +115,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_05_ShellGame/F6AB0", func_800F6AC0_Sh
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_05_ShellGame/F6AB0", func_800F6EE4_ShellGame);
 
 void func_800F6FFC_ShellGame(omObjData* arg0) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         arg0->func_ptr = &func_800F6A14_ShellGame;
     }
 }
@@ -134,7 +134,7 @@ void func_800F7098_ShellGame(f32 arg0) {
     omObjData* temp_a0;
     
     if (arg0 == 0.0) {
-        temp_a0 = D_800F3FB0[0];
+        temp_a0 = MgPlayerObjs[0];
         D_800FF0A0_ShellGame.x = Center.x;
         D_800FF0A0_ShellGame.y = Center.y;
         D_800FF0A0_ShellGame.z = Center.z;
@@ -181,7 +181,7 @@ f32 func_800F7230_ShellGame(f32 arg0, f32 arg1, f32 arg2) {
         }        
     }
     
-    temp_f4 = func_8009B618((arg0 - arg1) + 360.0, 360.0);
+    temp_f4 = fmod((arg0 - arg1) + 360.0, 360.0);
     
     if (temp_f4 < 180.0) {
         if (temp_f4 <= arg2) {
@@ -202,7 +202,7 @@ f32 func_800F7398_ShellGame(f32 arg0, f32 arg1) {
     f64 temp_f2_2;
     f64 var_f0;
 
-    var_f4 = func_800B0CD8(arg0, arg1);
+    var_f4 = atan2df(arg0, arg1);
     temp_f0 = var_f4;
     temp_f2 = 360.0;
     if ((temp_f2 < temp_f0)) {

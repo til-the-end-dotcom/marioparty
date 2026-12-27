@@ -9,7 +9,7 @@ void func_800F7098_BowserVisitDKBoard(void);
 void func_800F6D84_BowserVisitDKBoard(void);
 void func_800F6C14_BowserVisitDKBoard(omObjData*);
 
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 
 // extern Object* D_800F7178_BowserVisitDKBoard;
 // extern Vec3f D_800F70C0_BowserVisitDKBoard;

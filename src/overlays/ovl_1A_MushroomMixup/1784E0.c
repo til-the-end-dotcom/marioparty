@@ -3,12 +3,12 @@
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1A_MushroomMixup/1784E0", func_800F65E0_MushroomMixup);
 
 void func_800F6CA8_MushroomMixup(void) {
-    switch((D_800F5144 ^ 1) < 1) {
+    switch((omSysExitReq ^ 1) < 1) {
         case 0:
             break;
         default:
-            func_800601D4(0x28);
-            func_8002890C(0, 0, 0);
+            HuAudSeqFadeOut(0x28);
+            Hu3DBGColorSet(0, 0, 0);
             omOvlReturnEx(1);
             break;
     }
@@ -76,8 +76,8 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1A_MushroomMixup/1784E0", func_800F6C
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1A_MushroomMixup/1784E0", func_800F6DF4_MushroomMixup);
 
 void func_800F7088_MushroomMixup(s16 arg0) {
-    func_80025EB4(arg0, 1, 1);
-    func_80026040(arg0);
+    Hu3DMotionAttrChange(arg0, 1, 1);
+    Hu3DModelVtxBufferCopy(arg0);
 }
 
 void func_800F70C4_MushroomMixup(void) {
@@ -165,7 +165,7 @@ void func_800F9510_MushroomMixup(omObjData* arg0, s32 arg1) {
     f32 c = arg0->unk_1C;
     f32 d = arg0->unk_20;
     arg1 = arg0->unk_40->unk_00.signed32 * 2 + (arg1 * 2);
-    return func_80025798(arg1, b, c, arg0->unk_20);
+    return Hu3DModelPosSet(arg1, b, c, arg0->unk_20);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1A_MushroomMixup/1784E0", func_800F9510_MushroomMixup);

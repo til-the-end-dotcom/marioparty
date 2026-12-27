@@ -50,18 +50,15 @@ segments:
   - name: header
     type: header
     start: 0x0
-
   - name: boot
     type: bin
     start: 0x40
-
   - name: entry
     type: code
     start: 0x1000
     vram: 0x80000400
     subsegments:
       - [0x1000, hasm, entrypoint]
-
   - name: main
     type: code
     start: 0x1060
@@ -121,7 +118,6 @@ segments:
       - [0x54120, c]
       - [0x57330, c]
       - [0x59510, c]
-      #- [0x59710, c]
       - [0x59E80, c]
       - [0x5C460, c]
       - [0x5CDB0, c]
@@ -491,7 +487,6 @@ segments:
       - [0xC3EB0, data]
       - [0xC3FB0, .data, 24740]
       - [0xC40B0, data, 2C0C0]
-      #- [0xC4D90, data, 34D80]
       - [0xC4DD0, data, 388E0]
       - [0xC4E00, data, 3AC60]
       - [0xC4E50, data, 3BF30]
@@ -510,14 +505,6 @@ segments:
       - [0xC60C0, data, 53C80]
       - [0xC60D0, data]
       - [0xC62D0, data]
-      #- [0xC60D0, data, 54120]
-      #- [0xC62D0, data, 57330]
-      #- [0xC6300, data, 59710]
-      # - [0xC6330, data, 59E80]
-      # - [0xC6420, data, 5C460]
-      # - [0xC6210, data, 54120]
-      # - [0xC62D0, data, 57330]
-      # - [0xC6300, data, 59710]
       - [0xC64C0, data, objmain]
       - [0xC6650, data, 62140]
       - [0xC6740, data, 65770]
@@ -568,7 +555,6 @@ segments:
       - [0xCB3E0, .rodata, engine/graphics]
       - [0xCB3F8, .rodata, 1EA70]
       - [0xCB410, .rodata, 24740]
-      #- [0xCB580, .rodata, 34D80]
       - [0xCB538, .rodata, 2C0C0]
       - [0xCB598, .rodata, 34D80]
       - [0xCB630, .rodata, 388E0]
@@ -637,7 +623,6 @@ segments:
       - {type: bss, vram: 0x800CD9C0, name: globalBSS2}
       - {type: .bss, vram: 0x800EA180, name: lib/2.0I/io/sptask}
       - {type: bss, vram: 0x800EA1C0, name: globalBSS3}
-
   - type: code
     start: 0xCDA50
     vram: 0x800F65E0
@@ -1345,8 +1330,8 @@ segments:
   - type: code
     start: 0x1E9440
     vram: 0x800F65E0
-    dir: overlays/ovl_2A
-    name: name_2A
+    dir: overlays/ovl_2A_Bombsketball
+    name: Bombsketball
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -1520,8 +1505,8 @@ segments:
   - type: code
     start: 0x241740
     vram: 0x800F65E0
-    dir: overlays/ovl_35
-    name: name_35
+    dir: overlays/ovl_35_BoardStart
+    name: BoardStart
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -1790,8 +1775,8 @@ segments:
   - type: code
     start: 0x285230
     vram: 0x800F65E0
-    dir: overlays/ovl_47
-    name: name_47
+    dir: overlays/ovl_47_WhompTollDKBoard
+    name: WhompTollDKBoard
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2114,8 +2099,8 @@ segments:
   - type: code
     start: 0x29AB30
     vram: 0x800F65E0
-    dir: overlays/ovl_60
-    name: name_60
+    dir: overlays/ovl_60_KoopaStartBonus
+    name: KoopaStartBonus
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2396,8 +2381,8 @@ segments:
   - type: code
     start: 0x2F7080
     vram: 0x800F65E0
-    dir: overlays/ovl_72_MinigameIslandOverworldCopy
-    name: MinigameIslandOverworldCopy
+    dir: overlays/ovl_72_MinigameIslandMap1
+    name: MinigameIslandMap1
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2411,8 +2396,8 @@ segments:
   - type: code
     start: 0x2F9040
     vram: 0x800F65E0
-    dir: overlays/ovl_73
-    name: name_73
+    dir: overlays/ovl_73_MinigameIslandMap2
+    name: MinigameIslandMap2
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2426,8 +2411,8 @@ segments:
   - type: code
     start: 0x2F96E0
     vram: 0x800F65E0
-    dir: overlays/ovl_74
-    name: name_74
+    dir: overlays/ovl_74_MinigameIslandMap3
+    name: MinigameIslandMap3
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2441,8 +2426,8 @@ segments:
   - type: code
     start: 0x2FA120
     vram: 0x800F65E0
-    dir: overlays/ovl_75
-    name: name_75
+    dir: overlays/ovl_75_MinigameIslandMap4
+    name: MinigameIslandMap4
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2456,8 +2441,8 @@ segments:
   - type: code
     start: 0x2FA8A0
     vram: 0x800F65E0
-    dir: overlays/ovl_76
-    name: name_76
+    dir: overlays/ovl_76_MinigameIslandMap5
+    name: MinigameIslandMap5
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2495,8 +2480,8 @@ segments:
   - type: code
     start: 0x3005B0
     vram: 0x800F65E0
-    dir: overlays/ovl_79
-    name: name_79
+    dir: overlays/ovl_79_MinigameIslandMenu
+    name: MinigameIslandMenu
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2671,7 +2656,6 @@ segments:
   - {type: bin, start: 0x1778c70, name: "assets/audio/soundbank2.bnk"} # Instrument meta files
   - {type: bin, start: 0x1782660, name: "assets/audio/wavetable2.tbl"} # raw/vadpcm audio wave data
   - {type: bin, start: 0x1820d60, name: "assets/audio/sequencebnk2.tbl"} # sbk file containing seq files below
-
   - type: bin
     start: 0x1832AE0
   - [0x1CED490, bin, romPadding]

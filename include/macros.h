@@ -21,6 +21,10 @@
 
 #define ARRAY_COUNT(arr) (s32)(sizeof(arr) / sizeof(arr[0]))
 
+#ifndef ABS
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#endif
+
 #ifndef MIN
 #define MIN(a, b)				((a) < (b) ? (a) : (b))
 #endif

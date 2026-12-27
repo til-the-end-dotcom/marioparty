@@ -79,7 +79,7 @@ extern s16 D_800FE180_MemoryMatch;
 extern s16 D_800FE2C0_MemoryMatch;
 extern u16 D_800FE2C2_MemoryMatch;
 extern u16 D_800FE2C4_MemoryMatch;
-extern u16 D_800F5144;
+extern u16 omSysExitReq;
 
 extern Vec3f D_800FDDC0_MemoryMatch;
 extern Vec3f D_800FDDCC_MemoryMatch;

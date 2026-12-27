@@ -1,43 +1,43 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058910);
+INCLUDE_ASM("asm/nonmatchings/59510", MBPlayerVibrate);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058A0C);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBPlayerVibrateProc);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058A4C);
+INCLUDE_ASM("asm/nonmatchings/59510", MBPlayerVibrateObjCreate);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058AD0);
+INCLUDE_ASM("asm/nonmatchings/59510", MBPlayerVibrateObjKill);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058B10);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollArrowCreate);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058C28);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollArrowKill);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058C44);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollArrowDispSet);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058CC4);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollPlayerCreate);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058DB0);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollPlayerKill);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058E14);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollStart);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058E38);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollEnd);
 
-INCLUDE_ASM("asm/nonmatchings/59510", func_80058E64);
+INCLUDE_ASM("asm/nonmatchings/59510", sMBMapScrollProc);
 
 //TODO: typing of arg is strange
-void func_800591E0(void* arg0) { 
+void MBItemSelExec(void* arg0) { 
     Process* process;
     Process* process_child;
 
-    D_800ECC22 = 1;
-    func_8005FD7C();
+    HuWinPauseF = 1;
+    omAllPause();
     process = HuPrcCurrentGet();
-    process_child = omAddPrcObj(func_80058E64, 0x1005U, 0, 0);
+    process_child = omAddPrcObj(sMBMapScrollProc, 0x1005U, 0, 0);
     process_child->user_data = arg0;
     omPrcSetStatBit(process_child, 0x80);
     HuPrcChildLink(process, process_child);
     HuPrcChildWatch();
-    func_8005FECC();
-    D_800ECC22 = 0;
+    omAllResume();
+    HuWinPauseF = 0;
 }
 

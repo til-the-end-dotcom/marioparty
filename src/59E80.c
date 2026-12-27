@@ -21,14 +21,14 @@ typedef struct SaveFile {
 #define offsetof(st, m) \
     ((u32)&(((st *)0)->m))
 
-extern u8 D_800D8720;
-extern s8 D_800C572F;
-s32 func_800141FC(s16 arg0);
+extern u8 mbSaveEepromF;
+extern s8 slInitF;
+s32 HuGetPadInserted(s16 arg0);
 s32 InitEeprom(char*);
-s32 func_8005AFEC(void);
+s32 MBSaveChecksumRead(void);
 s32 ReadEeprom(s32, u8*, s32);
-void func_8005B060(void);
-void func_8000B364(s32);
+void MBSaveInitData(void);
+void HuSndMonoSet(s32);
 
 #define HEAP_CONSTANT 0xA5
 #define MIN_ALLOC_SIZE 16
@@ -43,14 +43,14 @@ extern u32 D_800ED120[];
 extern s16 D_800ED102[];
 extern u8 D_800ED119[];
 
-void func_8005B75C(s32, StrData*);
-u16* func_80059520(s16);
-void func_80059354(s16 param_1, s16 *param_2, s16 *param_3);
-void func_80059768(s16 index, s16 param_2);
-void func_8005963C(s16 index, u16 param_2);
+void HuStrDirInfoGet(s32, StrData*);
+u16* GWBoardRecordGet(s16);
+void sGWMgFlagPosGet(s16 param_1, s16 *param_2, s16 *param_3);
+void GWBoardStarNumSet(s16 index, s16 param_2);
+void GWBoardRecordFlagSet(s16 index, u16 param_2);
 s32 CalcChecksumEeprom(u16 checksumAddrOffset, u16 size);
 
-void func_80059280(void) {
+void GWCommonInit(void) {
     s32 i;
     GWCOMMON* common;
 
@@ -63,92 +63,92 @@ void func_80059280(void) {
     common->boardItem = 0;
     SetBoardFeatureFlag(0x10);
     for (i = 0; i < 8; i++) {
-        func_80059768(i, 0);
+        GWBoardStarNumSet(i, 0);
         if (i < 6) {
-            func_8005963C(i, 0x8000);
+            GWBoardRecordFlagSet(i, 0x8000);
         }        
     }
 
     GwSystem.curBoardIndex = 0;
-    GwSystem.unk_1E = 0; //?
+    GwSystem.mgNo = 0; //?
     bzero(&GwQuest, sizeof(GwQuest));
 }
 
-void func_80059348(s16 arg0) {
-    GwSystem.unk_1E = arg0;
+void GWMgNoSet(s16 arg0) {
+    GwSystem.mgNo = arg0;
 }
 
-void func_80059354(s16 flag, s16* byteIndex, s16* bitIndex) {
+void sGWMgFlagPosGet(s16 flag, s16* byteIndex, s16* bitIndex) {
     if (flag < 0) {
-        flag = GwSystem.unk_1E;
+        flag = GwSystem.mgNo;
     }
 
     *byteIndex = flag / 8;
     *bitIndex = flag % 8;
 }
 
-void func_800593AC(s16 arg0) {
+void GWMgUnlockSet(s16 arg0) {
     s16 sp10;
     s16 sp12;
 
-    func_80059354(arg0, &sp10, &sp12);
+    sGWMgFlagPosGet(arg0, &sp10, &sp12);
     GwCommon.mgUnlock[sp10] = GwCommon.mgUnlock[sp10] | (1 << sp12);
 }
 
-s32 func_80059400(s16 arg0) {
+s32 GWMgUnlockCheck(s16 arg0) {
     s16 var0;
     s16 var1;
 
-    func_80059354(arg0, &var0, &var1);
+    sGWMgFlagPosGet(arg0, &var0, &var1);
     return (GwCommon.mgUnlock[var0] & (1 << var1));
 }
 
-void func_80059448(s16 arg0) {
+void sGWMgBuySet(s16 arg0) {
     s16 var0;
     s16 var1;
 
-    func_80059354(arg0, &var0, &var1);
+    sGWMgFlagPosGet(arg0, &var0, &var1);
     GwCommon.mgBuy[var0] = (GwCommon.mgBuy[var0] | (1 << var1));
 }
 
-s16 func_8005949C(s16 arg0) {
+s16 GWMgBuyCheck(s16 arg0) {
     s16 var0;
     s16 var1;
 
-    func_80059354(arg0, &var0, &var1);
+    sGWMgFlagPosGet(arg0, &var0, &var1);
     return GwCommon.mgBuy[var0] & (1 << var1);
 }
 
-void func_800594E4(s16 index, u16 value) {
+void GWMgRecordSet(s16 index, u16 value) {
     GwCommon.mgRecord[index] = value;
 }
 
-u16 func_800594FC(s16 index) {
+u16 GWMgRecordGet(s16 index) {
     return GwCommon.mgRecord[index];
 }
 
-void func_80059514(u16 value) {
+void GWBoardNoSet(u16 value) {
     GwSystem.curBoardIndex = value;
 }
 
-u16* func_80059520(s16 index) {
+u16* GWBoardRecordGet(s16 index) {
     if (index < 0) {
         index = GwSystem.curBoardIndex;
     }
     return &GwCommon.boardRecord[index][0];
 }
 
-u16 func_80059550(s16 index) {
+u16 GWPlayNumGet(s16 index) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     return *ptr & 0x3FF;
 }
 
-void func_80059578(s16 index) {
+void GWPlayNumInc(s16 index) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     if (index < 0) {
         index = GwSystem.curBoardIndex;
     }
@@ -168,41 +168,41 @@ void func_80059578(s16 index) {
     }
 }
 
-u16 func_80059600(s16 index, u16 param_2) {
+u16 GWBoardRecordFlagCheck(s16 index, u16 param_2) {
     u16 *ptr;
     u16 ret;
     u32 andr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     ret = *ptr & 0xFC00;
     return ret & (andr = param_2); // ?
 }
 
-void func_8005963C(s16 index, u16 param_2) {
+void GWBoardRecordFlagSet(s16 index, u16 param_2) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     *ptr |= param_2 & 0xFC00;
 }
 
-void func_80059678(s16 index, u16 param_2) {
+void GWBoardRecordFlagClear(s16 index, u16 param_2) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     *ptr &= ~(param_2 & 0xFC00);
 }
 
-u16 func_800596B8(s16 index) {
+u16 GWBoardStarNumGet(s16 index) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     return ptr[1];
 }
 
-void func_800596DC(s16 index, s16 param_2) {
+void GWBoardStarNumAdd(s16 index, s16 param_2) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     if (index < 0) {
         index = GwSystem.curBoardIndex;
     }
@@ -214,10 +214,10 @@ void func_800596DC(s16 index, s16 param_2) {
     }
 }
 
-void func_80059768(s16 index, s16 param_2) {
+void GWBoardStarNumSet(s16 index, s16 param_2) {
     u16 *ptr;
 
-    ptr = (u16 *)func_80059520(index);
+    ptr = (u16 *)GWBoardRecordGet(index);
     ptr[1] = param_2;
 }
 
@@ -391,7 +391,7 @@ s32 HuMemMemoryAllocSizeGet(s32 arg0) {
     return (arg0 + 0x1F) & ~0xF;
 }
 
-s32 func_80059B10(s32 arg0) {
+s32 GWItemUseCheck(s32 arg0) {
     if (arg0 < 0) {
         if (arg0 + 3 == GwCommon.boardItem) {
             return 1;
@@ -403,7 +403,7 @@ s32 func_80059B10(s32 arg0) {
     }
 }
 
-s32 func_80059B48(s32 arg0) {
+s32 GWItemHaveCheck(s32 arg0) {
     if (arg0 < 0) {
         return 1;
     } else {
@@ -411,162 +411,162 @@ s32 func_80059B48(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059B74);
+INCLUDE_ASM("asm/nonmatchings/59E80", GWMgBuySet);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059C28);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownWinCreate);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059CB8);
+INCLUDE_ASM("asm/nonmatchings/59E80", MBSavePadGet);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059CE8);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownWinChoiceExec);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059DAC);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownAngleWrap);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059E28);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownAngleDiffGet);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_80059EBC);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownCameraMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005A22C);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownMotionRead);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005A258);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownMotionWait);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005A2B8);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownStatusItemSet);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005A4C0);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownStatusOpenMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005A9D8);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownStatusSprResKill);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AA5C);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownStatusCloseMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AA88);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownStatusMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AC50);
+INCLUDE_ASM("asm/nonmatchings/59E80", sSLInitMesMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AD18);
+INCLUDE_ASM("asm/nonmatchings/59E80", SLInitMesCreate);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AE44);
+INCLUDE_ASM("asm/nonmatchings/59E80", SLInitMesDispOff);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AE88);
+INCLUDE_ASM("asm/nonmatchings/59E80", GWPlayerPadInit);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AF60);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownInit);
 
-u16 func_8005AFC8(void) {
+u16 MBSaveChecksumCalc(void) {
     return CalcChecksumEeprom(0, (EEPROM_MAXBLOCKS * EEPROM_BLOCK_SIZE) - 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005AFEC);
+INCLUDE_ASM("asm/nonmatchings/59E80", MBSaveChecksumRead);
 
-void func_8005B024(void) {
+void MBSaveChecksumWrite(void) {
     u16 sp10;
 
-    sp10 = func_8005AFC8();
-    if (D_800D8720 != 0) {
+    sp10 = MBSaveChecksumCalc();
+    if (mbSaveEepromF != 0) {
         WriteEeprom(EEP_ABS_EEP_SIZE, &sp10, 2);
     }
 }
 
-void func_8005B060(void) {
-    func_80059280();
-    func_8001A498();
+void MBSaveInitData(void) {
+    GWCommonInit();
+    GameWorkInit();
     GwCommon.coinNum = 0x12C;
-    func_8005B280();
-    func_8005B3B0();
-    if (D_800D8720 != 0) {
+    MBSaveCommonWrite();
+    MBSaveBoardWrite();
+    if (mbSaveEepromF != 0) {
         WriteEeprom(EEP_ABS_OFFSET_GWQUEST, &GwQuest, sizeof(GwQuest));
     }
-    func_8005B024();
+    MBSaveChecksumWrite();
 }
 
-s32 func_8005B0C4(void) {
+s32 MBSaveInitCheck(void) {
     char sp10[4]; //unk type and size
     s32 i;
     u16 temp_s1;
     s32 var_s1;
 
     for (i = 0; i < 4; i++) {
-        if (func_800141FC(i) == 1) {
+        if (HuGetPadInserted(i) == 1) {
             break;
         }
     }
     if (i == 4) {
-        D_800C572F = 1;
+        slInitF = 1;
     }
     
     var_s1 = InitEeprom(sp10);
     
     if (var_s1 != 0) {
-        D_800D8720 = 0;
+        mbSaveEepromF = 0;
     } else {
-        D_800D8720 = 1;
+        mbSaveEepromF = 1;
     }
-    if (D_800D8720 != 0) {
+    if (mbSaveEepromF != 0) {
         var_s1 = ReadEeprom(offsetof(SaveFile, common), (void*)&GwCommon.unk0, sizeof(GwCommon));
         var_s1 = var_s1 | ReadEeprom(EEP_ABS_OFFSET_GWPLAYER, (void*)GwPlayer, sizeof(GwPlayer));
         var_s1 = var_s1 | ReadEeprom(EEP_ABS_OFFSET_GWSYSTEM, (void*)&GwSystem, sizeof(GwSystem));
         var_s1 = var_s1 | ReadEeprom(EEP_ABS_OFFSET_GWQUEST, (void*)&GwQuest, sizeof(GwQuest));
     }
     
-    GwSystem.unk_1E = 0;
+    GwSystem.mgNo = 0;
     
     if (var_s1 == 0) {
-        temp_s1 = func_8005AFEC();
-        if ((temp_s1) != (func_8005AFC8())) {
+        temp_s1 = MBSaveChecksumRead();
+        if ((temp_s1) != (MBSaveChecksumCalc())) {
             var_s1 = 1;
         }
     }
     if (((GwCommon.unk0 != 0x12) | (var_s1 != 0)) != 0) {
-        func_8005B060();
+        MBSaveInitData();
     }
     
     if (_CheckFlag(16) != 0) {
-        func_8000B364(0);
+        HuSndMonoSet(0);
     } else {
-        func_8000B364(1);
+        HuSndMonoSet(1);
     }
     return (GwCommon.unk0 == 0x12) & (var_s1 != 0);
 }
 
-void func_8005B244(void) {
-    if (D_800D8720 != 0) {
+void MBSaveGwCommonWrite(void) {
+    if (mbSaveEepromF != 0) {
         WriteEeprom(0, &GwCommon, 0x50); //TODO: only 0x50?
     }
-    func_8005B024();
+    MBSaveChecksumWrite();
 }
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B280);
+INCLUDE_ASM("asm/nonmatchings/59E80", MBSaveCommonWrite);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B300);
+INCLUDE_ASM("asm/nonmatchings/59E80", SLSaveIsland);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B358);
+INCLUDE_ASM("asm/nonmatchings/59E80", SLReadIsland);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B388);
+INCLUDE_ASM("asm/nonmatchings/59E80", SLLoadIsland);
 
-void func_8005B3B0(void) {
-    if (D_800D8720 != 0) {
+void MBSaveBoardWrite(void) {
+    if (mbSaveEepromF != 0) {
         WriteEeprom(0, &GwCommon, sizeof(GwCommon));
         WriteEeprom(0x94, &GwPlayer, sizeof(GwPlayer));
         WriteEeprom(0x154, &GwSystem, sizeof(GwSystem));
     }
-    func_8005B024();
+    MBSaveChecksumWrite();
 }
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B414);
+INCLUDE_ASM("asm/nonmatchings/59E80", MBSaveBoardRead);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B470);
+INCLUDE_ASM("asm/nonmatchings/59E80", MBSaveWinPadSet);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B510);
+INCLUDE_ASM("asm/nonmatchings/59E80", sTownMusVolMain);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B5D8);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownMusVolInit);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B648);
+INCLUDE_ASM("asm/nonmatchings/59E80", TownMusVolFade);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B6D0);
+INCLUDE_ASM("asm/nonmatchings/59E80", HuStrInit);
 
-INCLUDE_ASM("asm/nonmatchings/59E80", func_8005B75C);
+INCLUDE_ASM("asm/nonmatchings/59E80", HuStrDirInfoGet);
 
-void* func_8005B7E8(s32 stringIndex) {
+void* HuStrRead(s32 stringIndex) {
     StrData sp10;
     void* temp_v0;
 
-    func_8005B75C(stringIndex, &sp10); //string index to pointer
+    HuStrDirInfoGet(stringIndex, &sp10); //string index to pointer
     temp_v0 = HuMemDirectMalloc(sp10.size);
     
     if (temp_v0 != NULL) {
@@ -576,7 +576,7 @@ void* func_8005B7E8(s32 stringIndex) {
     return temp_v0;
 }
 
-void func_8005B838(void* arg0) {
+void HuStrFree(void* arg0) {
     if (arg0 != NULL) {
         HuMemDirectFree(arg0);
     }

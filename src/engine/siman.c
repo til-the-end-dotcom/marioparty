@@ -3,34 +3,40 @@
 #include "engine/process.h"
 #include "engine/siman.h"
 
-void func_80063F40(void) {
-    D_800E40D0 = NULL;
-    D_800E40D4 = NULL;
-    osCreateMesgQueue(&D_800EE960, &D_800E3620, 32);
-    osSetEventMesg(OS_EVENT_SI, &D_800EE960, (OSMesg)32);
-    osCreateMesgQueue(&D_800F3370, &D_800E36A0, 32);
-    osCreateThread(&D_800E3720, 0x14, func_80064234, NULL, &D_800E40D0, HOS_PRIORITY_SIMGR);
-    osStartThread(&D_800E3720);
+typedef struct {
+    s32 unk0[4];
+    HuSiMessage* unkMsg;
+} unkMesgWrapper;
+
+
+void InitSI(void) {
+    siClientList = NULL;
+    siClientListHead = NULL;
+    osCreateMesgQueue(&siEventMesgQ, &siEventMesgBuf, 32);
+    osSetEventMesg(OS_EVENT_SI, &siEventMesgQ, (OSMesg)32);
+    osCreateMesgQueue(&HuSiMesgQ, &HuSiMesgBuf, 32);
+    osCreateThread(&HuSiThread, 0x14, SIProc, NULL, &siClientList, HOS_PRIORITY_SIMGR);
+    osStartThread(&HuSiThread);
 }
 
-functionListEntry ** func_80063FE4(functionListEntry * entry) {
+functionListEntry ** GetSIClientListTable(functionListEntry * entry) {
     switch (entry->type) {
     case 0:
-        return &D_800E40D0;
+        return &siClientList;
     case 1:
-        return &D_800E40D4;
+        return &siClientListHead;
     default:
         return NULL;
     }
 }
 
 /* Function Linked List Insertion */
-s32 func_8006401C(functionListEntry* node) {
+s32 _AddSIClient(functionListEntry* node) {
     functionListEntry* pYoungest;
     functionListEntry* child;
 
     // Add node as youngest child of a linked list
-    pYoungest = (functionListEntry*) func_80063FE4(node);
+    pYoungest = (functionListEntry*) GetSIClientListTable(node);
     child = pYoungest->child;
     if (child != NULL) {
         pYoungest = child;
@@ -45,29 +51,29 @@ s32 func_8006401C(functionListEntry* node) {
     return 0;
 }
 
-void func_8006407C(functionListEntry * entry, s16 type, void * func) {
+void AddSIClient(functionListEntry * entry, s16 type, void * func) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
-    unkMesg msgOut;
+    HuSiMessage msgOut;
 
-    msgOut.func = (HuSiFunc)&func_8006401C;
+    msgOut.func = (HuSiFunc)&_AddSIClient;
     msgOut.arg = entry;
     msgOut.recvQueue = &mq;
     entry->func = func;
     entry->type = type;
 
     osCreateMesgQueue(&mq, &msgBuffer, OS_MESG_BLOCK);
-    osSendMesg(&D_800F3370, &msgOut, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, &msgOut, OS_MESG_BLOCK);
     osRecvMesg(&mq, NULL, 1);
 }
 
 /* Function Linked List Deletion */
-s32 func_800640EC(functionListEntry* arg0) {
+s32 _RemoveSIClient(functionListEntry* arg0) {
     functionListEntry* var_v0;
     functionListEntry* var_v1;
     functionListEntry** root;
 
-    root = func_80063FE4(arg0);
+    root = GetSIClientListTable(arg0);
     var_v0 = *root;
     var_v1 = NULL;
     // Search until the end of the list
@@ -89,31 +95,31 @@ s32 func_800640EC(functionListEntry* arg0) {
     return 0;
 }
 
-void func_80064158(void *entry) {
+void RemoveSIClient(void *entry) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
-    unkMesg msgOut;
+    HuSiMessage msgOut;
 
-    msgOut.func = (HuSiFunc)&func_800640EC;
+    msgOut.func = (HuSiFunc)&_RemoveSIClient;
     msgOut.arg = entry;
     msgOut.recvQueue = &mq;
     
     osCreateMesgQueue(&mq, &msgBuffer, 1);
-    osSendMesg(&D_800F3370, &msgOut, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, &msgOut, OS_MESG_BLOCK);
     osRecvMesg(&mq, NULL, OS_MESG_BLOCK);
 }
 
 /* Do all functions in functionList of type "type" */
-void func_800641C0(s16 type) {
+void CallSIClient(s16 type) {
     functionListEntry* funcList;
 
     funcList = NULL;
     switch (type) {
     case 0:
-        funcList = D_800E40D0;
+        funcList = siClientList;
         break;
     case 1:
-        funcList = D_800E40D4;
+        funcList = siClientListHead;
         break;
     }
     if (funcList != NULL) {
@@ -127,23 +133,23 @@ void func_800641C0(s16 type) {
 /* Wait for message to do all functions in a global function list
  * or to run custom functions?
  */
-void func_80064234(void* arg0) {
+void SIProc(void* arg0) {
     unkMesgWrapper msgWrapper;
 
-    func_800639F8(&msgWrapper, &D_800F3370, 3);
+    AddSchedulerClient((SchedClient *) &msgWrapper, &HuSiMesgQ, 3);
 
     while (TRUE) {
-        osRecvMesg(&D_800F3370, (OSMesg*) &msgWrapper.unkMsg, OS_MESG_BLOCK);       
+        osRecvMesg(&HuSiMesgQ, (OSMesg*) &msgWrapper.unkMsg, OS_MESG_BLOCK);       
         switch ((s32) msgWrapper.unkMsg) {
             case 1:
-                func_800641C0((s16) 0);
+                CallSIClient((s16) 0);
                 break;
             case 2:
-                func_800641C0((s16) 1);
+                CallSIClient((s16) 1);
                 break;
             default:
             {
-                unkMesg* recvdMsg;
+                HuSiMessage* recvdMsg;
                 recvdMsg = msgWrapper.unkMsg;
                 recvdMsg->ret = recvdMsg->func(recvdMsg->arg);
                 if (recvdMsg->recvQueue != NULL) {
@@ -154,7 +160,7 @@ void func_80064234(void* arg0) {
     }
 }
 
-s32 RequestSIFunction(unkMesg * siMessg, HuSiFunc func, void * arg, s32 type) 
+s32 RequestSIFunction(HuSiMessage * siMessg, HuSiFunc func, void * arg, s32 type) 
 {
     OSMesgQueue msgQueue;
     OSMesg tmpMsg;
@@ -163,7 +169,7 @@ s32 RequestSIFunction(unkMesg * siMessg, HuSiFunc func, void * arg, s32 type)
     siMessg->arg = arg;
     siMessg->recvQueue = &msgQueue;
     osCreateMesgQueue(&msgQueue, &tmpMsg, 1);
-    osSendMesg(&D_800F3370, siMessg, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, siMessg, OS_MESG_BLOCK);
     switch (type) {
     case 0:
         siMessg->ret = 0;

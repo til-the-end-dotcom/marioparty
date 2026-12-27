@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/82680", func_80081A80);
+INCLUDE_ASM("asm/nonmatchings/82680", LeoCJCreateLeoManager);

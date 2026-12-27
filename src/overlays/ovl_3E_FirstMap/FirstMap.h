@@ -19,7 +19,7 @@ void func_800F83D4_FirstMap(void);
 extern EventTableEntry D_800F87A8_FirstMap;
 
 extern s16 D_800F88A0_FirstMap;
-extern s8 D_800F384E;
+extern s8 HmfPauseF;
 extern s16 D_800F8808_FirstMap;
 extern board_overlay_entrypoint D_800F8730_FirstMap[];
 extern s16 D_800F88A0_FirstMap;

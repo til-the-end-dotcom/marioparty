@@ -15,10 +15,10 @@ typedef struct unk_FaceLift_01 {
 } unk_FaceLift_01;
 
 void func_800F9B38_FaceLift(void);
-s16 func_8002451C(s32, void*, s32);
-void func_80025830(s16, f32, f32, f32);
-void func_800258EC(s16, s32, s32);
-void func_80025F10(s16, s32);
+s16 Hu3DHookFuncCreate(s32, void*, s32);
+void Hu3DModelScaleSet(s16, f32, f32, f32);
+void Hu3DModelAttrChange(s16, s32, s32);
+void Hu3DModelCameraSet(s16, s32);
 void func_800F80A4_FaceLift(omObjData*, s32);
 void func_800FA374_FaceLift(s16, s16);
 void func_800F8FCC_FaceLift(void);
@@ -28,7 +28,7 @@ void func_800FACD8_FaceLift(omObjData*, s32);
 
 extern s32 D_800FCA18_FaceLift;
 extern u16 D_800FC3D0_FaceLift;
-extern u16 D_800F5144;
+extern u16 omSysExitReq;
 extern s16 D_800FC960_FaceLift;
 extern unk_FaceLift_01 D_800FC4B0_FaceLift[];
 extern unk_FaceLift_00 D_800FC500_FaceLift;

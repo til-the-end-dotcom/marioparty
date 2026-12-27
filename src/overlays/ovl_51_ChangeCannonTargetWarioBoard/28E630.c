@@ -9,7 +9,7 @@ void func_800F6B04_ChangeCannonTargetWarioBoard(void);
 void func_800F6BD0_ChangeCannonTargetWarioBoard(void);
 void func_800F69D8_ChangeCannonTargetWarioBoard(s32);
 void func_800F6B04_ChangeCannonTargetWarioBoard(void);
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 void func_800F6948_ChangeCannonTargetWarioBoard(void);
 
 extern u8 D_800F6C50_ChangeCannonTargetWarioBoard;
@@ -25,12 +25,12 @@ void func_800F65E0_ChangeCannonTargetWarioBoard(void) {
     omInitObjMan(50, 10);
     func_800F6B30_ChangeCannonTargetWarioBoard();
     func_800F69D8_ChangeCannonTargetWarioBoard(1);
-    func_800544E4();
-    func_800546B4(0, GwPlayer[0].turn_status);
-    func_800546B4(1, GwPlayer[1].turn_status);
-    func_800546B4(2, GwPlayer[2].turn_status);
-    func_800546B4(3, GwPlayer[3].turn_status);
-    func_8006CEA0();
+    MBStatusInit();
+    MBStatusColorSet(0, GwPlayer[0].turn_status);
+    MBStatusColorSet(1, GwPlayer[1].turn_status);
+    MBStatusColorSet(2, GwPlayer[2].turn_status);
+    MBStatusColorSet(3, GwPlayer[3].turn_status);
+    HuWinInit();
     omAddPrcObj(func_800F66B4_ChangeCannonTargetWarioBoard, 0x300, 0, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F6994_ChangeCannonTargetWarioBoard);
     SetFadeInTypeAndTime(4, 16);
@@ -42,73 +42,73 @@ void func_800F66B4_ChangeCannonTargetWarioBoard(void) {
     s32 i;
     s32 j;
 
-    func_800421E0();
+    MBMusicFadeDown();
     HuPrcSleep(16);
     PlaySound(0xBF);
     HuPrcSleep(0xA);
     windowID = CreateTextWindow(100, 80, 13, 3);
     LoadStringIntoWindow(windowID, (void* )0x1C4, -1, -1);
-    func_8006E070(windowID, 0);
+    HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
-    func_8004DBD4(windowID, D_800F6C50_ChangeCannonTargetWarioBoard);
+    sMBWinInputExec(windowID, D_800F6C50_ChangeCannonTargetWarioBoard);
     HideTextWindow(windowID);
     PlaySound(0xC4);
-    func_8004EE14(0, &D_800F6C24_ChangeCannonTargetWarioBoard[D_800F6C44_ChangeCannonTargetWarioBoard[GwCommon.boardWork[15]]], 0x1E, D_800F6C58_ChangeCannonTargetWarioBoard);
+    MBTweenTurnCreate(0, &D_800F6C24_ChangeCannonTargetWarioBoard[D_800F6C44_ChangeCannonTargetWarioBoard[GwCommon.boardWork[15]]], 0x1E, D_800F6C58_ChangeCannonTargetWarioBoard);
     
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
-            func_800503B0(j, 1);
+            MBPlayerVibrateSet(j, 1);
         }
         HuPrcSleep(9);
     }
     
     PlaySound(0xC5);
     HuPrcSleep(30);
-    func_800726AC(0, 4);
+    InitFadeOut(0, 4);
     HuPrcSleep(6);
     func_800F6B04_ChangeCannonTargetWarioBoard();
-    func_8004A140();
+    MBBackKill();
     LoadBackgroundIndex(0x20);
     func_800F69D8_ChangeCannonTargetWarioBoard(0);
     SetFadeInTypeAndTime(0, 4);
     HuPrcSleep(4);
     windowID = CreateTextWindow(0x64, 0x50, 0xC, 3);
     LoadStringIntoWindow(windowID, (void* )0x1C5, -1, -1);
-    func_8006E070(windowID, 0);
+    HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
-    func_8004DBD4(windowID, D_800F6C50_ChangeCannonTargetWarioBoard);
+    sMBWinInputExec(windowID, D_800F6C50_ChangeCannonTargetWarioBoard);
     HideTextWindow(windowID);
     PlaySound(0xC4);
-    func_8004EE14(0, &D_800F6C24_ChangeCannonTargetWarioBoard[D_800F6C3C_ChangeCannonTargetWarioBoard[GwCommon.boardWork[15]]], 30, D_800F6C58_ChangeCannonTargetWarioBoard);
+    MBTweenTurnCreate(0, &D_800F6C24_ChangeCannonTargetWarioBoard[D_800F6C3C_ChangeCannonTargetWarioBoard[GwCommon.boardWork[15]]], 30, D_800F6C58_ChangeCannonTargetWarioBoard);
     
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
-            func_800503B0(j, 1);
+            MBPlayerVibrateSet(j, 1);
         }
         HuPrcSleep(9);
     }
     
     PlaySound(0xC5);
     HuPrcSleep(30);
-    D_800F5144 = 1;
+    omSysExitReq = 1;
     while(1) {
         HuPrcVSleep();
     }
 }
 
 void func_800F6948_ChangeCannonTargetWarioBoard(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         func_800F6BD0_ChangeCannonTargetWarioBoard();
         func_800F6B04_ChangeCannonTargetWarioBoard();
-        func_80054654();
-        func_80070ED4();
+        MBStatusClose();
+        HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
 
 void func_800F6994_ChangeCannonTargetWarioBoard(omObjData* arg0) {
-    if (D_800F5144 != 0) {
-        func_800726AC(4, 16);
+    if (omSysExitReq != 0) {
+        InitFadeOut(4, 16);
         arg0->func_ptr = &func_800F6948_ChangeCannonTargetWarioBoard;
     }
 }
@@ -121,14 +121,14 @@ void func_800F6B04_ChangeCannonTargetWarioBoard(void) {
 }
 
 void func_800F6B30_ChangeCannonTargetWarioBoard(void) {
-    func_800178A0(1);
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    omCameraInit(1);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     LoadBackgroundData(FE2310_ROM_START);
     LoadBackgroundIndex(0x1D);
 }
 
 void func_800F6BD0_ChangeCannonTargetWarioBoard(void) {
-    func_8004A140();
-    func_80049F0C();
+    MBBackKill();
+    MBBackClose();
 }

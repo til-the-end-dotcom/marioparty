@@ -1,39 +1,39 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80014AF0);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgWinInit);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80014C0C);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgWinCreate);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80014DF4);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgWinKill);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80014F7C);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinDrawAll);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_800150C8);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinBackDraw);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_8001536C);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinBackInit);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80015430);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgPalDim);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_800154F8);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinImageDraw);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80015970);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgWinSet);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80015A38);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinClear);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80015C10);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgWinCursorDraw);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80015F90);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgPuts);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80016220);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgPutc);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_8001636C);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgPrintf);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_800166D8);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgIntToStr);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_800168A8);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgHexToStr);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_800169A8);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgFloatToStr);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80016BDC);
+INCLUDE_ASM("asm/nonmatchings/156F0", sHuDbgBinToStr);
 
-INCLUDE_ASM("asm/nonmatchings/156F0", func_80016C84);
+INCLUDE_ASM("asm/nonmatchings/156F0", HuDbgWinCursorMove);

@@ -4,6 +4,7 @@
 #include "types.h"
 #include "engine/math.h"
 #include "PR/mbi.h"
+#include "PR/os.h"
 
 typedef struct Vec2f {
                f32 x;
@@ -30,11 +31,7 @@ typedef struct Vec3f {
                f32 z;
 } Vec3f;
 
-typedef struct Vec {
-               f32 x;
-               f32 y;
-               f32 z;
-} Vec;
+typedef Vec3f Vec; // Mario Party 2 and 3 only have this name
 
 typedef struct Vec3s {
                s32 x;
@@ -162,7 +159,7 @@ typedef struct omObjData {
 /* 0x0A */ s16 next_idx;
 /* 0x0C */ s16 group;
 /* 0x0E */ s16 group_idx;
-/* 0x10 */ s32 unk_10;
+/* 0x10 */ s32 signals;
 /* 0x14 */ void* func_ptr;
 /* 0x18 */ Vec trans;
 /* 0x24 */ Vec rot;
@@ -174,36 +171,29 @@ typedef struct omObjData {
 // /* 0x46 */ char unk_46[2];
 /* 0x48 */ s16* motion;
 /* 0x4C */ u8 work[4];
-/* 0x50 */ void* unk_50;
+/* 0x50 */ void* data;
 } omObjData; //sizeof 0x54
 
-typedef struct unkCommonStruct0 {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x02 */ u8 unk_03;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ void* unk_10;
-    /* 0x14 */ s16 unk_14[16];
-    /* 0x34 */ s16 unk_34[16];
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-} unkCommonStruct0; //sizeof 0x68
-
-typedef struct unkStructSize14 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ char unk_0C[8];
-} unkStructSize14; //sizeof 0x14
+typedef struct GAMEMES {
+    /* 0x00 */ u8 mesNo;
+    /* 0x01 */ u8 stat;
+    /* 0x02 */ u8 color;
+    /* 0x02 */ u8 alpha;
+    /* 0x04 */ s16 time;
+    /* 0x06 */ s16 maxTime;
+    /* 0x08 */ s16 step;
+    /* 0x0A */ s16 angle;
+    /* 0x0C */ s16 alphaAngle;
+    /* 0x0E */ s16 angleSpeed;
+    /* 0x10 */ void* str;
+    /* 0x14 */ s16 strGId[16];
+    /* 0x34 */ s16 strSprId[16];
+    /* 0x54 */ f32 x;
+    /* 0x58 */ f32 y;
+    /* 0x5C */ f32 scaleX;
+    /* 0x60 */ f32 scaleY;
+    /* 0x64 */ f32 rot;
+} GAMEMES; //sizeof 0x68
 
 typedef struct jump_buf
 {
@@ -233,84 +223,68 @@ typedef struct Process {
 /* 0x8C */ void *user_data;
 } Process; //sizeof 0x90
 
-typedef struct ProcessHeader { //?
-/* 0x00 */ struct Object* prev;
-/* 0x04 */ Process* process;
-/* 0x08 */ s16 unk_08;
-/* 0x0A */ s16 unk_0A;
-} ProcessHeader;
-
-typedef struct unkProcessStruct {
-           s16 unk0;
-           s16 unk2;
+typedef struct HuOmPrcEntry {
+           u16 stat; // OM_STAT_*
+           s16 next;
            Process* processInstance;
-           void (*unk8)();
-} unkProcessStruct;
+           void (*destructor)();
+} HuOmPrcEntry;
 
-typedef struct unk_Struct00 {
+// The matrices of one frame buffer of a camera
+typedef struct HuCamMtxs {
+    /* 0x00 */ Mtx projMtx;
+    /* 0x40 */ Mtx lookAtMtx;
+} HuCamMtxs; //sizeof 0x80
+
+typedef struct HuCamera {
     /* 0x000 */ Vec3f pos;
-    /* 0x00C */ Vec3f unkC;
-    /* 0x018 */ Vec3f unk18;
-    /* 0x024 */ Vec3f unk24;
-    /* 0x030 */ Vec3f unk30;
+    /* 0x00C */ Vec3f at;
+    /* 0x018 */ Vec3f up;
+    /* 0x024 */ Vec3f screenScale;
+    /* 0x030 */ Vec3f screenPos;
     /* 0x03C */ char pad3C[4];
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ f32 unk_44;
-    /* 0x048 */ f32 unk_48;
-    /* 0x04C */ u16 unk4C;
+    /* 0x040 */ f32 fov;
+    /* 0x044 */ f32 near;
+    /* 0x048 */ f32 far;
+    /* 0x04C */ u16 perspNorm;
     /* 0x04E */ s16 unk4E;
     /* 0x050 */ char pad50[8];
-    /* 0x058 */ s16 unk58;
-    /* 0x05A */ s16 unk5A;
-    /* 0x05C */ s16 unk5C;
-    /* 0x05E */ char unk5E[2];
-    /* 0x060 */ s16 unk60;
-    /* 0x062 */ s16 unk62;
-    /* 0x064 */ s16 unk64;
-    /* 0x066 */ char pad66[0x72];
-    /* 0x0D8 */ Vec4f unkD8;
-    /* 0x0E8 */ s32 unkE8;
-    /* 0x0EC */ s32 unkEC;
-    /* 0x0F0 */ s32 unkF0;
-    /* 0x0F4 */ s32 unkF4;
-    /* 0x0F8 */ Mtx unkF8;
-    /* 0x138 */ Mtx unk_138;
-    /* 0x178 */ char unk_178[0x380]; // more matrices?
-} unk_Struct00;
+    /* 0x058 */ Vp viewports[8]; // one for each frame buffer
+    /* 0x0D8 */ Vec4f scissor; // left, top, right, bottom
+    /* 0x0E8 */ void (*modelHook)(s32, void *);
+    /* 0x0EC */ s32 modelHookData;
+    /* 0x0F0 */ void (*preDrawHook)(s16);
+    /* 0x0F4 */ void (*postDrawHook)(s16);
+    /* 0x0F8 */ HuCamMtxs mtxs[8]; // one for each frame buffer
+} HuCamera; //sizeof 0x4F8
 
-typedef struct unk_Struct04 {
-    /* 0x00 */ Vec3f pos;
-    /* 0x0C */ char padC[0x18];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ char pad30[0x10];
-    /* 0x40 */ s16* unk_40;
-} unk_Struct04; /* size = 0x44 */
+// The matrices of one frame buffer of a camera
 
 typedef struct Object {
 /* 0x00 */ struct Object *prev; // may be NULL
 /* 0x04 */ struct Object *next;
-/* 0x08 */ s16 unk_08;
-/* 0x0A */ u16 unk_0A;
+/* 0x08 */ s16 modelNo;
+/* 0x0A */ u16 flags;
 /* 0x0C */ Vec3f coords;
-/* 0x18 */ Vec3f unk_18;
+/* 0x18 */ Vec3f rot;
 /* 0x24 */ f32 xScale;
 /* 0x28 */ f32 yScale;
 /* 0x2C */ f32 zScale;
-/* 0x30 */ f32 unk_30;
-/* 0x34 */ f32 unk_34;
-/* 0x38 */ f32 unk_38;
-/* 0x3C */ unk_Struct04* unk_3C;
-/* 0x40 */ unk_Struct04* unk_40;
-/* 0x44 */ f32 unk_44;
-/* 0x48 */ f32 unk_48;
-/* 0x4C */ s32 unk_4C;
-/* 0x50 */ char unk_50[3];
+/* 0x30 */ f32 height; // above coords.y
+/* 0x34 */ f32 velY; // speed of the height
+/* 0x38 */ f32 gravity; // change of velY in each frame
+/* 0x3C */ omObjData* omObj1; // the model
+/* 0x40 */ omObjData* omObj2; // the shadow, may be NULL
+/* 0x44 */ s16 baseMotion;
+/* 0x46 */ s16 motion;
+// The game only allocates 0x48 bytes. Two overlays use the rest for other types:
+// Bobsled Run means omObjData.work[3], and the results of Mini-Game Stadium mean Process.user_data.
+/* 0x48 */ char unk_48[0xB];
 /* 0x53 */ s8 unk_53;
 /* 0x54 */ char unk_54[0x38];
 /* 0x8C */ struct Object* unk_8C;
-} Object; // //sizeof 0xAC? (this and mpSource_object are the same struct)
+} Object; //sizeof 0x48 in the game
+
 
 typedef struct GW_PLAYER {
 /* 0x00 */ u8 group;
@@ -327,7 +301,7 @@ typedef struct GW_PLAYER {
 /* 0x10 */ u16 cur_space;
 /* 0x12 */ u16 next_chain;
 /* 0x14 */ u16 next_space;
-/* 0x16 */ u8 poisoned_flag;
+/* 0x16 */ s8 poisoned_flag;
 /* 0x17 */ u8 turn_status; //space type player landed on
 /* 0x18 */ u8 player_index; //0, 1, 2, or 3
 /* 0x19 */ char unk_19[3]; //likely padding
@@ -346,32 +320,32 @@ typedef struct GW_PLAYER {
 } GW_PLAYER __attribute__((aligned(4))); //sizeof 0x30
 //P1 800F32B0, P2 800F32E0, P3 800F3310, P4 800F3340
 
-//sprite related
-typedef struct unk_800ECDE0 {
-/* 0x00 */ s16 unk_00;
-/* 0x02 */ s16 unk_02;
-/* 0x04 */ u16 unk_04;
-/* 0x06 */ s16 unk_06;
-/* 0x08 */ s16 unk_08;
-/* 0x0A */ s16 unk_0A;
-/* 0x0C */ s16 unk_0C;
-/* 0x0E */ s16 unk_0E;
-/* 0x10 */ s16 unk_10;
-/* 0x12 */ u8 unk_12;
-/* 0x13 */ u8 unk_13;
-/* 0x14 */ u8 unk_14;
-/* 0x15 */ u8 unk_15;
-/* 0x16 */ s8 unk_16;
-/* 0x17 */ s8 unk_17;
-/* 0x18 */ s8 unk_18;
-/* 0x19 */ u8 unk_19;
-/* 0x1A */ u8 unk_1A;
-/* 0x1B */ u8 unk_1B;
-/* 0x1C */ u8 unk_1C;
-/* 0x1D */ u8 unk_1D;
+// A picture in the 3D world that always faces the camera.
+typedef struct HmfSprModel {
+/* 0x00 */ s16 model;
+/* 0x02 */ s16 texture;
+/* 0x04 */ s16 frameNo;
+/* 0x06 */ s16 frame;
+/* 0x08 */ s16 time;
+/* 0x0A */ s16 elapsed;
+/* 0x0C */ s16 colorKeyNo;
+/* 0x0E */ s16 colorKeyTime;
+/* 0x10 */ s16 attr;
+/* 0x12 */ u8 alpha;
+/* 0x13 */ u8 r;
+/* 0x14 */ u8 g;
+/* 0x15 */ u8 b;
+/* 0x16 */ u8 startR;
+/* 0x17 */ u8 startG;
+/* 0x18 */ u8 startB;
+/* 0x19 */ u8 startA;
+/* 0x1A */ u8 endR;
+/* 0x1B */ u8 endG;
+/* 0x1C */ u8 endB;
+/* 0x1D */ u8 endA;
 /* 0x1E */ s16 unk_1E;
-/* 0x20 */ s32 unk_20;
-} unk_800ECDE0;
+/* 0x20 */ s32 colorKeys;
+} HmfSprModel;
 
 // typedef struct viewAngle {
 // /* 0x00 */ f32 y;
@@ -399,16 +373,16 @@ typedef struct board_overlay_entrypoint {
 } board_overlay_entrypoint;
 
 typedef struct GW_SYSTEM {
-/* 0x00 */ s16 unk_00;
+/* 0x00 */ s16 unk_00; // always 2 in a board game. With 0 or 1 a board starts with some star spaces marked as used.
 /* 0x02 */ s16 curBoardIndex;
 /* 0x04 */ s16 playType; //lite play, standard play, full play (20, 35, 50 turns)
 /* 0x06 */ s16 maxTurns;
 /* 0x08 */ s16 currentTurn;
 /* 0x0A */ s16 chosenStarSpaceIndex;
 /* 0x0C */ s16 starSpaces[7];
-/* 0x1A */ s16 unk_1A;
+/* 0x1A */ s16 starFlagNo; // flag of the star space that was just reached
 /* 0x1C */ s16 curPlayerIndex;
-/* 0x1E */ s16 unk_1E;
+/* 0x1E */ s16 mgNo; // number of the minigame, -1 for none
 /* 0x20 */ s16 curSpaceIndex;
 /* 0x22 */ u8 saveSetting;
 /* 0x23 */ s8 minigameExplanation;
@@ -423,89 +397,19 @@ typedef struct GwQuest_s {
 /* 0x03 */ s8 lifeNum;
 /* 0x04 */ u8 mgFlag[8];
 /* 0x0C */ s8 coinNum;
-/* 0x0D */ u8 masuPathNo;
-/* 0x0E */ u8 masuNo;
+/* 0x0D */ s8 masuPathNo;
+/* 0x0E */ s8 masuNo;
 } GWQUEST;
 
-typedef struct mpSource_object_indirect2 {
-    s16 unk0;
-} mpSource_object_indirect2;
-
 // Is this really just object? What is up with unk60?
-typedef struct mpSource_object_indirect {
-    s8 pad[24];
 
-    /*0x18*/ f32 rot1;
-    f32 rot2;
-    f32 rot3;
-
-    /*0x24*/ f32 unk36;
-    f32 unk40;
-    f32 unk44;
-
-    /*0x30*/ f32 unk48;
-    f32 funk52;
-    f32 funk56;
-
-    u16 unk60;
-    struct mpSource_object_indirect2 *unk64;
-    s16 unk68;
-    s16 pad70;
-    s32 pad72;
-    u8 unk76;
-} mpSource_object_indirect;
-
-
-typedef struct mystery_struct_ret_func_80048224 {
-    /* 0x0 */ Object* unk0;
-    /* 0x4 */ Process* unk4;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-} mystery_struct_ret_func_80048224;
-
-typedef struct mpSource_object {
-    /*0x00*/ struct object *prev; // may be NULL
-    /*0x04*/ struct object *next;
-    /*0x08*/ s8 pad1[2];
-    /*0x0A*/ u16 unka;
-
-    /*0x0C*/ Vec3f coords;
-
-    /*0x18*/ f32 rot1;
-    f32 rot2;
-    f32 rot3;
-
-    /*0x24*/ f32 unk36;
-    f32 unk40;
-    f32 unk44;
-
-    /*0x30*/ f32 unk48;
-    f32 funk52;
-    f32 funk56;
-
-    mpSource_object_indirect* unk60;
-    void *unk64;
-    s8 pad5[2];
-    s16 unk70;
-} mpSource_object;
-
-typedef struct mpSource_f2b7cstruct {
-    s8 pad[108];
-    void *unk108;
-    s8 pad112[12];
-    void *unk124;
-    s8 pad2[64];
-} mpSource_f2b7cstruct;
-
-typedef struct camera {
-    /* 0x00 */ Vec3f coords; // eye?
-    /* 0x0C */ f32 unk_0C;   // at?
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;   // up?
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-} camera; //sizeof unknown
+// The guide with its message window at the side of the screen
+typedef struct MBGuide {
+    /* 0x00 */ Object* obj;
+    /* 0x04 */ Process* process; // keeps its camera up to date
+    /* 0x08 */ s16 winId;
+    /* 0x0A */ s16 y; // height on the screen
+} MBGuide; //sizeof 0x0C
 
 typedef struct unkStructTest {
 /* 0x00 */ s16 unk_00[12];
@@ -515,403 +419,414 @@ typedef struct unkStructTest {
 /* 0x1E */ s16 unk_1C;
 } unkStructTest;
 
-typedef struct unk_Struct02 {
-    char unk_00[0x0A];
-    s16 unk_0A;
-    s16* unk_0C;
-} unk_Struct02;
+typedef struct MBSprSet {
+    /* 0x00 */ struct MBSprSet* prev;
+    /* 0x04 */ struct MBSprSet* next;
+    /* 0x08 */ s16 amount;
+    /* 0x0A */ s16 spriteGroup;
+    /* 0x0C */ s16* model;
+} MBSprSet;
 
-typedef struct unk2C0C0Struct20 {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ char unk_01[3];
-    /* 0x04 */ s16 unk_04[2]; // unknown array size
+// A line, triangle or quad of an object.
+typedef struct HmfFace {
+    /* 0x00 */ u8 vtxNum; // 0x80: vertex colors from the materials instead of light
+    /* 0x01 */ char normal[3];
+    /* 0x04 */ s16 vtxNo[2]; // unknown array size
     /* 0x08 */ char unk_08[4];
-    /* 0x0C */ f32 unk_0C[1]; // unknown array size
+    /* 0x0C */ f32 texS[1]; // unknown array size
     /* 0x10 */ char unk_10[0xC];
-    /* 0x1C */ f32 unk_1C[1]; // unknown array size
+    /* 0x1C */ f32 texT[1]; // unknown array size
     /* 0x20 */ char unk_20[0xC];
-    /* 0x2C */ u8 unk_2C[4]; // unknown array size
-    /* 0x30 */ s16 unk_30;
-    /* 0x32 */ s16 unk_32;
-} unk2C0C0Struct20; //sizeof 0x34
+    /* 0x2C */ u8 vtxMatNo[4]; // unknown array size
+    /* 0x30 */ s16 matNo;
+    /* 0x32 */ s16 texNo; // -1: no texture
+} HmfFace; //sizeof 0x34
 
-typedef struct unk2C0C0Struct30 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ u16 unk_04;
+typedef struct HmfObjData {
+    /* 0x00 */ s16 matNo;
+    /* 0x02 */ s16 tpLvl;
+    /* 0x04 */ u16 faceNum;
     /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ u16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ u16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u32 unk_14;
-    /* 0x18 */ u8 unk_18[4]; // unknown array size
+    /* 0x08 */ s16 nameHash;
+    /* 0x0A */ s16 vtxStart;
+    /* 0x0C */ u16 vtxNum;
+    /* 0x0E */ s16 polyStart;
+    /* 0x10 */ u16 polyNum;
+    /* 0x12 */ s16 sortNo; // its place in the list of objects to draw
+    /* 0x14 */ u32 attr;
+    /* 0x18 */ u8 name[4]; // unknown array size
     /* 0x1C */ char unk_1C[0x14];
-    /* 0x30 */ u8 unk_30;
+    /* 0x30 */ u8 texNo;
     /* 0x31 */ char unk_31[3];
-    /* 0x34 */ unk2C0C0Struct20* unk_34;
+    /* 0x34 */ HmfFace* faces;
     /* 0x38 */ char unk_38[0x12];
-    /* 0x4A */ s16 unk_4A;
-    /* 0x4C */ s16 unk_4C;
-    /* 0x4E */ s16 unk_4E;
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ s16 unk_52;
-    /* 0x54 */ s16 unk_54;
+    /* 0x4A */ s16 minX;
+    /* 0x4C */ s16 minY;
+    /* 0x4E */ s16 minZ;
+    /* 0x50 */ s16 maxX;
+    /* 0x52 */ s16 maxY;
+    /* 0x54 */ s16 maxZ;
     /* 0x56 */ char unk_56[2];
-    /* 0x58 */ struct unk2C0C0StructC0* unk_58;
-} unk2C0C0Struct30; //sizeof 0x5C
+    /* 0x58 */ struct HmfData* linkHmf;
+} HmfObjData; //sizeof 0x5C
 
-typedef struct unk2C0C0Struct40 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
+typedef struct HmfHierNode {
+    /* 0x00 */ s16 objNo;
+    /* 0x02 */ s16 next;
+    /* 0x04 */ s16 child;
     /* 0x02 */ char unk_06[2];
-    /* 0x08 */ Vec3f unk_08;
-    /* 0x14 */ Vec3f unk_14;
-    /* 0x20 */ Vec3f unk_20;
-    /* 0x2C */ Vec3f unk_2C;
-    /* 0x38 */ Vec3f unk_38;
-    /* 0x44 */ s8 unk_44;
-    /* 0x45 */ s8 unk_45;
+    /* 0x08 */ Vec3f basePos;
+    /* 0x14 */ Vec3f baseRot;
+    /* 0x20 */ Vec3f baseScale;
+    /* 0x2C */ Vec3f pos;
+    /* 0x38 */ Vec3f rot;
+    /* 0x44 */ u8 posDirty;
+    /* 0x45 */ u8 rotDirty;
     /* 0x46 */ char unk_46[2];
-    /* 0x48 */ struct unk2C0C0StructC0* unk_48;
-    /* 0x4C */ Matrix4f unk_4C;
-} unk2C0C0Struct40; //sizeof 0x8C
+    /* 0x48 */ struct HmfData* hmf;
+    /* 0x4C */ Matrix4f mtx;
+} HmfHierNode; //sizeof 0x8C
 
-typedef struct unk2C0C0Struct50 {
-    /* 0x00 */ s16 unk_00;
+typedef struct HmfNodeData {
+    /* 0x00 */ s16 childNum;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s16* unk_04;
-    /* 0x08 */ Vec3f unk_08;
-    /* 0x14 */ Vec3f unk_14;
-    /* 0x20 */ Vec3f unk_20;
-    /* 0x2C */ Vec3f unk_2C;
-    /* 0x38 */ Vec3f unk_38;
-    /* 0x44 */ Vec3f unk_44;
-    /* 0x50 */ Vec3f unk_50;
-    /* 0x5C */ s8 unk_5C;
-    /* 0x5D */ s8 unk_5D;
-    /* 0x5E */ s8 unk_5E;
+    /* 0x04 */ s16* children;
+    /* 0x08 */ Vec3f basePos;
+    /* 0x14 */ Vec3f baseRot;
+    /* 0x20 */ Vec3f baseScale;
+    /* 0x2C */ Vec3f unk_2C; // never used
+    /* 0x38 */ Vec3f pos;
+    /* 0x44 */ Vec3f rot;
+    /* 0x50 */ Vec3f scale;
+    /* 0x5C */ u8 posDirty;
+    /* 0x5D */ u8 rotDirty;
+    /* 0x5E */ u8 scaleDirty;
     /* 0x5F */ char unk_5F;
-    /* 0x60 */ struct unk2C0C0StructC0* unk_60;
-    /* 0x64 */ Matrix4f unk_64;
-} unk2C0C0Struct50; //sizeof 0xA4
+    /* 0x60 */ struct HmfData* hmf;
+    /* 0x64 */ Matrix4f mtx;
+} HmfNodeData; //sizeof 0xA4
 
-typedef struct unk2C0C0Struct60 {
-    /* 0x00 */ char unk_00[0x1A];
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ char unk_1C[8];
-    /* 0x2C */ s32 unk_24;
-} unk2C0C0Struct60; //sizeof unknown
+typedef struct HmfPalette {
+    /* 0x00 */ s8 name[0x18]; // name
+    /* 0x18 */ u8 refCount;
+    /* 0x1A */ s16 numColors;
+    /* 0x1C */ s16 nameHash;
+    /* 0x20 */ struct HmfData* file;
+    /* 0x24 */ s32 img;
+} HmfPalette; //sizeof 0x28
 
-typedef struct unk2C0C0Struct70 {
-    /* 0x00 */ char unk_00[0x18];
-    /* 0x1A */ u8 unk_18;
-    /* 0x1B */ u8 unk_19;
-    /* 0x1A */ u8 unk_1A;
-    /* 0x1B */ u8 unk_1B;
-    /* 0x1C */ char unk_1C[4];
-    /* 0x20 */ u16 unk_20;
-    /* 0x22 */ char unk_22[2];
-    /* 0x24 */ u8* unk_24;
-    /* 0x28 */ struct unk2C0C0StructC0* unk_28;
-    /* 0x2C */ unk2C0C0Struct60* unk_2C;
-} unk2C0C0Struct70; //sizeof 0x30
+typedef struct HmfTexEntry {
+    /* 0x00 */ s8 name[0x18]; // name
+    /* 0x18 */ u8 fmt;
+    /* 0x1B */ u8 siz;
+    /* 0x1A */ u8 width;
+    /* 0x1B */ u8 height;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 paletteNo;
+    /* 0x20 */ u16 nameHash;
+    /* 0x22 */ s16 unk_22;
+    /* 0x24 */ u8* img;
+    /* 0x28 */ struct HmfData* file;
+    /* 0x2C */ HmfPalette* palette;
+} HmfTexEntry; //sizeof 0x30
 
-typedef struct unk2C0C0Struct80 {
-    /* 0x00 */ s8 unk_00;
-    /* 0x01 */ s8 unk_01;
-    /* 0x02 */ s8 unk_02;
-    /* 0x03 */ s8 unk_03;
-    /* 0x04 */ s8 unk_04;
-    /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ char unk_08;
-    /* 0x09 */ u8 unk_09;
+typedef struct HmfTexAttr {
+    /* 0x00 */ s8 type;
+    /* 0x01 */ s8 wrapS;
+    /* 0x02 */ s8 wrapT;
+    /* 0x03 */ s8 imgSeg;
+    /* 0x04 */ s8 palSeg;
+    /* 0x05 */ u8 colR;
+    /* 0x06 */ u8 colG;
+    /* 0x07 */ u8 colB;
+    /* 0x08 */ char colA;
+    /* 0x09 */ u8 animNo;
     /* 0x0A */ char unk_0A[2];
-    /* 0x0C */ unk2C0C0Struct70* unk_0C;
-} unk2C0C0Struct80; //sizeof 0x10
+    /* 0x0C */ HmfTexEntry* tex;
+} HmfTexAttr; //sizeof 0x10
 
-typedef struct unk2C0C0Struct90 {
-    /* 0x00 */ char unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ char unk_04;
-    /* 0x05 */ Color_RGB8 unk_05;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ s8 unk_09;
-    /* 0x0A */ s8 unk_0A;
-    /* 0x0B */ s8 unk_0B;
-    /* 0x0C */ s8 unk_0C;
-    /* 0x0D */ u8 unk_0D;
-} unk2C0C0Struct90; //sizeof 0xE
+typedef struct HmfMaterial {
+    /* 0x00 */ char no;
+    /* 0x01 */ u8 lightR;
+    /* 0x02 */ u8 lightG;
+    /* 0x03 */ u8 lightB;
+    /* 0x04 */ char lightA;
+    /* 0x05 */ Color_RGB8 ambCol;
+    /* 0x08 */ u8 ambA;
+    /* 0x09 */ s8 hiliteR;
+    /* 0x0A */ s8 hiliteG;
+    /* 0x0B */ s8 hiliteB;
+    /* 0x0C */ s8 attr;
+    /* 0x0D */ u8 tpLvl;
+} HmfMaterial; //sizeof 0xE
 
-typedef struct unk2C0C0StructA0 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-} unk2C0C0StructA0; //sizeof 6
+// Position of a vertex as it stands in the model file.
+typedef struct HmfSrcVtx {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 z;
+} HmfSrcVtx; //sizeof 6
 
-typedef struct unk2C0C0StructB0 {
-    /* 0x00 */ u8 unk_00;
+typedef struct HmfExplodeGroup {
+    /* 0x00 */ u8 vtxNum;
     /* 0x01 */ char unk_01;
-    /* 0x02 */ s16 unk_02[1]; // unknown array size
+    /* 0x02 */ s16 vtxNo[1]; // unknown array size
     /* 0x04 */ char unk_04[8];
-    /* 0x08 */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-} unk2C0C0StructB0; //sizeof 0x18
+    /* 0x08 */ f32 x;
+    /* 0x10 */ f32 y;
+    /* 0x14 */ f32 z;
+} HmfExplodeGroup; //sizeof 0x18
 
-typedef struct unk2C0C0StructB4 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+typedef struct HmfColorAnim {
+    /* 0x00 */ s16 materialNo;
+    /* 0x02 */ s16 keyNum;
     /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ u16* unk_08;
-    /* 0x0C */ s32* unk_0C;
-} unk2C0C0StructB4; //sizeof 0x10
+    /* 0x06 */ s16 length;
+    /* 0x08 */ u16* times;
+    /* 0x0C */ u8 (*colors)[4];
+} HmfColorAnim; //sizeof 0x10
 
-typedef struct unk2C0C0StructB8 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
+// The lights of the 3D models
+typedef struct HmfLightParam {
+    /* 0x00 */ u8 r;
+    /* 0x01 */ u8 g;
+    /* 0x02 */ u8 b;
+    /* 0x03 */ u8 stat;
+    /* 0x04 */ s8 dirX;
+    /* 0x05 */ s8 dirY;
+    /* 0x06 */ s8 dirZ;
+} HmfLightParam; //sizeof 0x7
+
+typedef struct HmfLightWork {
+    /* 0x00 */ s16 maxNo;
+    /* 0x02 */ HmfLightParam params[8];
+    /* 0x3A */ char unk3A[6];
+    /* 0x40 */ Light lights[2][8][8]; // unknown array size
+} HmfLightWork;
+
+typedef struct HmfColorMotion {
+    /* 0x00 */ s16 count;
+    /* 0x02 */ s16 attr;
+    /* 0x04 */ s16 length;
     /* 0x06 */ char unk_06[2];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ unk2C0C0StructB4 unk_0C[16]; // array size unknown
-} unk2C0C0StructB8; //sizeof 0x10C
+    /* 0x08 */ f32 time; // time
+    /* 0x0C */ HmfColorAnim entries[16]; // array size unknown
+} HmfColorMotion; //sizeof 0x10C
 
-typedef struct unk2C0C0StructC0 {
-    /* 0x00 */ Gfx** unk_00;
-    /* 0x04 */ struct unk2C0C0StructE0* unk_04;
-    /* 0x08 */ struct unk2C0C0StructE0* unk_08[8];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ char unk_29;
-    /* 0x2A */ s8 unk_2A;
-    /* 0x2B */ s8 unk_2B;
-    /* 0x2C */ s8 unk_2C;
-    /* 0x2D */ s8 unk_2D;
-    /* 0x2E */ s8 unk_2E;
-    /* 0x2F */ s8 unk_2F;
-    /* 0x30 */ s8 unk_30;
-    /* 0x31 */ s8 unk_31;
+typedef struct HmfData {
+    /* 0x00 */ Gfx** dispList;
+    /* 0x04 */ struct HmfVtx* vtx;
+    /* 0x08 */ struct HmfVtx* vtxBuf[8];
+    /* 0x28 */ u8 sortNo;
+    /* 0x29 */ char layer;
+    /* 0x2A */ s8 primR;
+    /* 0x2B */ s8 primG;
+    /* 0x2C */ s8 primB;
+    /* 0x2D */ s8 primA;
+    /* 0x2E */ s8 envR;
+    /* 0x2F */ s8 envG;
+    /* 0x30 */ s8 envB;
+    /* 0x31 */ s8 envA;
     /* 0x32 */ char unk_32[2];
-    /* 0x34 */ u8* unk_34;
-    /* 0x38 */ u8* unk_38;
-    /* 0x3C */ u8* unk_3C;
-    /* 0x40 */ void* unk_40;
-    /* 0x44 */ void* unk_44;
-    /* 0x48 */ void* unk_48;
-    /* 0x4C */ void* unk_4C;
-    /* 0x50 */ void* unk_50;
-    /* 0x54 */ void* unk_54;
-    /* 0x58 */ void* unk_58;
-    /* 0x5C */ void* unk_5C;
-    /* 0x60 */ void* unk_60;
-    /* 0x64 */ u8 unk_64;
+    /* 0x34 */ u8* file;
+    /* 0x38 */ u8* fileEnd;
+    /* 0x3C */ u8* chunks;
+    /* 0x40 */ void* vtxChunk; // VTX1
+    /* 0x44 */ void* faceChunk; // FAC1
+    /* 0x48 */ void* objChunk; // OBJ1
+    /* 0x4C */ void* matChunk; // MAT1
+    /* 0x50 */ void* colChunk; // COL1
+    /* 0x54 */ void* attrChunk; // ATR1
+    /* 0x58 */ void* motionChunk; // MTN1
+    /* 0x5C */ void* stringChunk; // STRG
+    /* 0x60 */ void* gridData; // MAP1
+    /* 0x64 */ u8 drawnF;
     /* 0x65 */ char unk_65;
-    /* 0x66 */ s16 unk_66;
-    /* 0x68 */ u16 unk_68;
-    /* 0x6A */ s16 unk_6A;
-    /* 0x6C */ s16 unk_6C;
-    /* 0x6E */ s16 unk_6E;
-    /* 0x70 */ s16 unk_70;
-    /* 0x72 */ s16 unk_72;
-    /* 0x74 */ s16 unk_74;
-    /* 0x76 */ s16 unk_76;
-    /* 0x78 */ unk2C0C0StructA0* unk_78;
-    /* 0x7C */ Color_RGB8* unk_7C;
-    /* 0x80 */ unk2C0C0Struct30* unk_80;
-    /* 0x84 */ s16 unk_84;
+    /* 0x66 */ s16 linkNum; // how many models use this data
+    /* 0x68 */ u16 memTag;
+    /* 0x6A */ s16 objNum;
+    /* 0x6C */ s16 texAttrNum;
+    /* 0x6E */ s16 srcVtxNum;
+    /* 0x70 */ s16 nodeNum;
+    /* 0x72 */ s16 vtxNum;
+    /* 0x74 */ s16 polyNum;
+    /* 0x76 */ s16 matNum;
+    /* 0x78 */ HmfSrcVtx* srcVtx;
+    /* 0x7C */ Color_RGB8* srcNrm;
+    /* 0x80 */ HmfObjData* objs;
+    /* 0x84 */ s16 hierNum;
     /* 0x86 */ char unk_86[2];
-    /* 0x88 */ unk2C0C0Struct40* unk_88;
+    /* 0x88 */ HmfHierNode* hier;
     /* 0x8C */ char unk_8C[0x14];
-    /* 0xA0 */ unk2C0C0Struct50* unk_A0;
-    /* 0xA4 */ unk2C0C0Struct80* unk_A4;
-    /* 0xA8 */ unk2C0C0Struct90* unk_A8;
-    /* 0xAC */ s32 unk_AC;
-    /* 0xB0 */ s32 unk_B0;
-    /* 0xB4 */ s32 unk_B4;
-    /* 0xB8 */ unk2C0C0StructB8* unk_B8;
-    /* 0xBC */ unk2C0C0Struct70* unk_BC;
-    /* 0xC0 */ s32 unk_C0;
-    /* 0xC4 */ s32 unk_C4;
-    /* 0xC8 */ s32 unk_C8;
-    /* 0xCC */ s32 unk_CC;
-    /* 0xD0 */ unk2C0C0StructB0* unk_D0;
-    /* 0xD4 */ char unk_D4[0xC];
-} unk2C0C0StructC0; //sizeof 0xE0
+    /* 0xA0 */ HmfNodeData* nodes;
+    /* 0xA4 */ HmfTexAttr* texAttrs;
+    /* 0xA8 */ HmfMaterial* materials;
+    /* 0xAC */ struct Hu3DMotionInfo* motion;
+    /* 0xB0 */ struct Hu3DMotionInfo* nextMotion;
+    /* 0xB4 */ struct Hu3DMotionInfo* layerMotion;
+    /* 0xB8 */ HmfColorMotion* colorMotion;
+    /* 0xBC */ HmfTexEntry* reflectTex;
+    /* 0xC0 */ f32 motionTime;
+    /* 0xC4 */ f32 nextMotionTime;
+    /* 0xC8 */ f32 blendRate;
+    /* 0xCC */ f32 layerMotionTime;
+    /* 0xD0 */ HmfExplodeGroup* explodeGroups;
+    /* 0xD4 */ void* unk_D4;
+    /* 0xD8 */ void* unk_D8;
+    /* 0xDC */ s32 unk_DC;
+} HmfData; //sizeof 0xE0
 
-typedef struct unk2C0C0StructE0 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
+// A vertex for the graphics chip, the same layout as Vtx.
+typedef struct HmfVtx {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 z;
     /* 0x06 */ char unk_06[2];
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Color_RGB8 unk_0C;
-    /* 0x0F */ u8 unk_0F;
-} unk2C0C0StructE0; //sizeof 0x10
+    /* 0x08 */ s16 s;
+    /* 0x0A */ s16 t;
+    /* 0x0C */ Color_RGB8 col; // color, or the normal if the object is lit
+    /* 0x0F */ u8 a;
+} HmfVtx; //sizeof 0x10
 
-typedef struct unk72D90Struct3 {
-    /* 0x00 */ char unk_00[1];
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ char unk_02[1];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04;
-    /* 0x05 */ char unk_05[1];
-    /* 0x06 */ u16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ char unk_0C[0x24];
-} unk72D90Struct3; //sizeof 0x30
-
-typedef struct unk_ovl_2D_struct { //actually global??
-    /* 0x00 */ s8 unk_00;
+typedef struct HmfModel { //actually global??
+    /* 0x00 */ s8 layer;
     /* 0x01 */ char unk_01;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ char unk_06[2];
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ char unk_18[2];
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ char unk_1C[4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ unk2C0C0StructC0* unk_6C;
-    /* 0x70 */ char pad70[0xC];
-    /* 0x7C */ Mat4 unk7C; // Transformation Matrix
-    /* 0xBC */ char padBC[0x4];
-} unk_ovl_2D_struct; //sizeof 0xC0
+    /* 0x02 */ s16 cameraMask;
+    /* 0x04 */ s16 gridNo;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ s16 motionNo;
+    /* 0x0A */ s16 motionAttr;
+    /* 0x0C */ s16 nextMotionNo;
+    /* 0x0E */ s16 nextMotionAttr;
+    /* 0x10 */ s16 blendLength;
+    /* 0x12 */ s16 blendTime;
+    /* 0x14 */ s16 layerMotionNo;
+    /* 0x16 */ s16 layerMotionAttr;
+    /* 0x18 */ s16 hookObjNo;
+    /* 0x1A */ s16 lodModelNo;
+    /* 0x1C */ f32 lodDistance;
+    /* 0x20 */ s32 attr;
+    /* 0x24 */ f32 posX;
+    /* 0x28 */ f32 posY;
+    /* 0x2C */ f32 posZ;
+    /* 0x30 */ f32 rotX;
+    /* 0x34 */ f32 rotY;
+    /* 0x38 */ f32 rotZ;
+    /* 0x3C */ f32 scaleX;
+    /* 0x40 */ f32 scaleY;
+    /* 0x44 */ f32 scaleZ;
+    /* 0x48 */ f32 motionTime;
+    /* 0x4C */ f32 motionSpeed;
+    /* 0x50 */ f32 motionStart;
+    /* 0x54 */ f32 nextMotionTime;
+    /* 0x58 */ f32 nextMotionSpeed;
+    /* 0x5C */ f32 nextMotionStart;
+    /* 0x60 */ f32 layerMotionTime;
+    /* 0x64 */ f32 layerMotionSpeed;
+    /* 0x68 */ f32 layerMotionStart;
+    /* 0x6C */ HmfData* hmf;
+    /* 0x70 */ HmfData* hookHmf;
+    /* 0x74 */ HmfData* lodHmf;
+    /* 0x78 */ void (*drawHook)(Gfx**, s32, s32);
+    /* 0x7C */ Mat4 mtx; // Transformation Matrix
+    /* 0xBC */ void* hookData;
+} HmfModel; //sizeof 0xC0
 
-typedef struct SubTextWindow {
-    s8 unk0;
-    char unk_01;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-} SubTextWindow;
+// One entry of a choice in a text window.
+typedef struct HuWinChoice {
+    /* 0x00 */ u8 stat; // 0 text, 1 picture, 2 disabled
+    /* 0x01 */ char unk01[1];
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
+    /* 0x06 */ s16 w;
+    /* 0x08 */ s16 h;
+    /* 0x0A */ char unk0A[6];
+} HuWinChoice; // sizeof 0x10
+
+// A window with text, a background picture and choices.
 typedef struct TextWindow {
-/* 0x00 */ u8 unk_00;
-/* 0x01 */ char unk_01;
-/* 0x02 */ u8 unk_02;
-/* 0x03 */ u8 unk_03;
-/* 0x04 */ u8 unk_04;
-/* 0x05 */ u8 unk_05;
-/* 0x06 */ u8 unk_06;
-/* 0x07 */ u8 unk_07;
-/* 0x08 */ u8 unk_08;
-/* 0x09 */ u8 unk_09;
-/* 0x0A */ u8 unk_0A;
-/* 0x0B */ char unk_0B[2];
-/* 0x0D */ u8 unk_0D;
-/* 0x0E */ u8 unk_0E;
-/* 0x0F */ u8 unk_0F;
-/* 0x10 */ s8 unk_10;
-/* 0x11 */ char unk_11;
-/* 0x12 */ u8 unk_12;
-/* 0x13 */ u8 unk_13;
-/* 0x14 */ char unk_14[4];
-/* 0x18 */ s16 unk_18;
-/* 0x1A */ s16 unk_1A;
-/* 0x1C */ s16 unk_1C;
-/* 0x1E */ char unk_1E[6];
-/* 0x24 */ s16 unk_24;
-/* 0x26 */ s16 unk_26;
-/* 0x28 */ s16 unk_28;
-/* 0x26 */ s16 unk_2A;
-/* 0x2C */ s16 unk_2C;
-/* 0x2E */ s16 unk_2E;
-/* 0x30 */ s16 unk_30;
-/* 0x32 */ s16 unk_32;
-/* 0x34 */ s16 unk_34;
-/* 0x36 */ char unk_36[0x2];
-/* 0x38 */ s16 unk_38;
-/* 0x3A */ char unk_3A[2];
-/* 0x3C */ f32 unk_3C;
-/* 0x40 */ char unk_40[2];
-/* 0x42 */ s16 unk_42;
-/* 0x44 */ s16 unk_44;
-/* 0x46 */ s16 unk_46[20];
-/* 0x6E */ s16 unk_6E;
-/* 0x70 */ char unk_70[11];
-/* 0x7B */ s8 unk_7B[5]; //unknown array size
-/* 0x80 */ char unk_80[8];
-/* 0x88 */ void* unk_88[5]; //unknown array size
-/* 0x9C */ char unk_9C[0x14];
+/* 0x00 */ u8 stat; // WIN_STAT_*
+/* 0x01 */ char padMask; // controllers that can answer, one bit each
+/* 0x02 */ u8 color;
+/* 0x03 */ u8 speed; // frames per character
+/* 0x04 */ u8 charTime; // the same, set to 0 inside a choice
+/* 0x05 */ u8 fontSize; // 0: 10x12 pixels, 8: 8x8 pixels
+/* 0x06 */ u8 attr; // WIN_ATTR_*
+/* 0x07 */ u8 charW;
+/* 0x08 */ u8 charH;
+/* 0x09 */ u8 spaceX;
+/* 0x0A */ u8 spaceY;
+/* 0x0B */ u8 scrollY; // lines scrolled so far
+/* 0x0C */ u8 scrollSpeed;
+/* 0x0D */ u8 bgR;
+/* 0x0E */ u8 bgG;
+/* 0x0F */ u8 bgB;
+/* 0x10 */ s8 choiceNum;
+/* 0x11 */ s8 choiceNo;
+/* 0x12 */ u8 defaultColor;
+/* 0x13 */ u8 lastCharW;
+/* 0x14 */ s16 x;
+/* 0x16 */ s16 y;
+/* 0x18 */ s16 w;
+/* 0x1A */ s16 h;
+/* 0x1C */ s16 bufW; // size of the pixel buffers
+/* 0x1E */ s16 bufH;
+/* 0x20 */ s16 centerX;
+/* 0x22 */ s16 centerY;
+/* 0x24 */ s16 textX; // the part of the window that text may use
+/* 0x26 */ s16 textY;
+/* 0x28 */ s16 textW;
+/* 0x2A */ s16 textH;
+/* 0x2C */ s16 cursorX; // place of the next character
+/* 0x2E */ s16 cursorY;
+/* 0x30 */ s16 arrowX;
+/* 0x32 */ s16 arrowY;
+/* 0x34 */ s16 timer; // frames until the next character
+/* 0x36 */ s16 listPri; // -1 if the slot is free
+/* 0x38 */ s16 prio;
+/* 0x3A */ s16 prev;
+/* 0x3C */ s16 next;
+/* 0x3E */ s16 bgSprRes;
+/* 0x40 */ s16 textSprRes;
+/* 0x42 */ s16 cursorSprRes;
+/* 0x44 */ s16 sprGrp;
+/* 0x46 */ s16 sprSlots[20]; // pictures of the sprites in sprGrp, -1 for none
+/* 0x6E */ s16 cursorStat; // WIN_CURSOR_*
+/* 0x70 */ s16 cursorFromX; // of the move to another choice
+/* 0x72 */ s16 cursorFromY;
+/* 0x74 */ s16 cursorToX;
+/* 0x76 */ s16 cursorToY;
+/* 0x78 */ s16 cursorTimer;
+/* 0x7A */ s8 insertNo; // the insert text that is being printed, or -1
+/* 0x7B */ s8 insertFreeF[10];
+/* 0x85 */ char unk_85[3];
+/* 0x88 */ void* insertMes[10];
 /* 0xB0 */ u8* stringPtr;
 /* 0xB4 */ void* string;
 /* 0xB8 */ u8 usingStringIDBool;
-/* 0xB9 */ char unk_B9[7];
-/* 0xC0 */ void* unk_C0[10];
-/* 0xE8 */ unkGlobalStruct_00* unk_E8;
-/* 0xEC */ f32 unk_EC;
-/* 0xF0 */ f32 unk_F0;
-/* 0xF4 */ SubTextWindow unk_F4[5]; //unknown size
-/* 0x144 */ char unk_144[0x130];
-/* 0x274 */ s16 unk_274;
-/* 0x276 */ char unk_276[6];
-} TextWindow; //sizeof 0x27C
+/* 0xB9 */ char unk_B9[3];
+/* 0xBC */ u8* mesReturnPtr; // where to go on after an insert text
+/* 0xC0 */ void* layerPixels[10]; // the background, then one 4 bit picture for each text color
+/* 0xE8 */ void* symbolPixels; // the same for the characters that are colored pictures
+/* 0xEC */ f32 scaleX;
+/* 0xF0 */ f32 scaleY;
+/* 0xF4 */ HuWinChoice choices[24];
+/* 0x274 */ s16 imageSlot; // pictures of a styled window
+/* 0x276 */ s16 imageSlot2;
+/* 0x278 */ char unk_278[4];
+} TextWindow; // sizeof 0x27C
 
 typedef struct DecisionTreeNonLeafNode {
-    u32 type;
+    u8 type;
     union {
-        void (*func) ();
         u32 data;
+        void (*func) ();
     } node_data1;
     union {
         u32 data;
         s32 *node_data;
     } node_data2;
 } DecisionTreeNonLeafNode;
-
-typedef struct file_1ACF0_struct {
-/* 0x00 */ Addr* unk_00;
-/* 0x04 */ Addr* unk_04;
-/* 0x08 */ char unk_08[0x14];
-/* 0x1C */ s32 unk_1C;
-/* 0x20 */ s32 unk_20;
-/* 0x24 */ Addr* unk_24;
-/* 0x28 */ Addr* unk_28;
-/* 0x2C */ char unk_2C[0x14];
-/* 0x40 */ s32 unk_40;
-/* 0x44 */ s32 unk_44;
-/* 0x48 */ s32 unk_48;
-/* 0x4C */ s32 unk_4C;
-/* 0x50 */ s32 unk_50;
-/* 0x54 */ s32 unk_54;
-} file_1ACF0_struct;
 
 typedef struct omOvlHisData { //Object Manager History Data
 /* 0x00 */ s32 overlayID;
@@ -928,58 +843,61 @@ typedef struct GwCommon_s {
 /* 0x20 */ u16 boardRecord[8][2];
 /* 0x40 */ u32 coinNum;
 /* 0x44 */ s16 starNum;
-/* 0x46 */ s8 unk_46;
+/* 0x46 */ s8 unk_46; // the results scene puts the character of player boardWork[0] here
 /* 0x47 */ s8 boardItem;
 /* 0x48 */ u8 flag[12];
 /* 0x54 */ s16 boardWork[32];
 } GWCOMMON; //sizeof 0x94
 
-typedef struct unk2C0C0Struct10 {
-    /* 0x00 */ Hilite unk_00;
+typedef struct Hu3DHiliteWork {
+    /* 0x00 */ Hilite hilite;
     /* 0x10 */ char unk_10[0x30];
-    /* 0x40 */ LookAt unk_40;
-} unk2C0C0Struct10; //sizeof 0x60
+    /* 0x40 */ LookAt lookat;
+} Hu3DHiliteWork; //sizeof 0x60
 
-typedef struct unk2C0C0StructD0 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02[4];
-    /* 0x0A */ s8 unk_0A;
+// A face that waits to be drawn together with others of the same material and texture.
+typedef struct HmfBatchPoly {
+    /* 0x00 */ s16 vtxNum;
+    /* 0x02 */ s16 vtxNo[4];
+    /* 0x0A */ s8 lit;
     /* 0x0B */ char unk_0B;
-    /* 0x0C */ unk2C0C0Struct90* unk_0C;
-    /* 0x10 */ unk2C0C0Struct80* unk_10;
-} unk2C0C0StructD0; //sizeof 0x14
+    /* 0x0C */ HmfMaterial* mat;
+    /* 0x10 */ HmfTexAttr* tex;
+} HmfBatchPoly; //sizeof 0x14
 
-typedef struct unk2C0C0StructF0 {
+// An object that waits to be drawn, in a list that is sorted by distance.
+typedef struct HmfSortEntry {
     /* 0x00 */ char unk_00[0x40];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ void* unk_44;
-    /* 0x48 */ unk2C0C0StructC0* unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s16 unk_54;
+    /* 0x40 */ f32 dist;
+    /* 0x44 */ void* mtx;
+    /* 0x48 */ HmfData* hmf;
+    /* 0x4C */ s32 objAttr;
+    /* 0x50 */ s32 modelAttr;
+    /* 0x54 */ s16 objNo;
     /* 0x56 */ char unk_56;
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
+    /* 0x57 */ u8 next;
+    /* 0x58 */ u8 prev;
     /* 0x59 */ char unk_59[3];
-} unk2C0C0StructF0; //sizeof 0x5C
+} HmfSortEntry; //sizeof 0x5C
 
-typedef struct unk3AC60Struct0 {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-} unk3AC60Struct0; //sizeof unknown
+// The three parts of a 3D matrix that HuMtx2DSet and HuMtx2DApply use for a sprite
+typedef struct HuMtx2DOrg {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+} HuMtx2DOrg; //sizeof 0x08
 
-typedef struct unk3AC60Struct1 {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
+typedef struct HuMtx2DF {
+    /* 0x00 */ f32 m00;
+    /* 0x04 */ f32 m01;
     /* 0x08 */ char unk_08[8];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
+    /* 0x10 */ f32 m10;
+    /* 0x14 */ f32 m11;
     /* 0x18 */ char unk_18[0x18];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} unk3AC60Struct1; //sizeof unknown
+    /* 0x30 */ f32 m30;
+    /* 0x34 */ f32 m31;
+} HuMtx2DF; // start of a MtxF
 
-typedef struct unk3AC60Struct2 {
+typedef struct HuMtx2DL {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
     /* 0x04 */ char unk_04[4];
@@ -997,23 +915,35 @@ typedef struct unk3AC60Struct2 {
     /* 0x2C */ char unk_2C[0xC];
     /* 0x38 */ s16 unk_38;
     /* 0x3A */ s16 unk_3A;
-} unk3AC60Struct2; //sizeof unknown
+} HuMtx2DL; // start of a Mtx: whole parts from 0x00, fractions from 0x20
 
-typedef struct unk_ProcessUserData08 {
-    /* 0x00 */ s16 unk00;
+typedef struct MBArrow {
+    /* 0x00 */ s16 flags;
     /* 0x02 */ char unk02[2];
-    /* 0x04 */ Object* unk04;
-} unk_ProcessUserData08;
+    /* 0x04 */ Object* obj;
+} MBArrow;
 
-typedef struct unk_8003B8D4Struct {
-    /* 0x00 */ s16 unk00;
+typedef struct MBArrowSel {
+    /* 0x00 */ s16 flags;
+    /* 0x02 */ s16 num;
+    /* 0x04 */ struct MBArrow** arrows;
+    /* 0x08 */ Process* proc;
+    /* 0x0C */ s16 selected;
+    /* 0x0E */ s16 padNo;
+    /* 0x10 */ OSMesgQueue mesgQueue;
+    /* 0x28 */ OSMesg mesgBuf[16];
+    /* 0x68 */ GW_PLAYER* player;
+} MBArrowSel;
+
+// The files of a playable character.
+typedef struct CharacterFile {
+    /* 0x00 */ u16 charNo;
     /* 0x02 */ s16 unk02;
-    /* 0x04 */ struct unk_ProcessUserData08* unk04;
-    /* 0x08 */ Process* unk08;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ char unk_10[0x58];
-    /* 0x68 */ s32 unk68;
-} unk_8003B8D4Struct;
+    /* 0x04 */ s32 motionDir; // upper 16 bits: the archive directory
+    /* 0x08 */ s32 model[2]; // from detailed to simple
+    /* 0x10 */ f32 scale;
+} CharacterFile; // sizeof 0x14
+
+extern CharacterFile CharFileNoTbl[];
 
 #endif

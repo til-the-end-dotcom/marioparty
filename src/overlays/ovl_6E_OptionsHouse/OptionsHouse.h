@@ -1,19 +1,18 @@
 #include "common.h"
 
-void func_8000B13C();
-s32 func_8000B198();
-void* func_8000B2BC();
-void func_8000B364(s32);
-void func_8000BE98(s32, s32, s32, s32, s32);
-s32 func_800115C8(s16);
-void func_8002888C(s16, s16);
-s32 func_80059CB8();
-s32 func_8005A22C(s32);
-void func_8005A258(s16);
-void func_8005B060();
-void func_80060F04(s16, s16, s16, s16);
-TextWindow* func_8006DD60(s16);
-void func_8006E288(s16, s8);
+void HuSndStart();
+s32 HuSndClose();
+void* HuSndSettingsGet();
+void HuSndMonoSet(s32);
+void HuSndMusRomSet(s32, s32, s32, s32, s32);
+s32 HuSndSeStateGet(s16);
+void Hu3DMotionSet(s16, s16);
+s32 MBSavePadGet();
+s32 TownMotionRead(s32);
+void TownMotionWait(s16);
+void MBSaveInitData();
+void omVibrate(s16, s16, s16, s16);
+TextWindow* HuWinPtrGet(s16);
 
 void func_800F6750_OptionsHouse();
 void func_800F6A78_OptionsHouse(omObjData*);
@@ -21,9 +20,9 @@ void func_800F6AFC_OptionsHouse();
 void func_800F6BFC_OptionsHouse();
 void func_800F6C90_OptionsHouse();
 
-extern Vec3f* D_800ED610;
-extern Vec3f* D_800ED72C;
-extern s16 D_800F384C;
+extern Vec3f* townCameraPos;
+extern Vec3f* townCameraRot;
+extern s16 townCameraPad;
 
 extern Vec3f D_800F7EA0_OptionsHouse[];
 extern Vec3f D_800F7F24_OptionsHouse[];

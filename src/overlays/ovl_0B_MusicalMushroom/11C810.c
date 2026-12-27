@@ -24,12 +24,12 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0B_MusicalMushroom/11C810", func_800F
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0B_MusicalMushroom/11C810", func_800F7484_MusicalMushroom);
 
 void func_800F7508_MusicalMushroom(omObjData* arg0, f32* arg1) {
-    arg0->trans.x = func_800AEAC0(*arg1) * 600.0f;
-    arg0->trans.z = func_800AEFD0(*arg1) * 600.0f;
+    arg0->trans.x = sindf(*arg1) * 600.0f;
+    arg0->trans.z = cosdf(*arg1) * 600.0f;
     arg0->trans.x += 0.0f;
     arg0->trans.z += 475.0f;
     arg0->rot.y = *arg1 + 90.0f;
-    func_800184BC(arg0, 2);
+    MgPlayerMotionSet(arg0, 2);
     *arg1 += 0.975f; //increment timer
 }
 
@@ -37,35 +37,35 @@ INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_0B_MusicalMushroom/11C810", D_800F
 extern u32 D_800FB4D0_MusicalMushroom;
 void func_800F75D8_MusicalMushroom(omObjData* arg0) { //matches but needs rodata support
     //line 1 was: unkGlobalStruct_00* temp_s1 = arg0->unk_50; but i think global struct 00 and 01 are the same struct
-    unkGlobalStruct_00* temp_s1 = arg0->unk_50;
+    unkGlobalStruct_00* temp_s1 = arg0->data;
     f32* temp_a1 = &D_800FB778_MusicalMushroom[arg0->work[0]];
 
     switch (D_800FB4D0_MusicalMushroom) {
     case 1:
-        func_80009624(temp_s1, 0);
+        MgPlayerSePlay2(temp_s1, 0);
         D_800FB4D0_MusicalMushroom = 2;
         break;
     case 2:
         func_800F7508_MusicalMushroom(arg0, temp_a1);
         break;
     case 3:
-        func_8006071C(temp_s1->unk_B3);
+        HuAudFXStop(temp_s1->unk_B3);
         
-        if (arg0->work[0] == (D_800F2BC0 - 1)) {
+        if (arg0->work[0] == (MgPlayerNum - 1)) {
             D_800FB4D0_MusicalMushroom = 4;
         }
         arg0->rot.y += 90.0f;
         temp_s1->unk_3C = arg0->rot.y;
         /* fall through */
     case 0:
-        func_800184BC(arg0, 0);
+        MgPlayerMotionSet(arg0, 0);
         break;
     case 4:
         arg0->rot.y = 0.0f;
-        func_80009458();
+        MgPlayStatGameSet();
         break;
     }
-    func_80017DB0(arg0);
+    MgPlayerMotionUpdate(arg0);
     func_800F7484_MusicalMushroom(arg0, 1.0f, 0, 1);
 }
 

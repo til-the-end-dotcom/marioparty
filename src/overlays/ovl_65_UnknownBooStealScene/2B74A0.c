@@ -18,15 +18,15 @@ void func_800F65E0_UnknownBooStealScene(void) {
     omInitObjMan(0x32, 0x32);
     func_800F922C_UnknownBooStealScene();
     func_800F9024_UnknownBooStealScene();
-    func_800544E4();
-    func_800546B4(0, GwPlayer[0].turn_status);
-    func_800546B4(1, GwPlayer[1].turn_status);
-    func_800546B4(2, GwPlayer[2].turn_status);
-    func_800546B4(3, GwPlayer[3].turn_status);
-    func_8006CEA0();
+    MBStatusInit();
+    MBStatusColorSet(0, GwPlayer[0].turn_status);
+    MBStatusColorSet(1, GwPlayer[1].turn_status);
+    MBStatusColorSet(2, GwPlayer[2].turn_status);
+    MBStatusColorSet(3, GwPlayer[3].turn_status);
+    HuWinInit();
     omAddPrcObj(func_800F884C_UnknownBooStealScene, 0x300, 0, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F8F18_UnknownBooStealScene);
-    if (D_800C597A != 0) {
+    if (omovlevtno != 0) {
         SetFadeInTypeAndTime(6, 8);
     } else {
         SetFadeInTypeAndTime(1, 0x10);
@@ -67,7 +67,7 @@ void func_800F8F78_UnknownBooStealScene(omObjData* arg0) {
     Object* temp_s0;
 
     temp_s0 = D_800F9604_UnknownBooStealScene;
-    temp_s0->unk_30 = sinf(arg0->rot.y * (M_PI/180))* 20.0f + 150.0f;
+    temp_s0->height = sinf(arg0->rot.y * (M_PI/180))* 20.0f + 150.0f;
     arg0->rot.y += 2.0f;
     if (arg0->rot.y >= 360.0f) {
         arg0->rot.y -=  360.0f;

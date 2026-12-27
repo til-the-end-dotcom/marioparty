@@ -5,7 +5,7 @@ extern s16 D_800F9910_DKsJungleAdventure[];
 
 extern board_overlay_entrypoint D_800F9890_DKsJungleAdventure[];
 
-//extern mpSource_f2b7cstruct *D_800F2B7C;
+//extern HmfModel *HmfModelData;
 
 #define DK_STAR_COUNT 7
 #define DK_BOO_COUNT 2

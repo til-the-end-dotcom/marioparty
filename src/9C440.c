@@ -1,7 +1,7 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9C440", func_8009B840);
+INCLUDE_ASM("asm/nonmatchings/9C440", sqrt);
 
-INCLUDE_ASM("asm/nonmatchings/9C440", func_8009B848);
+INCLUDE_ASM("asm/nonmatchings/9C440", kmc_fsqrtf);
 
-INCLUDE_ASM("asm/nonmatchings/9C440", func_8009B850);
+INCLUDE_ASM("asm/nonmatchings/9C440", strcmp);

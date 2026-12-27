@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/A1A80", func_800A0E80);
+INCLUDE_ASM("asm/nonmatchings/A1A80", HuVecSubtract);

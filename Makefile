@@ -130,6 +130,7 @@ setup: distclean split
 
 split:
 	$(V)$(SPLAT)
+	$(V)$(PYTHON) tools/extract_textures.py
 
 test: $(ROM)
 	$(V)$(EMULATOR) $<
@@ -144,6 +145,7 @@ build/src/lib/2.0I/audio/synsetpan.c.o: OPTFLAGS = -O0
 build/src/lib/2.0I/audio/synstartvoiceparam.c.o: OPTFLAGS = -O0
 
 build/src/engine/math.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
+build/src/89EA0.c.o: OPTFLAGS = -O0
 
 # mul nops included in the following *.c (Maybe only one func uses --vr4300mul-off)
 build/src/3AC60.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
@@ -182,7 +184,6 @@ build/src/B1DC0.c.o: OPTFLAGS = -O0
 build/src/B1FD0.c.o: OPTFLAGS = -O0
 build/src/B22E0.c.o: OPTFLAGS = -O0
 build/src/B2310.c.o: OPTFLAGS = -O0
-build/src/89EA0.c.o: OPTFLAGS = -O0
 build/src/A2080.c.o: OPTFLAGS = -O0
 build/src/A21C0.c.o: OPTFLAGS = -O0
 build/src/A3370.c.o: OPTFLAGS = -O0
@@ -192,6 +193,38 @@ build/src/AD940.c.o: OPTFLAGS = -O0
 build/src/A1D90.c.o: OPTFLAGS = -O0
 build/src/A1E00.c.o: OPTFLAGS = -O0
 build/src/95F40.c.o: OPTFLAGS = -O2
+# these files set up a frame pointer in every function: not optimised
+O0_OBJECTS := $(patsubst %,build/src/%.c.o,)
+$(O0_OBJECTS): OPTFLAGS = -O0
+
+# These files of the main code need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
+MAIN_MUL_OBJECTS :=
+$(MAIN_MUL_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
+$(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
+	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
+	@mkdir -p $(shell dirname $@)
+	@$(CC_HOST) $(CFLAGS_CHECK) $(CPPFLAGS) -MMD -MP -MT $@ -MF $@.d $<
+	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -S -o $(@:.o=.s) $<
+	$(V)$(PYTHON) tools/strip_nop.py --quiet $(@:.o=.s)
+	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -c -o $@ $(@:.o=.s)
+	@$(STRIP) $@ -N dummy-symbol-name
+
+# These minigame and overlay files need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
+MINIGAME_OBJECTS :=
+$(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
+# The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
+$(MINIGAME_OBJECTS): RODATA_PAD = 16
+$(MINIGAME_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
+	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
+	@mkdir -p $(shell dirname $@)
+	@$(CC_HOST) $(CFLAGS_CHECK) $(CPPFLAGS) -MMD -MP -MT $@ -MF $@.d $<
+	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -S -o $(@:.o=.s) $<
+	$(V)$(PYTHON) tools/strip_nop.py --quiet $(@:.o=.s)
+	$(V)printf '\t.section .rodata\n\t.balign $(RODATA_PAD)\n' >> $(@:.o=.s)
+	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -c -o $@ $(@:.o=.s)
+	@$(STRIP) $@ -N dummy-symbol-name
+
+# square roots: the bare instruction, without the check for NaN
 
 # Compile .c files with kmc gcc (use strip to fix objects so that they can be linked with modern gnu ld) 
 $(BUILD_DIR)/src/%.c.o: src/%.c
@@ -200,6 +233,16 @@ $(BUILD_DIR)/src/%.c.o: src/%.c
 	@$(CC_HOST) $(CFLAGS_CHECK) $(CPPFLAGS) -MMD -MP -MT $@ -MF $@.d $<
 	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 	@$(STRIP) $@ -N dummy-symbol-name
+
+# libleo and driverom: IDO 5.3 with -mips2 (branch-likely instructions), as in Mario Party 2
+# The compiler goes to tools/ido_recomp/linux/5.3 (static recompilation, https://github.com/decompals/ido-static-recomp).
+IDO_CC := tools/ido_recomp/linux/5.3/cc
+LEO_OBJECTS := $(patsubst %,build/src/%.c.o,)
+$(LEO_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
+	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
+	@mkdir -p $(dir $@)
+	@$(CC_HOST) $(CFLAGS_CHECK) $(CPPFLAGS) -MMD -MP -MT $@ -MF $@.d $<
+	$(V)$(IDO_CC) -O2 -G0 -mips2 -non_shared -Xcpluscomm -Wab,-r4300_mul $(CPPFLAGS) -c -o $@ $<
 
 # Assemble .s files with modern gnu as
 $(BUILD_DIR)/asm/%.s.o: asm/%.s

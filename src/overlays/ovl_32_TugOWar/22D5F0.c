@@ -31,7 +31,7 @@ void func_800F95D4_TugOWar(omObjData* arg0) {
         func_800F8DA0_TugOWar(arg0);
         break;
     }
-    if (D_800ED430 == 1) {
+    if (mgPlayStat == 1) {
         Center.x = arg0->trans.x;
     }
 }

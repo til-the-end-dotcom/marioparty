@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 
 void func_800F6898_ShortcutRouletteMagmaMountain(void);
 void func_800F6F5C_ShortcutRouletteMagmaMountain(void);

@@ -11,5 +11,5 @@ board_overlay_entrypoint D_800F6F10_MinigameStadiumStart[] = {
 
 
 void func_800F65E0_MinigameStadiumStart(void) {
-    ExecBoardScene(D_800F6F10_MinigameStadiumStart, D_800C597A);
+    ExecBoardScene(D_800F6F10_MinigameStadiumStart, omovlevtno);
 }

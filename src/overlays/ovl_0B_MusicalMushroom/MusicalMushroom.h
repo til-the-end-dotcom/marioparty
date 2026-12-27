@@ -1,10 +1,10 @@
 #include "common.h"
 
-void func_80009458(void);
-void func_80009624(unkGlobalStruct_00*, s32);
-void func_80017DB0(omObjData*);
-// void func_800184BC(omObjData*, s32);
-//void func_8006071C(s8, f32*);
+void MgPlayStatGameSet(void);
+void MgPlayerSePlay2(unkGlobalStruct_00*, s32);
+void MgPlayerMotionUpdate(omObjData*);
+// void MgPlayerMotionSet(omObjData*, s32);
+//void HuAudFXStop(s8, f32*);
 void func_800F7484_MusicalMushroom(omObjData*, f32, s32, s32);
 void func_800F7508_MusicalMushroom(omObjData*, f32*);
 extern u32 D_800FB4D0_MusicalMushroom;

@@ -5,60 +5,60 @@ INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_1D_BobsledRun/188410", D_800FF840_
 void func_800F65E0_BobsledRun(void) {
     omObjData* Obj;
 
-    func_80029090(50);
-    func_8002ADF0(&D_800EDEC0, 64);
-    func_8001DE70(32);
+    Hu3DAnimInit(50);
+    Hu3DGridHitListInit(&MgHitList, 64);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_80060088();
-    func_8000942C();
-    func_800178A0(2);
-    func_800179C0(2);
-    func_8002578C(1);
-    func_8002890C(0, 0, 50);
-    func_80017660(0, 0.0f, 8.0f, 320.0f, 112.0f);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 240.0f, 511.0f);
-    func_8001D494(0, 90.0f, 20.0f, 12000.0f);
-    func_80017660(1, 0.0f, 128.0f, 320.0f, 232.0f);
-    func_800176C4(1, 640.0f, 480.0f, 511.0f, 640.0f, 720.0f, 511.0f);
-    func_8001D494(1, 90.0f, 20.0f, 12000.0f);
-    D_800EE984 = 0;
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
-    func_80009500();
-    func_800090B8(D_800ED440);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 5, 0, -1, &func_800FA890_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FA96C_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FAD64_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FAE44_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FAF20_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FB000_BobsledRun);
-    D_800F2AF8[D_800ED440++] = omAddObj(1, 1, 0, -1, &func_800FB0DC_BobsledRun);
+    omSysObjInit();
+    MgPlayStatInitSet();
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
+    Hu3DBackClearSet(1);
+    Hu3DBGColorSet(0, 0, 50);
+    ScissorSet(0, 0.0f, 8.0f, 320.0f, 112.0f);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 240.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 90.0f, 20.0f, 12000.0f);
+    ScissorSet(1, 0.0f, 128.0f, 320.0f, 232.0f);
+    ViewportSet(1, 640.0f, 480.0f, 511.0f, 640.0f, 720.0f, 511.0f);
+    Hu3DCamSetPerspective(1, 90.0f, 20.0f, 12000.0f);
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgPhysicsInit();
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 5, 0, -1, &func_800FA890_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FA96C_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FAD64_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FAE44_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FAF20_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FB000_BobsledRun);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 1, 0, -1, &func_800FB0DC_BobsledRun);
 
     func_800FC918_BobsledRun();
     func_800FD164_BobsledRun();
     func_800FD124_BobsledRun();
     func_800FD36C_BobsledRun(0xF6, 0x18);
     func_800FD1BC_BobsledRun(0xF6, 0x24);
-    func_800FCE2C_BobsledRun(1, func_800594FC(0));
+    func_800FCE2C_BobsledRun(1, GWMgRecordGet(0));
     func_800FCE2C_BobsledRun(0, D_800FF34C_BobsledRun);
-    D_800F3FB0[D_800F2BC0++] = omAddObj(2, 10, 60, -1, &func_800FBA00_BobsledRun);
-    D_800F3FB0[D_800F2BC0++] = omAddObj(2, 10, 60, -1, &func_800FBB5C_BobsledRun);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 10, 60, -1, &func_800FBA00_BobsledRun);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 10, 60, -1, &func_800FBB5C_BobsledRun);
     omAddObj(2, 10, 60, -1, &func_800FBCB8_BobsledRun);
     omAddObj(2, 10, 60, -1, &func_800FBD5C_BobsledRun);
     Obj = omAddObj(0x7FDA, 0, 0, -1, &func_800FC180_BobsledRun);
     Obj->work[0] = 2;
     omSetStatBit(Obj, 0xA0);
-    D_800B895C = 10.0f;
-    D_800B8968 = 0.06f;
-    D_800B896C = 5.0f;
-    D_800B8980 = 80.0f;
-    func_80028510(990, 1000, 0, 0, 50);
-    func_80028BE0(4);
-    func_8007B168(D_800FF840_BobsledRun, 1);
-    func_800234B8(0, 128, 128, 176);
-    func_800234B8(1, 128, 128, 200);
-    func_80060214(0x7F);
-    func_800603F0(0x7F);
+    MgAccelDiv = 10.0f;
+    MgGravity = 0.06f;
+    MgAirStickDiv = 5.0f;
+    MgSpeedMax = 80.0f;
+    Hu3DFogSet(990, 1000, 0, 0, 50);
+    Hu3DClipRatioSet(4);
+    GMesPreload(D_800FF840_BobsledRun, 1);
+    HmfLightColorSet(0, 128, 128, 176);
+    HmfLightColorSet(1, 128, 128, 200);
+    HuAudSeqVolSet(0x7F);
+    HuAudFXVolSetAll(0x7F);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1D_BobsledRun/188410", func_800F6B60_BobsledRun);
@@ -68,8 +68,8 @@ void* func_800F6D20_BobsledRun(Object* arg0) {
     s32 i;
     
     if (arg0->unk_53 >= 0) {
-        for (i = 0; i < D_800ED440; i++) {
-            temp_v1 = (D_800F2AF8[i])->unk_50;
+        for (i = 0; i < MgFloorObjNum; i++) {
+            temp_v1 = (MgFloorObjs[i])->data;
             if (arg0->unk_53 == temp_v1->unk_05) {
                 return temp_v1;
             }
@@ -80,7 +80,7 @@ void* func_800F6D20_BobsledRun(Object* arg0) {
 
 
 void func_800F6D8C_BobsledRun(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         omOvlReturnEx(1);
     }
 }
@@ -94,12 +94,12 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_1D_BobsledRun/188410", func_800F6DB8_
     
 //     temp_f20 = arg1 - arg3;
 //     temp_f22 = arg2 - arg4;
-//     temp_f26 = func_800B1750((temp_f20 * temp_f20) + (temp_f22 * temp_f22));
+//     temp_f26 = kmc_sqrtf((temp_f20 * temp_f20) + (temp_f22 * temp_f22));
     
     
 //     var_f26 = temp_f28 = arg0->unk_3C;
-//     temp_f24 = func_800AEAC0(temp_f28);
-//     temp_f28 = func_8000A72C(temp_f20, temp_f22, temp_f24, func_800AEFD0(var_f26));
+//     temp_f24 = sindf(temp_f28);
+//     temp_f28 = MgDirDot(temp_f20, temp_f22, temp_f24, cosdf(var_f26));
 //     var_f26 = temp_f26;
 //     if (var_f26 != 0.0f) {
 //         if (var_f26 < (arg0->unk_40 * 0.4f)) {

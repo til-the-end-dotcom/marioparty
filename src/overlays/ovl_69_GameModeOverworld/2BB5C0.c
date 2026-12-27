@@ -8,5 +8,5 @@ board_overlay_entrypoint D_800F9930_GameModeOverworld[] = {
 };
 
 void func_800F65E0_GameModeOverworld(void) {
-    ExecBoardScene(D_800F9930_GameModeOverworld, D_800C597A);
+    ExecBoardScene(D_800F9930_GameModeOverworld, omovlevtno);
 }

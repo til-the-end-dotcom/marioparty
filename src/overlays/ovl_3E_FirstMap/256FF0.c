@@ -12,7 +12,7 @@ board_overlay_entrypoint D_800F8730_FirstMap[] = {
 };
 
 void func_800F65E0_FirstMap(void) {
-    ExecBoardScene(D_800F8730_FirstMap, D_800C597A);
+    ExecBoardScene(D_800F8730_FirstMap, omovlevtno);
 }
 
 // INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F8750_FirstMap);

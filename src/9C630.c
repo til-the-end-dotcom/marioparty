@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9C630", func_8009BA30);
+INCLUDE_ASM("asm/nonmatchings/9C630", _mathErrorSet);
 
 INCLUDE_ASM("asm/nonmatchings/9C630", func_8009BAA4);
 

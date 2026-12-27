@@ -5,13 +5,13 @@ void func_800F65E0_KeyPaWay(void) {
     s32 i;
 
     omInitObjMan(60, 0);
-    func_80060088();
-    D_800EE984 = 0;
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
-    func_8001DE70(15);
-    func_80029090(1);
-    func_80009500();
+    omSysObjInit();
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    HmfSprInit(15);
+    Hu3DAnimInit(1);
+    MgPhysicsInit();
     D_800FF538_KeyPaWay = 0;
     
     for (i = 0; i < 4; i++) {
@@ -20,7 +20,7 @@ void func_800F65E0_KeyPaWay(void) {
         }
     }
     
-    func_800178A0(1);
+    omCameraInit(1);
     D_800FF564_KeyPaWay.x = 0;
     D_800FF564_KeyPaWay.y = -100.0f;
     D_800FF564_KeyPaWay.z = 1880.0f;
@@ -30,21 +30,21 @@ void func_800F65E0_KeyPaWay(void) {
     D_800FF598_KeyPaWay.x = 0;
     D_800FF598_KeyPaWay.y = 1.0f;
     D_800FF598_KeyPaWay.z = 0;
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, &func_800FE33C_KeyPaWay), 0xA0);
-    func_80023448(3);
-    func_800234B8(0, 44, 44, 64);
-    func_800234B8(1, 96, 96, 16);
-    func_80023504(1, 100.0f, 80.0f, 100.0f);
-    func_800234B8(2, 0, 0, 0);
-    func_80023504(2, 100.0f, 80.0f, 100.0f);
-    func_800234B8(3, 0, 0, 0);
-    func_80023504(3, 100.0f, 80.0f, 100.0f);
-    func_8005D98C(0, 4);
-    func_8005D98C(1, 5);
-    D_800FF548_KeyPaWay = func_8005DB44(1);
-    D_800FF594_KeyPaWay = func_8005DB44(0);
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0, 44, 44, 64);
+    HmfLightColorSet(1, 96, 96, 16);
+    HmfLightDirSet(1, 100.0f, 80.0f, 100.0f);
+    HmfLightColorSet(2, 0, 0, 0);
+    HmfLightDirSet(2, 100.0f, 80.0f, 100.0f);
+    HmfLightColorSet(3, 0, 0, 0);
+    HmfLightDirSet(3, 100.0f, 80.0f, 100.0f);
+    omMakeGroup(0, 4);
+    omMakeGroup(1, 5);
+    D_800FF548_KeyPaWay = omGetGroupMemberList(1);
+    D_800FF594_KeyPaWay = omGetGroupMemberList(0);
     omSetStatBit(omAddObj(100, 0, 0, -1, &func_800FE2E8_KeyPaWay), 0xA0);
     omAddObj(10, 11, 37, 0, &func_800F8C54_KeyPaWay);
     omAddObj(10, 11, 37, 0, &func_800F8C70_KeyPaWay);
@@ -65,13 +65,13 @@ void func_800F65E0_KeyPaWay(void) {
     omAddObj(0x2710, 0, 0, -1, &func_800FCC6C_KeyPaWay);
     D_800FF574_KeyPaWay = omAddObj(60, 0, 0, -1, &func_800FE710_KeyPaWay);
     D_800FF55C_KeyPaWay = omAddObj(40, 2, 0, -1, &func_800F6D98_KeyPaWay);
-    D_800FF55C_KeyPaWay->unk_50 = func_80023684(sizeof(unkKeyPaWayStruct), 0x7918);
-    func_8007B168(&D_800FF3B0_KeyPaWay, 1);
+    D_800FF55C_KeyPaWay->data = HuMemAllocTag(sizeof(unkKeyPaWayStruct), 0x7918);
+    GMesPreload(&D_800FF3B0_KeyPaWay, 1);
     temp_s0 = DataRead(42);
-    D_800FF534_KeyPaWay = func_80039084(temp_s0);
+    D_800FF534_KeyPaWay = HuAnimDataRead(temp_s0);
     HuMemDirectFree(temp_s0);
     temp_s0 = DataRead(38);
-    D_800FF536_KeyPaWay = func_80039084(temp_s0);
+    D_800FF536_KeyPaWay = HuAnimDataRead(temp_s0);
     HuMemDirectFree(temp_s0);
     D_800FF526_KeyPaWay = _CheckFlag(43);
     D_800FF5A4_KeyPaWay = 0;
@@ -93,7 +93,7 @@ void func_800F6BD8_KeyPaWay(omObjData* arg0) {
         D_800FF516_KeyPaWay[i] = 0;
     }
     
-    D_800ED430 = 1;
+    mgPlayStat = 1;
     arg0->func_ptr = &func_800F6C58_KeyPaWay;
 }
 
@@ -103,42 +103,42 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2C_KeyPaWay/1F62C0", func_800F6C58_Ke
 void func_800F6D98_KeyPaWay(omObjData* arg0) {
     unkKeyPaWayStruct* temp_v0;
 
-    temp_v0 = arg0->unk_50;
+    temp_v0 = arg0->data;
     temp_v0->unk_04 = 0;
     temp_v0->unk_08 = 0;
     arg0->model[0] = LoadFormFile(0x400011, 0xD);
     arg0->model[1] = LoadFormFile(0x400010, 0xD);
-    func_80026040(arg0->model[0]);
+    Hu3DModelVtxBufferCopy(arg0->model[0]);
     arg0->func_ptr = NULL;
 }
 
 void func_800F6E04_KeyPaWay(u16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     unkKeyPaWayStruct* temp_v0;
 
-    temp_v0 = D_800FF55C_KeyPaWay->unk_50;
+    temp_v0 = D_800FF55C_KeyPaWay->data;
     temp_v0->unk_04 = arg1;
     temp_v0->unk_08 = arg2;
     temp_v0->unk_0C = arg3;
     temp_v0->unk_00 = arg0;
-    func_800258EC(D_800FF55C_KeyPaWay->model[0], 4, 0);
+    Hu3DModelAttrChange(D_800FF55C_KeyPaWay->model[0], 4, 0);
     omSetStatBit(D_800FF55C_KeyPaWay, 0xA0);
     D_800FF55C_KeyPaWay->func_ptr = &func_800F6E6C_KeyPaWay;
 }
 
 void func_800F6E6C_KeyPaWay(omObjData* arg0) {
-    unkKeyPaWayStruct* temp_s0 = arg0->unk_50;
+    unkKeyPaWayStruct* temp_s0 = arg0->data;
     f32 temp_f0;
     
     if (temp_s0->unk_00 != 0) {
         temp_s0->unk_00 -= 1;
-    } else if ((func_8005FD5C() + D_800F64F8) == 0) {
+    } else if ((omPauseChk() + omAllPauseF) == 0) {
         temp_f0 = temp_s0->unk_04 + temp_s0->unk_08;
         temp_s0->unk_04 = temp_f0;
         if (temp_s0->unk_0C < temp_f0) {
             temp_s0->unk_04 = temp_s0->unk_0C;
         }
     }
-    func_80026174(arg0->model[0], arg0->model[1], temp_s0->unk_04);
+    Hu3DModelVtxBlend(arg0->model[0], arg0->model[1], temp_s0->unk_04);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2C_KeyPaWay/1F62C0", func_800F6F10_KeyPaWay);
@@ -221,9 +221,9 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2C_KeyPaWay/1F62C0", func_800FBAD4_Ke
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2C_KeyPaWay/1F62C0", func_800FBC98_KeyPaWay);
 
 void func_800FCC6C_KeyPaWay(void) {
-    if ((D_800FF3A4_KeyPaWay != 0) || (D_800F5144 != 0)) {
+    if ((D_800FF3A4_KeyPaWay != 0) || (omSysExitReq != 0)) {
         func_800FE320_KeyPaWay(0x83);
-        func_800601D4(0x28);
+        HuAudSeqFadeOut(0x28);
     }
 }
 
@@ -248,7 +248,7 @@ omObjData* func_800FDFAC_KeyPaWay(omObjData* arg0) {
         if (temp_s0 == temp_s5) {
             continue;
         } else {
-            temp_s2 = temp_s0->unk_50;
+            temp_s2 = temp_s0->data;
             var_a0 = func_800FDE64_KeyPaWay(temp_s0->trans.x, temp_s0->trans.z, 700.0f, sp10);
             if ((var_a0 < var_s3) && (temp_s2->unkAE == 0)) {
                 var_s3 = var_a0;
@@ -273,7 +273,7 @@ omObjData* func_800FE06C_KeyPaWay(omObjData* arg0) {
             temp_f0 = 0.0f - temp_s0->trans.x;
             temp_f0 *= temp_f0;
             temp_f12 = -850.0f - temp_s0->trans.z;
-            temp_f0_2 = func_800B1750((temp_f0) + SQ(temp_f12));
+            temp_f0_2 = kmc_sqrtf((temp_f0) + SQ(temp_f12));
             if (temp_f0_2 < var_f20) {
                 var_f20 = temp_f0_2;
             }
@@ -294,10 +294,10 @@ s32 func_800FE134_KeyPaWay(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     temp_f2 = temp3 - arg0;
     temp_f2 *= temp_f2;
     temp_f0 = temp_f0 - arg2;
-    temp_f22 = func_800B1750(temp_f2 + SQ(temp_f0));
+    temp_f22 = kmc_sqrtf(temp_f2 + SQ(temp_f0));
     temp_f20 = arg3 + temp2;
     
-    if ((temp_f22 <= func_800B1750(temp_f20 * temp_f20)) && (arg1 <= temp)) {
+    if ((temp_f22 <= kmc_sqrtf(temp_f20 * temp_f20)) && (arg1 <= temp)) {
         return 1;
     } else {
         return 0;

@@ -1,24 +1,24 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_80012CF0);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudMgrInit);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_80013010);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudMgrStart);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_800130A4);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudMgrStop);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_800130E8);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudThreadProc);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_80013234);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudFrameBuild);
 
-void func_80013358(void) {
+void HuAudFrameDone(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_80013360);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudDmaCallback);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_8001350C);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudDmaNew);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_80013524);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudDmaClean);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_8001365C);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudSchedClientSet);
 
-INCLUDE_ASM("asm/nonmatchings/138F0", func_800136C4);
+INCLUDE_ASM("asm/nonmatchings/138F0", HuAudTaskBuild);

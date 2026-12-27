@@ -47,10 +47,10 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2E_HotRopeJump/207040", func_800F8A14
 
 void func_800F8C08_HotRopeJump(void) {
     func_800FB328_HotRopeJump();
-    D_800B8980 = D_80100310_HotRopeJump;
-    D_800B8964 = D_80100314_HotRopeJump;
-    D_800B8968 = D_80100318_HotRopeJump;
-    D_800B8994 = D_8010031C_HotRopeJump;
+    MgSpeedMax = D_80100310_HotRopeJump;
+    MgJumpSpeed = D_80100314_HotRopeJump;
+    MgGravity = D_80100318_HotRopeJump;
+    MgFallTimeMax = D_8010031C_HotRopeJump;
     func_800FA60C_HotRopeJump();
 }
 

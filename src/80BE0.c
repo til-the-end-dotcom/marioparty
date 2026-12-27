@@ -1,75 +1,75 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_8007FFE0);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leointerrupt);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080170);
+INCLUDE_ASM("asm/nonmatchings/80BE0", read_write_track);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_8008076C);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leochk_mecha);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800807D4);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leosetup_BM);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800808BC);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leochk_err_reg);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800809D0);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoAnalize_asic_status);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080ADC);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoChk_asic_ready);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080BC4);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoChk_done_status);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080D78);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leosend_asic_cmd_i);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080E20);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoWait_mecha_cmd_done);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080E70);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leosend_asic_cmd_w);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080EA8);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leosend_asic_cmd_w_nochkDiskChange);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080F94);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoDetect_index_w);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080FBC);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoRecal_i);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80080FE4);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoRecal_w);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_8008100C);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoSeek_i);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081070);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoSeek_w);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800810AC);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoRecv_event_mesg);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081100);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoChk_err_retry);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081210);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoChk_cur_drvmode);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081250);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoDrive_reset);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081280);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoChkUnit_atten);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_8008128C);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoRetUnit_atten);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800812C0);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoClrUA_RESET);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800812DC);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoClrUA_MEDIUM_CHANGED);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800812F8);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoSetUA_MEDIUM_CHANGED);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081310);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoInitUnit_atten);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081320);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoSet_mseq);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_800814D0);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoClr_queue);
 
-INCLUDE_ASM("asm/nonmatchings/80BE0", func_80081578);
+INCLUDE_ASM("asm/nonmatchings/80BE0", leoClr_reset);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBB70);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", leoMseqTbl1);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBBB0);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", leoMseqTbl2);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBBF8);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", LEOBYTE_TBL1);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBC04);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", LEOBYTE_TBL2);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBC18);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", LEOVZONE_TBL);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBCF8);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", LEOZONE_OUTERCYL_TBL);
 
-INCLUDE_RODATA("asm/nonmatchings/80BE0", D_800CBD18);
+INCLUDE_RODATA("asm/nonmatchings/80BE0", LEOVZONE_PZONEHD_TBL);

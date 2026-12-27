@@ -5,25 +5,25 @@
 
 void func_800F65E0_BuriedTreasure(void) {
     u8 temp_s0;
-    unk_Struct00* temp_s0_2;
+    HuCamera* temp_s0_2;
     omObjData* temp_s1;
     s16 i;
 
-    func_80029090(0x32);
-    func_8001DE70(0x20);
+    Hu3DAnimInit(0x32);
+    HmfSprInit(0x20);
     omInitObjMan(0x32, 0);
-    func_80060088();
+    omSysObjInit();
 
     temp_s1 = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(temp_s1, 0xA0);
-    func_800178A0(1);
+    omCameraInit(1);
 
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 5.0f, 80.0f, 4000.0f);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 5.0f, 80.0f, 4000.0f);
 
-    D_800F2BC0 = 0;
+    MgPlayerNum = 0;
     D_800FC020_BuriedTreasure = 0;
     D_800FC022_BuriedTreasure = 0x5A;
     D_800FC026_BuriedTreasure = 0;
@@ -46,11 +46,11 @@ void func_800F65E0_BuriedTreasure(void) {
     func_800F8760_BuriedTreasure();
     omOutView(temp_s1);
 
-    temp_s0_2 = D_800C3110;
-    D_800FC5F0_BuriedTreasure = func_800AEAC0(temp_s0_2->unk_40 / 2.0) / func_800AEFD0(temp_s0_2->unk_40 / 2.0);
+    temp_s0_2 = gCameraList;
+    D_800FC5F0_BuriedTreasure = sindf(temp_s0_2->fov / 2.0) / cosdf(temp_s0_2->fov / 2.0);
 
-    guMtxL2F(D_800FC0C0_BuriedTreasure, &temp_s0_2->unk_138);
-    guMtxL2F(D_800FC148_BuriedTreasure, &temp_s0_2->unk_138);
+    guMtxL2F(D_800FC0C0_BuriedTreasure, &temp_s0_2->mtxs[0].lookAtMtx);
+    guMtxL2F(D_800FC148_BuriedTreasure, &temp_s0_2->mtxs[0].lookAtMtx);
 
     func_800F8978_BuriedTreasure(D_800FC148_BuriedTreasure);
     func_800F9990_BuriedTreasure();
@@ -58,7 +58,7 @@ void func_800F65E0_BuriedTreasure(void) {
     D_800FC144_BuriedTreasure = omAddObj(0xA, 0, 0, -1, &func_800F692C_BuriedTreasure);
 
     for (i = 0; i < 4; i++) {
-        D_800F3FB0[D_800F2BC0++] = omAddObj(3, 1, 2, -1, &func_800F6EC4_BuriedTreasure);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 1, 2, -1, &func_800F6EC4_BuriedTreasure);
     }
 
     D_800FC030_BuriedTreasure = omAddObj(0, 0, 0, -1, &func_800F6DCC_BuriedTreasure);
@@ -81,7 +81,7 @@ void func_800F6958_BuriedTreasure(void) {
                 GMesCreate(0);
             }
             if (D_800FC022_BuriedTreasure == 24) {
-                func_80060128(0x1D);
+                PlayMusic(0x1D);
             }
             break;
         case 1:
@@ -114,17 +114,17 @@ void func_800F6958_BuriedTreasure(void) {
                     D_800FC020_BuriedTreasure = 6;
                     GMesCreate(2);
                 }
-                func_800601D4(0x28);
+                HuAudSeqFadeOut(0x28);
             }
             break;
         case 3:
             if (GMesStatAllGet() == 2) {
                 D_800FC020_BuriedTreasure++;
                 if (D_800FC034_BuriedTreasure >= 0) {
-                    func_80060128(0x32);
+                    PlayMusic(0x32);
                     D_800FC022_BuriedTreasure = 18;
                 } else {
-                    func_80060128(0x34);
+                    PlayMusic(0x34);
                     D_800FC022_BuriedTreasure = 21;
                 }
             }
@@ -156,9 +156,9 @@ void func_800F6958_BuriedTreasure(void) {
                 D_800FC020_BuriedTreasure = -1;
                 D_800FC026_BuriedTreasure = -1;
                 if (D_800FC02A_BuriedTreasure != 0) {
-                    func_80060398(0x28);
+                    HuAudFXAllFadeOut(0x28);
                 }
-                func_800726AC(0, 0x14);
+                InitFadeOut(0, 0x14);
             }
             break;
         case 6:
@@ -172,7 +172,7 @@ void func_800F6958_BuriedTreasure(void) {
 
     func_800F9E10_BuriedTreasure();
 
-    if (D_800F5144 != 0) {
+    if (omSysExitReq != 0) {
         D_800FC026_BuriedTreasure = -1;
     }
 
@@ -183,11 +183,11 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_03_BuriedTreasure/E8F60", func_800F69
 #endif
 
 void func_800F6D6C_BuriedTreasure(void) {
-    if (D_800FC026_BuriedTreasure < 0 && func_80072718() == 0) {
+    if (D_800FC026_BuriedTreasure < 0 && WipeStatGet() == 0) {
         func_800F8894_BuriedTreasure();
         HuMemDirectFree(D_800FC5E8_BuriedTreasure);
         func_800FB9E8_BuriedTreasure();
-        func_80060198();
+        HuAudSeqStop();
         omOvlReturnEx(1);
     }
 }
@@ -198,10 +198,10 @@ void func_800F6DCC_BuriedTreasure(omObjData* arg0) {
 }
 
 void func_800F6E44_BuriedTreasure(omObjData* arg0) {
-    func_80079078((D_800FC028_BuriedTreasure + 29) / 30);
+    GMesTimerValueSet((D_800FC028_BuriedTreasure + 29) / 30);
     if (D_800FC028_BuriedTreasure == 0 || D_800FC026_BuriedTreasure == 2) {
         arg0->func_ptr = NULL;
-        func_800790C0();
+        GMesTimerEnd();
     }
 }
 
@@ -224,26 +224,26 @@ void func_800F6EC4_BuriedTreasure(omObjData* arg0) {
     arg0->scale.y = 0.14f;
     arg0->scale.x = 0.14f;
 
-    func_80025798(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
-    func_800257E4(arg0->model[0], arg0->rot.x, arg0->rot.y, arg0->rot.z);
-    func_80025830(arg0->model[0], arg0->scale.x, arg0->scale.y, arg0->scale.z);
+    Hu3DModelPosSet(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    Hu3DModelRotSet(arg0->model[0], arg0->rot.x, arg0->rot.y, arg0->rot.z);
+    Hu3DModelScaleSet(arg0->model[0], arg0->scale.x, arg0->scale.y, arg0->scale.z);
 
-    arg0->unk_50 = func_80023684(sizeof(unkGlobalStruct_00), 31000);
-    func_8009B770(arg0->unk_50, 0, sizeof(unkGlobalStruct_00));
+    arg0->data = HuMemAllocTag(sizeof(unkGlobalStruct_00), 31000);
+    memset(arg0->data, 0, sizeof(unkGlobalStruct_00));
 
-    temp_s1 = arg0->unk_50;
+    temp_s1 = arg0->data;
     temp_s1->unk_3C = arg0->rot.z + 180.0f;
 
-    temp_s1->unk_D8 = func_80023684(arg0->mtncnt * sizeof(unkGlobalStruct_00), 31000);
-    func_8009B770(temp_s1->unk_D8, 0, arg0->mtncnt * sizeof(unkGlobalStruct_00));
+    temp_s1->unk_D8 = HuMemAllocTag(arg0->mtncnt * sizeof(unkGlobalStruct_00), 31000);
+    memset(temp_s1->unk_D8, 0, arg0->mtncnt * sizeof(unkGlobalStruct_00));
 
     temp_s1->unk_50 = 0;
     temp_s1->unk_52 = 0;
     temp_s1->unk_56 = GwPlayer[D_800FC02C_BuriedTreasure].port;
     temp_s1->unk_C0 = 65535;
 
-    func_8001874C(arg0, 0, temp_s2 | 0x40, 1, 0);
-    func_8001874C(arg0, 1, temp_s2 | 0x17, 1, 0x13);
+    MgPlayerMotionRegister(arg0, 0, temp_s2 | 0x40, 1, 0);
+    MgPlayerMotionRegister(arg0, 1, temp_s2 | 0x17, 1, 0x13);
 
     func_800F87A8_BuriedTreasure(arg0)->unk_40 = D_800FC02C_BuriedTreasure++;
 }
@@ -288,9 +288,9 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
         temp_v0->unk_02 = 1;
         temp_v0->unk_06 = 14;
         temp_v0->unk_04 = 14;
-        temp_v0->unk_0C = D_800F2B7C[*arg0->unk_40].unk_24;
-        temp_v0->unk_10 = D_800F2B7C[*arg0->unk_40].unk_28;
-        temp_v0->unk_14 = D_800F2B7C[*arg0->unk_40].unk_2C;
+        temp_v0->unk_0C = HmfModelData[*arg0->unk_40].unk_24;
+        temp_v0->unk_10 = HmfModelData[*arg0->unk_40].unk_28;
+        temp_v0->unk_14 = HmfModelData[*arg0->unk_40].unk_2C;
         temp_v0->unk_3C = 64;
         temp_v0->unk_3E = arg0->unk_2C + 180.0f;
         temp_v0->unk_44 = 0;
@@ -301,22 +301,22 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
         temp_v0->unk_50 = 2;
         temp_v0->unk_54 = 0;
 
-        D_800F2B7C[*arg0->unk_40].unk_20 &= ~4;
+        HmfModelData[*arg0->unk_40].unk_20 &= ~4;
     }
 
-    func_800184BC(arg0, 0);
+    MgPlayerMotionSet(arg0, 0);
 
     var_f20 = temp_s1->unk_3C;
     temp_s0 = temp_s1->unk_56;
 
-    func_80017A60(arg0);
+    MgPlayerStateGet(arg0);
 
     temp_v0->unk_18 = temp_v0->unk_0C;
     temp_v0->unk_1C = temp_v0->unk_10;
 
     if (D_800FC024_BuriedTreasure == 0) {
         if (!(GwPlayer[temp_v0->unk_40].unk_06 & 1)) {
-            temp_v0_4 = func_80009C90(arg0, ContStkX[temp_s0], ContStkY[temp_s0]);
+            temp_v0_4 = MgStickSmooth(arg0, ContStkX[temp_s0], ContStkY[temp_s0]);
             var_s4 = temp_v0_4 >> 16;
             var_s5 = temp_v0_4;
             var_s0 = ContBtn[temp_s0] & ~temp_v0->unk_56;
@@ -353,19 +353,19 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
     }
 
     if (temp_v0->unk_4C == 0) {
-        D_800F2B7C[*arg0->unk_40].unk_4C = temp_s1->unk_40 / D_800FBEA0_BuriedTreasure;
+        HmfModelData[*arg0->unk_40].unk_4C = temp_s1->unk_40 / D_800FBEA0_BuriedTreasure;
     } else {
         if (temp_v0->unk_02 & 2) {
-            D_800F2B7C[*arg0->unk_40].unk_4C = 6.0f;
+            HmfModelData[*arg0->unk_40].unk_4C = 6.0f;
         } else {
-            D_800F2B7C[*arg0->unk_40].unk_4C = 2.0f;
+            HmfModelData[*arg0->unk_40].unk_4C = 2.0f;
         }
         temp_v0->unk_4C--;
     }
 
     if (temp_s1->unk_40 != 0.0) {
         if (!(GwPlayer[temp_v0->unk_40].unk_06 & 1) && temp_v0->unk_08 != 0) {
-            var_f22 = func_800B0CD8(var_s4, -var_s5) + D_800FBEA8_BuriedTreasure;
+            var_f22 = atan2df(var_s4, -var_s5) + D_800FBEA8_BuriedTreasure;
         } else {
             var_f22 = temp_v0->unk_3E;
         }
@@ -396,8 +396,8 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
 
         temp_s1->unk_3C = var_f20;
         arg0->unk_2C = var_f20 - D_800FBEC8_BuriedTreasure;
-        temp_v0->unk_0C -= func_800AEAC0(var_f22) * temp_s1->unk_40 / D_800FBED0_BuriedTreasure;
-        temp_v0->unk_10 -= func_800AEFD0(var_f22) * temp_s1->unk_40 / D_800FBED0_BuriedTreasure;
+        temp_v0->unk_0C -= sindf(var_f22) * temp_s1->unk_40 / D_800FBED0_BuriedTreasure;
+        temp_v0->unk_10 -= cosdf(var_f22) * temp_s1->unk_40 / D_800FBED0_BuriedTreasure;
     }
 
     if (var_s0 & 0x8000) {
@@ -418,21 +418,21 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
             temp_v0_6 = func_800F92D4_BuriedTreasure(temp_f20_2 * var_f22 + temp_v0->unk_18, temp_f24 * var_f22 + temp_v0->unk_1C, temp_v0->unk_50, &temp_v0->unk_5A, &sp28);
             if (temp_v0_6 != 0) {
                 if (temp_v0->unk_54 == 0 && D_800FC024_BuriedTreasure == 0) {
-                    func_80060F04(temp_v0->unk_40, 5, 0, 5);
+                    omVibrate(temp_v0->unk_40, 5, 0, 5);
                     temp_v0->unk_54 = 16;
                 }
 
                 sp28 = -1;
                 if (temp_v0->unk_02 & 2) {
-                    sp28 = func_80060540(0x1DF, temp_v0->unk_40);
+                    sp28 = HuAudFXPlayPlayerChecked(0x1DF, temp_v0->unk_40);
                 } else if (temp_v0_6 == 1) {
-                    sp28 = func_80060540(0x1DD, temp_v0->unk_40);
+                    sp28 = HuAudFXPlayPlayerChecked(0x1DD, temp_v0->unk_40);
                 } else {
-                    sp28 = func_80060540(0x1DE, temp_v0->unk_40);
+                    sp28 = HuAudFXPlayPlayerChecked(0x1DE, temp_v0->unk_40);
                 }
 
                 if (sp28 >= 0) {
-                    func_80060440(sp28, func_800F8940_BuriedTreasure() * 600 / 65536 - 300);
+                    HuAudFXPitchSet(sp28, func_800F8940_BuriedTreasure() * 600 / 65536 - 300);
                 }
 
                 temp_v1_2 = ((s16) temp_v0->unk_0C + 160) / 80 + ((s16) temp_v0->unk_10 + 120) / 60 * 4;
@@ -463,12 +463,12 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
     arg0->unk_20 = sp18.z;
 
     if (temp_v0->unk_4E != 0) {
-        D_800F2B7C[*arg0->unk_40].unk_20 ^= 4;
+        HmfModelData[*arg0->unk_40].unk_20 ^= 4;
 
         temp_v0->unk_4E--;
         if (temp_v0->unk_4E == 0) {
             temp_v0->unk_02 &= 0xFFFD;
-            D_800F2B7C[*arg0->unk_40].unk_20 &= ~4;
+            HmfModelData[*arg0->unk_40].unk_20 &= ~4;
             temp_v0->unk_50 = 2;
         }
 
@@ -479,7 +479,7 @@ void func_800F7164_BuriedTreasure(omObjData* arg0) {
         }
     }
 
-    func_80017DB0(arg0);
+    MgPlayerMotionUpdate(arg0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_03_BuriedTreasure/E8F60", func_800F7164_BuriedTreasure);
@@ -489,9 +489,9 @@ void func_800F7D50_BuriedTreasure(s16 arg0) {
     if (D_800FC1C0_BuriedTreasure[arg0].unk_00 >= 0) {
         D_800FC1C0_BuriedTreasure[arg0].unk_00 |= 0x8000;
         D_800FC1C0_BuriedTreasure[arg0].unk_10 = 60;
-        func_80067208(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[0], 0);
-        func_800672B0(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
-        func_800671DC(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC1C0_BuriedTreasure[arg0].unk_06);
+        SprAnimSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[0], 0);
+        HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
+        SprBankSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC1C0_BuriedTreasure[arg0].unk_06);
     } else if (--D_800FC1C0_BuriedTreasure[arg0].unk_10 == 0) {
         func_800F9DCC_BuriedTreasure(arg0);
     }
@@ -507,38 +507,38 @@ void func_800F7E48_BuriedTreasure(s16 arg0) {
         D_800FC1C0_BuriedTreasure[arg0].unk_00 |= 0x8000;
         D_800FC1C0_BuriedTreasure[arg0].unk_10 = 0;
 
-        func_80067208(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[4], 0);
-        func_800672B0(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
-        func_800671DC(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
+        SprAnimSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[4], 0);
+        HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
+        SprBankSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0);
 
         temp_s1 = D_800FC188_BuriedTreasure[D_800FC1C0_BuriedTreasure[arg0].unk_06];
         temp_a2 = (f32) ((temp_s1->unk_5A & 0xF800) >> 8) * 0.75;
         temp_a3 = (f32) ((temp_s1->unk_5A & 0x7C0) >> 3) * 0.75;
         temp_a1 = (f32) ((temp_s1->unk_5A & 0x3E) << 2) * 0.75;
 
-        func_80067558(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, temp_a2, temp_a3, temp_a1, 256);
-        func_800673B0(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, temp_s1->unk_2C);
-        func_80067384(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x9000);
+        HuSprColorAlphaSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, temp_a2, temp_a3, temp_a1, 256);
+        SprRotSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, temp_s1->unk_2C);
+        SprPrioSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x9000);
 
         if (temp_s1->unk_02 & 2) {
-            func_80067354(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 1.5f, 1.5f);
+            SprScaleSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 1.5f, 1.5f);
         }
     } else if (++D_800FC1C0_BuriedTreasure[arg0].unk_10 >= 16) {
         func_800F9DCC_BuriedTreasure(arg0);
     } else {
-        func_800671DC(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC1C0_BuriedTreasure[arg0].unk_10);
+        SprBankSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC1C0_BuriedTreasure[arg0].unk_10);
     }
 }
 
 void func_800F815C_BuriedTreasure(s16 arg0) {
     if (D_800FC1C0_BuriedTreasure[arg0].unk_00 >= 0) {
         D_800FC1C0_BuriedTreasure[arg0].unk_00 |= 0x8000;
-        func_80067208(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[5], 0);
-        func_800672B0(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 1);
-        func_80067354(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0.2f, 0.2f);
-        func_80067284(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 2.0f);
-        func_80067384(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x9000);
-    } else if (func_80067328(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0) & 2) {
+        SprAnimSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, D_800FC198_BuriedTreasure[5], 0);
+        HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 1);
+        SprScaleSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0.2f, 0.2f);
+        HuSprAnmSpeedSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 2.0f);
+        SprPrioSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x9000);
+    } else if (HuSprAnmFlagsGet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0) & 2) {
         func_800F9DCC_BuriedTreasure(arg0);
     }
 }
@@ -630,7 +630,7 @@ s32 func_800F85B4_BuriedTreasure(omObjData* arg0) {
         }
     }
 
-    temp_f2 = func_800B0CD8(temp_v0->unk_44 - temp_v0->unk_0C, temp_v0->unk_46 - temp_v0->unk_10);
+    temp_f2 = atan2df(temp_v0->unk_44 - temp_v0->unk_0C, temp_v0->unk_46 - temp_v0->unk_10);
 
     temp_v0->unk_3E = temp_f2 + 180;
     if (temp_v0->unk_3E < 0) {

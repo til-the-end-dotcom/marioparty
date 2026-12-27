@@ -21,6 +21,6 @@ extern s16 D_800F9902_PipeMaze;
 extern s32 D_800F9A34_PipeMaze;
 extern u8 D_800F9914_PipeMaze;
 extern s32 D_800F9984_PipeMaze;
-extern omObjData* D_800EDE70[];
-extern u16 D_800EE984;
+extern omObjData* MgObjs[];
+extern u16 MgObjNum;
 extern s32 D_800F9B80_PipeMaze;

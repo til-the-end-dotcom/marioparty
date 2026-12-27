@@ -1,8 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/96AA0", func_80095EA0);
+INCLUDE_ASM("asm/nonmatchings/96AA0", init_lpfilter);
 
-INCLUDE_ASM("asm/nonmatchings/96AA0", func_80095F44);
+INCLUDE_ASM("asm/nonmatchings/96AA0", alFxNew);
 
 INCLUDE_ASM("asm/nonmatchings/96AA0", alEnvmixerNew);
 

@@ -71,10 +71,10 @@ void func_800F72D4_DebugRandomPlay(void) {
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F7360_DebugRandomPlay);
 
 void func_800F741C_DebugRandomPlay(void) {
-    if ((D_800F8920_DebugRandomPlay != 0) || (D_800F5144 != 0)) {
+    if ((D_800F8920_DebugRandomPlay != 0) || (omSysExitReq != 0)) {
         func_800F7D88_DebugRandomPlay(0x83);
-        func_800601D4(0x28);
-        func_80070ED4();
+        HuAudSeqFadeOut(0x28);
+        HuWinAllKill();
     }
 }
 
@@ -263,10 +263,10 @@ INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F
 INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F68_DebugRandomPlay);
 
 void func_800F7468_DebugRandomPlay(void) {
-    func_8006E070(D_800F8FBA_DebugRandomPlay, 0);
+    HuWinMesSpeedSet(D_800F8FBA_DebugRandomPlay, 0);
     LoadStringIntoWindow(D_800F8FBA_DebugRandomPlay, "RANDOM PLAY", -1, -1);
     while (1) {
-        if ((func_8006FCC0(D_800F8FBA_DebugRandomPlay)) != 0) {
+        if ((HuWinStatGet(D_800F8FBA_DebugRandomPlay)) != 0) {
             HuPrcVSleep();
         } else {
             break;
@@ -281,17 +281,17 @@ void func_800F7468_DebugRandomPlay(void) {
     }
 }
 
-void func_800F750C_DebugRandomPlay(void) { //TODO: fix call to func_8006DA5C
+void func_800F750C_DebugRandomPlay(void) { //TODO: fix call to HuWinInsertMesSet
     char buffer[0x200];
 
-    func_8006EB40(D_800F8FBC_DebugRandomPlay);
-    func_8006EB80();
-    func_8006DA5C(D_800F8FBC_DebugRandomPlay, (void*)((D_800F7DB8_DebugRandomPlay[D_800F8FB8_DebugRandomPlay].unk_00) >> 16), 0);
+    HuWinMesClear(D_800F8FBC_DebugRandomPlay);
+    HuWinSizeIgnoreBreaks();
+    HuWinInsertMesSet(D_800F8FBC_DebugRandomPlay, (void*)((D_800F7DB8_DebugRandomPlay[D_800F8FB8_DebugRandomPlay].unk_00) >> 16), 0);
     sprintf(buffer, D_800F8F78_DebugRandomPlay);
-    func_8007149C(D_800F8FC0_DebugRandomPlay, (u8*) buffer);
+    HuWinStrConvert(D_800F8FC0_DebugRandomPlay, (u8*) buffer);
     LoadStringIntoWindow(D_800F8FBC_DebugRandomPlay, D_800F8FC0_DebugRandomPlay, -1, -1);
     while (1) {
-        if (func_8006FCC0(D_800F8FBC_DebugRandomPlay) != 0) {
+        if (HuWinStatGet(D_800F8FBC_DebugRandomPlay) != 0) {
             HuPrcVSleep();
         } else {
             break;
@@ -315,7 +315,7 @@ INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F7A50_DebugRandomPlay);
 
 void func_800F7CA0_DebugRandomPlay(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    func_800178A0(1);
+    omCameraInit(1);
     CZoom = arg1;
     CRot.x = arg2;
     CRot.y = arg3;
@@ -323,12 +323,12 @@ void func_800F7CA0_DebugRandomPlay(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 a
     Center.x = arg5;
     Center.y = arg6;
     Center.z = arg7;
-    D_800C3110->unk_40 = arg0;
+    gCameraList->fov = arg0;
 }
 
 void func_800F7D50_DebugRandomPlay(void) {
     s32 i;
-    for (i = 0; i < D_800F3778; i++) {}
+    for (i = 0; i < gNumOfControllers; i++) {}
 }
 
 void func_800F7D88_DebugRandomPlay(s32 arg0) {

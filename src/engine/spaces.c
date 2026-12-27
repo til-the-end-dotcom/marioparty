@@ -6,51 +6,51 @@ void LoadSpaceTextures(s16 type) {
    int i;
    u32 *ptr;
 
-   D_800D8140 = type;
+   mbMasuBmpMode = type;
    switch (type) {
       case 0:
-         ptr = D_800C4FD4;
+         ptr = mbMasuBmpFileTbl;
          break;
       case 1:
-         ptr = D_800C4FFC;
+         ptr = mbMasuBmpMapFileTbl;
          break;
       default:
-         ptr = D_800C5024;
+         ptr = mbMasuBmpIslandFileTbl;
          break;
    }
 
    for (i = 0; i < SPACE_TYPE_TOTAL; i++) {
       if (ptr[i] != 0) {
-         D_800D8118[i] = DataRead(ptr[i]);
+         mbMasuBmpTbl[i] = DataRead(ptr[i]);
       }
       else {
-         D_800D8118[i] = NULL;
+         mbMasuBmpTbl[i] = NULL;
       }
    }
 }
 
-/* HuMemMemoryFree D_800D8118. */
+/* HuMemMemoryFree mbMasuBmpTbl. */
 void FreeSpaceTextures(void) {
    s32 i;
    for (i = 0; i < SPACE_TYPE_TOTAL; i++) {
-      if (D_800D8118[i] != NULL) {
-         DataClose(D_800D8118[i]);
+      if (mbMasuBmpTbl[i] != NULL) {
+         DataClose(mbMasuBmpTbl[i]);
       }
-      D_800D8118[i] = NULL;
+      mbMasuBmpTbl[i] = NULL;
    }
 }
 
 /* Set board as 0? */
 void LoadInitialSpaceTextures(void) {
    LoadSpaceTextures(0);
-   D_800C4FD0 = NULL;
+   mbMasuFileData = NULL;
 }
 
 void FreeSpaceTexturesWrapper(void) {
    FreeSpaceTextures();
 }
 
-/* HuMemMemoryFree and then set D_800D8118 */
+/* HuMemMemoryFree and then set mbMasuBmpTbl */
 void ChangeSpaceTextures(s16 type) {
    FreeSpaceTextures();
    LoadSpaceTextures(type);
@@ -67,7 +67,7 @@ u8 *GetSpaceDataStream(u8 *byteSteam, s32 metaDataOffset) {
    return &byteSteam[*pDataOffset];
 }
 
-void func_80028E8C(s16, void*); // Unk
+void Hu3DLayerHookSet(s16, void*); // Unk
 /* Load Board Related Data From File */
 s32 LoadBoardSpaces(s16 dir, s16 file) {
    //struct board_def *boarddef;
@@ -78,25 +78,25 @@ s32 LoadBoardSpaces(s16 dir, s16 file) {
    s16* chainValues;
    s32 i, j;
 
-   D_800C4FD0 = DataRead((dir << 16) | file);
-   if (D_800C4FD0 != NULL) {
+   mbMasuFileData = DataRead((dir << 16) | file);
+   if (mbMasuFileData != NULL) {
       /* Reset special space event lists */
-      D_800D8144 = NULL;
-      D_800D8148 = NULL;
-      D_800D814C = NULL;
-      D_800D8150 = NULL;
-      pDataStream = (u16*) D_800C4FD0;
+      mbMasuEventList2 = NULL;
+      mbMasuEventList3 = NULL;
+      mbMasuEventList4 = NULL;
+      mbMasuEventList5 = NULL;
+      pDataStream = (u16*) mbMasuFileData;
       spaceCnt = *pDataStream++;
-      D_800D8102 = *pDataStream++;
-      D_800D8104 = *pDataStream++;
+      mbMasuLinkNum = *pDataStream++;
+      mbMasuRandomLinkNum = *pDataStream++;
 
       /* Load space data */
-      D_800D8108 = (BoardSpace*) MallocTemp(spaceCnt * sizeof(BoardSpace));
-      pDataStream = (u16*) GetSpaceDataStream(D_800C4FD0, 6);
-      for (i = 0, pSpaceData = D_800D8108; i < spaceCnt; i++, pSpaceData++) {
+      mbMasuData = (BoardSpace*) MallocTemp(spaceCnt * sizeof(BoardSpace));
+      pDataStream = (u16*) GetSpaceDataStream(mbMasuFileData, 6);
+      for (i = 0, pSpaceData = mbMasuData; i < spaceCnt; i++, pSpaceData++) {
          Vec3f *pos;
-         pSpaceData->unk0 = 1;
-         pSpaceData->unk2 = *pDataStream++;
+         pSpaceData->dispF = 1;
+         pSpaceData->flags = *pDataStream++;
          pSpaceData->spaceType = *pDataStream++;
          pos = (Vec3f*) pDataStream;
          pSpaceData->coords.x = pos->x * 5.0f;
@@ -110,9 +110,9 @@ s32 LoadBoardSpaces(s16 dir, s16 file) {
       }
 
       /* Load chain data 1 */
-      D_800D810C = (ChainData*) MallocTemp(D_800D8102 * sizeof(ChainData));
-      chainOffsets = GetSpaceDataStream(D_800C4FD0, 8);
-      for (i = 0, pChainData = D_800D810C; i < D_800D8102; i++, pChainData++) {
+      mbMasuLinkData = (ChainData*) MallocTemp(mbMasuLinkNum * sizeof(ChainData));
+      chainOffsets = GetSpaceDataStream(mbMasuFileData, 8);
+      for (i = 0, pChainData = mbMasuLinkData; i < mbMasuLinkNum; i++, pChainData++) {
          pDataStream = (u16*) GetSpaceDataStream(chainOffsets, i * 2);
          pChainData->len = *pDataStream;
          pDataStream++;
@@ -125,9 +125,9 @@ s32 LoadBoardSpaces(s16 dir, s16 file) {
       }
 
       /* Load chain data 2 */
-      D_800D8110 = (ChainData*) MallocTemp(D_800D8104  * sizeof(ChainData));
-      chainOffsets = GetSpaceDataStream(D_800C4FD0, 10);
-      for (i = 0, pChainData = D_800D8110; i < D_800D8104; i++, pChainData++) {
+      mbMasuRandomLinkData = (ChainData*) MallocTemp(mbMasuRandomLinkNum  * sizeof(ChainData));
+      chainOffsets = GetSpaceDataStream(mbMasuFileData, 10);
+      for (i = 0, pChainData = mbMasuRandomLinkData; i < mbMasuRandomLinkNum; i++, pChainData++) {
          pDataStream = (u16*) GetSpaceDataStream(chainOffsets, i * 2);
          pChainData->len = *pDataStream;
          pDataStream++;
@@ -139,9 +139,9 @@ s32 LoadBoardSpaces(s16 dir, s16 file) {
          }
       }
 
-      DataClose(D_800C4FD0);
-      func_80028E8C(1, RenderSpaces);
-      D_800F3290 = 1;
+      DataClose(mbMasuFileData);
+      Hu3DLayerHookSet(1, RenderSpaces);
+      mbMasuDispF = 1;
    }
    return 0;
 }
@@ -151,38 +151,38 @@ void FreeBoardSpaces(void) {
    s32 i;
    ChainData *chainData;
 
-   if (D_800C4FD0 != NULL) {
-      D_800C4FD0 = NULL;
-      D_800F3290 = 0;
+   if (mbMasuFileData != NULL) {
+      mbMasuFileData = NULL;
+      mbMasuDispF = 0;
 
       // HuMemMemoryFree space data
-      FreeTemp(D_800D8108);
+      FreeTemp(mbMasuData);
 
       // HuMemMemoryFree both chain data
-      for (i = 0, chainData = D_800D810C; i < D_800D8102; i++, chainData++) {
+      for (i = 0, chainData = mbMasuLinkData; i < mbMasuLinkNum; i++, chainData++) {
          FreeTemp(chainData->spaceIndices);
       }
-      FreeTemp(D_800D810C);
+      FreeTemp(mbMasuLinkData);
 
-      for (i = 0, chainData = D_800D8110; i < D_800D8104; i++, chainData++) {
+      for (i = 0, chainData = mbMasuRandomLinkData; i < mbMasuRandomLinkNum; i++, chainData++) {
          FreeTemp(chainData->spaceIndices);
       }
-      FreeTemp(D_800D8110);
+      FreeTemp(mbMasuRandomLinkData);
 
-      func_80028E8C(1, NULL);
+      Hu3DLayerHookSet(1, NULL);
    }
 }
 
 BoardSpace* BoardSpaceGet(s16 index) {
-   return &D_800D8108[index];
+   return &mbMasuData[index];
 }
 
 s16 GetAbsSpaceIndexFromChainSpaceIndex(u16 chainIndex, u16 spaceIndex) {
-   return D_800D8110[chainIndex].spaceIndices[spaceIndex];
+   return mbMasuRandomLinkData[chainIndex].spaceIndices[spaceIndex];
 }
 
 s16 BoardGetChainLength(u16 chainIndex) {
-   return D_800D8110[chainIndex].len;
+   return mbMasuRandomLinkData[chainIndex].len;
 }
 
 s16 GetChainSpaceIndexFromAbsSpaceIndex(s16 absIndex, s32 chainIndex) {
@@ -210,7 +210,7 @@ s16 BoardGetRandomSpaceTypeInChain(u16 type, u16 chainIndex) {
       space = BoardSpaceGet(absIndex);
 
       // Get Nth space in chain of type
-      if ((D_800C51B0[space->spaceType & 0xf] & type) != 0)
+      if ((mbMasuTypeBitTbl[space->spaceType & 0xf] & type) != 0)
          if (--randByte == 0) {
             break;
       }
@@ -234,7 +234,7 @@ s16 BoardGetRandomSpaceOfType(u16 type) {
    while (TRUE) {
       space = BoardSpaceGet(i);
       // Get Nth space that matches type
-      if ((D_800C51B0[space->spaceType & 0xf] & type) != 0)
+      if ((mbMasuTypeBitTbl[space->spaceType & 0xf] & type) != 0)
          if (--randByte == 0) {
             break;
       }
@@ -282,7 +282,7 @@ void BoardSpaceStepAnim(void) {
    space = BoardSpaceGet((s32)process->user_data);
 
    fval = 1.4f;
-   if (D_800C4FD0 != NULL) {
+   if (mbMasuFileData != NULL) {
       do {
          HuPrcVSleep();
          fval -= 0.05f;
@@ -293,7 +293,7 @@ void BoardSpaceStepAnim(void) {
          space->sx = fval;
          space->sz = fval;
       }
-      while (!(fval <= 1.0f) && D_800C4FD0 != NULL);
+      while (!(fval <= 1.0f) && mbMasuFileData != NULL);
    }
 
    EndProcess(NULL);
@@ -316,7 +316,7 @@ void SpaceDisappearAnim(void) {
    space = BoardSpaceGet((s32)process->user_data);
 
    fval = 1.0f;
-   if (D_800C4FD0 != NULL) {
+   if (mbMasuFileData != NULL) {
       do {
          HuPrcVSleep();
          fval -= 0.1f;
@@ -327,7 +327,7 @@ void SpaceDisappearAnim(void) {
          space->sx = fval;
          space->sz = fval;
       }
-      while (!(fval <= 0.0f) && D_800C4FD0 != NULL);
+      while (!(fval <= 0.0f) && mbMasuFileData != NULL);
    }
 
     EndProcess(NULL);
@@ -350,7 +350,7 @@ void SpaceSpawnAnim(void) {
    space = BoardSpaceGet((s32)process->user_data);
 
    fval = 0.0f;
-   if (D_800C4FD0 != NULL) {
+   if (mbMasuFileData != NULL) {
       do {
          HuPrcVSleep();
 
@@ -361,7 +361,7 @@ void SpaceSpawnAnim(void) {
 
          space->sx = fval;
          space->sz = fval;
-      } while (!(fval >= 1.0f) && D_800C4FD0 != NULL);
+      } while (!(fval >= 1.0f) && mbMasuFileData != NULL);
    }
 
    EndProcess(NULL);
@@ -380,16 +380,16 @@ void SetSpaceEventList(s16 index, EventListEntry *eventList) {
    /* Event index. */
    switch (index) {
    case EVENT_INDEX_NEWTURN:
-      D_800D8144 = eventList;
+      mbMasuEventList2 = eventList;
       return;
    case EVENT_INDEX_UNUSED:
-      D_800D8148 = eventList;
+      mbMasuEventList3 = eventList;
       return;
    case EVENT_INDEX_PLAYERTURN:
-      D_800D814C = eventList;
+      mbMasuEventList4 = eventList;
       return;
    case EVENT_INDEX_PLAYERDICE:
-      D_800D8150 = eventList;
+      mbMasuEventList5 = eventList;
       return;
    }
 
@@ -413,16 +413,16 @@ s32 ExecuteEventForSpace(s16 index, s16 activationType) {
    /* Event index. */
    switch (index) {
       case EVENT_INDEX_NEWTURN:
-         eventList = D_800D8144;
+         eventList = mbMasuEventList2;
          break;
       case EVENT_INDEX_UNUSED:
-         eventList = D_800D8148;
+         eventList = mbMasuEventList3;
          break;
       case EVENT_INDEX_PLAYERTURN:
-         eventList = D_800D814C;
+         eventList = mbMasuEventList4;
          break;
       case EVENT_INDEX_PLAYERDICE:
-         eventList = D_800D8150;
+         eventList = mbMasuEventList5;
          break;
       default:
          /* Default is event from space index. */
@@ -437,7 +437,7 @@ s32 ExecuteEventForSpace(s16 index, s16 activationType) {
    if (eventList != NULL) {
       while (eventList->activationType != 0) {
          if (eventList->activationType == activationType) {
-            D_800D8154 = 0;
+            mbMasuEventResultCur = 0;
 
             switch (eventList->executionType) {
                case 1:
@@ -453,7 +453,7 @@ s32 ExecuteEventForSpace(s16 index, s16 activationType) {
                   break;
             }
 
-            ret = ret | D_800D8154;
+            ret = ret | mbMasuEventResultCur;
          }
          eventList++;
       }
@@ -464,7 +464,7 @@ s32 ExecuteEventForSpace(s16 index, s16 activationType) {
 
 /* Set space event global return flags. */
 void SetEventReturnFlag(s32 flags) {
-   D_800D8154 = flags;
+   mbMasuEventResultCur = flags;
 }
 
 void SetCurrentSpaceIndex(s16 spaceIndex) {

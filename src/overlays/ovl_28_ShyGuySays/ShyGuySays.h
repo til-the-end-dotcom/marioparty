@@ -98,17 +98,17 @@ typedef struct UnknownBlock24 {
     /* 0x00 */ char unk_00[24];
 } UnknownBlock24;
 
-extern u8 D_800F64F8;
+extern u8 omAllPauseF;
 extern unkStruct_ShyGuySays_05* D_800FDC64_ShyGuySays;
 extern unkStruct_ShyGuySays_01 D_800FD9CE_ShyGuySays[];
-extern u16 D_800F5144;
+extern u16 omSysExitReq;
 extern u16 D_800FD5CC_ShyGuySays;
 extern s16 D_800FD5CE_ShyGuySays;
 extern unkStructShyGuySays_03 D_800FDCE8_ShyGuySays[];
 extern unkStruct_ShyGuySays_01 D_800FD9C0_ShyGuySays[];
 extern s32 D_800FDC4C_ShyGuySays;
 extern f32 D_800FDC54_ShyGuySays;
-extern s16 D_800EE984;
+extern s16 MgObjNum;
 extern u32 D_800FD5E0_ShyGuySays;
 extern u32 D_800FD5E4_ShyGuySays;
 extern s16 D_800FD5E8_ShyGuySays;
@@ -125,10 +125,10 @@ extern s16 D_800FDC10_ShyGuySays[];
 extern s16 D_800FDC1A_ShyGuySays;
 extern s16 D_800FDC1C_ShyGuySays;
 extern s16 D_800FDC1E_ShyGuySays;
-extern omObjData* D_800F2AF8[]; //object ptr array
+extern omObjData* MgFloorObjs[]; //object ptr array
 extern s32 D_800FD9A0_ShyGuySays;
 extern s16 D_800FDD10_ShyGuySays;
-extern u16 D_800F2BC0;
+extern u16 MgPlayerNum;
 extern u32 D_800FD5C0_ShyGuySays;
 extern f64 D_800FD630_ShyGuySays;
 extern f64 D_800FD638_ShyGuySays;
@@ -153,8 +153,8 @@ extern f64 func_800FD658_ShyGuySays; //BSS
 void func_800FB424_ShyGuySays(void);
 extern u16 D_800FD5C4_ShyGuySays;
 
-void func_800607C4(s16, s16);
-f64 func_8009B618(f64, f64);
+void HuAudFXPanSet(s16, s16);
+f64 fmod(f64, f64);
 void func_800F69F8_ShyGuySays(void);
 void func_800F6A38_ShyGuySays(void*);
 void func_800F6E50_ShyGuySays(omObjData*);
@@ -165,7 +165,7 @@ f32 func_800F781C_ShyGuySays(f32, f32, f32, f32);
 f32 func_800F7AF8_ShyGuySays(f32, f32, f32);
 void func_800F8D58_ShyGuySays(omObjData*);
 void func_800F69F8_ShyGuySays(void);
-void func_80060268(s16);
+void HuAudSeqTempoSet(s16);
 void func_800F73EC_ShyGuySays(void);
 void func_800FA308_ShyGuySays(omObjData*, s16*, s16);
 void func_800FA8D4_ShyGuySays(void);

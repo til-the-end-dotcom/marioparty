@@ -4,24 +4,24 @@
 void func_800F65E0_ShyGuySays(void) {
     u8 temp_s0;
 
-    func_80029090(50);
+    Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_80060088();
-    func_8001DE70(64);
+    omSysObjInit();
+    HmfSprInit(64);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, &omOutView), 0xA0);
-    func_800234B8(0U, 0xFF, 0xFF, 0xFF);
-    func_800234B8(1U, 0xFF, 0xFF, 0xFF);
-    func_80023504(1, -96.0f, 100.0f, 26.0f);
-    func_800178A0(1);
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 30.0f, 80.0f, 4000.0f);
+    HmfLightColorSet(0U, 0xFF, 0xFF, 0xFF);
+    HmfLightColorSet(1U, 0xFF, 0xFF, 0xFF);
+    HmfLightDirSet(1, -96.0f, 100.0f, 26.0f);
+    omCameraInit(1);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
     func_800F6FC0_ShyGuySays();
     func_800F747C_ShyGuySays((rand8() << 8) | rand8());
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
-    D_800EE984 = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgObjNum = 0;
     D_800FD9A4_ShyGuySays = 0;
     D_800FD9A6_ShyGuySays = 0;
     D_800FD9A8_ShyGuySays = 0;
@@ -33,7 +33,7 @@ void func_800F65E0_ShyGuySays(void) {
     D_800FDD10_ShyGuySays = 1;
     D_800FDC20_ShyGuySays = NULL;
     D_800FD998_ShyGuySays = omAddObj(0x20, 0, 0, -1, &func_800F67F8_ShyGuySays);
-    func_8007B168("\x82\x72\x82\x73\x82\x60\x82\x71\x82\x73\x00", 1);
+    GMesPreload("\x82\x72\x82\x73\x82\x60\x82\x71\x82\x73\x00", 1);
     PlaySound(0x1A5);
 }
 
@@ -44,14 +44,14 @@ void func_800F67F8_ShyGuySays(omObjData* arg0) {
     D_800FDC20_ShyGuySays = omAddObj(1, 7, 0, -1, &func_800FBAE4_ShyGuySays);
     omSetStatBit(D_800FDC20_ShyGuySays, 0xA0);
     func_800F81A4_ShyGuySays();
-    D_800F2AF8[D_800ED440] = omAddObj(0, 0, 0, -1, &func_800FA77C_ShyGuySays);
-    D_800ED440++;
-    D_800F2AF8[D_800ED440] = omAddObj(0, 0, 0, -1, &func_800FB6E0_ShyGuySays);
-    D_800ED440++;
+    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &func_800FA77C_ShyGuySays);
+    MgFloorObjNum++;
+    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &func_800FB6E0_ShyGuySays);
+    MgFloorObjNum++;
     func_800FB30C_ShyGuySays();
     func_800F71F4_ShyGuySays();
     D_800FD9A0_ShyGuySays = 1;
-    func_80060128(0x19);
+    PlayMusic(0x19);
     if (_CheckFlag(MINIGAME_ISLAND_ENDING) != 0) {
         D_800FDC1C_ShyGuySays = 1;
     }
@@ -62,8 +62,8 @@ void func_800F6930_ShyGuySays(omObjData* arg0) {
     func_800F72A4_ShyGuySays();
     switch (D_800FD5C4_ShyGuySays) {
     case 0:
-        if (func_80072718() == 0) {
-            D_800FDD10_ShyGuySays = func_80060288();
+        if (WipeStatGet() == 0) {
+            D_800FDD10_ShyGuySays = HuAudSeqTempoGet();
             GMesCreate(0);
             D_800FD5C4_ShyGuySays = 1;
             return;
@@ -85,8 +85,8 @@ void func_800F6930_ShyGuySays(omObjData* arg0) {
 void func_800F69F8_ShyGuySays(void) {
     func_800F73EC_ShyGuySays();
     func_800FA8D4_ShyGuySays();
-    func_80060198();
-    func_80060268(D_800FDD10_ShyGuySays);
+    HuAudSeqStop();
+    HuAudSeqTempoSet(D_800FDD10_ShyGuySays);
     omOvlReturnEx(1);
 }
 
@@ -116,14 +116,14 @@ void func_800F6E50_ShyGuySays(omObjData* arg0) {
         return;
     case 2:
         if (GMesWait() == 0) {
-            func_800726AC(0, 20);
-            func_80060398(40);
+            InitFadeOut(0, 20);
+            HuAudFXAllFadeOut(40);
             D_800FD5CE_ShyGuySays++;
             return;
         }
         return;
     default:
-        if (func_80072718() == 0) {
+        if (WipeStatGet() == 0) {
             arg0->func_ptr = &func_800F69F8_ShyGuySays;
         }
         break;
@@ -131,7 +131,7 @@ void func_800F6E50_ShyGuySays(omObjData* arg0) {
 }
 
 void func_800F6F98_ShyGuySays(omObjData* arg0) {
-    if (D_800F5144 == 1) {
+    if (omSysExitReq == 1) {
         arg0->func_ptr = &func_800F69F8_ShyGuySays;
     }
 }
@@ -147,7 +147,7 @@ void func_800F6FC0_ShyGuySays(void) {
 }
 
 void func_800F702C_ShyGuySays(omObjData* arg0, f32 arg1) {
-    s16 temp_s0 = (D_800F2AF8[0]->work[0] << 8) | D_800F2AF8[0]->work[1];
+    s16 temp_s0 = (MgFloorObjs[0]->work[0] << 8) | MgFloorObjs[0]->work[1];
 
     if (arg1 == 0.0) {
         D_800FD980_ShyGuySays.x = arg0->trans.x;
@@ -163,7 +163,7 @@ void func_800F702C_ShyGuySays(omObjData* arg0, f32 arg1) {
     Center.y = D_800FD98C_ShyGuySays.y + (arg1 * (D_800FD980_ShyGuySays.y - D_800FD98C_ShyGuySays.y));
     Center.z = D_800FD98C_ShyGuySays.z + (arg1 * (D_800FD980_ShyGuySays.z - D_800FD98C_ShyGuySays.z));
     CZoom = (1069.0 - (arg1 * 400.0));
-    func_80066DC4(temp_s0, 0, (D_800FDC64_ShyGuySays->unk_00[2] * 320.0f), (60.0 - (arg1 * 4.0) + 2.0 * func_800AEAC0(arg1 * 180.0)));
+    SprPosSet(temp_s0, 0, (D_800FDC64_ShyGuySays->unk_00[2] * 320.0f), (60.0 - (arg1 * 4.0) + 2.0 * sindf(arg1 * 180.0)));
 }
 
 void func_800F71F4_ShyGuySays(void) {
@@ -249,7 +249,7 @@ f32 func_800F74A0_ShyGuySays(f32 arg0, f32 arg1, f32 arg2) {
         var_f14 += 360.0;
     }
 
-    temp_f4 = func_8009B618(var_f12 - var_f14 + 360.0, 360.0);
+    temp_f4 = fmod(var_f12 - var_f14 + 360.0, 360.0);
     if (temp_f4 < 180.0) {
         if (temp_f4 <= arg2) {
             return temp_f4;
@@ -266,7 +266,7 @@ f32 func_800F74A0_ShyGuySays(f32 arg0, f32 arg1, f32 arg2) {
 }
 
 f32 func_800F7608_ShyGuySays(f32 arg0, f32 arg1) {
-    f32 var_f4 = func_800B0CD8(arg0, arg1);
+    f32 var_f4 = atan2df(arg0, arg1);
 
     if (var_f4 > 360.0) {
         var_f4 -= 360.0;
@@ -330,24 +330,24 @@ void func_800F7874_ShyGuySays(f32 arg0, Vec3f* arg1, Vec3f* arg2, Vec3f* arg3, V
 }
 
 void func_800F79E4_ShyGuySays(s16 arg0, unkStructShyGuySays_03* arg1, s16 arg2) {
-    D_800F2B7C[arg0].unk_08 = arg1->unk_00;
-    D_800F2B7C[arg0].unk_4C = 1.0f;
+    HmfModelData[arg0].motionNo = arg1->unk_00;
+    HmfModelData[arg0].motionSpeed = 1.0f;
 
     if (arg2 >= 0) {
-        D_800F2B7C[arg0].unk_0A = 0;
-        D_800F2B7C[arg0].unk_48 = 0;
-        D_800F2B7C[arg0].unk_50 = arg1->unk_02;
+        HmfModelData[arg0].motionAttr = 0;
+        HmfModelData[arg0].motionTime = 0;
+        HmfModelData[arg0].motionStart = arg1->unk_02;
     } else {
-        D_800F2B7C[arg0].unk_0A = 4;
-        D_800F2B7C[arg0].unk_48 = arg1->unk_02;
-        D_800F2B7C[arg0].unk_50 = 0;        
+        HmfModelData[arg0].motionAttr = 4;
+        HmfModelData[arg0].motionTime = arg1->unk_02;
+        HmfModelData[arg0].motionStart = 0;        
     }
 }
 
 void func_800F7A8C_ShyGuySays(s16 arg0, omObjData* arg1) {
-    func_80025798(arg0, arg1->trans.x, arg1->trans.y, arg1->trans.z);
-    func_800257E4(arg0, arg1->rot.x, arg1->rot.y, arg1->rot.z);
-    func_80025830(arg0, arg1->scale.x, arg1->scale.y, arg1->scale.z);
+    Hu3DModelPosSet(arg0, arg1->trans.x, arg1->trans.y, arg1->trans.z);
+    Hu3DModelRotSet(arg0, arg1->rot.x, arg1->rot.y, arg1->rot.z);
+    Hu3DModelScaleSet(arg0, arg1->scale.x, arg1->scale.y, arg1->scale.z);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7AF8_ShyGuySays);
@@ -357,36 +357,36 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7B74_
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7C0C_ShyGuySays);
 
 void func_800F7D88_ShyGuySays(s16 arg0, s16 arg1, u16 arg2, f32 arg3) {
-    unk2C0C0StructC0* temp_a3;
-    unk2C0C0StructC0* temp_t0;
-    unk2C0C0StructE0* var_a2;
-    unk2C0C0StructE0* var_a3;
-    unk2C0C0StructE0* var_t0;
+    HmfData* temp_a3;
+    HmfData* temp_t0;
+    HmfVtx* var_a2;
+    HmfVtx* var_a3;
+    HmfVtx* var_t0;
     s16 temp_a2 = arg2;
     s16 temp_v0;
     s16 i;
 
-    temp_t0 = D_800F2B7C[arg0].unk_6C;
-    temp_a3 = D_800F2B7C[arg1].unk_6C;
+    temp_t0 = HmfModelData[arg0].hmf;
+    temp_a3 = HmfModelData[arg1].hmf;
 
     if (~temp_a2 == 0) {
         return;
     }
 
-    var_a2 = &temp_t0->unk_04[temp_t0->unk_80[temp_a2].unk_0A];
-    var_a3 = &temp_a3->unk_04[temp_a3->unk_80[temp_a2].unk_0A];
-    var_t0 = &temp_t0->unk_08[D_800F37F0][temp_t0->unk_80[temp_a2].unk_0A];
+    var_a2 = &temp_t0->vtx[temp_t0->objs[temp_a2].vtxStart];
+    var_a3 = &temp_a3->vtx[temp_a3->objs[temp_a2].vtxStart];
+    var_t0 = &temp_t0->vtxBuf[Hu3DBufNo][temp_t0->objs[temp_a2].vtxStart];
 
-    temp_v0 = temp_t0->unk_80[temp_a2].unk_0C;
+    temp_v0 = temp_t0->objs[temp_a2].vtxNum;
     for (i = 0; i < temp_v0; i++) {
         *var_t0 = *var_a2;
-        if (var_a2->unk_00 != var_a3->unk_00 || var_a2->unk_02 != var_a3->unk_02 || var_a2->unk_04 != var_a3->unk_04) {
-            var_t0->unk_00 = var_a2->unk_00 * arg3 + var_a3->unk_00 * (1.0f - arg3);
-            var_t0->unk_02 = var_a2->unk_02 * arg3 + var_a3->unk_02 * (1.0f - arg3);
-            var_t0->unk_04 = var_a2->unk_04 * arg3 + var_a3->unk_04 * (1.0f - arg3);
-            var_t0->unk_0C.r = (s32) ((s8) var_a2->unk_0C.r * arg3 + (s8) var_a3->unk_0C.r * (1.0f - arg3));
-            var_t0->unk_0C.g = (s32) ((s8) var_a2->unk_0C.g * arg3 + (s8) var_a3->unk_0C.g * (1.0f - arg3));
-            var_t0->unk_0C.b = (s32) ((s8) var_a2->unk_0C.b * arg3 + (s8) var_a3->unk_0C.b * (1.0f - arg3));
+        if (var_a2->x != var_a3->x || var_a2->y != var_a3->y || var_a2->z != var_a3->z) {
+            var_t0->x = var_a2->x * arg3 + var_a3->x * (1.0f - arg3);
+            var_t0->y = var_a2->y * arg3 + var_a3->y * (1.0f - arg3);
+            var_t0->z = var_a2->z * arg3 + var_a3->z * (1.0f - arg3);
+            var_t0->col.r = (s32) ((s8) var_a2->col.r * arg3 + (s8) var_a3->col.r * (1.0f - arg3));
+            var_t0->col.g = (s32) ((s8) var_a2->col.g * arg3 + (s8) var_a3->col.g * (1.0f - arg3));
+            var_t0->col.b = (s32) ((s8) var_a2->col.b * arg3 + (s8) var_a3->col.b * (1.0f - arg3));
         }
         var_a2++;
         var_a3++;
@@ -413,17 +413,17 @@ void func_800F8818_ShyGuySays(omObjData* arg0) {
     *((UnknownBlock24*) sp10) = D_800FD6C8_ShyGuySays;
     temp_s2 = &D_800FD9C0_ShyGuySays[arg0->work[0]];
 
-    if (func_8005FD5C() + D_800F64F8 == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         temp_s2->unk_90 += 10;
         if (temp_s2->unk_90 >= 180) {
             temp_s2->unk_90 -= 180;
         }
     }
 
-    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_00, func_800AEAC0(temp_s2->unk_90));
-    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_02, func_800AEAC0(temp_s2->unk_90));
+    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_00, sindf(temp_s2->unk_90));
+    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_02, sindf(temp_s2->unk_90));
 
-    if (func_8005FD5C() + D_800F64F8 != 0 || temp_s2->unk_00 == 0) {
+    if (omPauseChk() + omAllPauseF != 0 || temp_s2->unk_00 == 0) {
         return;
     }
 
@@ -457,7 +457,7 @@ void func_800F8818_ShyGuySays(omObjData* arg0) {
         temp_s2->unk_18--;
         if (temp_s2->unk_18 == 0) {
             for (var_s0 = 0; var_s0 < 12; var_s0++) {
-                func_800258EC(arg0->model[var_s0], 4, 4);
+                Hu3DModelAttrChange(arg0->model[var_s0], 4, 4);
             }
             temp_s2->unk_00 = 0;
         }
@@ -476,7 +476,7 @@ void func_800F8818_ShyGuySays(omObjData* arg0) {
         temp_s2->unk_88 -= 360;
     }
 
-    arg0->trans.x = func_800AEAC0(temp_s2->unk_88) * 20.0f + temp_s2->unk_84;
+    arg0->trans.x = sindf(temp_s2->unk_88) * 20.0f + temp_s2->unk_84;
     arg0->trans.y -= 20.0f;
 
     if (D_800FDC10_ShyGuySays[arg0->work[0]] == 4) {
@@ -583,12 +583,12 @@ void func_800F8D58_ShyGuySays(omObjData* arg0) { //matches but needs rodata supp
 }
 
 void func_800F9118_ShyGuySays(omObjData* arg0, s16 arg1) {
-    unk_ovl_2D_struct* temp_s1;
+    HmfModel* temp_s1;
     unkStruct_ShyGuySays_01* temp_s0;
     s16 temp_v0;
     s16 var_s3;
 
-    temp_s1 = &D_800F2B7C[arg0->model[0]];
+    temp_s1 = &HmfModelData[arg0->model[0]];
     temp_s0 = &D_800FD9C0_ShyGuySays[arg0->work[0]];
 
     switch (arg0->work[0]) {
@@ -606,16 +606,16 @@ void func_800F9118_ShyGuySays(omObjData* arg0, s16 arg1) {
             break;
     }
 
-    if (temp_s1->unk_48 < temp_s1->unk_50 && (arg1 != 10 || arg1 != 11)) {
+    if (temp_s1->motionTime < temp_s1->motionStart && (arg1 != 10 || arg1 != 11)) {
         return;
     }
 
     switch (arg1) {
         case 1:
             if (temp_s0->unk_10 == 1 && temp_s0->unk_14 == 1) {
-                temp_v0 = func_80060540(0x2F9, arg0->work[0]);
+                temp_v0 = HuAudFXPlayPlayerChecked(0x2F9, arg0->work[0]);
                 if (temp_v0 != -1) {
-                    func_800607C4(temp_v0, var_s3);
+                    HuAudFXPanSet(temp_v0, var_s3);
                 }
                 temp_s0->unk_10 = 2;
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_1C, 1);
@@ -623,9 +623,9 @@ void func_800F9118_ShyGuySays(omObjData* arg0, s16 arg1) {
             break;
         case 2:
             if (temp_s0->unk_10 == 1 && temp_s0->unk_14 == 1) {
-                temp_v0 = func_80060540(0x2FA, arg0->work[0]);
+                temp_v0 = HuAudFXPlayPlayerChecked(0x2FA, arg0->work[0]);
                 if (temp_v0 != -1) {
-                    func_800607C4(temp_v0, var_s3);
+                    HuAudFXPanSet(temp_v0, var_s3);
                 }
                 temp_s0->unk_14 = 2;
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, 1);
@@ -641,24 +641,24 @@ void func_800F9118_ShyGuySays(omObjData* arg0, s16 arg1) {
             }
             break;
         case 10:
-            if (temp_s0->unk_92 == 0 && temp_s1->unk_48 >= temp_s1->unk_50) {
+            if (temp_s0->unk_92 == 0 && temp_s1->motionTime >= temp_s1->motionStart) {
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_24, 1);
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, -1);
-                temp_s1->unk_48 = 0.0f;
-                func_80025C20(arg0->model[0], temp_s0->unk_24.unk_00, 0, 0xA, 0);
+                temp_s1->motionTime = 0.0f;
+                Hu3DMotionShiftSet(arg0->model[0], temp_s0->unk_24.unk_00, 0, 0xA, 0);
                 temp_s0->unk_92++;
-            } else if (temp_s1->unk_0C == -1 && temp_s1->unk_48 >= temp_s1->unk_50) {
+            } else if (temp_s1->nextMotionNo == -1 && temp_s1->motionTime >= temp_s1->motionStart) {
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_24, 1);
             }
             break;
         case 11:
-            if (temp_s0->unk_92 == 0 && temp_s1->unk_48 >= temp_s1->unk_50) {
+            if (temp_s0->unk_92 == 0 && temp_s1->motionTime >= temp_s1->motionStart) {
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_28, 1);
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, -1);
-                temp_s1->unk_48 = 0.0f;
-                func_80025C20(arg0->model[0], temp_s0->unk_28.unk_00, 0, 0xA, 0);
+                temp_s1->motionTime = 0.0f;
+                Hu3DMotionShiftSet(arg0->model[0], temp_s0->unk_28.unk_00, 0, 0xA, 0);
                 temp_s0->unk_92++;
-            } else if (temp_s1->unk_0C == -1 && temp_s1->unk_48 >= temp_s1->unk_50) {
+            } else if (temp_s1->nextMotionNo == -1 && temp_s1->motionTime >= temp_s1->motionStart) {
                 func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_28, 1);
             }
             break;
@@ -721,7 +721,7 @@ void func_800F9D14_ShyGuySays(s16 arg0) {
 }
 
 void func_800F9D80_ShyGuySays(unkShyGuySaysStruct* arg0, u16 playerIndex) {
-    func_8009B770((unkGlobalStruct_00* ) arg0, 0, 0x94);
+    memset((unkGlobalStruct_00* ) arg0, 0, 0x94);
     arg0->unk0 = 1;
     arg0->unk4 = 0;
     arg0->unk8 = -1;
@@ -806,23 +806,23 @@ void func_800F9F60_ShyGuySays(unkObjectStruct* arg0, s16* arg1, u16 arg2) {
     temp_s2->unk_5C.y = arg0->unk_1C;
     temp_s2->unk_5C.z = arg0->unk_20;
 
-    temp_s2->unk_50.x = temp_s2->unk_2C.x + func_800AEAC0(sp18[1]) * 20.0f * 20.0f + func_800AEAC0(temp_s2->unk_80) * 20.0f * 2.0f;
+    temp_s2->unk_50.x = temp_s2->unk_2C.x + sindf(sp18[1]) * 20.0f * 20.0f + sindf(temp_s2->unk_80) * 20.0f * 2.0f;
     temp_s2->unk_50.y = arg0->unk_1C - 40.0f;
-    temp_s2->unk_50.z = temp_s2->unk_2C.z + func_800AEFD0(sp18[1]) * 20.0f * 20.0f;
+    temp_s2->unk_50.z = temp_s2->unk_2C.z + cosdf(sp18[1]) * 20.0f * 20.0f;
 
     for (i = 1; i < arg2 + 1; i++) {
         temp_f20 = i * D_800FDC64_ShyGuySays->unk_00[arg2];
         func_800F7780_ShyGuySays(temp_f20, &temp_s2->unk_2C, &temp_s2->unk_50, &temp_s2->unk_5C, &temp_s2->unk_68);
         func_800F7874_ShyGuySays(temp_f20, &temp_s2->unk_2C, &temp_s2->unk_50, &temp_s2->unk_5C, &temp_s2->unk_74);
 
-        func_80025798(arg1[i], temp_s2->unk_68.x, temp_s2->unk_68.y, temp_s2->unk_68.z);
+        Hu3DModelPosSet(arg1[i], temp_s2->unk_68.x, temp_s2->unk_68.y, temp_s2->unk_68.z);
 
         sp18[0] = func_800F7608_ShyGuySays(temp_s2->unk_74.y, -temp_s2->unk_74.z);
         sp18[1] = func_800F7608_ShyGuySays(-temp_s2->unk_74.x, -temp_s2->unk_74.z);
         sp18[2] = 0.0f;
 
-        func_800257E4(arg1[i], sp18[0], sp18[1], sp18[2]);
-        func_80025830(arg1[i], 1.0f, 1.0f, 1.9f);
+        Hu3DModelRotSet(arg1[i], sp18[0], sp18[1], sp18[2]);
+        Hu3DModelScaleSet(arg1[i], 1.0f, 1.0f, 1.9f);
 
         if (i == 1) {
             temp_s2->unk_38.x = temp_s2->unk_68.x;
@@ -883,23 +883,23 @@ void func_800FB840_ShyGuySays(omObjData* arg0) {
         }
         
         if (i == 0) {
-            phi_s3 = func_800AEAC0(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 120.0f;
-            phi_s4 = func_800AEFD0(D_800FD5DC_ShyGuySays[i]) * 6.0f + 15.0f;
+            phi_s3 = sindf(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 120.0f;
+            phi_s4 = cosdf(D_800FD5DC_ShyGuySays[i]) * 6.0f + 15.0f;
         } else {
-            phi_s3 = func_800AEAC0(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 160.0f;
-            phi_s4 = func_800AEFD0(D_800FD5DC_ShyGuySays[i]) * 6.0f + 30.0f;
+            phi_s3 = sindf(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 160.0f;
+            phi_s4 = cosdf(D_800FD5DC_ShyGuySays[i]) * 6.0f + 30.0f;
         }
         
         if (D_800FD5DC_ShyGuySays[i] < 0xB4) {
-            func_800672B0(sp10[i], 0, 3);
+            HuSprAnmModeSet(sp10[i], 0, 3);
         } else {
-            func_800672B0(sp10[i], 0, 0);
-            func_800671DC(sp10[i], 0, 3);
+            HuSprAnmModeSet(sp10[i], 0, 0);
+            SprBankSet(sp10[i], 0, 3);
         }
         
-        temp_f20 = func_800AEAC0(D_800FD5DC_ShyGuySays[i]) * 0.2 + 0.5;
-        func_80066DC4(sp10[i], 0, phi_s3, phi_s4);
-        func_80067354(sp10[i], 0, temp_f20, temp_f20);
+        temp_f20 = sindf(D_800FD5DC_ShyGuySays[i]) * 0.2 + 0.5;
+        SprPosSet(sp10[i], 0, phi_s3, phi_s4);
+        SprScaleSet(sp10[i], 0, temp_f20, temp_f20);
     }
 }
 
@@ -926,7 +926,7 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
     sp1C.unk_08 = D_800FD860_ShyGuySays;
     var_s3 = 0;
 
-    if (func_8005FD5C() + D_800F64F8 == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         D_800FD5E4_ShyGuySays += 15 + (func_800F740C_ShyGuySays(0) & 0xF);
         if (D_800FD5E4_ShyGuySays < 0 || D_800FD5E4_ShyGuySays >= 360) {
             D_800FD5E4_ShyGuySays -= 360;
@@ -934,12 +934,12 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
     }
 
     var_f12 = D_800FD5E4_ShyGuySays;
-    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC50_ShyGuySays, func_800AEAC0(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
+    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC50_ShyGuySays, sindf(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
 
     var_f12 = D_800FD5E4_ShyGuySays;
-    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC52_ShyGuySays, func_800AEFD0(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
+    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC52_ShyGuySays, cosdf(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
 
-    if (func_8005FD5C() + D_800F64F8 != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
 
@@ -978,7 +978,7 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
                         }
                     }
                     if (D_800FD9A8_ShyGuySays < 16) {
-                        func_80060268(sp18.unk_00[D_800FD9A8_ShyGuySays + 7]);
+                        HuAudSeqTempoSet(sp18.unk_00[D_800FD9A8_ShyGuySays + 7]);
                     }
                     PlaySound(0x2FC);
                     switch (var_s3) {
@@ -1103,19 +1103,19 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
                             if (D_800FD9A4_ShyGuySays < 2) {
                                 D_800FD9A0_ShyGuySays = 3;
                                 D_800FD998_ShyGuySays->func_ptr = &func_800F6A38_ShyGuySays;
-                                func_800601D4(40);
+                                HuAudSeqFadeOut(40);
                             }
                         } else {
                             if (D_800FD9C0_ShyGuySays[D_800FDC1E_ShyGuySays].unk_00 != 0 && D_800FD9C0_ShyGuySays[D_800FDC1E_ShyGuySays].unk_04 != 512) {
                                 if (D_800FD9A4_ShyGuySays < 2) {
                                     D_800FD9A0_ShyGuySays = 3;
                                     D_800FD998_ShyGuySays->func_ptr = &func_800F6E50_ShyGuySays;
-                                    func_800601D4(40);
+                                    HuAudSeqFadeOut(40);
                                 }
                             } else {
                                 D_800FD9A0_ShyGuySays = 3;
                                 D_800FD998_ShyGuySays->func_ptr = &func_800F6E50_ShyGuySays;
-                                func_800601D4(40);
+                                HuAudSeqFadeOut(40);
                             }
                         }
                         D_800FD99C_ShyGuySays = 0;
@@ -1154,7 +1154,7 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
     func_800F7A8C_ShyGuySays(arg0->model[3], arg0);
     func_800F7A8C_ShyGuySays(arg0->model[4], arg0);
     func_800F7A8C_ShyGuySays(arg0->model[5], arg0);
-    func_80025798(arg0->model[6], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    Hu3DModelPosSet(arg0->model[6], arg0->trans.x, arg0->trans.y, arg0->trans.z);
 
     D_800FD5E0_ShyGuySays++;
     if (D_800FD5EC_ShyGuySays > 360.0f) {
@@ -1162,7 +1162,7 @@ void func_800FBE60_ShyGuySays(omObjData* arg0) {
     }
 
     var_f12 = D_800FD5E0_ShyGuySays;
-    arg0->trans.y = func_800AEAC0(var_f12) * 24.0 + 100.0;
+    arg0->trans.y = sindf(var_f12) * 24.0 + 100.0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FCA8C_ShyGuySays);
@@ -1174,56 +1174,56 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FD1D0_
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FD200_ShyGuySays);
 
 void func_800FD274_ShyGuySays(s16 arg0, s16 arg1, f32 arg2, u16* arg3, u16* arg4) {
-    unk2C0C0StructC0* temp_t3;
-    unk2C0C0StructE0* temp_a3;
-    unk2C0C0StructE0* var_a0;
-    unk2C0C0StructE0* var_a2;
+    HmfData* temp_t3;
+    HmfVtx* temp_a3;
+    HmfVtx* var_a0;
+    HmfVtx* var_a2;
     s16 sp[10][4];
     s16 temp_v0;
     s16 var_t1;
     s16 i;
     s16 j;
 
-    temp_t3 = D_800F2B7C[arg0].unk_6C;
+    temp_t3 = HmfModelData[arg0].hmf;
     var_t1 = 0;
-    var_a2 = &temp_t3->unk_04[temp_t3->unk_80[arg1].unk_0A];
-    var_a0 = &temp_t3->unk_08[D_800F37F0][temp_t3->unk_80[arg1].unk_0A];
+    var_a2 = &temp_t3->vtx[temp_t3->objs[arg1].vtxStart];
+    var_a0 = &temp_t3->vtxBuf[Hu3DBufNo][temp_t3->objs[arg1].vtxStart];
 
-    temp_v0 = temp_t3->unk_80[arg1].unk_0C;
+    temp_v0 = temp_t3->objs[arg1].vtxNum;
     for (i = 0; i < temp_v0; var_a2++, var_a0++, i++) {
         if (i == *arg3) {
-            var_a0->unk_02 = var_a2->unk_02 + arg2 * 20.0f * 0.2;
-            var_a0->unk_04 = var_a2->unk_04 - arg2 * 20.0f * 1.2;
-            sp[var_t1][0] = var_a2->unk_00;
-            sp[var_t1][1] = var_a2->unk_02;
-            sp[var_t1][2] = var_a2->unk_04;
+            var_a0->y = var_a2->y + arg2 * 20.0f * 0.2;
+            var_a0->z = var_a2->z - arg2 * 20.0f * 1.2;
+            sp[var_t1][0] = var_a2->x;
+            sp[var_t1][1] = var_a2->y;
+            sp[var_t1][2] = var_a2->z;
             sp[var_t1][3] = i;
             arg3++;
             var_t1++;
         } else if (i == *arg4) {
-            var_a0->unk_02 = var_a2->unk_02 - arg2 * 20.0f * 0.2;
-            var_a0->unk_04 = var_a2->unk_04 + arg2 * 20.0f * 1.2;
-            sp[var_t1][0] = var_a2->unk_00;
-            sp[var_t1][1] = var_a2->unk_02;
-            sp[var_t1][2] = var_a2->unk_04;
+            var_a0->y = var_a2->y - arg2 * 20.0f * 0.2;
+            var_a0->z = var_a2->z + arg2 * 20.0f * 1.2;
+            sp[var_t1][0] = var_a2->x;
+            sp[var_t1][1] = var_a2->y;
+            sp[var_t1][2] = var_a2->z;
             sp[var_t1][3] = i;
             arg4++;
             var_t1++;
         } else {
-            var_a0->unk_02 = var_a2->unk_02;
+            var_a0->y = var_a2->y;
         }
     }
 
     for (j = 0; j < var_t1; j++) {
-        var_a2 = &temp_t3->unk_04[temp_t3->unk_80[arg1].unk_0A];
-        var_a0 = &temp_t3->unk_08[D_800F37F0][temp_t3->unk_80[arg1].unk_0A];
+        var_a2 = &temp_t3->vtx[temp_t3->objs[arg1].vtxStart];
+        var_a0 = &temp_t3->vtxBuf[Hu3DBufNo][temp_t3->objs[arg1].vtxStart];
         temp_a3 = var_a0;
 
         for (i = 0; i < temp_v0; var_a2++, var_a0++, i++) {
-            if (sp[j][0] == var_a2->unk_00 && sp[j][1] == var_a2->unk_02 && sp[j][2] == var_a2->unk_04) {
-                var_a0->unk_00 = temp_a3[sp[j][3]].unk_00;
-                var_a0->unk_02 = temp_a3[sp[j][3]].unk_02;
-                var_a0->unk_04 = temp_a3[sp[j][3]].unk_04;
+            if (sp[j][0] == var_a2->x && sp[j][1] == var_a2->y && sp[j][2] == var_a2->z) {
+                var_a0->x = temp_a3[sp[j][3]].x;
+                var_a0->y = temp_a3[sp[j][3]].y;
+                var_a0->z = temp_a3[sp[j][3]].z;
             }
         }
     }

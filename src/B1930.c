@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern f64 D_800C7ED0;
-extern f64 D_800C8330[];
+extern f64 HuMathEpsilon;
+extern f64 HuMathRecipTbl[];
 
-f64 func_800B0D30(f64 arg0) {
+f64 HuMathLog(f64 arg0) {
     f64 sp10;
     f64 sp18;
     f64 sp20;
@@ -17,7 +17,7 @@ f64 func_800B0D30(f64 arg0) {
         return 0.0;
     }
     if (arg0 < 0.5) {
-        return -func_800B0D30(1.0 / arg0);
+        return -HuMathLog(1.0 / arg0);
     }
     sp30 = 1.0;
     sp48 = 3;
@@ -33,10 +33,10 @@ f64 func_800B0D30(f64 arg0) {
 
     for (;sp48 < 100; sp48 += 2) {
         sp18 *= sp40;
-        sp28 = D_800C8330[sp48] * sp18;
+        sp28 = HuMathRecipTbl[sp48] * sp18;
         sp30 += sp28;
 
-        if ((-D_800C7ED0 <= sp28) && (sp28 <= D_800C7ED0)) {
+        if ((-HuMathEpsilon <= sp28) && (sp28 <= HuMathEpsilon)) {
             break;
         }
     }

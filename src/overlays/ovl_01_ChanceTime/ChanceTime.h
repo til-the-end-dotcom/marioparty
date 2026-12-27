@@ -37,7 +37,14 @@ extern Vec3f D_80101214_ChanceTime;
 extern omObjData* D_80101284_ChanceTime;
 extern u32 D_80101288_ChanceTime;
 //extern u16 D_8010128A_ChanceTime;
-extern unkStructSize14 D_800C59AC[];
+typedef struct unkStructSize14 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ char unk_0C[8];
+} unkStructSize14; //sizeof 0x14
+
+extern unkStructSize14 D_800C59AC[]; // CharFileNoTbl from its second member
 extern char D_80101464_ChanceTime[];
 extern char D_80101470_ChanceTime[];
 extern f64 D_80101478_ChanceTime;

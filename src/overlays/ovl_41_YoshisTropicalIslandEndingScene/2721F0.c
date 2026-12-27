@@ -1,25 +1,25 @@
 #include "2721F0.h"
 
 void func_80108B60_YoshisTropicalIslandEndingScene(omObjData* arg0) {
-    if ((GwPlayer[arg0->work[0]].player_obj->unk_34 <= 0.0f) && (GwPlayer[arg0->work[0]].player_obj->unk_30 <= 0.0f)) {
-        GwPlayer[arg0->work[0]].player_obj->unk_30 = 0.0f;
+    if ((GwPlayer[arg0->work[0]].player_obj->velY <= 0.0f) && (GwPlayer[arg0->work[0]].player_obj->height <= 0.0f)) {
+        GwPlayer[arg0->work[0]].player_obj->height = 0.0f;
         return;
     }
     
-    GwPlayer[arg0->work[0]].player_obj->unk_38 = -4.0f;
-    GwPlayer[arg0->work[0]].player_obj->unk_34 += GwPlayer[arg0->work[0]].player_obj->unk_38;
-    GwPlayer[arg0->work[0]].player_obj->unk_30 += GwPlayer[arg0->work[0]].player_obj->unk_34;
+    GwPlayer[arg0->work[0]].player_obj->gravity = -4.0f;
+    GwPlayer[arg0->work[0]].player_obj->velY += GwPlayer[arg0->work[0]].player_obj->gravity;
+    GwPlayer[arg0->work[0]].player_obj->height += GwPlayer[arg0->work[0]].player_obj->velY;
 
-    if (GwPlayer[arg0->work[0]].player_obj->unk_30 < 0.0f) {
-        GwPlayer[arg0->work[0]].player_obj->unk_30 = 0.0f;
+    if (GwPlayer[arg0->work[0]].player_obj->height < 0.0f) {
+        GwPlayer[arg0->work[0]].player_obj->height = 0.0f;
     }
-    func_800A0D00(&GwPlayer[arg0->work[0]].player_obj->coords, GwPlayer[arg0->work[0]].player_obj->coords.x, GwPlayer[arg0->work[0]].player_obj->unk_30, GwPlayer[arg0->work[0]].player_obj->coords.z);
+    HuVecCopyXYZ(&GwPlayer[arg0->work[0]].player_obj->coords, GwPlayer[arg0->work[0]].player_obj->coords.x, GwPlayer[arg0->work[0]].player_obj->height, GwPlayer[arg0->work[0]].player_obj->coords.z);
 }
 
 void func_80108CB8_YoshisTropicalIslandEndingScene(omObjData* arg0) {
-    GwPlayer[arg0->work[0]].player_obj->unk_30 = 0;
-    GwPlayer[arg0->work[0]].player_obj->unk_34 = 15.0f;
-    GwPlayer[arg0->work[0]].player_obj->unk_38 = -4.0f;
+    GwPlayer[arg0->work[0]].player_obj->height = 0;
+    GwPlayer[arg0->work[0]].player_obj->velY = 15.0f;
+    GwPlayer[arg0->work[0]].player_obj->gravity = -4.0f;
     arg0->func_ptr = &func_80108B60_YoshisTropicalIslandEndingScene;
 }
 
@@ -29,8 +29,8 @@ void func_80108D40_YoshisTropicalIslandEndingScene(omObjData* arg0) {
     Vec3f* temp_s0;
 
     temp_s0 = &D_80110340_YoshisTropicalIslandEndingScene[arg0->work[1]];
-    func_800A0D00(&sp10, arg0->scale.x, arg0->scale.y, arg0->scale.z);
-    func_800A0D00(&sp20, arg0->rot.x, arg0->rot.y, arg0->rot.z);
+    HuVecCopyXYZ(&sp10, arg0->scale.x, arg0->scale.y, arg0->scale.z);
+    HuVecCopyXYZ(&sp20, arg0->rot.x, arg0->rot.y, arg0->rot.z);
     arg0->trans.x = sp10.x * temp_s0->z + sp20.x;
     arg0->trans.z = sp10.z * temp_s0->z + sp20.z;
     arg0->trans.y = (((temp_s0->y * temp_s0->z) + sp10.y) * temp_s0->z) + sp20.y;
@@ -55,7 +55,7 @@ void func_80109110_YoshisTropicalIslandEndingScene(omObjData *arg0) {
         var_f20 -= 360.0f;
     }
     
-    new_var = (-func_800AEAC0(var_f20)) + D_80110448_YoshisTropicalIslandEndingScene[temp_s1]->unk_10;
+    new_var = (-sindf(var_f20)) + D_80110448_YoshisTropicalIslandEndingScene[temp_s1]->unk_10;
     D_80110448_YoshisTropicalIslandEndingScene[temp_s1]->unk_10 = new_var;
     arg0->rot.x = var_f20;
 }
@@ -70,10 +70,10 @@ omObjData* func_801091A4_YoshisTropicalIslandEndingScene(u8 arg0) {
 }
 
 void func_8010920C_YoshisTropicalIslandEndingScene(Gfx** arg0) {
-    gDPSetDepthImage(D_800F37DC++, 0x003D0800);
-    gDPSetColorImage(D_800F37DC++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x003D0800);
+    gDPSetDepthImage(gMainGfxPos++, 0x003D0800);
+    gDPSetColorImage(gMainGfxPos++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x003D0800);
     gSPDisplayList((*arg0)++, &D_8010ECB0_YoshisTropicalIslandEndingScene);
-    gDPSetColorImage(D_800F37DC++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x02000000);
+    gDPSetColorImage(gMainGfxPos++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x02000000);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_41_YoshisTropicalIslandEndingScene/2721F0", func_80109294_YoshisTropicalIslandEndingScene);
@@ -112,14 +112,14 @@ void func_8010AE08_YoshisTropicalIslandEndingScene(omObjData* arg0) {
 }
 
 void func_8010AE40_YoshisTropicalIslandEndingScene(omObjData* arg0) {
-    D_800C34A4 = arg0->rot.x;
+    Hu3DExplodeSpinAngle = arg0->rot.x;
     
     if (arg0->rot.y > 1.0f) {
-        func_800258EC(*D_80110480_YoshisTropicalIslandEndingScene->unk_3C->unk_40, 4, 4);
+        Hu3DModelAttrChange(*D_80110480_YoshisTropicalIslandEndingScene->omObj1->model, 4, 4);
         return;
     }
     
-    func_80026B8C(*D_80110480_YoshisTropicalIslandEndingScene->unk_3C->unk_40, arg0->rot.y, arg0->rot.z, 2);
+    Hu3DModelExplodeSet(*D_80110480_YoshisTropicalIslandEndingScene->omObj1->model, arg0->rot.y, arg0->rot.z, 2);
     arg0->rot.x += 39.0f;
     
     if (arg0->rot.x > 360.0f) {
@@ -131,9 +131,9 @@ void func_8010AE40_YoshisTropicalIslandEndingScene(omObjData* arg0) {
 
 void func_8010AF58_YoshisTropicalIslandEndingScene(omObjData* arg0) {
     arg0->func_ptr = &func_8010AE40_YoshisTropicalIslandEndingScene;
-    func_80025930(*D_80110480_YoshisTropicalIslandEndingScene->unk_3C->unk_40, 0x22000, 0x20000);
-    func_80025AD4(*D_80110480_YoshisTropicalIslandEndingScene->unk_3C->unk_40);
-    func_80026040(*D_80110480_YoshisTropicalIslandEndingScene->unk_3C->unk_40);
+    HmfModelObjAttrSet(*D_80110480_YoshisTropicalIslandEndingScene->omObj1->model, 0x22000, 0x20000);
+    Hu3DModelRemakeStatic(*D_80110480_YoshisTropicalIslandEndingScene->omObj1->model);
+    Hu3DModelVtxBufferCopy(*D_80110480_YoshisTropicalIslandEndingScene->omObj1->model);
     arg0->rot.x = arg0->rot.y = 0.0f;
     arg0->rot.z = 1.0f;
 }

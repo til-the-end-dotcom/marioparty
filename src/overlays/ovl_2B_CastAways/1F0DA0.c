@@ -5,11 +5,11 @@ void func_800F65E0_CastAways(void) {
     void* filePtr;
 
     omInitObjMan(0x35, 0);
-    func_80060088();
-    func_80029090(1);
-    func_8001DE70(0x64);
-    func_8002890C(0x21, 0x42, 0xD6);
-    func_800178A0(1);
+    omSysObjInit();
+    Hu3DAnimInit(1);
+    HmfSprInit(0x64);
+    Hu3DBGColorSet(0x21, 0x42, 0xD6);
+    omCameraInit(1);
     D_800FBB80_ovl2B.x = 0;
     D_800FBB80_ovl2B.y = 3072.0f;
     D_800FBB80_ovl2B.z = -200.0f;
@@ -20,18 +20,18 @@ void func_800F65E0_CastAways(void) {
     D_800FBB9C_ovl2B[0].y = 1.0f;
     D_800FBB9C_ovl2B[0].z = 0;
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, &func_800FB884_CastAways), 0xA0);
-    func_80023448(3);
-    func_800234B8(0, 0x78, 0x78, 0x78);
-    func_800234B8(1, 0x40, 0x40, 0x60);
-    func_80023504(1, -100.0f, 100.0f, 100.0f);
-    func_800234B8(2, 0, 0, 0);
-    func_80023504(2, -100.0f, 100.0f, 100.0f);
-    func_800234B8(3, 0, 0, 0);
-    func_80023504(3, -100.0f, 100.0f, 100.0f);
-    func_8005D98C(0, 0xA);
-    func_8005D98C(1, 0xC);
-    func_8005D98C(2, 0xA);
-    func_8005D98C(4, 4);
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0, 0x78, 0x78, 0x78);
+    HmfLightColorSet(1, 0x40, 0x40, 0x60);
+    HmfLightDirSet(1, -100.0f, 100.0f, 100.0f);
+    HmfLightColorSet(2, 0, 0, 0);
+    HmfLightDirSet(2, -100.0f, 100.0f, 100.0f);
+    HmfLightColorSet(3, 0, 0, 0);
+    HmfLightDirSet(3, -100.0f, 100.0f, 100.0f);
+    omMakeGroup(0, 0xA);
+    omMakeGroup(1, 0xC);
+    omMakeGroup(2, 0xA);
+    omMakeGroup(4, 4);
     omAddObj(0x64, 0, 0, -1, &func_800F7014_CastAways);
     omAddObj(0, 0, 0, -1, &func_800F704C_CastAways);
     omSetStatBit(omAddObj(4, 4, 0, -1, &func_800F71AC_CastAways), 0xA0);
@@ -46,19 +46,19 @@ void func_800F65E0_CastAways(void) {
 
     for (i = 0; i < 2; i++) {
         filePtr = DataRead(D_800FB9A4_ovl2B[i]);
-        D_800FBB04_ovl2B[i] = func_80039084(filePtr);
+        D_800FBB04_ovl2B[i] = HuAnimDataRead(filePtr);
         HuMemDirectFree(filePtr);
     }
 
     D_800FBB46_ovl2B = LoadFormFile(0x35, 0x2009D);
     filePtr = DataRead(0x2A);
-    D_800FBB40_ovl2B = func_80039084(filePtr);
+    D_800FBB40_ovl2B = HuAnimDataRead(filePtr);
     HuMemDirectFree(filePtr);
     filePtr = DataRead(0x25);
-    D_800FBB42_ovl2B = func_80039084(filePtr);
+    D_800FBB42_ovl2B = HuAnimDataRead(filePtr);
     HuMemDirectFree(filePtr);
     filePtr = DataRead(0x24);
-    D_800FBB44_ovl2B = func_80039084(filePtr);
+    D_800FBB44_ovl2B = HuAnimDataRead(filePtr);
     HuMemDirectFree(filePtr);
     D_800FBB50_ovl2B[3] = _CheckFlag(0x2B);
     SetFadeInTypeAndTime(0, 0x10);
@@ -83,7 +83,7 @@ void func_800F704C_CastAways(omObjData* arg0) {
 }
 
 void func_800F70C4_CastAways(void) {
-    func_80079078(D_800FBB58_ovl2B);
+    GMesTimerValueSet(D_800FBB58_ovl2B);
     switch (D_800FBB78_ovl2B[2]) {
     case 0:
         func_800FA198_CastAways();
@@ -97,7 +97,7 @@ void func_800F70C4_CastAways(void) {
         if (D_800FBB58_ovl2B == 0) {
             D_800FBB78_ovl2B[2] = 2;
             D_800FBB8C_ovl2B = 0;
-            func_800601D4(40);
+            HuAudSeqFadeOut(40);
             return;
         }
         return;
@@ -112,17 +112,17 @@ void func_800F71AC_CastAways(omObjData* arg0) {
 
     sprite = InitSprite(0x3F0002);
     D_800FBB5C_ovl2B = sprite;
-    D_800FBB5E_ovl2B = func_80019060(sprite, 0, 1);
-    func_80018D44(D_800FBB5E_ovl2B, 0x4008);
+    D_800FBB5E_ovl2B = InitEspriteSlot(sprite, 0, 1);
+    espAttrSet(D_800FBB5E_ovl2B, 0x4008);
     SetBasicSpritePos(D_800FBB5E_ovl2B, 0xA0, 0x82);
     ShowBasicSprite(D_800FBB5E_ovl2B);
     SetBasicSpriteSize(D_800FBB5E_ovl2B, 2.0f, 2.0f);
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     arg0->model[0] = LoadFormFile(0x3F0000, 0x499);
-    arg0->model[3] = func_800174C0(0x3F0001, 0x1499);
-    func_80039C48(&D_800FBA64_ovl2B, &D_800FBB60_CastAways);
-    func_80026040(arg0->model[3]);
+    arg0->model[3] = ModelRead(0x3F0001, 0x1499);
+    HuTexSizeGet(&D_800FBA64_ovl2B, &D_800FBB60_CastAways);
+    Hu3DModelVtxBufferCopy(arg0->model[3]);
     arg0->func_ptr = &func_800F7308_CastAways;
 }
 
@@ -184,9 +184,9 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2B_CastAways/1F0DA0", func_800FA410_C
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2B_CastAways/1F0DA0", func_800FABE4_CastAways);
 
 void func_800FACA8_CastAways(void) {
-    if ((D_800FB9E0_CastAways[2] != 0) || (D_800F5144 != 0)) {
+    if ((D_800FB9E0_CastAways[2] != 0) || (omSysExitReq != 0)) {
         func_800FB5B4_CastAways(131);
-        func_800601D4(40);
+        HuAudSeqFadeOut(40);
     }
 }
 

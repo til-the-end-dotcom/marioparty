@@ -16,79 +16,79 @@ typedef struct unkUserData_00 {
 /* 0x0C */ s32 unk_0C;
 } unkUserData_00; //0x10 in size
 
-extern u32 D_800F383C;
-extern u32 D_800C4E0C;
-extern unk43760 D_800D6400[5];
-extern omObjData* D_800D6450;
-extern s16 D_800D645A;
-extern s16 D_800D645C;
-extern s16 D_800D645E;
-extern s16 D_800D6460;
-extern u16 D_800D6404;
-extern s8 D_800D6459;
-extern u8 D_800C4DC0[];
-extern u8 D_800C4DC4[];
+extern u32 nnRetraceCount;
+extern u32 mbMgCallCursorSeTime;
+extern unk43760 mbMgCallWinTbl[5];
+extern omObjData* mbMgCallListObj;
+extern s16 mbMgCallListBgSprGrp;
+extern s16 mbMgCallListBgSprRes;
+extern s16 mbMgCallCursorSprGrp;
+extern s16 mbMgCallCursorSprRes;
+extern u16 mbMgCallListBgOfsY;
+extern s8 mbMgCallType;
+extern u8 mbMgCallListBgPosYTbl[];
+extern u8 mbMgCallCursorPosYTbl[];
 
-void func_80042B60(void) {
-    if (D_800F383C >= (D_800C4E0C + 4)) {
+void sMBMgCallCursorSePlay(void) {
+    if (nnRetraceCount >= (mbMgCallCursorSeTime + 4)) {
         PlaySound(0x3D);
-        D_800C4E0C = D_800F383C;
+        mbMgCallCursorSeTime = nnRetraceCount;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_80042BAC);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallListExec);
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_80043460);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallHisInit);
 
-void func_800434E4(void) {
+void MBMgCallInit(void) {
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_800D6400); i++) {
-        D_800D6400[i].unk_00 = -1;
+    for (i = 0; i < ARRAY_COUNT(mbMgCallWinTbl); i++) {
+        mbMgCallWinTbl[i].unk_00 = -1;
     }
 
-    D_800D6450 = 0;
-    D_800D645C = -1;
-    D_800D645A = -1;
-    D_800D6460 = -1;
-    D_800D645E = -1;
+    mbMgCallListObj = 0;
+    mbMgCallListBgSprRes = -1;
+    mbMgCallListBgSprGrp = -1;
+    mbMgCallCursorSprRes = -1;
+    mbMgCallCursorSprGrp = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_80043544);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallClose);
 
-void func_8004367C(void) {
+void MBMgCallListBgSprCreate(void) {
     void* temp_s0;
 
-    if (D_800D645A == -1) {
-        D_800D645A = func_80064EF4(1, 5);
+    if (mbMgCallListBgSprGrp == -1) {
+        mbMgCallListBgSprGrp = SprCreate(1, 5);
         temp_s0 = DataRead(0xA0023);
-        D_800D645C = func_800678A4(temp_s0);
+        mbMgCallListBgSprRes = SprAnimRead(temp_s0);
         DataClose(temp_s0);
-        func_80067208(D_800D645A, 0, D_800D645C, 0);
-        func_80067384(D_800D645A, 0, 0x4770);
-        func_800674BC(D_800D645A, 0, 0x1000U);
-        func_80066DC4(D_800D645A, 0, 0xA0, D_800C4DC0[D_800D6459] + D_800D6404);
+        SprAnimSet(mbMgCallListBgSprGrp, 0, mbMgCallListBgSprRes, 0);
+        SprPrioSet(mbMgCallListBgSprGrp, 0, 0x4770);
+        SprAttrSet(mbMgCallListBgSprGrp, 0, 0x1000U);
+        SprPosSet(mbMgCallListBgSprGrp, 0, 0xA0, mbMgCallListBgPosYTbl[mbMgCallType] + mbMgCallListBgOfsY);
         
         if (rand8() & 1) {
-            func_800674F4(D_800D645A, 0, 0x35,  0x9D, 0xE6);
+            HuSprColorSet(mbMgCallListBgSprGrp, 0, 0x35,  0x9D, 0xE6);
         } else {
-            func_800674F4(D_800D645A, 0, 0xAD, 0x71, 0xFE);
+            HuSprColorSet(mbMgCallListBgSprGrp, 0, 0xAD, 0x71, 0xFE);
         }
     }
 }
 
-void func_800437B8(void) {
+void MBMgCallCursorSprCreate(void) {
     void* temp_s0;
 
-    if (D_800D645E == -1) {
-        D_800D645E = func_80064EF4(1, 5);
+    if (mbMgCallCursorSprGrp == -1) {
+        mbMgCallCursorSprGrp = SprCreate(1, 5);
         temp_s0 = DataRead(0xA0025);
-        D_800D6460 = func_800678A4(temp_s0);
+        mbMgCallCursorSprRes = SprAnimRead(temp_s0);
         DataClose(temp_s0);
-        func_80067208(D_800D645E, 0, D_800D6460, 0);
-        func_80067384(D_800D645E, 0, 0x100);
-        func_800674BC(D_800D645E, 0, 0x1000U);
-        func_80066DC4(D_800D645E, 0, 0x32, D_800C4DC4[D_800D6459]);
+        SprAnimSet(mbMgCallCursorSprGrp, 0, mbMgCallCursorSprRes, 0);
+        SprPrioSet(mbMgCallCursorSprGrp, 0, 0x100);
+        SprAttrSet(mbMgCallCursorSprGrp, 0, 0x1000U);
+        SprPosSet(mbMgCallCursorSprGrp, 0, 0x32, mbMgCallCursorPosYTbl[mbMgCallType]);
     }
 }
 
@@ -96,60 +96,60 @@ INCLUDE_RODATA("asm/nonmatchings/43760", D_800CAD28);
 
 INCLUDE_RODATA("asm/nonmatchings/43760", D_800CAD38);
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_8004388C);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallListCreate);
 
-void func_80043D68(void) {
-    D_800D6450->work[0] = 0;
+void MBMgCallListStart(void) {
+    mbMgCallListObj->work[0] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_80043D78);
+INCLUDE_ASM("asm/nonmatchings/43760", MBArrayShuffle);
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_80043E7C);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallColorGet);
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_800441D4);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallExec);
 
-Process* func_800444DC(void) {
+Process* MBMgCallCreate(void) {
     Process* process;
     s32* data;
 
-    process = omAddPrcObj(&func_800441D4, 0, 0x2000, 0x40);
+    process = omAddPrcObj(&MBMgCallExec, 0, 0x2000, 0x40);
     data = HuMemMemoryAlloc(process->heap, 16);
     process->user_data = data;
     *data = 0;
     return process;
 }
 
-void func_8004452C(void) { //TODO: fix goto
+void sMBMgCall1PExec(void) { //TODO: fix goto
     unkUserData_00* temp_s0 = HuPrcCurrentGet()->user_data;
     u16* temp = ContBtnTrg;
 
 loop_1:
     switch (temp_s0->unk_00) {
     case 0:
-        func_80054868(temp_s0->unk_04 + 6);
-        func_80047BE0(1);
+        MBStatusDispMoveSet(temp_s0->unk_04 + 6);
+        MBTelopMgTypeCreate(1);
         temp_s0->unk_00++;
         break;
     case 1:
-        if (func_80054FA8() == 0) {
+        if (MBStatusMoveCheck() == 0) {
             if (temp[GwPlayer[temp_s0->unk_04].port] & 0x8000) {
                 if (!(GwPlayer[temp_s0->unk_04].flags & 1)) {    
-                    func_80043D68();
-                    func_80054868(5);
+                    MBMgCallListStart();
+                    MBStatusDispMoveSet(5);
                     temp_s0->unk_00++;
                     break;
                 }
             }
             
             if (GwPlayer[temp_s0->unk_04].flags & 1) {
-                func_80043D68();
-                func_80054868(5);
+                MBMgCallListStart();
+                MBStatusDispMoveSet(5);
                 temp_s0->unk_00++;
             }  
         }
         break;
     case 2:
-        if (D_800D645A == -1) {
+        if (mbMgCallListBgSprGrp == -1) {
             EndProcess(NULL);
         }
         break;
@@ -158,11 +158,11 @@ loop_1:
     goto loop_1;
 }
 
-Process* func_80044680(s32 arg0) {
+Process* MBMgCall1PCreate(s32 arg0) {
     Process* process;
     unkUserData_00* userData;
 
-    process = omAddPrcObj(func_8004452C, 0, 0x2000, 0x40);
+    process = omAddPrcObj(sMBMgCall1PExec, 0, 0x2000, 0x40);
     userData = HuMemMemoryAlloc(process->heap, sizeof(unkUserData_00));
     process->user_data = userData;
     userData->unk_00 = 0;
@@ -170,26 +170,26 @@ Process* func_80044680(s32 arg0) {
     return process;
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_800446E0);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallTutorialExec);
 
-Process* func_800448A0(s32 arg0) {
+Process* MBMgCallTutorialCreate(s32 arg0) {
     Process* process;
     unkUserData_00* userData;
 
-    process = omAddPrcObj(func_800446E0, 0, 0x2000, 0x40);
+    process = omAddPrcObj(MBMgCallTutorialExec, 0, 0x2000, 0x40);
     userData = HuMemMemoryAlloc(process->heap, sizeof(unkUserData_00));
     process->user_data = userData;
     userData->unk_00 = 10;
     return process;
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_800448F4);
+INCLUDE_ASM("asm/nonmatchings/43760", sMBMgCallHouseListExec);
 
-void func_80045000(void) {
-    func_8004501C(0);
+void MBMgCallHouse4PCreate(void) {
+    MBMgCallHouseCreate(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/43760", func_8004501C);
+INCLUDE_ASM("asm/nonmatchings/43760", MBMgCallHouseCreate);
 
 INCLUDE_RODATA("asm/nonmatchings/43760", D_800CAE40);
 

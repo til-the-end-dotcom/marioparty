@@ -1,102 +1,102 @@
 #include "common.h"
 #include "spaces.h"
 
-void func_800591E0(void* arg0);
-void func_80043460(void);                                  /* extern */
-void func_80045EE0(void);                                  /* extern */
-extern s32 D_800D86E4;
-extern s16 D_800ECC20;
-extern s16 D_800ED3C0;
-extern s16 D_800EE986;
-extern s16 D_800F2CDC;
-extern s16 D_800F3180;
-extern s16 D_800F3298;
-extern s16 D_800F37A8;
-extern s16 D_800F37E8;
-extern s32 D_800F3FF0;
-extern s16 D_800F64C6;
-extern s16 D_800F65B8;
-extern s16 D_800F65D8;
-extern s32 D_800C56D0[];
+void MBItemSelExec(void* arg0);
+void MBMgCallHisInit(void);                                  /* extern */
+void MBItemWarpBlockSwapInit(void);                                  /* extern */
+extern s32 mbTurnStep;
+extern s16 mbDiceFastNum;
+extern s16 mbDiceSlowNum;
+extern s16 mbMgNum2vs2;
+extern s16 mbKakusiMasuNo;
+extern s16 mbDiceMinusNum;
+extern s16 mbDicePlusNum;
+extern s16 mbMgNum1vs3;
+extern s16 mbYobidasiNum;
+extern s32 mbDiceMoveNum;
+extern s16 mbMgNum4P;
+extern s16 mbMgNum1P;
+extern s16 mbDiceWarpNum;
+extern s32 mbOvlCallIdTbl[];
 extern s16 omovlhisidx;
-extern s16 D_800D86B2;
-extern omOvlHisData D_800D86B8[];
-extern s16 D_800D86B0;
-extern s16 D_800D86EC;
-extern s16 D_800D86EE;
-extern s16 D_800D86F0;
-extern s16 D_800D86E0;
-extern s16 D_800D86E2;
-extern s16 D_800D86FA;
-extern Vec3f D_800D86FC;
-extern s32 D_800D86F4;
-extern s16 D_800D86F8;
+extern s16 mbovlhisidx;
+extern omOvlHisData mbOvlHis[];
+extern s16 mbOvlBoardF;
+extern s16 mbExitReq;
+extern s16 mbExitWipeType;
+extern s16 mbExitMusFadeF;
+extern s16 mbOvlReturnF;
+extern s16 mbOvlExitF;
+extern s16 mbCameraFocusMode;
+extern Vec3f mbCameraFocusPos;
+extern s32 mbExitOvlId;
+extern s16 mbExitOvlEvent;
 
-void func_8003C2D0(s32);
-void func_800434E4(void);
-void func_80045680(void);
-void func_80046720(void);
-void func_80053064(void);
-void func_80053080(void);
-void func_800532E0(void);
+void MBMapFullInit(s32);
+void MBMgCallInit(void);
+void MBCoinChangeInit(void);
+void MBTelopInit(void);
+void MBPlayerModelLowOn(void);
+void MBScissorFullSet(void);
+void MBSprSetInit(void);
 void FreeSpaceTexturesWrapper(void);
-void func_8003C30C(void);
+void MBMapFullClose(void);
 void MBModelClose(void);
-void func_80043544(void);
-void func_80046760(void);
-void func_80053074(void);
-void func_800532F4(void);
-void func_8004A510(void);
-void func_8004A520(void);
-void func_8004A7A4(void);
-void func_8004A7DC(void);
-void func_8004B5C4(f32);
-f32 func_8004B5D0(void);
-void func_8004B838(f32);
-f32 func_8004B844(void);
+void MBMgCallClose(void);
+void MBTelopClose(void);
+void MBPlayerClose(void);
+void MBSprSetCloseAll(void);
+void MBBackDecodeFast(void);
+void MBBackThreadPriSet(void);
+void MBBackDecodeStart(void);
+void MBBackDecodeStop(void);
+void MBCameraScrollDivSet(f32);
+f32 MBCameraScrollDivGet(void);
+void MBCameraSpeedSet(f32);
+f32 MBCameraSpeedGet(void);
 
-void func_80056730(s32 arg0, s16 arg1, s16 arg2) {
+void MBOvlCall(s32 arg0, s16 arg1, s16 arg2) {
     omOvlHisData* history; //is this the correct struct??
 
-    history = &D_800D86B8[D_800D86B2++];
+    history = &mbOvlHis[mbovlhisidx++];
     
     if (arg0 != -2) {
         if (arg0 == -1) {
             arg0 = omovlhis[omovlhisidx].overlayID;
         }
     } else {
-        arg0 = D_800C56D0[GwSystem.curBoardIndex];
+        arg0 = mbOvlCallIdTbl[GwSystem.curBoardIndex];
     }
     
     history->overlayID = arg0;
     history->event = arg1;
     history->stat = arg2;
     
-    if (D_800D86B2 >= 5) {
-        D_800D86B2 = 4;
+    if (mbovlhisidx >= 5) {
+        mbovlhisidx = 4;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_800567D4);
+INCLUDE_ASM("asm/nonmatchings/57330", MBOvlCallInit);
 
-void func_800568A4(void) {
+void MBOvlCallExec(void) {
     omOvlHisData* history;
 
-    D_800D86E0 = 1;
-    if (D_800D86B2 != 0) {
-        history = &D_800D86B8[--D_800D86B2];
+    mbOvlReturnF = 1;
+    if (mbovlhisidx != 0) {
+        history = &mbOvlHis[--mbovlhisidx];
         omOvlCallEx(history->overlayID, history->event, history->stat);
         return;
     }
-    if (D_800D86B0 != 0) {
-        D_800D86E0 = 0;
-        omOvlCallEx(D_800C56D0[GwSystem.curBoardIndex], 2, 0x92);
+    if (mbOvlBoardF != 0) {
+        mbOvlReturnF = 0;
+        omOvlCallEx(mbOvlCallIdTbl[GwSystem.curBoardIndex], 2, 0x92);
         return;
     }
     
     ClearBoardFeatureFlag(0x2C);
     
-    if (D_800D86E2 != 0) {
+    if (mbOvlExitF != 0) {
         SetBoardFeatureFlag(0x36);
     } else {
         ClearBoardFeatureFlag(0x36);
@@ -104,25 +104,25 @@ void func_800568A4(void) {
     omOvlReturnEx(1);
 }
 
-void func_80056984(void) {
-    D_800D86B0 = 0;
+void MBDOvlCallClose(void) {
+    mbOvlBoardF = 0;
 }
 
-s16 func_80056990(void) {
-    return D_800D86E0;
+s16 MBOvlReturnCheck(void) {
+    return mbOvlReturnF;
 }
 
-void func_8005699C(s32 arg0) {
-    D_800D86B8[D_800D86B2].event = arg0;
-    D_800D86B2++;
-    if (D_800D86B2 >= 5) {
-        D_800D86B2 = 4;
+void sMBOvlEventCall(s32 arg0) {
+    mbOvlHis[mbovlhisidx].event = arg0;
+    mbovlhisidx++;
+    if (mbovlhisidx >= 5) {
+        mbovlhisidx = 4;
     }
-    func_80056730(-2, 3, 0x92);
+    MBOvlCall(-2, 3, 0x92);
     omOvlReturnEx(1);
 }
 
-void func_80056A08(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
+void MBDInit(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
     LoadBackgroundData(FE2310_ROM_START);
     if (arg0 >= 0) {
         LoadBackgroundIndex(arg0);
@@ -134,65 +134,65 @@ void func_80056A08(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
         LoadBoardSpaces(0xA, arg1);
     }
 
-    func_8003C2D0(arg2);
+    MBMapFullInit(arg2);
     MBModelInit();
-    func_80053020();
-    func_80053064();
-    func_800532E0();
-    func_800544E4();
-    func_80045680();
-    func_800434E4();
-    func_80046720();
-    func_8003FCD4();
-    func_8006CEA0();
-    D_800D86EC = -1;
-    D_800D86EE = 0;
-    D_800D86F0 = 0;
-    func_80053080();
+    MBPlayerModelInit();
+    MBPlayerModelLowOn();
+    MBSprSetInit();
+    MBStatusInit();
+    MBCoinChangeInit();
+    MBMgCallInit();
+    MBTelopInit();
+    MBDiceInit();
+    HuWinInit();
+    mbExitReq = -1;
+    mbExitWipeType = 0;
+    mbExitMusFadeF = 0;
+    MBScissorFullSet();
 }
 
-void func_80056AF4(void) {
-    func_80041370();
-    func_80046760();
-    func_80043544();
-    func_800456C4();
-    func_80054654();
-    func_80070ED4();
-    func_800532F4();
-    func_80053074();
+void MBDExit(void) {
+    MBDiceKillAll();
+    MBTelopClose();
+    MBMgCallClose();
+    MBCoinChangeKill();
+    MBStatusClose();
+    HuWinAllKill();
+    MBSprSetCloseAll();
+    MBPlayerClose();
     MBModelClose();
-    func_8003C30C();
+    MBMapFullClose();
     FreeBoardSpaces();
     FreeSpaceTexturesWrapper();
-    func_8004A140();
-    func_80049F0C();
+    MBBackKill();
+    MBBackClose();
 }
 
-void func_80056B78(void) {
+void MBSaveInit(void) {
     GW_PLAYER* temp_v0;
     GW_SYSTEM* gameStatus = &GwSystem;
     s32 i;
 
-    D_800F65B8 = 0;
-    D_800F37A8 = 0;
-    D_800EE986 = 0;
-    D_800F64C6 = 0;
-    D_800F3298 = 0;
-    D_800F3180 = 0;
-    D_800ECC20 = 0;
-    D_800ED3C0 = 0;
-    D_800F65D8 = 0;
-    D_800F37E8 = 0;
-    D_800D86E4 = 0;
-    D_800F3FF0 = 0;
-    D_800F2CDC = -1;
-    func_80043460();
-    func_80045EE0();
+    mbMgNum1P = 0;
+    mbMgNum1vs3 = 0;
+    mbMgNum2vs2 = 0;
+    mbMgNum4P = 0;
+    mbDicePlusNum = 0;
+    mbDiceMinusNum = 0;
+    mbDiceFastNum = 0;
+    mbDiceSlowNum = 0;
+    mbDiceWarpNum = 0;
+    mbYobidasiNum = 0;
+    mbTurnStep = 0;
+    mbDiceMoveNum = 0;
+    mbKakusiMasuNo = -1;
+    MBMgCallHisInit();
+    MBItemWarpBlockSwapInit();
     if (_CheckFlag(0x41) == 0) {
         gameStatus->chosenStarSpaceIndex = 0;
         gameStatus->currentTurn = 1;
         gameStatus->curPlayerIndex = 0;
-        gameStatus->unk_1E = 0;
+        gameStatus->mgNo = 0;
         if (_CheckFlag(0x2C) == 0) {
             switch (gameStatus->playType) {
                 case 0:
@@ -273,40 +273,40 @@ void func_80056B78(void) {
 }
 
 
-void func_80056E30(s16 arg0) {
-    D_800D86FA = arg0;
+void MBCameraFocusModeSet(s16 arg0) {
+    mbCameraFocusMode = arg0;
 }
 
-s16 func_80056E3C(void) {
-    return D_800D86FA;
+s16 MBCameraFocusModeGet(void) {
+    return mbCameraFocusMode;
 }
 
-void func_80056E48(Vec3f* arg0) {
-    D_800D86FC = *arg0;
+void MBCameraFocusPosSet(Vec3f* arg0) {
+    mbCameraFocusPos = *arg0;
 }
 
-void func_80056E6C(void) {
+void sMBCameraFocusProc(void) {
     Vec2f sp10;
     while (1) {
-        switch (D_800D86FA) {
+        switch (mbCameraFocusMode) {
         case 1:
-            func_8004B5DC(&GwPlayer[GwSystem.curPlayerIndex].player_obj->coords);
+            MBCameraPos3DSet(&GwPlayer[GwSystem.curPlayerIndex].player_obj->coords);
             break;
         case 2:
-            func_8004B5DC(&D_800D86FC);
+            MBCameraPos3DSet(&mbCameraFocusPos);
             break;
         case 3:
-            func_8004B6D8(&sp10);
-            func_8004B61C(&sp10);
+            MBCameraPos2DGet(&sp10);
+            MBCameraPos2DSet(&sp10);
             break;
         }
         HuPrcVSleep();    
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_80056F40);
+INCLUDE_ASM("asm/nonmatchings/57330", MBNextPlayerTurn);
 
-// void func_80056F40(void) {
+// void MBNextPlayerTurn(void) {
 //     GW_SYSTEM* gameStatus = &GwSystem;
     
 //     if (++GwSystem.curPlayerIndex >= 4) {
@@ -318,11 +318,11 @@ INCLUDE_ASM("asm/nonmatchings/57330", func_80056F40);
 //     }
 // }
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_80056FA8);
+INCLUDE_ASM("asm/nonmatchings/57330", sMBLast5TurnsCheck);
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_8005700C);
+INCLUDE_ASM("asm/nonmatchings/57330", sMBExitProc);
 
-void func_80057208(s16 arg0) {
+void sMBMasuSePlay(s16 arg0) {
     switch (--arg0) {
     case 3:
     case 5:
@@ -347,22 +347,22 @@ void func_80057208(s16 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_8005727C);
+INCLUDE_ASM("asm/nonmatchings/57330", sMBMainProc);
 
-void func_800582E4(void) {
+void sMBItemSelProc(void) {
     HuPrcVSleep();
-    func_8004A520();
-    func_8004B5C4(3.0f);
-    func_800591E0(GwPlayer[GwSystem.curPlayerIndex].port); //TODO: what arg type should this take?
-    func_80056AF4();
+    MBBackThreadPriSet();
+    MBCameraScrollDivSet(3.0f);
+    MBItemSelExec(GwPlayer[GwSystem.curPlayerIndex].port); //TODO: what arg type should this take?
+    MBDExit();
     omOvlReturnEx(1);
     omOvlKill();
     HuPrcVSleep();
 }
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_8005835C);
+INCLUDE_ASM("asm/nonmatchings/57330", sMBPadProc);
 
-INCLUDE_ASM("asm/nonmatchings/57330", func_800584F0);
+INCLUDE_ASM("asm/nonmatchings/57330", MBStart);
 
 void ExecBoardScene(board_overlay_entrypoint* arg0, s16 arg1) {
     if (arg0->index < 0) {
@@ -375,44 +375,44 @@ void ExecBoardScene(board_overlay_entrypoint* arg0, s16 arg1) {
     }       
 }
 
-void func_800587BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    D_800D86F4 = arg0;
-    D_800D86F8 = arg1;
-    D_800D86EC = 8;
-    D_800D86EE = arg2;
-    D_800D86F0 = arg3;
+void MBExitOvlDataSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    mbExitOvlId = arg0;
+    mbExitOvlEvent = arg1;
+    mbExitReq = 8;
+    mbExitWipeType = arg2;
+    mbExitMusFadeF = arg3;
 }
 
-void func_800587EC(s32 arg0, s16 arg1, s16 arg2) {
-    func_800587BC(arg0, arg1,  arg2, 0);
+void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2) {
+    MBExitOvlDataSet(arg0, arg1,  arg2, 0);
 }
 
-void func_80058818(s16 arg0, s16 arg1) {
-    D_800D86EC = 0x10;
-    D_800D86EE = arg0;
-    D_800D86F0 = arg1;
-    func_80056984();
+void MBExitReturnSet(s16 arg0, s16 arg1) {
+    mbExitReq = 0x10;
+    mbExitWipeType = arg0;
+    mbExitMusFadeF = arg1;
+    MBDOvlCallClose();
 }
 
-void func_8005884C(Vec3f *coords) {
+void MBCameraViewSnap(Vec3f *coords) {
     f32 temp_f20;
     f32 temp_f22;
 
-    func_8004A7DC();
-    func_8004A7A4();
-    temp_f22 = func_8004B844();
-    func_8004B838(-1.0f);
-    temp_f20 = func_8004B5D0();
-    func_8004B5C4(1.0f);
-    func_8004A510();
+    MBBackDecodeStop();
+    MBBackDecodeStart();
+    temp_f22 = MBCameraSpeedGet();
+    MBCameraSpeedSet(-1.0f);
+    temp_f20 = MBCameraScrollDivGet();
+    MBCameraScrollDivSet(1.0f);
+    MBBackDecodeFast();
 
     if (coords == NULL) {
         coords = &GetPlayerStruct(-1)->player_obj->coords;
     }
 
-    func_8004B5DC(coords);
+    MBCameraPos3DSet(coords);
     HuPrcVSleep();
-    func_8004A520();
-    func_8004B5C4(temp_f20);
-    func_8004B838(temp_f22);
+    MBBackThreadPriSet();
+    MBCameraScrollDivSet(temp_f20);
+    MBCameraSpeedSet(temp_f22);
 }

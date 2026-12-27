@@ -4,7 +4,7 @@
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_83_DebugMinigameMenu/317980", func_800F65E0_DebugMinigameMenu);
 
 void func_800F6B14_DebugMinigameMenu(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    func_800178A0(1);
+    omCameraInit(1);
     CZoom = arg0;
     CRot.x = arg1;
     CRot.y = arg2;

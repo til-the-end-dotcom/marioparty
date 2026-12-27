@@ -1,12 +1,12 @@
 #include "common.h"
 
-extern s8 D_800B8955;
-extern f32 D_800B895C;
-extern s32 D_800B899C;
-extern omObjData* D_800EDE70[];
-extern u16 D_800EE984;
-extern omObjData* D_800F2AF8[];
-extern omObjData* D_800F3FB0[];
+extern s8 MgKnockbackF;
+extern f32 MgAccelDiv;
+extern s32 MgFallSpeedStart;
+extern omObjData* MgObjs[];
+extern u16 MgObjNum;
+extern omObjData* MgFloorObjs[];
+extern omObjData* MgPlayerObjs[];
 extern f32 D_800F33F0;
 extern u32 D_800F9494_TestingRoom;
 extern s32 D_800F9498_TestingRoom;
@@ -15,7 +15,14 @@ extern s32 D_800F94A0_TestingRoom;
 extern s16 ContBtn[];
 
 void func_800F72DC_TestingRoom(void*, s32, s32, s32, f32, f32, f32);
-extern unkStructSize14 D_800C59AC[];
+typedef struct unkStructSize14 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ char unk_0C[8];
+} unkStructSize14; //sizeof 0x14
+
+extern unkStructSize14 D_800C59AC[]; // CharFileNoTbl from its second member
 extern u8 D_800F32E4;
 
 void func_800F9400_TestingRoom(void);

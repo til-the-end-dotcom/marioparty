@@ -21,16 +21,15 @@ char unk_00[0x20];
 
 void func_800F6AD4_LogosSequenceCopy(void);
 void func_800F6E10_LogosSequenceCopy(void);
-void func_800819F0(someStruct*, s32, s32, s32, s32, OSMesgQueue*);
+void LeoReadWrite(someStruct*, s32, s32, s32, s32, OSMesgQueue*);
 
-s32 LeoDriveExist(s32, s32, s32*, s32);
-s32 func_800827C0(void);
+s32 LeoCACreateLeoManager(s32, s32, s32*, s32);
+s32 LeoDriveExist(void);
 void func_800F6778_LogosSequenceCopy(void);
 extern s32 LeoDriveExistBool;
 extern s32 D_800ECDE8;
 extern s32 D_800F6F70_LogosSequenceCopy;
-void func_80063A5C(void*);
-void func_8007FEA4(void);
+void LeoReset(void);
 
 extern const char D_800F6F80_LogosSequenceCopy[];
 extern OSMesgQueue D_800F7980_LogosSequenceCopy;

@@ -8,5 +8,5 @@ board_overlay_entrypoint D_800F6800_SaveDataCorrupted[] = {
 };
 
 void func_800F65E0_SaveDataCorrupted(void) {
-    ExecBoardScene(D_800F6800_SaveDataCorrupted, D_800C597A);
+    ExecBoardScene(D_800F6800_SaveDataCorrupted, omovlevtno);
 }

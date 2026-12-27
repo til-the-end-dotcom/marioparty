@@ -5,6 +5,11 @@
 
 #define HOS_PRIORITY_SIMGR 0x5A
 
+// How RequestSIFunction waits for the result.
+#define SI_WAIT_NONE 0
+#define SI_WAIT_BLOCK 1 // the whole thread waits
+#define SI_WAIT_SLEEP 2 // the process sleeps
+
 typedef s32 (*HuSiFuncVoid)(void);
 typedef s32 (*HuSiFunc)(void *);
 
@@ -20,26 +25,29 @@ typedef struct {
     void * arg;
     s32 ret;
     OSMesgQueue *recvQueue;
-} unkMesg;
+} HuSiMessage;
 
-typedef struct {
-    s32 unk0[4];
-    unkMesg* unkMsg;
-} unkMesgWrapper;
+// Somebody who gets a message when an event of the scheduler happens
+typedef struct SchedClient {
+    /* 0x00 */ struct SchedClient *next;
+    /* 0x04 */ OSMesgQueue *mq;
+    /* 0x08 */ s32 mask; // the events it wants
+} SchedClient; //sizeof 0x0C
 
-void func_80064234(void* arg0);
+void SIProc(void* arg0);
 
-extern OSMesg D_800E3620;
-extern OSMesg D_800E36A0;
-extern OSThread D_800E3720;
+extern OSMesg siEventMesgBuf;
+extern OSMesg HuSiMesgBuf;
+extern OSThread HuSiThread;
 
-extern functionListEntry *D_800E40D0;
-extern functionListEntry *D_800E40D4;
+extern functionListEntry *siClientList;
+extern functionListEntry *siClientListHead;
 
-extern OSMesgQueue D_800EE960;
-extern OSMesgQueue D_800F3370;
+extern OSMesgQueue siEventMesgQ;
+extern OSMesgQueue HuSiMesgQ;
 
-// TODO: Put this in correct header
-void func_800639F8(unkMesgWrapper*, OSMesgQueue*, s32); // nnsched func
+// Functions of nnsched.c
+void AddSchedulerClient(SchedClient *c, OSMesgQueue *mq, s32 mask);
+void RemoveSchedulerClient(SchedClient *c);
 
 #endif

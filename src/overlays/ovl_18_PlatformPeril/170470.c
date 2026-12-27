@@ -10,8 +10,8 @@ void func_800FAD64_PlatformPeril(omObjData* arg0) {
 
     arg0->func_ptr = NULL;
     temp_s0 = InitSprite(0x2A0009);
-    temp_s0 = func_80019060(temp_s0, 0, 0);
-    func_80018D44(temp_s0, 0x4000);
+    temp_s0 = InitEspriteSlot(temp_s0, 0, 0);
+    espAttrSet(temp_s0, 0x4000);
     SetBasicSpritePos(temp_s0, 0xA0, 0x78);
     ShowBasicSprite(temp_s0);
 }

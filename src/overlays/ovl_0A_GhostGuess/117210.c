@@ -9,18 +9,18 @@ void func_800F69DC_GhostGuess(omObjData* arg0) {
 
     arg0->func_ptr = &func_800F79D4_GhostGuess;
     temp_s0 = DataRead(0x1C000A);
-    temp_s1 = func_800678A4(temp_s0);
+    temp_s1 = SprAnimRead(temp_s0);
     DataClose(temp_s0);
-    D_800FBEC0_GhostGuess = func_80064EF4(1, 0);
-    func_80067208(D_800FBEC0_GhostGuess, 0, temp_s1, 0);
-    func_800674BC(D_800FBEC0_GhostGuess, 0, 0x9000);
-    func_80067354(D_800FBEC0_GhostGuess, 0, 1.0f, 1.0f);
-    func_80066DC4(D_800FBEC0_GhostGuess, 0, 160, 120);
+    D_800FBEC0_GhostGuess = SprCreate(1, 0);
+    SprAnimSet(D_800FBEC0_GhostGuess, 0, temp_s1, 0);
+    SprAttrSet(D_800FBEC0_GhostGuess, 0, 0x9000);
+    SprScaleSet(D_800FBEC0_GhostGuess, 0, 1.0f, 1.0f);
+    SprPosSet(D_800FBEC0_GhostGuess, 0, 160, 120);
     func_800FB3B0_GhostGuess();
 }
 
 void func_800F6AAC_GhostGuess(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         func_800FB21C_GhostGuess();
         omOvlReturnEx(1);
     }
@@ -32,15 +32,15 @@ void func_800F6AE0_GhostGuess(omObjData* arg0) {
     arg0->func_ptr = NULL;
     arg0->trans.x = arg0->trans.y = arg0->trans.z = 0.0f;
     arg0->scale.x = arg0->scale.y = arg0->scale.z = 5.0f;
-    arg0->model[0] = func_800174C0(0x1C0000, 0x2DD);
-    temp_s0 = func_80023684(sizeof(unkGlobalStruct_02), 31000);
-    arg0->unk_50 = temp_s0;
-    func_8009B770(temp_s0, 0, sizeof(unkGlobalStruct_02));
+    arg0->model[0] = ModelRead(0x1C0000, 0x2DD);
+    temp_s0 = HuMemAllocTag(sizeof(unkGlobalStruct_02), 31000);
+    arg0->data = temp_s0;
+    memset(temp_s0, 0, sizeof(unkGlobalStruct_02));
     temp_s0->unk_04 = 1;
     temp_s0->unk_05 = 0;
-    func_80009000(arg0, 4, 1.0f);
-    func_80008FC4(arg0, 20.0f);
-    func_80008FB8(arg0, 1.0f);
+    MgObjFlagSet(arg0, 4, 1.0f);
+    MgFloorTiltScaleSet(arg0, 20.0f);
+    MgFloorSlowdownSet(arg0, 1.0f);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0A_GhostGuess/117210", func_800F6BA4_GhostGuess);

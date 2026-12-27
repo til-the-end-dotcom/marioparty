@@ -24,7 +24,7 @@ typedef struct unk_800FE2B0 {
     f32 unk14;
 } unk_800FE2B0;
 
-//extern s32 D_800F2B7C;
+//extern s32 HmfModelData;
 extern s32 D_800FE1B0_PlatformPeril[][2];
 extern s32 D_800FE2A0_PlatformPeril[];
 void func_800F979C_PlatformPeril(void);
@@ -47,19 +47,19 @@ void func_800FC8E4_PlatformPeril(void);
 void func_800F7868_PlatformPeril(void);
 void func_800F6790_PlatformPeril(void);
 
-extern s8 D_800B8955;
-extern omObjData* D_800F3FB0[];
+extern s8 MgKnockbackF;
+extern omObjData* MgPlayerObjs[];
 extern f32 D_800FCDA0_PlatformPeril;
 extern unk_800FE2B0 D_800FE2B0_PlatformPeril;
-extern omObjData* D_800EDE70[];
-extern u16 D_800EE984;
+extern omObjData* MgObjs[];
+extern u16 MgObjNum;
 extern unkPPStruct D_800FD8F4_PlatformPeril[];
 extern s32 D_800FE250_PlatformPeril;
 extern omObjData* D_800FE1D8_PlatformPeril[];
 extern unkPPStruct D_800FDD74_PlatformPeril;
 extern s32 D_800FCD90_PlatformPeril;
 extern s32 D_800FE2F8_PlatformPeril;
-extern f32 D_800B895C;
+extern f32 MgAccelDiv;
 extern char D_800FDF60_PlatformPeril[];
 extern char D_800FDF6C_PlatformPeril[];
 extern char D_800FDF78_PlatformPeril[];

@@ -2,23 +2,23 @@
 #include "engine/process.h"
 
 extern s16 omovlhisidx;
-extern s16 D_800D89B2[];
-extern s16 D_800ED56C;
-extern s16 D_800ED550;
-extern omObjData* D_800C5984;
-extern s16 D_800F65BA;
-extern s16 D_800ED56C;
-extern s16 D_800C598A;
-extern s16 D_800C5988;
-extern s16 D_800C598C; //dtor index
-extern u16 D_800C5976;
-extern unkProcessStruct* D_800C5990;
-extern s16 D_800C5996;
-extern u16 D_800C5998;
+extern s16 HuAudFXGroupChannel[];
+extern s16 omnumobjs;
+extern s16 ommaxobjs;
+extern omObjData* omobjall;
+extern s16 omnextidx;
+extern s16 omnumobjs;
+extern s16 omPrcUsedNum;
+extern s16 omPrcNum;
+extern s16 omPrcNextIdx; //dtor index
+extern u16 HuAudFXEnableF;
+extern HuOmPrcEntry* omPrcStatTbl;
+extern s16 HuAudSeqMusId;
+extern u16 HuAudStat;
 
-s16 func_80010ED4(s16, s16);
-s32 func_80012C7C(s16);
-void func_8005DA64(u16, omObjData*);
+s16 HuSndSePlayPlayer(s16, s16);
+s32 HuSndSeGroupGet(s16);
+void omAddMember(u16, omObjData*);
 void omInsertObj(omObjData*);
 
 INCLUDE_ASM("asm/nonmatchings/objmain", omInitObjMan);
@@ -28,17 +28,17 @@ INCLUDE_ASM("asm/nonmatchings/objmain", omDestroyObjMan);
 omObjData* omAddObj(s16 arg0, u16 arg1, u16 arg2, s16 arg3, void* arg4) {
     omObjData* temp_s0;
 
-    if (D_800ED56C == D_800ED550) {
+    if (omnumobjs == ommaxobjs) {
         return NULL;
     }
 
-    temp_s0 = &D_800C5984[D_800F65BA];
-    temp_s0->next_idx_alloc = D_800F65BA;
+    temp_s0 = &omobjall[omnextidx];
+    temp_s0->next_idx_alloc = omnextidx;
     temp_s0->prio = arg0;
     omInsertObj(temp_s0);
 
     if (arg1 != 0) {
-        temp_s0->model = func_80023684(arg1 * sizeof(s16), 0x7918);
+        temp_s0->model = HuMemAllocTag(arg1 * sizeof(s16), 0x7918);
         temp_s0->mdlcnt = arg1;
     } else {
         temp_s0->model = NULL;
@@ -46,7 +46,7 @@ omObjData* omAddObj(s16 arg0, u16 arg1, u16 arg2, s16 arg3, void* arg4) {
     }
 
     if (arg2 != 0) {
-        temp_s0->motion = func_80023684(arg2 * sizeof(s16), 0x7918);
+        temp_s0->motion = HuMemAllocTag(arg2 * sizeof(s16), 0x7918);
         temp_s0->mtncnt = arg2;
     } else {
         temp_s0->motion = NULL;
@@ -54,19 +54,19 @@ omObjData* omAddObj(s16 arg0, u16 arg1, u16 arg2, s16 arg3, void* arg4) {
     }
 
     if (arg3 >= 0) {
-        func_8005DA64(arg3, temp_s0);
+        omAddMember(arg3, temp_s0);
     } else {
         temp_s0->group = arg3;
         temp_s0->group_idx = 0;
     }
 
     temp_s0->stat = 4;
-    temp_s0->unk_10 = 0;
+    temp_s0->signals = 0;
     temp_s0->func_ptr = arg4;
     temp_s0->work[0] = temp_s0->work[1] = temp_s0->work[2] = temp_s0->work[3] = 0;
 
-    D_800F65BA = temp_s0->next_idx;
-    D_800ED56C++;
+    omnextidx = temp_s0->next_idx;
+    omnumobjs++;
 
     return temp_s0;
 }
@@ -95,60 +95,60 @@ INCLUDE_ASM("asm/nonmatchings/objmain", omSetRot);
 
 INCLUDE_ASM("asm/nonmatchings/objmain", omSetSca);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005D98C);
+INCLUDE_ASM("asm/nonmatchings/objmain", omMakeGroup);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DA64);
+INCLUDE_ASM("asm/nonmatchings/objmain", omAddMember);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DAD4);
+INCLUDE_ASM("asm/nonmatchings/objmain", omDelMember);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DB44);
+INCLUDE_ASM("asm/nonmatchings/objmain", omGetGroupMemberList);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DB5C);
+INCLUDE_ASM("asm/nonmatchings/objmain", omGetGroupMember);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DB84);
+INCLUDE_ASM("asm/nonmatchings/objmain", omSetGroupFlagBit);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DBE4);
+INCLUDE_ASM("asm/nonmatchings/objmain", omSetMemberFlagBit);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005DC18);
+INCLUDE_ASM("asm/nonmatchings/objmain", omSetObjFlagBit);
 
 Process* omAddPrcObj(void (*func)(), u16 priority, s32 stack_size, s32 extra_data_size) {
-    unkProcessStruct* temp_s0;
+    HuOmPrcEntry* temp_s0;
     Process* process;
     s16 temp_s1;
     
-    if (D_800C598A != D_800C5988) {
-        temp_s1 = D_800C598C;
-        temp_s0 = &D_800C5990[D_800C598C];
-        temp_s0->unk0 = 4;
-        D_800C598C = temp_s0->unk2;
+    if (omPrcUsedNum != omPrcNum) {
+        temp_s1 = omPrcNextIdx;
+        temp_s0 = &omPrcStatTbl[omPrcNextIdx];
+        temp_s0->stat = 4;
+        omPrcNextIdx = temp_s0->next;
         process = HuPrcCreate(*func, priority, stack_size, extra_data_size);
         temp_s0->processInstance = process;
         process->dtor_idx = temp_s1;
-        HuPrcDestructorSet2(temp_s0->processInstance, &omDelPrcObj);
-        temp_s0->unk8 = 0;
-        D_800C598A++;
+        HuPrcDestructorSet2(temp_s0->processInstance, &omDestroyPrcObj);
+        temp_s0->destructor = 0;
+        omPrcUsedNum++;
         return temp_s0->processInstance;
     } else {
         return NULL;
     }
 }
 
-Process* func_8005DCD8(process_func arg0, u16 arg1, s32 arg2, s32 arg3, Process* arg4) {
-    unkProcessStruct* temp_s0;
+Process* omAddChildPrcObj(process_func arg0, u16 arg1, s32 arg2, s32 arg3, Process* arg4) {
+    HuOmPrcEntry* temp_s0;
     Process* process;
     s16 temp_s1;
     
-    if (D_800C598A != D_800C5988) {
-        temp_s1 = D_800C598C;
-        temp_s0 = &D_800C5990[D_800C598C];
-        temp_s0->unk0 = 4;
-        D_800C598C = temp_s0->unk2;
+    if (omPrcUsedNum != omPrcNum) {
+        temp_s1 = omPrcNextIdx;
+        temp_s0 = &omPrcStatTbl[omPrcNextIdx];
+        temp_s0->stat = 4;
+        omPrcNextIdx = temp_s0->next;
         process = HuPrcChildCreate(arg0, arg1, arg2, arg3, arg4);
         temp_s0->processInstance = process;
         process->dtor_idx = temp_s1;
-        HuPrcDestructorSet2(temp_s0->processInstance, omDelPrcObj);
-        temp_s0->unk8 = 0;
-        D_800C598A++;
+        HuPrcDestructorSet2(temp_s0->processInstance, omDestroyPrcObj);
+        temp_s0->destructor = 0;
+        omPrcUsedNum++;
         return temp_s0->processInstance;
     }
     
@@ -167,35 +167,35 @@ s32 EndProcess(Process* arg0) {
     return -1;
 }
 
-void omDelPrcObj(void) {
+void omDestroyPrcObj(void) {
     Process* temp_s1 = HuPrcCurrentGet();
-    unkProcessStruct* temp_s0 = &D_800C5990[temp_s1->dtor_idx];
+    HuOmPrcEntry* temp_s0 = &omPrcStatTbl[temp_s1->dtor_idx];
     
-    if (temp_s0->unk8 != 0) {
-        (temp_s0->unk8)();
+    if (temp_s0->destructor != 0) {
+        (temp_s0->destructor)();
     }
     
-    temp_s0->unk0 = 1;
-    temp_s0->unk2 = D_800C598C;
-    D_800C598C = temp_s1->dtor_idx;
-    D_800C598A--;
+    temp_s0->stat = 1;
+    temp_s0->next = omPrcNextIdx;
+    omPrcNextIdx = temp_s1->dtor_idx;
+    omPrcUsedNum--;
 }
 
-void omDestroyPrcObj(s32 arg0, void (*arg1)()) {
-    unkProcessStruct* temp = &D_800C5990[HuPrcCurrentGet()->dtor_idx];
-    temp->unk8 = arg1;
+void omPrcSetDestructor(s32 arg0, void (*arg1)()) {
+    HuOmPrcEntry* temp = &omPrcStatTbl[HuPrcCurrentGet()->dtor_idx];
+    temp->destructor = arg1;
 }
 
-void omPrcSetDestructor(void) {
-    unkProcessStruct* var_v1 = D_800C5990;
+void omPrcDeadFree(void) {
+    HuOmPrcEntry* var_v1 = omPrcStatTbl;
     s32 i;
     
-    for (i = 0; i < D_800C5988; i++) {
-        if ((var_v1->unk0 & 4) && (var_v1->processInstance->exec_mode == EXEC_PROCESS_DEAD)) {
-            var_v1->unk0 = 1;
-            var_v1->unk2 = D_800C598C;
-            D_800C598C = i;
-            D_800C598A--;
+    for (i = 0; i < omPrcNum; i++) {
+        if ((var_v1->stat & 4) && (var_v1->processInstance->exec_mode == EXEC_PROCESS_DEAD)) {
+            var_v1->stat = 1;
+            var_v1->next = omPrcNextIdx;
+            omPrcNextIdx = i;
+            omPrcUsedNum--;
         }
         var_v1++;
     }
@@ -272,99 +272,99 @@ INCLUDE_ASM("asm/nonmatchings/objmain", omDBGSystemKeyCheck);
 
 INCLUDE_ASM("asm/nonmatchings/objmain", omSystemKeyCheck);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005FD5C);
+INCLUDE_ASM("asm/nonmatchings/objmain", omPauseChk);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005FD7C);
+INCLUDE_ASM("asm/nonmatchings/objmain", omAllPause);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005FECC);
+INCLUDE_ASM("asm/nonmatchings/objmain", omAllResume);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8005FFFC);
+INCLUDE_ASM("asm/nonmatchings/objmain", omPracticeQuitCreate);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060058);
+INCLUDE_ASM("asm/nonmatchings/objmain", omPracticeQuitUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060088);
+INCLUDE_ASM("asm/nonmatchings/objmain", omSysObjInit);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060128);
+INCLUDE_ASM("asm/nonmatchings/objmain", PlayMusic);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060198);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudSeqStop);
 
-void func_800601D4(s32 arg0) {
-    D_800C5996 = -1;
-    func_8000C250(arg0);
-    D_800C5998 |= 8;
+void HuAudSeqFadeOut(s32 arg0) {
+    HuAudSeqMusId = -1;
+    HuSndMusFadeOut(arg0);
+    HuAudStat |= 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060214);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudSeqVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060234);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudSeqMasterVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060268);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudSeqTempoSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060288);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudSeqTempoGet);
 
 INCLUDE_ASM("asm/nonmatchings/objmain", PlaySound);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8006035C);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060398);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXAllFadeOut);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_800603F0);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXVolSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060440);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXPitchSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060468);
+INCLUDE_ASM("asm/nonmatchings/objmain", CharFXPlay);
 
-s16 func_80060540(s16 arg0, s16 arg1) {
+s16 HuAudFXPlayPlayerChecked(s16 arg0, s16 arg1) {
     s16 temp_v0;
 
-    if (D_800C5976 == 0) {
+    if (HuAudFXEnableF == 0) {
         return 0;
     }
 
-    temp_v0 = func_80012C7C(arg0);
+    temp_v0 = HuSndSeGroupGet(arg0);
 
     if (temp_v0 > 0) {
-        if (D_800D89B2[temp_v0] == -1) {
-            D_800D89B2[temp_v0] = func_80010ED4(arg0, arg1);
+        if (HuAudFXGroupChannel[temp_v0] == -1) {
+            HuAudFXGroupChannel[temp_v0] = HuSndSePlayPlayer(arg0, arg1);
         }
-        return D_800D89B2[temp_v0];
+        return HuAudFXGroupChannel[temp_v0];
     } else {
-        return func_80010ED4(arg0, arg1);
+        return HuSndSePlayPlayer(arg0, arg1);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060618);
+INCLUDE_ASM("asm/nonmatchings/objmain", CharFXPlayPlayer);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8006071C);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXStop);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8006073C);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXStopAll);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060758);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXStopId);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_800607A8);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXPanSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_800607C4);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXPanSet);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_800607E8);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFadeCreate);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_8006086C);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudStateRefresh);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_800608EC);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFadeProc);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060AB4);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudBankChangeCheck);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060AF0);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudInit);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060BC8);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXFadeOut);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060C84);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXPauseAll);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060D4C);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuAudFXResumeAll);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060DFC);
+INCLUDE_ASM("asm/nonmatchings/objmain", omVideoModeRequest);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060E20);
+INCLUDE_ASM("asm/nonmatchings/objmain", omBufferSizeRequest);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060E54);
+INCLUDE_ASM("asm/nonmatchings/objmain", HuPadStateCopy);
 
-INCLUDE_ASM("asm/nonmatchings/objmain", func_80060F04);
+INCLUDE_ASM("asm/nonmatchings/objmain", omVibrate);

@@ -19,7 +19,7 @@ s16 RunDecisionTree(DecisionTreeNonLeafNode* currentNode) {
     DecisionTreeNonLeafNode* phi_s1 = currentNode;
 
     for (;;phi_s1++) {
-        switch ((phi_s1->type >> 24)) {
+        switch (phi_s1->type) {
         case 1:
             if (PlayerHasCoins(-1, phi_s1->node_data1.data) != 0) {
                 break;
@@ -28,7 +28,7 @@ s16 RunDecisionTree(DecisionTreeNonLeafNode* currentNode) {
         case 2:
             for (loopIndex = 0; loopIndex < 7; loopIndex++) {
                 if ((1 << loopIndex) & phi_s1->node_data1.data) {
-                    if (!_CheckFlag(D_800C4C30[loopIndex])) {
+                    if (!_CheckFlag(mbDiceDebugFlagTbl[loopIndex])) {
                         break;
                     }
                 }
@@ -39,7 +39,7 @@ s16 RunDecisionTree(DecisionTreeNonLeafNode* currentNode) {
             break;
 
         case 3:
-            if (((1 << (D_800F3FF0 - 1)) & phi_s1->node_data1.data)) {
+            if (((1 << (mbDiceMoveNum - 1)) & phi_s1->node_data1.data)) {
                 break;
             }
             continue;
@@ -84,7 +84,7 @@ s16 RunDecisionTree(DecisionTreeNonLeafNode* currentNode) {
             }
             break;
         case 5:
-            if (((1 << func_8004FEBC(GetCurrentPlayerIndex())) & phi_s1->node_data1.data)) {
+            if (((1 << MBPlayerRankGet(GetCurrentPlayerIndex())) & phi_s1->node_data1.data)) {
                 break;
             }
             continue;
@@ -118,7 +118,7 @@ s16 RunDecisionTree(DecisionTreeNonLeafNode* currentNode) {
     }
 }
 
-void func_8003ECB0(u16 arg0, u16 arg1, s32 arg2, u8 arg3, u8 arg4) {
+void sMBDebugPrint(u16 arg0, u16 arg1, s32 arg2, u8 arg3, u8 arg4) {
     fontcolor = arg4;
     print8((arg0 + 1), (arg1 + 1), (arg2));
     fontcolor = arg3;
@@ -126,103 +126,103 @@ void func_8003ECB0(u16 arg0, u16 arg1, s32 arg2, u8 arg3, u8 arg4) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003ED30);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDebugComboProc);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003EDDC);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugComboCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003EE3C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugComboKill);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003EE58);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugComboCheck);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003EE68);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugPlayerStatPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003EF98);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugKakusiMasuPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F008);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugTotalStarPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F07C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugMgPlayNumPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F1C0);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugDiceNumPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F384);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDebugTurnPrint);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F400);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceBlockMain);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003F7FC);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceNumberHalfMain);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003FA5C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceNumberMain);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003FC94);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceValueClear);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003FCD4);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceInit);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003FD68);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceNumberSprCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8003FEFC);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceNumberDisp);
 
 INCLUDE_RODATA("asm/nonmatchings/3F5B0", D_800CAC08);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8004017C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceValDecide);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80040590);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceNumberObjKill);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800405DC);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceNumberKill);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8004068C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceNumberDec);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800406E4);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockDispOff);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80040724);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockDispOn);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80040764);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceTypeSet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80040780);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80040D9C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceBlockFileCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041048);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceBlockEventCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800410E8);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKoopaBlockCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041158);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKinokoBlockCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800411C8);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceYobidasiBlockCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041250);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockKill);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041370);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKillAll);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800413B0);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockHit);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8004157C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceTurnOrderSet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_8004158C);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceBlockCheck);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800415B0);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceRollValueSet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800415CC);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceRollValueForce);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800415E8);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceRollValueGet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041604);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceEventResultGet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041624);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKoopaResultGet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041644);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKinokoResultGet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041664);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceYobidasiResultGet);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041684);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceTelopProc);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800417B4);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceRollProc);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041978);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceTelopCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_800419D8);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceRollCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041A38);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceKinokoRollProc);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041C04);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceKinokoRollCreate);
 
 INCLUDE_RODATA("asm/nonmatchings/3F5B0", D_800CACA8);
 
@@ -232,10 +232,10 @@ INCLUDE_RODATA("asm/nonmatchings/3F5B0", D_800CACDC);
 
 INCLUDE_RODATA("asm/nonmatchings/3F5B0", D_800CACF4);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041C64);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", sMBDiceYobidasiRollProc);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041F24);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceYobidasiRollCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041F84);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceSoundStop);
 
-INCLUDE_ASM("asm/nonmatchings/3F5B0", func_80041FE0);
+INCLUDE_ASM("asm/nonmatchings/3F5B0", MBDiceSoundResume);

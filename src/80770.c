@@ -1,11 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/80770", func_8007FB70);
+INCLUDE_ASM("asm/nonmatchings/80770", leoInitialize);
 
-INCLUDE_ASM("asm/nonmatchings/80770", func_8007FD44);
+INCLUDE_ASM("asm/nonmatchings/80770", leoCommand);
 
-INCLUDE_ASM("asm/nonmatchings/80770", func_8007FEA4);
+INCLUDE_ASM("asm/nonmatchings/80770", LeoReset);
 
-INCLUDE_ASM("asm/nonmatchings/80770", func_8007FF34);
+INCLUDE_ASM("asm/nonmatchings/80770", __leoSetReset);
 
-INCLUDE_ASM("asm/nonmatchings/80770", func_8007FF58);
+INCLUDE_ASM("asm/nonmatchings/80770", LeoResetClear);

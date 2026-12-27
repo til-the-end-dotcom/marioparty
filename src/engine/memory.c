@@ -1,52 +1,52 @@
 #include "common.h"
 
-extern HeapNode* D_800D6030;
-extern HeapNode* D_800D6040;
+extern HeapNode* perm_heap_addr;
+extern HeapNode* temp_heap_addr;
 
 void MakePermHeap(void* arg0, u32 arg1) {
-    D_800D6030 = HuMemHeapInit(arg0, arg1);
+    perm_heap_addr = HuMemHeapInit(arg0, arg1);
 }
 
 void* HuMemDirectMalloc(s32 size) {
-    return HuMemMemoryAlloc(D_800D6030, size);
+    return HuMemMemoryAlloc(perm_heap_addr, size);
 }
 
 void HuMemDirectFree(void* arg0) {
     HuMemMemoryFree(arg0);
 }
 
-void func_8003B6E4(void* arg0, u32 arg1) {
-    Realloc(D_800D6030, arg0, arg1);
+void HuMemMemoryReallocPerm(void* arg0, u32 arg1) {
+    Realloc(perm_heap_addr, arg0, arg1);
 }
 
-void func_8003B710() {
-    GetAllocatedHeapSize(D_800D6030);
+void HuMemHeapAllocPermSizeGet() {
+    GetAllocatedHeapSize(perm_heap_addr);
 }
 
-void func_8003B730() {
-    GetUsedMemoryBlockCount(D_800D6030);
+void HuMemUsedMemoryBlockGetPerm() {
+    GetUsedMemoryBlockCount(perm_heap_addr);
 }
 
 void MakeTempHeap(void* arg0, u32 arg1) {
-    D_800D6040 = HuMemHeapInit(arg0, arg1);
+    temp_heap_addr = HuMemHeapInit(arg0, arg1);
 }
 
 void* MallocTemp(u32 size) {
-    return HuMemMemoryAlloc(D_800D6040, (s32) size);
+    return HuMemMemoryAlloc(temp_heap_addr, (s32) size);
 }
 
 void FreeTemp(void* arg0) {
     HuMemMemoryFree(arg0);
 }
 
-void func_8003B7B4(void* arg0, u32 arg1) {
-    Realloc(D_800D6040, arg0, arg1);
+void HuMemMemoryReallocTemp(void* arg0, u32 arg1) {
+    Realloc(temp_heap_addr, arg0, arg1);
 }
 
-void func_8003B7E0() {
-    GetAllocatedHeapSize(D_800D6040);
+void HuMemHeapAllocTempSizeGet() {
+    GetAllocatedHeapSize(temp_heap_addr);
 }
 
-void func_8003B800() {
-    GetUsedMemoryBlockCount(D_800D6040);
+void HuMemUsedMemoryBlockGetTemp() {
+    GetUsedMemoryBlockCount(temp_heap_addr);
 }

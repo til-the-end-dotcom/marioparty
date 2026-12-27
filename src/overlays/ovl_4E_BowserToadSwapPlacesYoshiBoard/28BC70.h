@@ -40,7 +40,7 @@ s16 unk_00;
 s16 unk_02;
 } ovl_4E_UnkStruct;
 
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 
 extern ovl_4E_UnkStruct D_800ED15C;
 extern Vec3f D_800F7884_BowserToadSwapPlacesYoshiBoard;

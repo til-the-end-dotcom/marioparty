@@ -1,22 +1,22 @@
 #include "common.h"
 #include "engine/mallocblock.h"
 
-s16 func_8001B290(unk2C0C0StructC0*, u8*);
-s16 func_8001B608(unk2C0C0StructC0*, s16);
-void func_8001B6FC(unk2C0C0StructC0*);
-s16 func_8001B900(unk2C0C0StructC0*);
-s16 func_8001BD60(unk2C0C0StructC0*);
-s16 func_8001BF64(unk2C0C0StructC0*, u16, u8*);
-u8* func_8001C2E8(s32, u8*, u8*);
-u8* func_8001C378(u8*);
-void func_8001C3A8(unk2C0C0StructC0*, s16, s16, s16);
-s16 func_8001CBD8(unk2C0C0StructC0*, u8*, s16);
-void func_8001CD60(unk2C0C0StructC0*);
-void func_8003394C(unk2C0C0StructC0*);
-void func_80037DA0(unk2C0C0StructC0*);
-unk2C0C0Struct70* func_8003813C(unk2C0C0StructC0*, s16);
+s16 HmfSkeletonLoad(HmfData*, u8*);
+s16 HmfRecordIndexFind(HmfData*, s16);
+void HmfVtxLoad(HmfData*);
+s16 HmfMaterialLoad(HmfData*);
+s16 HmfAttributeLoad(HmfData*);
+s16 HmfMotionLoad(HmfData*, u16, u8*);
+u8* HmfChunkFind(s32, u8*, u8*);
+u8* HmfChunkNext(u8*);
+void HmfFaceListLoad(HmfData*, s16, s16, s16);
+s16 HmfStringGet(HmfData*, u8*, s16);
+void sHmfBackLoad(HmfData*);
+void Hu3DModelMtxUpdate(HmfData*);
+void HuTexLoadBmp(HmfData*);
+HmfTexEntry* HuTexSearchByNum(HmfData*, s16);
 
-void func_8001AC00(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
+void Hmfload(HmfData* arg0, u8* arg1, s16 arg2) {
     s32 temp_a2;
     s16 temp_s7;
     s16 temp_v0;
@@ -34,60 +34,60 @@ void func_8001AC00(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
         osSyncPrintf("Unknown Hmf Format!\n");
     }
 
-    arg0->unk_34 = arg1;
-    arg0->unk_3C = arg1 + 12;
+    arg0->file = arg1;
+    arg0->chunks = arg1 + 12;
 
-    arg0->unk_38 = arg0->unk_34 + (arg0->unk_34[5] << 16) + (arg0->unk_34[6] << 8) + arg0->unk_34[7] + 8;
-    arg0->unk_40 = func_8001C2E8(0x56545831, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_44 = func_8001C2E8(0x46414331, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_48 = func_8001C2E8(0x4F424A31, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_4C = func_8001C2E8(0x4D415431, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_50 = func_8001C2E8(0x434F4C31, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_54 = func_8001C2E8(0x41545231, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_58 = func_8001C2E8(0x4D544E31, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_5C = func_8001C2E8(0x53545247, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_60 = func_8001C2E8(0x4D415031, arg0->unk_3C, arg0->unk_38);
-    arg0->unk_6E = arg0->unk_70 = 0;
-    arg0->unk_6A = arg0->unk_6C = 0;
-    arg0->unk_04 = NULL;
-    arg0->unk_00 = NULL;
-    arg0->unk_D0 = NULL;
-    arg0->unk_BC = NULL;
-    arg0->unk_64 = 0;
+    arg0->fileEnd = arg0->file + (arg0->file[5] << 16) + (arg0->file[6] << 8) + arg0->file[7] + 8;
+    arg0->vtxChunk = HmfChunkFind(0x56545831, arg0->chunks, arg0->fileEnd);
+    arg0->faceChunk = HmfChunkFind(0x46414331, arg0->chunks, arg0->fileEnd);
+    arg0->objChunk = HmfChunkFind(0x4F424A31, arg0->chunks, arg0->fileEnd);
+    arg0->matChunk = HmfChunkFind(0x4D415431, arg0->chunks, arg0->fileEnd);
+    arg0->colChunk = HmfChunkFind(0x434F4C31, arg0->chunks, arg0->fileEnd);
+    arg0->attrChunk = HmfChunkFind(0x41545231, arg0->chunks, arg0->fileEnd);
+    arg0->motionChunk = HmfChunkFind(0x4D544E31, arg0->chunks, arg0->fileEnd);
+    arg0->stringChunk = HmfChunkFind(0x53545247, arg0->chunks, arg0->fileEnd);
+    arg0->gridData = HmfChunkFind(0x4D415031, arg0->chunks, arg0->fileEnd);
+    arg0->srcVtxNum = arg0->nodeNum = 0;
+    arg0->objNum = arg0->texAttrNum = 0;
+    arg0->vtx = NULL;
+    arg0->dispList = NULL;
+    arg0->explodeGroups = NULL;
+    arg0->reflectTex = NULL;
+    arg0->drawnF = 0;
 
-    func_8001CD60(arg0);
+    sHmfBackLoad(arg0);
 
-    if (arg0->unk_40 != NULL) {
-        func_8001B6FC(arg0);
+    if (arg0->vtxChunk != NULL) {
+        HmfVtxLoad(arg0);
     }
 
-    if (arg0->unk_4C != NULL) {
-        func_8001B900(arg0);
+    if (arg0->matChunk != NULL) {
+        HmfMaterialLoad(arg0);
     }
 
-    D_800ED565 = arg2;
-    func_80037DA0(arg0);
+    HmfLoadFlags = arg2;
+    HuTexLoadBmp(arg0);
 
-    if (arg0->unk_54 != NULL) {
-        func_8001BD60(arg0);
+    if (arg0->attrChunk != NULL) {
+        HmfAttributeLoad(arg0);
     }
 
-    arg0->unk_B0 = 0;
-    arg0->unk_AC = 0;
-    arg0->unk_B8 = NULL;
+    arg0->nextMotion = 0;
+    arg0->motion = 0;
+    arg0->colorMotion = NULL;
 
-    var_s3 = arg0->unk_48 + 8;
+    var_s3 = arg0->objChunk + 8;
     temp_v0 = (var_s3[0] << 8) + var_s3[1];
-    arg0->unk_84 = 0;
-    arg0->unk_A0 = (unk2C0C0Struct50*) -1;
+    arg0->hierNum = 0;
+    arg0->nodes = (HmfNodeData*) -1;
 
     if (temp_v0 == 0) {
-        arg0->unk_70 = 0;
-        arg0->unk_6A = 0;
+        arg0->nodeNum = 0;
+        arg0->objNum = 0;
         return;
     }
 
-    arg0->unk_80 = func_80023684(temp_v0 * sizeof(unk2C0C0Struct30), D_800EE32E);
+    arg0->objs = HuMemAllocTag(temp_v0 * sizeof(HmfObjData), Hu3DMallocTag);
     var_s3 += 4;
 
     for (var_fp = var_s6 = i = 0; i < temp_v0; i++) {
@@ -97,41 +97,41 @@ void func_8001AC00(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
                 temp_s5 = var_s3 + 5;
                 temp_s7 = (temp_s5[1] << 8) + temp_s5[2];
 
-                arg0->unk_80[var_s6].unk_08 = func_8001CBD8(arg0, arg0->unk_80[var_s6].unk_18, (var_s3[3] << 8) + var_s3[4]);
-                arg0->unk_80[var_s6].unk_04 = temp_s0 = (temp_s5[3] << 8) + temp_s5[4];
-                arg0->unk_80[var_s6].unk_14 = 11008;
-                arg0->unk_80[var_s6].unk_58 = NULL;
-                arg0->unk_80[var_s6].unk_02 = -1;
+                arg0->objs[var_s6].nameHash = HmfStringGet(arg0, arg0->objs[var_s6].name, (var_s3[3] << 8) + var_s3[4]);
+                arg0->objs[var_s6].faceNum = temp_s0 = (temp_s5[3] << 8) + temp_s5[4];
+                arg0->objs[var_s6].attr = 11008;
+                arg0->objs[var_s6].linkHmf = NULL;
+                arg0->objs[var_s6].tpLvl = -1;
 
-                if (arg0->unk_6E != 0) {
-                    func_8001C3A8(arg0, var_s6, temp_s7, temp_s0);
+                if (arg0->srcVtxNum != 0) {
+                    HmfFaceListLoad(arg0, var_s6, temp_s7, temp_s0);
                     if (temp_s0 != 0) {
-                        arg0->unk_80[var_s6].unk_30 = arg0->unk_80[var_s6].unk_34->unk_32;
+                        arg0->objs[var_s6].texNo = arg0->objs[var_s6].faces->texNo;
                     } else {
-                        arg0->unk_80[var_s6].unk_30 = 255;
+                        arg0->objs[var_s6].texNo = 255;
                     }
                 }
 
-                temp_a2 = arg0->unk_80[var_s6].unk_14 & 0x10000;
-                if (D_800ECB30 > 0 && sp1E >= 58 && temp_s5[53] != 0 && temp_s5[54] == 0) {
+                temp_a2 = arg0->objs[var_s6].attr & 0x10000;
+                if (HmfLoadExtAttrF > 0 && sp1E >= 58 && temp_s5[53] != 0 && temp_s5[54] == 0) {
                     if (sp1E == 62) {
-                        arg0->unk_80[var_s6].unk_14 = (temp_s5[55] << 24) | (temp_s5[57] << 8) | temp_s5[58] | temp_a2;
+                        arg0->objs[var_s6].attr = (temp_s5[55] << 24) | (temp_s5[57] << 8) | temp_s5[58] | temp_a2;
                     } else {
-                        arg0->unk_80[var_s6].unk_14 = (temp_s5[55] << 24) | temp_a2;
+                        arg0->objs[var_s6].attr = (temp_s5[55] << 24) | temp_a2;
                     }
-                    arg0->unk_80[var_s6].unk_06 = temp_s5[56];
+                    arg0->objs[var_s6].unk_06 = temp_s5[56];
                 }
 
                 var_s6++;
                 break;
             case 16:
-                func_8001B290(arg0, var_s3 + 5);
+                HmfSkeletonLoad(arg0, var_s3 + 5);
                 break;
             case 61:
                 if (var_fp == 0) {
-                    arg0->unk_A0 = func_80023684(temp_v0 * sizeof(unk2C0C0Struct50), D_800EE32E);
+                    arg0->nodes = HuMemAllocTag(temp_v0 * sizeof(HmfNodeData), Hu3DMallocTag);
                 }
-                func_8001BF64(arg0, var_fp, var_s3 + 5);
+                HmfMotionLoad(arg0, var_fp, var_s3 + 5);
                 var_fp++;
                 break;
         }
@@ -139,28 +139,28 @@ void func_8001AC00(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
         var_s3 += (var_s3[0] << 8) + var_s3[1] + 2;
     }
 
-    arg0->unk_6A = var_s6;
-    arg0->unk_70 = var_fp;
+    arg0->objNum = var_s6;
+    arg0->nodeNum = var_fp;
 
-    func_8003394C(arg0);
+    Hu3DModelMtxUpdate(arg0);
 }
 
-void func_8001B1D4(unk2C0C0StructC0* arg0) {
+void HmfFree(HmfData* arg0) {
     s16 i;
 
-    if (arg0->unk_A0 != (unk2C0C0Struct50*) -1) {
-        for (i = 0; i < arg0->unk_70; i++) {
-            func_80023728(arg0->unk_A0[i].unk_04);
+    if (arg0->nodes != (HmfNodeData*) -1) {
+        for (i = 0; i < arg0->nodeNum; i++) {
+            HuMemFree(arg0->nodes[i].children);
         }
-        func_80023728(arg0->unk_A0);
-    } else if (arg0->unk_84 != 0) {
-        func_80023728(arg0->unk_88);
+        HuMemFree(arg0->nodes);
+    } else if (arg0->hierNum != 0) {
+        HuMemFree(arg0->hier);
     }
 
-    func_80023728(arg0->unk_80);
+    HuMemFree(arg0->objs);
 }
 
-s16 func_8001B290(unk2C0C0StructC0* arg0, u8* arg1) {
+s16 HmfSkeletonLoad(HmfData* arg0, u8* arg1) {
     s16 temp_s0;
     s16 temp_s4;
     u8* var_s1;
@@ -168,58 +168,58 @@ s16 func_8001B290(unk2C0C0StructC0* arg0, u8* arg1) {
 
     temp_s0 = (arg1[0] << 8) + arg1[1];
 
-    for (var_s1 = arg0->unk_3C; var_s1 < arg0->unk_38;) {
-        var_s1 = func_8001C2E8(0x534B4C31, var_s1, arg0->unk_38);
+    for (var_s1 = arg0->chunks; var_s1 < arg0->fileEnd;) {
+        var_s1 = HmfChunkFind(0x534B4C31, var_s1, arg0->fileEnd);
         if (var_s1 == NULL) {
             return 0;
         }
         if ((var_s1[8] << 8) + var_s1[9] == temp_s0) {
             break;
         }
-        var_s1 = func_8001C378(var_s1 + 4);
+        var_s1 = HmfChunkNext(var_s1 + 4);
     }
 
-    arg0->unk_84 = temp_s4 = *(var_s1 + 10);
-    arg0->unk_88 = func_80023684(temp_s4 * sizeof(unk2C0C0Struct40), D_800EE32E);
+    arg0->hierNum = temp_s4 = *(var_s1 + 10);
+    arg0->hier = HuMemAllocTag(temp_s4 * sizeof(HmfHierNode), Hu3DMallocTag);
     var_s1 += 11;
 
     for (i = 0; i < temp_s4; i++) {
-        unk2C0C0Struct40* temp_s0_2 = &arg0->unk_88[i];
+        HmfHierNode* temp_s0_2 = &arg0->hier[i];
         union { s32 s; f32 f; } temp_v0;
 
-        temp_s0_2->unk_00 = func_8001B608(arg0, (var_s1[1] << 8) + var_s1[2]);
-        temp_s0_2->unk_48 = arg0;
+        temp_s0_2->objNo = HmfRecordIndexFind(arg0, (var_s1[1] << 8) + var_s1[2]);
+        temp_s0_2->hmf = arg0;
         var_s1 += var_s1[0] * 2 + 1;
 
         temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->unk_08.x = temp_v0.f;
+        temp_s0_2->basePos.x = temp_v0.f;
         temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->unk_08.y = temp_v0.f;
+        temp_s0_2->basePos.y = temp_v0.f;
         temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->unk_08.z = temp_v0.f;
+        temp_s0_2->basePos.z = temp_v0.f;
         var_s1 += 12;
 
         temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->unk_14.x = temp_v0.f;
+        temp_s0_2->baseRot.x = temp_v0.f;
         temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->unk_14.y = temp_v0.f;
+        temp_s0_2->baseRot.y = temp_v0.f;
         temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->unk_14.z = temp_v0.f;
+        temp_s0_2->baseRot.z = temp_v0.f;
         var_s1 += 12;
 
         temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->unk_20.x = temp_v0.f;
+        temp_s0_2->baseScale.x = temp_v0.f;
         temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->unk_20.y = temp_v0.f;
+        temp_s0_2->baseScale.y = temp_v0.f;
         temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->unk_20.z = temp_v0.f;
+        temp_s0_2->baseScale.z = temp_v0.f;
         var_s1 += 24;
 
-        temp_s0_2->unk_02 = (var_s1[0] << 8) + var_s1[1];
-        temp_s0_2->unk_04 = (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->unk_2C = temp_s0_2->unk_08;
-        temp_s0_2->unk_38 = temp_s0_2->unk_14;
-        temp_s0_2->unk_44 = temp_s0_2->unk_45 = 0;
+        temp_s0_2->next = (var_s1[0] << 8) + var_s1[1];
+        temp_s0_2->child = (var_s1[2] << 8) + var_s1[3];
+        temp_s0_2->pos = temp_s0_2->basePos;
+        temp_s0_2->rot = temp_s0_2->baseRot;
+        temp_s0_2->posDirty = temp_s0_2->rotDirty = 0;
 
         var_s1 += 5;
     }
@@ -227,7 +227,7 @@ s16 func_8001B290(unk2C0C0StructC0* arg0, u8* arg1) {
     return temp_s4;
 }
 
-s16 func_8001B608(unk2C0C0StructC0* arg0, s16 arg1) {
+s16 HmfRecordIndexFind(HmfData* arg0, s16 arg1) {
     s16 temp_v1;
     s16 var_t0;
     s16 var_a3;
@@ -235,7 +235,7 @@ s16 func_8001B608(unk2C0C0StructC0* arg0, s16 arg1) {
     u8* var_a2;
     s16 i;
 
-    temp_v0 = arg0->unk_48;
+    temp_v0 = arg0->objChunk;
     temp_v1 = (temp_v0[8] << 8) + temp_v0[9];
     var_a2 = temp_v0 + 12;
 
@@ -261,7 +261,7 @@ s16 func_8001B608(unk2C0C0StructC0* arg0, s16 arg1) {
     return -1;
 }
 
-void func_8001B6FC(unk2C0C0StructC0* arg0) {
+void HmfVtxLoad(HmfData* arg0) {
     union { s32 s; f32 f; } temp_a1;
     s16 temp_v0;
     s16* var_s2;
@@ -269,18 +269,18 @@ void func_8001B6FC(unk2C0C0StructC0* arg0) {
     u8* var_s1;
     s16 i;
 
-    var_s1 = arg0->unk_40;
-    arg0->unk_6E = temp_v0 = (var_s1[8] << 8) + var_s1[9];
+    var_s1 = arg0->vtxChunk;
+    arg0->srcVtxNum = temp_v0 = (var_s1[8] << 8) + var_s1[9];
 
     if (temp_v0 == 0) {
         return;
     }
 
-    arg0->unk_78 = func_80023684(temp_v0 * sizeof(unk2C0C0StructA0), D_800F502C);
-    var_s2 = (s16*) arg0->unk_78;
+    arg0->srcVtx = HuMemAllocTag(temp_v0 * sizeof(HmfSrcVtx), Hu3DModelMemTag);
+    var_s2 = (s16*) arg0->srcVtx;
 
-    arg0->unk_7C = func_80023684(temp_v0 * sizeof(Color_RGB8), D_800F502C);
-    var_a0 = (u8*) arg0->unk_7C;
+    arg0->srcNrm = HuMemAllocTag(temp_v0 * sizeof(Color_RGB8), Hu3DModelMemTag);
+    var_a0 = (u8*) arg0->srcNrm;
 
     temp_a1.s = (var_s1[12] << 24) + (var_s1[13] << 16) + (var_s1[14] << 8) + var_s1[15];
     var_s1 += 16;
@@ -312,7 +312,7 @@ void func_8001B6FC(unk2C0C0StructC0* arg0) {
     }
 }
 
-s16 func_8001B900(unk2C0C0StructC0* arg0) {
+s16 HmfMaterialLoad(HmfData* arg0) {
     s16 temp_v0;
     u8 var_v0;
     u8* temp_a0;
@@ -320,48 +320,48 @@ s16 func_8001B900(unk2C0C0StructC0* arg0) {
     u8* var_a2;
     s16 i;
 
-    temp_v0_2 = arg0->unk_4C;
+    temp_v0_2 = arg0->matChunk;
     temp_v0 = (temp_v0_2[8] << 8) + temp_v0_2[9];
 
     if (temp_v0 == 0) {
-        arg0->unk_4C = NULL;
+        arg0->matChunk = NULL;
         return 0;
     }
 
-    arg0->unk_76 = temp_v0;
-    arg0->unk_A8 = func_80023684(temp_v0 * sizeof(unk2C0C0Struct90), D_800EE32E);
-    var_a2 = arg0->unk_4C + 0xA;
+    arg0->matNum = temp_v0;
+    arg0->materials = HuMemAllocTag(temp_v0 * sizeof(HmfMaterial), Hu3DMallocTag);
+    var_a2 = arg0->matChunk + 0xA;
 
     for (i = 0; i < temp_v0; i++) {
-        unk2C0C0Struct90* temp_a1 = &arg0->unk_A8[i];
+        HmfMaterial* temp_a1 = &arg0->materials[i];
 
-        temp_a1->unk_00 = i;
-        temp_a1->unk_0C = 0;
-        temp_a0 = ((var_a2[0] << 8) + var_a2[1]) * 4 + 0xA + arg0->unk_50;
+        temp_a1->no = i;
+        temp_a1->attr = 0;
+        temp_a0 = ((var_a2[0] << 8) + var_a2[1]) * 4 + 0xA + arg0->colChunk;
 
-        temp_a1->unk_01 = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
-        temp_a1->unk_02 = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
-        temp_a1->unk_03 = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
+        temp_a1->lightR = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
+        temp_a1->lightG = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
+        temp_a1->lightB = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
 
-        temp_a1->unk_04 = temp_a0[3];
-        temp_a0 = ((var_a2[2] << 8) + var_a2[3]) * 4 + 0xA + arg0->unk_50;
+        temp_a1->lightA = temp_a0[3];
+        temp_a0 = ((var_a2[2] << 8) + var_a2[3]) * 4 + 0xA + arg0->colChunk;
 
-        temp_a1->unk_05.r = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
-        temp_a1->unk_05.g = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
-        temp_a1->unk_05.b = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
+        temp_a1->ambCol.r = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
+        temp_a1->ambCol.g = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
+        temp_a1->ambCol.b = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
 
-        temp_a1->unk_08 = temp_a0[3];
-        if (temp_a1->unk_08 != 255) {
-            temp_a1->unk_0C |= 1;
-            temp_a1->unk_0D = 255 - temp_a1->unk_08;
+        temp_a1->ambA = temp_a0[3];
+        if (temp_a1->ambA != 255) {
+            temp_a1->attr |= 1;
+            temp_a1->tpLvl = 255 - temp_a1->ambA;
         } else {
-            temp_a1->unk_0D = 255;
+            temp_a1->tpLvl = 255;
         }
 
-        temp_a0 = ((var_a2[4] << 8) + var_a2[5]) * 4 + 0xA + arg0->unk_50;
-        temp_a1->unk_09 = temp_a0[0];
-        temp_a1->unk_0A = temp_a0[1];
-        temp_a1->unk_0B = temp_a0[2];
+        temp_a0 = ((var_a2[4] << 8) + var_a2[5]) * 4 + 0xA + arg0->colChunk;
+        temp_a1->hiliteR = temp_a0[0];
+        temp_a1->hiliteG = temp_a0[1];
+        temp_a1->hiliteB = temp_a0[2];
 
         var_a2 += 12;
     }
@@ -369,7 +369,7 @@ s16 func_8001B900(unk2C0C0StructC0* arg0) {
     return temp_v0;
 }
 
-s16 func_8001BD60(unk2C0C0StructC0* arg0) {
+s16 HmfAttributeLoad(HmfData* arg0) {
     s32 var_v0;
     s16 temp_s0;
     u8* temp_v0;
@@ -378,110 +378,110 @@ s16 func_8001BD60(unk2C0C0StructC0* arg0) {
     void* sp14;
     s16 i;
 
-    temp_v0 = arg0->unk_54;
+    temp_v0 = arg0->attrChunk;
     temp_s0 = (temp_v0[8] << 8) + temp_v0[9];
 
-    arg0->unk_A4 = func_80023684(temp_s0 * sizeof(unk2C0C0Struct80), D_800EE32E);
-    sp14 = func_80023668(temp_s0 * 2);
+    arg0->texAttrs = HuMemAllocTag(temp_s0 * sizeof(HmfTexAttr), Hu3DMallocTag);
+    sp14 = HuMemAlloc(temp_s0 * 2);
 
-    var_s1 = arg0->unk_54 + 0xA;
-    arg0->unk_6C = temp_s0;
+    var_s1 = arg0->attrChunk + 0xA;
+    arg0->texAttrNum = temp_s0;
 
     for (i = 0; i < temp_s0; i++) {
-        unk2C0C0Struct80* temp_s0_2 = &arg0->unk_A4[i];
+        HmfTexAttr* temp_s0_2 = &arg0->texAttrs[i];
 
-        temp_s0_2->unk_00 = var_s1[2];
-        temp_v1 = ((var_s1[3] << 8) + var_s1[4]) * 4 + 0xA + arg0->unk_50;
+        temp_s0_2->type = var_s1[2];
+        temp_v1 = ((var_s1[3] << 8) + var_s1[4]) * 4 + 0xA + arg0->colChunk;
 
-        if (temp_s0_2->unk_00 == 43) {
-            temp_s0_2->unk_05 = temp_v1[0];
-            temp_s0_2->unk_06 = temp_v1[1];
-            temp_s0_2->unk_07 = temp_v1[2];
-            temp_s0_2->unk_08 = temp_v1[3];
+        if (temp_s0_2->type == 43) {
+            temp_s0_2->colR = temp_v1[0];
+            temp_s0_2->colG = temp_v1[1];
+            temp_s0_2->colB = temp_v1[2];
+            temp_s0_2->colA = temp_v1[3];
         } else {
-            temp_s0_2->unk_08 = 0;
-            temp_s0_2->unk_07 = 0;
-            temp_s0_2->unk_06 = 0;
-            temp_s0_2->unk_05 = 0;
+            temp_s0_2->colA = 0;
+            temp_s0_2->colB = 0;
+            temp_s0_2->colG = 0;
+            temp_s0_2->colR = 0;
         }
 
         switch (var_s1[5]) {
             case 45:
-                temp_s0_2->unk_01 = 0;
+                temp_s0_2->wrapS = 0;
                 break;
             case 46:
-                temp_s0_2->unk_01 = 2;
+                temp_s0_2->wrapS = 2;
                 break;
             default:
-                temp_s0_2->unk_01 = 1;
+                temp_s0_2->wrapS = 1;
                 break;
         }
 
         switch (var_s1[6]) {
             case 45:
-                temp_s0_2->unk_02 = 0;
+                temp_s0_2->wrapT = 0;
                 break;
             case 46:
-                temp_s0_2->unk_02 = 2;
+                temp_s0_2->wrapT = 2;
                 break;
             default:
-                temp_s0_2->unk_02 = 1;
+                temp_s0_2->wrapT = 1;
                 break;
         }
 
-        temp_s0_2->unk_0C = func_8003813C(arg0, (var_s1[10] << 8) + var_s1[11]);
-        temp_s0_2->unk_03 = -1;
-        temp_s0_2->unk_04 = -1;
-        temp_s0_2->unk_09 = 255;
+        temp_s0_2->tex = HuTexSearchByNum(arg0, (var_s1[10] << 8) + var_s1[11]);
+        temp_s0_2->imgSeg = -1;
+        temp_s0_2->palSeg = -1;
+        temp_s0_2->animNo = 255;
 
         var_s1 += (var_s1[0] << 8) + var_s1[1] + 2;
     }
 
-    func_80023728(sp14);
+    HuMemFree(sp14);
     return temp_s0;
 }
 
-s16 func_8001BF64(unk2C0C0StructC0* arg0, u16 arg1, u8* arg2) {
-    unk2C0C0Struct50* temp_s2;
+s16 HmfMotionLoad(HmfData* arg0, u16 arg1, u8* arg2) {
+    HmfNodeData* temp_s2;
     union { s32 s; f32 f; } temp_v0;
     s16 temp_s0;
     s16 i;
 
-    temp_s2 = &arg0->unk_A0[arg1];
+    temp_s2 = &arg0->nodes[arg1];
 
-    temp_s0 = temp_s2->unk_00 = (arg2[0] << 8) + arg2[1];
-    temp_s2->unk_04 = func_80023684(temp_s0 * sizeof(s16), D_800EE32E);
+    temp_s0 = temp_s2->childNum = (arg2[0] << 8) + arg2[1];
+    temp_s2->children = HuMemAllocTag(temp_s0 * sizeof(s16), Hu3DMallocTag);
     arg2 += 2;
 
     for (i = 0; i < temp_s0; i++) {
-        temp_s2->unk_04[i] = func_8001B608(arg0, (arg2[0] << 8) + arg2[1]);
+        temp_s2->children[i] = HmfRecordIndexFind(arg0, (arg2[0] << 8) + arg2[1]);
         arg2 += 2;
     }
 
-    temp_s2->unk_60 = arg0;
+    temp_s2->hmf = arg0;
 
     temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->unk_08.x = temp_v0.f;
+    temp_s2->basePos.x = temp_v0.f;
     temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->unk_08.y = temp_v0.f;
+    temp_s2->basePos.y = temp_v0.f;
     temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->unk_08.z = temp_v0.f;
+    temp_s2->basePos.z = temp_v0.f;
     arg2 += 12;
 
     temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->unk_14.x = temp_v0.f;
+    temp_s2->baseRot.x = temp_v0.f;
     temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->unk_14.y = temp_v0.f;
+    temp_s2->baseRot.y = temp_v0.f;
     temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->unk_14.z = temp_v0.f;
+    temp_s2->baseRot.z = temp_v0.f;
     arg2 += 12;
 
     temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->unk_20.x = temp_v0.f;
+    temp_s2->baseScale.x = temp_v0.f;
     temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->unk_20.y = temp_v0.f;
+    temp_s2->baseScale.y = temp_v0.f;
     temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->unk_20.z = temp_v0.f;
+    temp_s2->baseScale.z = temp_v0.f;
     arg2 += 12;
 
     temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
@@ -491,15 +491,15 @@ s16 func_8001BF64(unk2C0C0StructC0* arg0, u16 arg1, u8* arg2) {
     temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
     temp_s2->unk_2C.z = temp_v0.f;
 
-    temp_s2->unk_38 = temp_s2->unk_08;
-    temp_s2->unk_44 = temp_s2->unk_14;
-    temp_s2->unk_50 = temp_s2->unk_20;
-    temp_s2->unk_5C = temp_s2->unk_5D = temp_s2->unk_5E = 0;
+    temp_s2->pos = temp_s2->basePos;
+    temp_s2->rot = temp_s2->baseRot;
+    temp_s2->scale = temp_s2->baseScale;
+    temp_s2->posDirty = temp_s2->rotDirty = temp_s2->scaleDirty = 0;
 
     return temp_s0;
 }
 
-u8* func_8001C2E8(s32 arg0, u8* arg1, u8* arg2) {
+u8* HmfChunkFind(s32 arg0, u8* arg1, u8* arg2) {
     while (arg1 < arg2) {
         if (arg0 == (arg1[0] << 24) + (arg1[1] << 16) + (arg1[2] << 8) + arg1[3]) {
             return arg1;
@@ -512,20 +512,20 @@ u8* func_8001C2E8(s32 arg0, u8* arg1, u8* arg2) {
     return NULL;
 }
 
-u8* func_8001C378(u8* arg0) {
+u8* HmfChunkNext(u8* arg0) {
     arg0 += (arg0[1] << 16) + (arg0[2] << 8) + arg0[3] + 4;
     arg0 += (s32) arg0 & 1;
 
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/1B800", func_8001C3A8);
+INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceListLoad);
 
-INCLUDE_ASM("asm/nonmatchings/1B800", func_8001C75C);
+INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceLoad);
 
-INCLUDE_ASM("asm/nonmatchings/1B800", func_8001C9F4);
+INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceNormalMake);
 
-s16 func_8001CBD8(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
+s16 HmfStringGet(HmfData* arg0, u8* arg1, s16 arg2) {
     s16 var_a0_2;
     s16 var_t0;
     s16 temp_v0;
@@ -534,7 +534,7 @@ s16 func_8001CBD8(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
     u8* var_a3;
     s16 i;
 
-    var_a0 = arg0->unk_5C;
+    var_a0 = arg0->stringChunk;
     var_t0 = (var_a0[8] << 8) + var_a0[9];
 
     if (var_t0 == 0) {
@@ -576,7 +576,7 @@ s16 func_8001CBD8(unk2C0C0StructC0* arg0, u8* arg1, s16 arg2) {
     return var_t0;
 }
 
-s16 func_8001CD00(u8* arg0) {
+s16 HmfStringHash(u8* arg0) {
     s16 var_a3 = 0;
     s16 i;
     u8* temp = (u8*)arg0;
@@ -590,6 +590,6 @@ s16 func_8001CD00(u8* arg0) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/1B800", func_8001CD60);
+INCLUDE_ASM("asm/nonmatchings/1B800", sHmfBackLoad);
 
-INCLUDE_ASM("asm/nonmatchings/1B800", func_8001CEB4);
+INCLUDE_ASM("asm/nonmatchings/1B800", HmfBackDraw);

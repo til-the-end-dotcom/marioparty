@@ -10,5 +10,5 @@ board_overlay_entrypoint D_800F6AD0_LogosSequence[] = {
 };
 
 void func_800F65E0_LogosSequence(void) {
-    ExecBoardScene(D_800F6AD0_LogosSequence, D_800C597A);
+    ExecBoardScene(D_800F6AD0_LogosSequence, omovlevtno);
 }

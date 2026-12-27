@@ -10,5 +10,5 @@ static board_overlay_entrypoint D_800F8B80_EternalStar[] = {
 };
 
 void func_800F65E0_EternalStar(void) {
-    ExecBoardScene(D_800F8B80_EternalStar, D_800C597A);
+    ExecBoardScene(D_800F8B80_EternalStar, omovlevtno);
 }

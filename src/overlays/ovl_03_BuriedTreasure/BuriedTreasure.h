@@ -146,20 +146,27 @@ void func_800FB9E8_BuriedTreasure(void);
 void guMtxCatF(Matrix4f, Matrix4f, Matrix4f);
 void guMtxL2F(Matrix4f, Mtx*);
 void guTranslateF(Matrix4f, f32, f32, f32);
-u32 func_80009C90(omObjData*, s8, s8);
-void func_80017A60(omObjData*);
-void func_80024198(s32, void*, s32);
-void func_80060440(s16, s16);
-void func_80060F04(s16, s32, s32, s32);
-void func_80067284(s16, s32, f32);
-s32 func_80067328(s16, s16);
-f64 func_8009B618(f64, f64);
+u32 MgStickSmooth(omObjData*, s8, s8);
+void MgPlayerStateGet(omObjData*);
+void Hu3DDisplayListModelCreate(s32, void*, s32);
+void HuAudFXPitchSet(s16, s16);
+void omVibrate(s16, s32, s32, s32);
+void HuSprAnmSpeedSet(s16, s32, f32);
+s32 HuSprAnmFlagsGet(s16, s16);
+f64 fmod(f64, f64);
 
-extern unkStructSize14 D_800C59AC[];
-extern unkStructSizeUnknown* D_800EC700[];
+typedef struct unkStructSize14 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ char unk_0C[8];
+} unkStructSize14; //sizeof 0x14
+
+extern unkStructSize14 D_800C59AC[]; // CharFileNoTbl from its second member
+extern unkStructSizeUnknown* HuSprResTbl[];
 extern s16 ContBtn[];
 extern s8 ContStkY[];
-extern omObjData* D_800F3FB0[];
+extern omObjData* MgPlayerObjs[];
 extern s16 D_800FBA70_BuriedTreasure;
 extern s16 D_800FBA72_BuriedTreasure;
 extern s16 D_800FBA74_BuriedTreasure[];

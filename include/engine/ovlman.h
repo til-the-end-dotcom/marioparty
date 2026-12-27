@@ -13,19 +13,19 @@ typedef struct OverlayInfo {
     u8 *bss_end;
 } OverlayInfo; // sizeof 0x24
 
-extern u8 D_800C1C70;
+extern u8 PadNumAllocCnt;
 extern OverlayInfo overlay_table[];
-extern Vec4f D_800C2F94[];
-extern Vec3f D_800C2F04[];
-extern Vec3f D_800C2F4C[];
-extern unk_Struct00 *D_800C3110;
-extern s32 D_800F2C28;
-extern s16 D_800F3778;
+extern Vec4f HuScissorTbl[];
+extern Vec3f HuViewportScaleTbl[];
+extern Vec3f HuViewportTransTbl[];
+extern HuCamera *gCameraList;
+extern s32 omOutViewData;
+extern s16 gNumOfControllers;
 extern u32 rnd_seed;
-extern u8 D_800C3000;
-extern u8 D_800C3001;
-extern s32 D_800EE738;
+extern u8 omCameraNum;
+extern u8 omCameraViewNum;
+extern s32 omOutViewDataSingle;
 s32 LoadFormBinary(void*, u32);
-void func_8001D8A0(s32, void*, s32*);
-void func_8002A0E4(void);
+void Hu3DCamModelHookSet(s32, void*, s32*);
+void Hu3DGridDrawView(void);
 s32 HuRomDmaCodeRead(void * src, void * dest, s32 size);

@@ -37,303 +37,303 @@ typedef struct Unk800D673C {
     char unk_00[0x2C0];
 } Unk800D673C;
 
-extern Unk800D673C* D_800D673C;
+extern Unk800D673C* mbBackHvqWork;
 
-extern s32 D_800D6724;
+extern s32 mbBackFileNum;
 
-extern s32 *D_800C4F74; // offsets
-extern u8* D_800D6728; // bytestream
+extern s32 *mbBackTileOfsTbl; // offsets
+extern u8* mbBackFileAddr; // bytestream
 
-extern unkStruct19* D_800C4F78;
-extern s8 D_800C4F7C;
-extern s32* D_800C4F70;
-extern s32* D_800C4F74;
-extern Addr* D_800D6720;
-extern s16 D_800D6730;
-extern s16 D_800D6732;
-extern s16 D_800D6734;
-extern s16 D_800D6736;
-extern s16 D_800D6738;
-extern s32 D_800F6598;
-extern f32 D_800D672C;
-extern unk20 D_800D6740[40];
-extern unk20 *D_800D6A60[6][6]; // Have no clue what this is
+extern unkStruct19* mbBackModelWork;
+extern s8 mbBackFadeAlpha;
+extern s32* mbBackFileOfsTbl;
+extern s32* mbBackTileOfsTbl;
+extern Addr* mbBackRomAddr;
+extern s16 mbBackDirtyF;
+extern s16 mbBackTileX;
+extern s16 mbBackTileY;
+extern s16 mbBackImageHalfW;
+extern s16 mbBackImageHalfH;
+extern s32 mbBackNo;
+extern f32 mbCameraSpeed;
+extern unk20 mbBackTiles[40];
+extern unk20 *mbBackTileGrid[6][6]; // Have no clue what this is
 
-extern OSMesgQueue D_800D6AF0;
-extern OSMesg D_800D6B08;
-extern OSThread D_800D6BA8;
-extern OSThread D_800D7560;
-extern s32 D_800D7710;
-extern OSMesgQueue D_800D7F20;
-extern OSMesg D_800D7F38;
-extern OSMesgQueue D_800D7FD8;
-extern OSMesg D_800D7FF0;
-extern OSMesgQueue D_800D8090;
-extern OSMesg D_800D80A8;
+extern OSMesgQueue mbBackDmaQueue;
+extern OSMesg mbBackDmaMesg;
+extern OSThread mbBackDmaThread;
+extern OSThread mbBackDecodeThread;
+extern s32 mbBackThreadPri;
+extern OSMesgQueue mbBackDecodeQueue;
+extern OSMesg mbBackDecodeMesg;
+extern OSMesgQueue mbBackDoneQueue;
+extern OSMesg mbBackDoneMesg;
+extern OSMesgQueue mbBackSyncQueue;
+extern OSMesg mbBackSyncMesg;
 
-extern Process *D_800D80B0;
-extern f32 D_800D80B4;
-extern f32 D_800D80B8;
-extern Vec2f D_800D80BC;
-extern Vec2f D_800D80C4; // offset coordinates?
-extern Vec3f D_800D80CC;
-extern Vec3f D_800D80D8;
-extern Vec3f D_800D80E4;
-extern Vec3f D_800D80F0;
+extern Process *mbBackCameraProc;
+extern f32 mbCameraScrollDiv;
+extern f32 mbCameraScale;
+extern Vec2f mbBackScreenCenter;
+extern Vec2f mbBackScrollPos; // offset coordinates?
+extern Vec3f mbBackCameraPos;
+extern Vec3f mbBackCameraAt;
+extern Vec3f mbBackCameraUp;
+extern Vec3f mbBackViewportScale;
 
-void func_80028E8C(s32, void*);
-void func_8004A7A4(void);
-void func_8004AFFC(void);
-void func_8004B7F8(s32);
-void func_8004ACEC(void);
-void func_8004A19C(s16, s16);
-extern void func_8007F54C(void*, void*, s32, Unk800D673C*);
-extern void func_8007FAC0(void);
+void Hu3DLayerHookSet(s32, void*);
+void MBBackDecodeStart(void);
+void sMBBackScaleInit(void);
+void MBBackTPLvlSet(s32);
+void sMBBackDraw(void);
+void sMBBackTilePosSet(s16, s16);
+extern void hvqMpsDecode1(void*, void*, s32, Unk800D673C*);
+extern void hvqMpsInit1(void);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80048190);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBGuideCameraSet);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_800481F8);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBGuideCameraProc);
 
-void func_80048190(Vec3f*);
-void func_800481F8(omObjData*);
-extern Vec3f D_800D6670;
-extern Vec3f D_800D667C;
-extern Vec3f D_800D6688;
-extern Vec3f D_800D6694;
-extern Vec3f D_800D66A0;
-extern s16 D_800D66AC;
-extern s16 D_800D66AE;
+void sMBGuideCameraSet(Vec3f*);
+void sMBGuideCameraProc(omObjData*);
+extern Vec3f mbGuideCameraPos;
+extern Vec3f mbGuideCameraAt;
+extern Vec3f mbGuideCameraUp;
+extern Vec3f mbGuideViewportScale;
+extern Vec3f mbGuideViewportTrans;
+extern s16 mbGuideOfsX;
+extern s16 mbGuideOfsY;
 
-mystery_struct_ret_func_80048224* func_80048224(s16* ptr) {
+MBGuide* MBGuideCreate(s16* ptr) {
     Process* process;
-    mystery_struct_ret_func_80048224* temp_v0;
+    MBGuide* temp_v0;
 
-    temp_v0 = MallocTemp(sizeof(mystery_struct_ret_func_80048224));
+    temp_v0 = MallocTemp(sizeof(MBGuide));
     if (temp_v0 != NULL) {
         if (_CheckFlag(0x2C) == 0) {
-            temp_v0->unk0 = MBModelCreate(0x5D, ptr);
-            func_800A0D00(&temp_v0->unk0->xScale, 0.5f, 0.5f, 0.5f);
-            D_800D66AC = 0;
-            D_800D66AE = 0;
+            temp_v0->obj = MBModelCreate(0x5D, ptr);
+            HuVecCopyXYZ(&temp_v0->obj->xScale, 0.5f, 0.5f, 0.5f);
+            mbGuideOfsX = 0;
+            mbGuideOfsY = 0;
         } else {
-            temp_v0->unk0 = MBModelCreate(0x88, NULL);
-            func_800A0D00(&temp_v0->unk0->xScale, 0.3f, 0.3f, 0.3f);
-            D_800D66AC = 0xA;
-            D_800D66AE = -0xA;
+            temp_v0->obj = MBModelCreate(0x88, NULL);
+            HuVecCopyXYZ(&temp_v0->obj->xScale, 0.3f, 0.3f, 0.3f);
+            mbGuideOfsX = 0xA;
+            mbGuideOfsY = -0xA;
         }
         
-        func_80025F10(*temp_v0->unk0->unk_3C->unk_40, 2);
-        process = omAddPrcObj(func_800481F8, 0x4000U, 0, 0);
-        temp_v0->unk4 = process;
+        Hu3DModelCameraSet(*temp_v0->obj->omObj1->model, 2);
+        process = omAddPrcObj(sMBGuideCameraProc, 0x4000U, 0, 0);
+        temp_v0->process = process;
         process->user_data = temp_v0;
-        temp_v0->unkA = 0x69;
+        temp_v0->y = 0x69;
         
-        D_800D6670.x = 0;
-        D_800D6670.y = 0;
-        D_800D6670.z = 600.0f;
+        mbGuideCameraPos.x = 0;
+        mbGuideCameraPos.y = 0;
+        mbGuideCameraPos.z = 600.0f;
         
-        D_800D667C.x = 0;
-        D_800D667C.y = 0;
-        D_800D667C.z = 0;
+        mbGuideCameraAt.x = 0;
+        mbGuideCameraAt.y = 0;
+        mbGuideCameraAt.z = 0;
         
-        D_800D6688.x = 0;
-        D_800D6688.y = 1.0f;
-        D_800D6688.z = 0;
+        mbGuideCameraUp.x = 0;
+        mbGuideCameraUp.y = 1.0f;
+        mbGuideCameraUp.z = 0;
         
-        D_800D6694.x = 1280.0f;
-        D_800D6694.y = 960.0f;
-        D_800D6694.z = 511.0f;
+        mbGuideViewportScale.x = 1280.0f;
+        mbGuideViewportScale.y = 960.0f;
+        mbGuideViewportScale.z = 511.0f;
         
-        D_800D66A0.x = (-100.0f - D_800D66AC) * 4.0f + 640.0f;
-        D_800D66A0.y = (temp_v0->unkA + D_800D66AE) * 4.0f + 480.0f;
-        D_800D66A0.z = 511.5f;
+        mbGuideViewportTrans.x = (-100.0f - mbGuideOfsX) * 4.0f + 640.0f;
+        mbGuideViewportTrans.y = (temp_v0->y + mbGuideOfsY) * 4.0f + 480.0f;
+        mbGuideViewportTrans.z = 511.5f;
         
-        func_80048190(&D_800D66A0);
-        temp_v0->unk8 = func_8007194C(0x4B, temp_v0->unkA + 0x5A, 3);
-        func_8006E070(temp_v0->unk8, 0);
+        sMBGuideCameraSet(&mbGuideViewportTrans);
+        temp_v0->winId = HuWinStyledCreate(0x4B, temp_v0->y + 0x5A, 3);
+        HuWinMesSpeedSet(temp_v0->winId, 0);
     }
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004847C);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBGuideKill);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_800484C4);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBGuidePosSet);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80048540);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteTickSoundPlay);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004858C);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteMain);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049328);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteResultGet);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049334);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteEventGet);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049340);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteModeGet);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004935C);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteInit);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049414);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRoulettePointerKill);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049478);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteKill);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049640);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteSpritesCreate);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049904);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBRoulettePointerCreate);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_800499CC);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteCreate);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049E60);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBRouletteStart);
 
 void LoadBackgroundData(Addr arg0) {
     s32 temp_s0;
     s32* temp_v0;
     s32* temp_v0_2;
 
-    D_800D6720 = arg0;
+    mbBackRomAddr = arg0;
     temp_v0 = MallocTemp(0x10);
     dmaRead((u8*) arg0, temp_v0, 0x10);
-    D_800D6724 = *temp_v0;
+    mbBackFileNum = *temp_v0;
     FreeTemp(temp_v0);
-    temp_s0 = D_800D6724 * 4;
+    temp_s0 = mbBackFileNum * 4;
     temp_v0_2 = MallocTemp(temp_s0);
-    D_800C4F70 = temp_v0_2;
+    mbBackFileOfsTbl = temp_v0_2;
     dmaRead((u8*)arg0 + 4, temp_v0_2, temp_s0);
-    D_800D673C = MallocTemp(sizeof(Unk800D673C));
+    mbBackHvqWork = MallocTemp(sizeof(Unk800D673C));
 }
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_80049F0C);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBBackClose);
 
 void LoadBackgroundIndex(s32 arg0) {
     unkStruct17* temp_v0;
     s32 temp_s0;
 
-    D_800F6598 = arg0;
-    D_800D6728 = (u8*)((u8*)D_800D6720 + D_800C4F70[arg0]);
+    mbBackNo = arg0;
+    mbBackFileAddr = (u8*)((u8*)mbBackRomAddr + mbBackFileOfsTbl[arg0]);
     temp_v0 = MallocTemp(sizeof(unkStruct17));
-    dmaRead(&D_800D6728[0], temp_v0, 0x10);
+    dmaRead(&mbBackFileAddr[0], temp_v0, 0x10);
     arg0 = temp_v0->unk_00;
     FreeTemp(temp_v0);
     temp_s0 = arg0 * 4;
-    D_800C4F74 = MallocTemp(temp_s0);
-    dmaRead(&D_800D6728[4], D_800C4F74, temp_s0);
-    D_800C4F78 = MallocTemp(sizeof(unkStruct19));
-    dmaRead(&D_800D6728[*D_800C4F74], D_800C4F78, 0x3C);
-    D_800C4F78->unk_18 = (f32) (D_800C4F78->unk_18 * 5.0f);
-    D_800C4F78->unk_1C = (f32) (D_800C4F78->unk_1C * 5.0f);
-    D_800C4F78->unk_20 = (f32) (D_800C4F78->unk_20 * 5.0f);
-    D_800C4F78->unk_24 = (f32) (D_800C4F78->unk_24 * 5.0f);
-    D_800C4F78->unk_28 = (f32) (D_800C4F78->unk_28 * 5.0f);
-    D_800C4F78->unk_2C = (f32) (D_800C4F78->unk_2C * 5.0f);
-    D_800D6734 = 0;
-    D_800D6732 = 0;
-    D_800D6736 = (D_800C4F78->unk0 * D_800C4F78->unk8) / 2;
-    D_800D6738 = (D_800C4F78->unk4 * D_800C4F78->unkC) / 2;
-    D_800D6730 = 1;
-    func_80028E8C(0, &func_8004ACEC);
-    func_8004A7A4();
-    func_8004A510();
-    func_8004AFFC();
-    func_8004B5C4(1.0f);
-    func_8004B7F8(0xFF);
-    func_8004B838(-1.0f);
+    mbBackTileOfsTbl = MallocTemp(temp_s0);
+    dmaRead(&mbBackFileAddr[4], mbBackTileOfsTbl, temp_s0);
+    mbBackModelWork = MallocTemp(sizeof(unkStruct19));
+    dmaRead(&mbBackFileAddr[*mbBackTileOfsTbl], mbBackModelWork, 0x3C);
+    mbBackModelWork->unk_18 = (f32) (mbBackModelWork->unk_18 * 5.0f);
+    mbBackModelWork->unk_1C = (f32) (mbBackModelWork->unk_1C * 5.0f);
+    mbBackModelWork->unk_20 = (f32) (mbBackModelWork->unk_20 * 5.0f);
+    mbBackModelWork->unk_24 = (f32) (mbBackModelWork->unk_24 * 5.0f);
+    mbBackModelWork->unk_28 = (f32) (mbBackModelWork->unk_28 * 5.0f);
+    mbBackModelWork->unk_2C = (f32) (mbBackModelWork->unk_2C * 5.0f);
+    mbBackTileY = 0;
+    mbBackTileX = 0;
+    mbBackImageHalfW = (mbBackModelWork->unk0 * mbBackModelWork->unk8) / 2;
+    mbBackImageHalfH = (mbBackModelWork->unk4 * mbBackModelWork->unkC) / 2;
+    mbBackDirtyF = 1;
+    Hu3DLayerHookSet(0, &sMBBackDraw);
+    MBBackDecodeStart();
+    MBBackDecodeFast();
+    sMBBackScaleInit();
+    MBCameraScrollDivSet(1.0f);
+    MBBackTPLvlSet(0xFF);
+    MBCameraSpeedSet(-1.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004A140);
+INCLUDE_ASM("asm/nonmatchings/48D90", MBBackKill);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004A19C);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBBackTilePosSet);
 
-u16 func_8004A1B0(Vec2f* arg0, f32 arg1) {
+u16 MBBackPosClamp(Vec2f* arg0, f32 arg1) {
     u16 ret = 0;
 
-    if (arg0->x <= ((-D_800D6736 + 160.0f) / arg1) + 160.0f) {
-        arg0->x =  ((-D_800D6736 + 160.0f) / arg1) + 160.0f;
+    if (arg0->x <= ((-mbBackImageHalfW + 160.0f) / arg1) + 160.0f) {
+        arg0->x =  ((-mbBackImageHalfW + 160.0f) / arg1) + 160.0f;
         ret |= 1;
     }
 
-    if (arg0->x >= ((D_800D6736 - 160.0f) / arg1) + 160.0f) {
-        arg0->x =  ((D_800D6736 - 160.0f) / arg1) + 160.0f;
+    if (arg0->x >= ((mbBackImageHalfW - 160.0f) / arg1) + 160.0f) {
+        arg0->x =  ((mbBackImageHalfW - 160.0f) / arg1) + 160.0f;
         ret |= 2;
     }
 
-    if (arg0->y <= ((-D_800D6738 + 120.0f) / arg1) + 120.0f) {
-        arg0->y =  ((-D_800D6738 + 120.0f) / arg1) + 120.0f;
+    if (arg0->y <= ((-mbBackImageHalfH + 120.0f) / arg1) + 120.0f) {
+        arg0->y =  ((-mbBackImageHalfH + 120.0f) / arg1) + 120.0f;
         ret |= 4;
     }
 
-    if (arg0->y >= ((D_800D6738 - 120.0f) / arg1) + 120.0f) {
-        arg0->y =  ((D_800D6738 - 120.0f) / arg1) + 120.0f;
+    if (arg0->y >= ((mbBackImageHalfH - 120.0f) / arg1) + 120.0f) {
+        arg0->y =  ((mbBackImageHalfH - 120.0f) / arg1) + 120.0f;
         ret |= 8;
     }
 
     return ret;
 }
 
-void func_8004A2E8(u16 arg0) {
+void MBBackDispSet(u16 arg0) {
     s16 var_v0;
 
     if (arg0) {
-        var_v0 = (u16) D_800D6730 | 1;
+        var_v0 = (u16) mbBackDirtyF | 1;
     } else {
-        var_v0 = (u16) D_800D6730 & 0xFFFE;
+        var_v0 = (u16) mbBackDirtyF & 0xFFFE;
     }
-    D_800D6730 = var_v0;
+    mbBackDirtyF = var_v0;
 }
 
-void func_8004A31C(void) {
+void sMBBackDmaThread(void) {
     unk20* sp10;
 
     while (TRUE) {
-        osRecvMesg(&D_800D6AF0, (OSMesg) &sp10, 1);
+        osRecvMesg(&mbBackDmaQueue, (OSMesg) &sp10, 1);
         if (sp10 == NULL) break;
         dmaRead(sp10->bytes, sp10->archive, sp10->dirTblSize);
-        osSendMesg(&D_800D7F20, sp10, 0);
+        osSendMesg(&mbBackDecodeQueue, sp10, 0);
     }
-    osSendMesg(&D_800D8090, (OSMesg) 1, 0);
+    osSendMesg(&mbBackSyncQueue, (OSMesg) 1, 0);
     osDestroyThread(NULL);
 }
 
-void func_8004A394(void) {
+void sMBBackDecodeThread(void) {
     unk20* sp10;
 
-    func_8007FAC0();
+    hvqMpsInit1();
     while (TRUE) {
-        osRecvMesg(&D_800D7F20, (OSMesg) &sp10, 1);
+        osRecvMesg(&mbBackDecodeQueue, (OSMesg) &sp10, 1);
         if (sp10 == NULL) break;
-        func_8007F54C(sp10->archive, sp10->data, 0x40, D_800D673C);
-        osSendMesg(&D_800D7FD8, sp10, 0);
+        hvqMpsDecode1(sp10->archive, sp10->data, 0x40, mbBackHvqWork);
+        osSendMesg(&mbBackDoneQueue, sp10, 0);
     }
-    osSendMesg(&D_800D8090, (OSMesg )2, 0);
+    osSendMesg(&mbBackSyncQueue, (OSMesg )2, 0);
     osDestroyThread(0);
 }
 
-void func_8004A41C(void) {
-    osCreateMesgQueue(&D_800D6AF0, &D_800D6B08, 0x28);
-    osCreateMesgQueue(&D_800D7F20, &D_800D7F38, 0x28);
-    osCreateMesgQueue(&D_800D7FD8, &D_800D7FF0, 0x28);
-    osCreateMesgQueue(&D_800D8090, &D_800D80A8, 2);
-    D_800D7710 = 1;
-    osCreateThread(&D_800D7560, 0x64, (void*)&func_8004A394, 0, &D_800D7F20, 1);
-    osStartThread(&D_800D7560);
-    osCreateThread(&D_800D6BA8, 0x65, (void*)&func_8004A31C, 0, &D_800D7560, 4);
-    osStartThread(&D_800D6BA8);
+void sMBBackThreadCreate(void) {
+    osCreateMesgQueue(&mbBackDmaQueue, &mbBackDmaMesg, 0x28);
+    osCreateMesgQueue(&mbBackDecodeQueue, &mbBackDecodeMesg, 0x28);
+    osCreateMesgQueue(&mbBackDoneQueue, &mbBackDoneMesg, 0x28);
+    osCreateMesgQueue(&mbBackSyncQueue, &mbBackSyncMesg, 2);
+    mbBackThreadPri = 1;
+    osCreateThread(&mbBackDecodeThread, 0x64, (void*)&sMBBackDecodeThread, 0, &mbBackDecodeQueue, 1);
+    osStartThread(&mbBackDecodeThread);
+    osCreateThread(&mbBackDmaThread, 0x65, (void*)&sMBBackDmaThread, 0, &mbBackDecodeThread, 4);
+    osStartThread(&mbBackDmaThread);
 }
 
-void func_8004A510(void) {
-    D_800D7710 = 3;
+void MBBackDecodeFast(void) {
+    mbBackThreadPri = 3;
 }
 
-void func_8004A520(void) {
-    D_800D7710 = 1;
+void MBBackThreadPriSet(void) {
+    mbBackThreadPri = 1;
 }
 
-void func_8004A530(void) {
-    if (osGetThreadPri(&D_800D7560) != D_800D7710) {
-        osSetThreadPri(&D_800D7560, D_800D7710);
+void sMBBackDecodePriUpdate(void) {
+    if (osGetThreadPri(&mbBackDecodeThread) != mbBackThreadPri) {
+        osSetThreadPri(&mbBackDecodeThread, mbBackThreadPri);
     }
 }
 
-void func_8004A56C(void) {
+void sMBBackTileDataFree(void) {
     unk20* mesg;
-    while (osRecvMesg(&D_800D7FD8, (OSMesg) &mesg, 0) == 0) {
+    while (osRecvMesg(&mbBackDoneQueue, (OSMesg) &mesg, 0) == 0) {
         if (mesg) {
             FreeTemp(mesg->archive);
             mesg->archive = NULL;
@@ -341,19 +341,19 @@ void func_8004A56C(void) {
     }
 }
 
-void func_8004A5BC(void) {
+void sMBBackThreadKill(void) {
     HuArchive* pArchive;
     s32 i;
     unk20* unkFile;
 
-    osJamMesg(&D_800D6AF0, 0, 0);
-    osJamMesg(&D_800D7F20, 0, 0);
-    func_8004A510();
-    func_8004A530();
-    osRecvMesg(&D_800D8090, 0, 1);
-    osRecvMesg(&D_800D8090, 0, 1);
+    osJamMesg(&mbBackDmaQueue, 0, 0);
+    osJamMesg(&mbBackDecodeQueue, 0, 0);
+    MBBackDecodeFast();
+    sMBBackDecodePriUpdate();
+    osRecvMesg(&mbBackSyncQueue, 0, 1);
+    osRecvMesg(&mbBackSyncQueue, 0, 1);
     for (i = 0; i < 40; i++) {
-        unkFile = &D_800D6740[i];
+        unkFile = &mbBackTiles[i];
         pArchive = unkFile->archive;
         if (pArchive != NULL) {
             FreeTemp(pArchive);
@@ -362,26 +362,26 @@ void func_8004A5BC(void) {
     }
 }
 
-void func_8004A684(void) {
+void sMBBackTileInit(void) {
     unk20* var_s0;
     s32 i;
 
-    var_s0 = D_800D6740;
+    var_s0 = mbBackTiles;
     for(i = 0; i < 40; i++) {
         var_s0->unk0 = 0;
         var_s0->unk2 = -1;
-        var_s0->data = func_80023668(0x1800);
+        var_s0->data = HuMemAlloc(0x1800);
         var_s0->archive = NULL;
         var_s0++;
     }
-    bzero(&D_800D6A60, sizeof(Object));
+    bzero(&mbBackTileGrid, sizeof(Object));
 }
 
-void func_8004A6F8(void) {
+void sMBBackTileUseReset(void) {
     unk20* var_v1;
     s32 i;
 
-    var_v1 = D_800D6740;
+    var_v1 = mbBackTiles;
     for(i = 0; i < 40; i++) {
         if ((var_v1->archive == NULL) &&
              ((u16) var_v1->unk0 == 0)) {
@@ -392,60 +392,60 @@ void func_8004A6F8(void) {
     }
 }
 
-void func_80023728(void*);
+void HuMemFree(void*);
 
-void func_8004A73C(void) {
+void sMBBackTileClose(void) {
     unk20* unkFile;
     void* pData;
     s32 i;
 
-    unkFile = D_800D6740;
+    unkFile = mbBackTiles;
     for (i = 0; i < 40; i++) {
         unkFile->unk0 = 0;
         unkFile->unk2 = -1;
         pData = unkFile->data;
         if (pData != NULL) {
-            func_80023728(pData);
+            HuMemFree(pData);
             unkFile->data = NULL;
         }
         unkFile++;
     }
 }
 
-void func_8004A7A4(void) {
-    func_8004A684();
-    func_8004A41C();
-    D_800D6730 |= 4;
+void MBBackDecodeStart(void) {
+    sMBBackTileInit();
+    sMBBackThreadCreate();
+    mbBackDirtyF |= 4;
 }
 
-void func_8004A7DC(void) {
-    func_8004A5BC();
-    func_8004A73C();
-    D_800D6730 &= 0xFFFB;
+void MBBackDecodeStop(void) {
+    sMBBackThreadKill();
+    sMBBackTileClose();
+    mbBackDirtyF &= 0xFFFB;
 }
 
-u16 func_8004A814(s32 arg0, s32 arg1) {
-    return (D_800C4F78->unkC - arg1 - 1) * D_800C4F78->unk8 + arg0 + 1;
+u16 sMBBackTileNoGet(s32 arg0, s32 arg1) {
+    return (mbBackModelWork->unkC - arg1 - 1) * mbBackModelWork->unk8 + arg0 + 1;
 }
 
 /* Get size of table */
-u32 func_8004A844(u16 arg0) {
-    return D_800C4F74[arg0 + 1] - D_800C4F74[arg0];
+u32 sMBBackTileSizeGet(u16 arg0) {
+    return mbBackTileOfsTbl[arg0 + 1] - mbBackTileOfsTbl[arg0];
 }
 
 /* Get file bytes */
-u8* func_8004A868(u16 arg0) {
-    return D_800D6728 + D_800C4F74[arg0];
+u8* sMBBackTileRomGet(u16 arg0) {
+    return mbBackFileAddr + mbBackTileOfsTbl[arg0];
 }
 
 /* Find or create file object */
-unk20* func_8004A890(u16 arg0) {
+unk20* sMBBackTileGet(u16 arg0) {
     unk20* var_s1;
     unk20* var_v1;
     s32 i;
 
     var_s1 = NULL;
-    for (var_v1 = D_800D6740, i = 0; i < 40; var_v1++, i++) {
+    for (var_v1 = mbBackTiles, i = 0; i < 40; var_v1++, i++) {
         if (var_v1->unk2 == -1) {
             var_s1 = var_v1;
         } else if (var_v1->unk2 == arg0) {
@@ -458,92 +458,92 @@ unk20* func_8004A890(u16 arg0) {
         u32 tblSize;
         var_s1->unk0 = 1;
         var_s1->unk2 = arg0;
-        var_s1->bytes = func_8004A868(arg0);
+        var_s1->bytes = sMBBackTileRomGet(arg0);
 
-        tblSize = func_8004A844(arg0);
+        tblSize = sMBBackTileSizeGet(arg0);
         var_s1->dirTblSize = tblSize;
         var_s1->archive = MallocTemp(tblSize);
-        osSendMesg(&D_800D6AF0, var_s1, 0);
+        osSendMesg(&mbBackDmaQueue, var_s1, 0);
     }
     return var_s1;
 }
 
-void func_8004A950(void) {
+void sMBBackTileUpdate(void) {
     s32 var_s1;
     u32 var_s2;
     s32 i, j;
 
-    var_s2 = ((D_800D6738 + D_800D6734) - 0x78) / 48;
+    var_s2 = ((mbBackImageHalfH + mbBackTileY) - 0x78) / 48;
     for (i = 0; i < 6; var_s2++, i++) {
-        s32 temp = D_800D6736 + D_800D6732 - 0xA0;
+        s32 temp = mbBackImageHalfW + mbBackTileX - 0xA0;
         if (temp < 0) {
-            temp = D_800D6736 + D_800D6732 - 0x61;
+            temp = mbBackImageHalfW + mbBackTileX - 0x61;
         }
         var_s1 = temp >> 6;
         for (j = 0; j < 6; var_s1++, j++) {
             if (((((u32) var_s1 >> 0x1F) | (var_s2 >> 0x1F)) != 0) ||
-                ((var_s1 < D_800C4F78->unk8) == 0) ||
-                ((s32) var_s2 >= D_800C4F78->unkC)) {
-                D_800D6A60[j][i] = NULL;
+                ((var_s1 < mbBackModelWork->unk8) == 0) ||
+                ((s32) var_s2 >= mbBackModelWork->unkC)) {
+                mbBackTileGrid[j][i] = NULL;
             } else {
-                D_800D6A60[j][i] = func_8004A890(func_8004A814(var_s1, var_s2));
+                mbBackTileGrid[j][i] = sMBBackTileGet(sMBBackTileNoGet(var_s1, var_s2));
             }
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004AAA8);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBBackTileDraw);
 
-INCLUDE_ASM("asm/nonmatchings/48D90", func_8004ACEC);
+INCLUDE_ASM("asm/nonmatchings/48D90", sMBBackDraw);
 
-void func_8001D57C(s16);
+void Hu3DCamUpdateMtx(s16);
 void omPrcSetStatBit(Process*, s32);
-void func_8004B208(void);
+void sMBBackCameraProc(void);
 
-void func_8004AFFC(void) {
+void sMBBackScaleInit(void) {
     f32 temp_f2;
     Process *temp_v0;
-    f32 *pFloat = (f32*) D_800C4F78;
+    f32 *pFloat = (f32*) mbBackModelWork;
 
-    temp_f2 = (D_800C4F78->unk4 * D_800C4F78->unkC) / 240.0f;
-    D_800D80B8 = temp_f2;
-    D_800D80CC.x = pFloat[6];
-    D_800D80CC.y = pFloat[7];
-    D_800D80CC.z = pFloat[8];
-    D_800D80D8.x = pFloat[9];
-    D_800D80D8.y = pFloat[10];
-    D_800D80D8.z = pFloat[11];
-    D_800D80E4.x = pFloat[12];
-    D_800D80E4.y = pFloat[13];
-    D_800D80E4.z = pFloat[14];
-    D_800D80F0.x = (temp_f2 * 640.0f);
-    D_800D80F0.y = (temp_f2 * 480.0f);
-    D_800D80F0.z = 511.0f;
-    D_800D80C4.x = 640.0f;
-    D_800D80C4.y = 480.0f;
-    D_800D80BC.x = 159.5f;
-    D_800D80BC.y = 119.5f;
-    D_800D80B4 = 1.0f;
-    temp_v0 = omAddPrcObj(&func_8004B208, 0x1001, 0, 0);
-    D_800D80B0 = temp_v0;
+    temp_f2 = (mbBackModelWork->unk4 * mbBackModelWork->unkC) / 240.0f;
+    mbCameraScale = temp_f2;
+    mbBackCameraPos.x = pFloat[6];
+    mbBackCameraPos.y = pFloat[7];
+    mbBackCameraPos.z = pFloat[8];
+    mbBackCameraAt.x = pFloat[9];
+    mbBackCameraAt.y = pFloat[10];
+    mbBackCameraAt.z = pFloat[11];
+    mbBackCameraUp.x = pFloat[12];
+    mbBackCameraUp.y = pFloat[13];
+    mbBackCameraUp.z = pFloat[14];
+    mbBackViewportScale.x = (temp_f2 * 640.0f);
+    mbBackViewportScale.y = (temp_f2 * 480.0f);
+    mbBackViewportScale.z = 511.0f;
+    mbBackScrollPos.x = 640.0f;
+    mbBackScrollPos.y = 480.0f;
+    mbBackScreenCenter.x = 159.5f;
+    mbBackScreenCenter.y = 119.5f;
+    mbCameraScrollDiv = 1.0f;
+    temp_v0 = omAddPrcObj(&sMBBackCameraProc, 0x1001, 0, 0);
+    mbBackCameraProc = temp_v0;
     omPrcSetStatBit(temp_v0, 0x80);
-    func_8001D494(0, ((f32*)D_800C4F78)[4], 80.0f, 8000.0f);
-    func_8001D420(0, &D_800D80CC, &D_800D80D8, &D_800D80E4);
-    func_8001D57C(0);
+    Hu3DCamSetPerspective(0, ((f32*)mbBackModelWork)[4], 80.0f, 8000.0f);
+    Hu3DCamSetPositionOrientation(0, &mbBackCameraPos, &mbBackCameraAt, &mbBackCameraUp);
+    Hu3DCamUpdateMtx(0);
 }
 
-void func_8004B1B8(void) {
-    if (D_800D80B0) {
-        EndProcess(D_800D80B0);
-        D_800D80B0 = NULL;
+void MBBackScaleProcKill(void) {
+    if (mbBackCameraProc) {
+        EndProcess(mbBackCameraProc);
+        mbBackCameraProc = NULL;
     }
 }
 
-void func_8004B1EC(void) {
-    func_8004B1B8();
+void MBCameraClose(void) {
+    MBBackScaleProcKill();
 }
 
-void func_8004B208(void) {
+void sMBBackCameraProc(void) {
     Vec3f vec2;
     Vec2hu halfs;
     Vec3f vec;
@@ -551,7 +551,7 @@ void func_8004B208(void) {
     f32 var_f2, var_f0;
 
     while (TRUE) {
-        f32 temp_f0 = func_800A13C0(&D_800D80CC, &D_800D80D8);
+        f32 temp_f0 = HuVecDistance(&mbBackCameraPos, &mbBackCameraAt);
         if (temp_f0 < 5000.0f) {
             var_f2 = 80.0f;
             var_f0 = 8000.0f;
@@ -562,99 +562,99 @@ void func_8004B208(void) {
             var_f2 = 3000.0f;
             var_f0 = 28000.0f;
         }
-        func_8001D494(0, ((f32*)D_800C4F78)[4], var_f2, var_f0);
-        func_8001D420(0, &D_800D80CC, &D_800D80D8, &D_800D80E4);
-        func_8001D57C(0);
-        vec.x = ((((D_800D80BC.x - 160.0f) * D_800D80B8 * -4.0f) + 640.0f) - D_800D80C4.x) / D_800D80B4;
-        vec.y = ((((D_800D80BC.y - 120.0f) * D_800D80B8 * -4.0f) + 480.0f) - D_800D80C4.y) / D_800D80B4;
+        Hu3DCamSetPerspective(0, ((f32*)mbBackModelWork)[4], var_f2, var_f0);
+        Hu3DCamSetPositionOrientation(0, &mbBackCameraPos, &mbBackCameraAt, &mbBackCameraUp);
+        Hu3DCamUpdateMtx(0);
+        vec.x = ((((mbBackScreenCenter.x - 160.0f) * mbCameraScale * -4.0f) + 640.0f) - mbBackScrollPos.x) / mbCameraScrollDiv;
+        vec.y = ((((mbBackScreenCenter.y - 120.0f) * mbCameraScale * -4.0f) + 480.0f) - mbBackScrollPos.y) / mbCameraScrollDiv;
         vec.z = 0;
-        temp_f4 = func_800A1200(&vec) / 4.0f;
+        temp_f4 = HuVecGetLength3F(&vec) / 4.0f;
         if (temp_f4 <= 1.0f) {
-            D_800D6730 = (u16) D_800D6730 & 0xFFFD;
-            D_800D80C4.x = ((D_800D80BC.x - 160.0f) * D_800D80B8 * -4.0f) + 640.0f;
-            D_800D80C4.y = ((D_800D80BC.y - 120.0f) * D_800D80B8 * -4.0f) + 480.0f;
+            mbBackDirtyF = (u16) mbBackDirtyF & 0xFFFD;
+            mbBackScrollPos.x = ((mbBackScreenCenter.x - 160.0f) * mbCameraScale * -4.0f) + 640.0f;
+            mbBackScrollPos.y = ((mbBackScreenCenter.y - 120.0f) * mbCameraScale * -4.0f) + 480.0f;
         } else {
-            D_800D6730 = (u16) D_800D6730 | 2;
-            if ((D_800D672C >= 0.0f) && (D_800D672C < temp_f4)) {
-                func_8003D408((Vec3f* ) &vec);
-                func_800A0F00((Vec3f* ) &vec, D_800D672C * 4.0f, (Vec3f* ) &vec);
+            mbBackDirtyF = (u16) mbBackDirtyF | 2;
+            if ((mbCameraSpeed >= 0.0f) && (mbCameraSpeed < temp_f4)) {
+                MBVecNormalize((Vec3f* ) &vec);
+                HuVecMulScalar((Vec3f* ) &vec, mbCameraSpeed * 4.0f, (Vec3f* ) &vec);
             }
-            D_800D80C4.x += vec.x;
-            D_800D80C4.y = D_800D80C4.y + vec.y;
+            mbBackScrollPos.x += vec.x;
+            mbBackScrollPos.y = mbBackScrollPos.y + vec.y;
         }
-        halfs.x = (u16) (s32) (D_800D80C4.x / 4.0f);
-        halfs.y = (u16) (s32) (D_800D80C4.y / 4.0f);
-        vec2.x = (f32) (((s32) (D_800D80C4.x / 4.0f) << 0x10) >> 0xE);
-        vec2.y = (f32) (((s32) (D_800D80C4.y / 4.0f) << 0x10) >> 0xE);
+        halfs.x = (u16) (s32) (mbBackScrollPos.x / 4.0f);
+        halfs.y = (u16) (s32) (mbBackScrollPos.y / 4.0f);
+        vec2.x = (f32) (((s32) (mbBackScrollPos.x / 4.0f) << 0x10) >> 0xE);
+        vec2.y = (f32) (((s32) (mbBackScrollPos.y / 4.0f) << 0x10) >> 0xE);
         vec2.z = 511.5f;
-        func_8001D520(0, &D_800D80F0, &vec2);
-        func_8004A19C( -halfs.x + 0xA0, -halfs.y + 0x78);
+        CameraViewportSet(0, &mbBackViewportScale, &vec2);
+        sMBBackTilePosSet( -halfs.x + 0xA0, -halfs.y + 0x78);
         HuPrcVSleep();
     }
 }
 
-void func_8004B5C4(f32 arg0) {
-    D_800D80B4 = arg0;
+void MBCameraScrollDivSet(f32 arg0) {
+    mbCameraScrollDiv = arg0;
 }
 
-f32 func_8004B5D0(void) {
-    return D_800D80B4;
+f32 MBCameraScrollDivGet(void) {
+    return mbCameraScrollDiv;
 }
 
-u16 func_8004B5DC(Vec3f* coords3D) {
-    Convert3DTo2D(0, coords3D, &D_800D80BC);
-    return func_8004A1B0(&D_800D80BC, D_800D80B8);
+u16 MBCameraPos3DSet(Vec3f* coords3D) {
+    Convert3DTo2D(0, coords3D, &mbBackScreenCenter);
+    return MBBackPosClamp(&mbBackScreenCenter, mbCameraScale);
 }
 
-u16 func_8004B61C(Vec2f* arg0) {
-    D_800D80BC.x = (arg0->x / D_800D80B8) + 160.0f;
-    D_800D80BC.y = (arg0->y / D_800D80B8) + 120.0f;
-    return func_8004A1B0(&D_800D80BC, D_800D80B8);
+u16 MBCameraPos2DSet(Vec2f* arg0) {
+    mbBackScreenCenter.x = (arg0->x / mbCameraScale) + 160.0f;
+    mbBackScreenCenter.y = (arg0->y / mbCameraScale) + 120.0f;
+    return MBBackPosClamp(&mbBackScreenCenter, mbCameraScale);
 }
 
-void func_8004B68C(Vec2f* arg0) {
-    arg0->x = (f32) ((D_800D80BC.x - 160.0f) * D_800D80B8);
-    arg0->y = (f32) ((D_800D80BC.y - 120.0f) * D_800D80B8);
+void MBCameraPos3DGet(Vec2f* arg0) {
+    arg0->x = (f32) ((mbBackScreenCenter.x - 160.0f) * mbCameraScale);
+    arg0->y = (f32) ((mbBackScreenCenter.y - 120.0f) * mbCameraScale);
 }
 
-void func_8004B6D8(Vec2f* arg0) {
-    arg0->x = -((D_800D80C4.x / 4.0f) - 160.0f);
-    arg0->y = -((D_800D80C4.y / 4.0f) - 120.0f);
+void MBCameraPos2DGet(Vec2f* arg0) {
+    arg0->x = -((mbBackScrollPos.x / 4.0f) - 160.0f);
+    arg0->y = -((mbBackScrollPos.y / 4.0f) - 120.0f);
 }
 
-void func_8004B730(Vec3f* coords3D, Vec2f* offsetCoords2D) {
+void MBCamera3Dto2D(Vec3f* coords3D, Vec2f* offsetCoords2D) {
     Vec2f coords2D;
     Vec2f offset;
 
     Convert3DTo2D(0, coords3D, &coords2D);
-    coords2D.x = ((coords2D.x - 160.0f) * D_800D80B8) + 160.0f;
-    coords2D.y = ((coords2D.y - 120.0f) * D_800D80B8) + 120.0f;
-    offset.x = (D_800D80C4.x / 4.0f) - 160.0f;
-    offset.y = (D_800D80C4.y / 4.0f) - 120.0f;
+    coords2D.x = ((coords2D.x - 160.0f) * mbCameraScale) + 160.0f;
+    coords2D.y = ((coords2D.y - 120.0f) * mbCameraScale) + 120.0f;
+    offset.x = (mbBackScrollPos.x / 4.0f) - 160.0f;
+    offset.y = (mbBackScrollPos.y / 4.0f) - 120.0f;
     offsetCoords2D->x = coords2D.x + offset.x;
     offsetCoords2D->y = coords2D.y + offset.y;
 }
 
-void func_8004B7F8(s32 arg0) {
-    D_800C4F7C = arg0;
+void MBBackTPLvlSet(s32 arg0) {
+    mbBackFadeAlpha = arg0;
 }
 
-void func_8004B804(s16 flag) {
+void MBBackInvertSet(s16 flag) {
     if (flag) {
-        D_800D6730 |= 8;
+        mbBackDirtyF |= 8;
     } else {
-        D_800D6730 &= 0xFFF7;
+        mbBackDirtyF &= 0xFFF7;
     }
 }
 
-void func_8004B838(f32 arg0) {
-    D_800D672C = arg0;
+void MBCameraSpeedSet(f32 arg0) {
+    mbCameraSpeed = arg0;
 }
 
-f32 func_8004B844(void) {
-    return D_800D672C;
+f32 MBCameraSpeedGet(void) {
+    return mbCameraSpeed;
 }
 
-s32 func_8004B850(void) {
-    return D_800D6730 & 2;
+s32 MBCameraStopCheck(void) {
+    return mbBackDirtyF & 2;
 }

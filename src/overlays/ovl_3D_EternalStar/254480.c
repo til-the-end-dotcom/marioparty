@@ -19,20 +19,20 @@ my_struct D_800F8C18_EternalStar[] = {
 };
 s16 D_800F8C34_EternalStar[] = {0};
 s32 D_800F8C38_EternalStar[] = {0x00000001, 0x000A006C};
-DecisionTreeNonLeafNode D_800F8C40_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x00005541} }, { 0x05000000, {(void*) 0x00000002}, {0x00005A46} }, {0x05000000, { (void*) 0x00000004}, {0x00005F4B} }, { 0x00000000, {0x00000000}, {0x00006450} } };
-DecisionTreeNonLeafNode D_800F8C70_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x00005041} }, { 0x05000000, {(void*) 0x00000002}, {0x00005546} }, {0x05000000, { (void*) 0x00000004}, {0x00005A4B} }, { 0x00000000, {0x00000000}, {0x00005F55} } };
-DecisionTreeNonLeafNode D_800F8CA0_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x00004650} }, { 0x05000000, {(void*) 0x00000002}, {0x00004B55} }, {0x05000000, { (void*) 0x00000004}, {0x0000505A} }, { 0x00000000, {0x00000000}, {0x0000555F} } };
-DecisionTreeNonLeafNode D_800F8CD0_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x00005541} }, { 0x05000000, {(void*) 0x00000002}, {0x00005041} }, {0x05000000, { (void*) 0x00000004}, {0x00004B3C} }, { 0x00000000, {0x00000000}, {0x00004637} } };
-DecisionTreeNonLeafNode D_800F8D00_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x00004B5A} }, { 0x05000000, {(void*) 0x00000002}, {0x00004650} }, {0x05000000, { (void*) 0x00000004}, {0x00004146} }, { 0x00000000, {0x00000000}, {0x00003C3C} } };
-DecisionTreeNonLeafNode D_800F8D30_EternalStar[4] = { { 0x05000000, {(void*) 0x00000001}, {0x0000141E} }, { 0x05000000, {(void*) 0x00000002}, {0x00000A1E} }, {0x05000000, { (void*) 0x00000004}, {0x00000514} }, { 0x00000000, {0x00000000}, {0x0000000A} } };
-DecisionTreeNonLeafNode D_800F8D60_EternalStar[1] = { { 0x00000000, {0x00000000}, {0x00003232} } };
+DecisionTreeNonLeafNode D_800F8C40_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x00005541} }, { 0x05, {(void*) 0x00000002}, {0x00005A46} }, { 0x05, { (void*) 0x00000004}, {0x00005F4B} }, { 0x00, {0x00000000}, {0x00006450} } };
+DecisionTreeNonLeafNode D_800F8C70_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x00005041} }, { 0x05, {(void*) 0x00000002}, {0x00005546} }, { 0x05, { (void*) 0x00000004}, {0x00005A4B} }, { 0x00, {0x00000000}, {0x00005F55} } };
+DecisionTreeNonLeafNode D_800F8CA0_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x00004650} }, { 0x05, {(void*) 0x00000002}, {0x00004B55} }, { 0x05, { (void*) 0x00000004}, {0x0000505A} }, { 0x00, {0x00000000}, {0x0000555F} } };
+DecisionTreeNonLeafNode D_800F8CD0_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x00005541} }, { 0x05, {(void*) 0x00000002}, {0x00005041} }, { 0x05, { (void*) 0x00000004}, {0x00004B3C} }, { 0x00, {0x00000000}, {0x00004637} } };
+DecisionTreeNonLeafNode D_800F8D00_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x00004B5A} }, { 0x05, {(void*) 0x00000002}, {0x00004650} }, { 0x05, { (void*) 0x00000004}, {0x00004146} }, { 0x00, {0x00000000}, {0x00003C3C} } };
+DecisionTreeNonLeafNode D_800F8D30_EternalStar[4] = { { 0x05, {(void*) 0x00000001}, {0x0000141E} }, { 0x05, {(void*) 0x00000002}, {0x00000A1E} }, { 0x05, { (void*) 0x00000004}, {0x00000514} }, { 0x00, {0x00000000}, {0x0000000A} } };
+DecisionTreeNonLeafNode D_800F8D60_EternalStar[1] = { { 0x00, {0x00000000}, {0x00003232} } };
 s16 (*D_800F8D6C_EternalStar[16])() = {func_800F753C_EternalStar, func_800F7564_EternalStar, func_800F758C_EternalStar, func_800F75B4_EternalStar, func_800F75DC_EternalStar, func_800F753C_EternalStar, func_800F7608_EternalStar, func_800F7630_EternalStar, func_800F7658_EternalStar, func_800F7684_EternalStar, func_800F753C_EternalStar, func_800F76B0_EternalStar, func_800F76D8_EternalStar, func_800F7704_EternalStar, func_800F7730_EternalStar, func_800F753C_EternalStar};
 s32 D_800F8DAC_EternalStar[] = {0x05000000, 0x00000001, 0x00015541, 0x05000000, 0x00000002, 0x00015A46, 0x05000000, 0x00000004, 0x00015F4B, 0x00000000, 0x00000000, 0x00016450};
-DecisionTreeNonLeafNode D_800F8DDC_EternalStar[2] = { { 0x06000000, {func_800F7B6C_EternalStar}, {0x00016464} },               { 0x00000000, {0x00000000},           {0x00006464} } };
-DecisionTreeNonLeafNode D_800F8DF4_EternalStar[3] = { { 0x02000000, {(void*) 0x00000004},   {(u32) D_800F8DAC_EternalStar} },  { 0x06000000, {func_800F7BA0_EternalStar}, {0x00016464} }, { 0x00000000, {0x00000000}, {0x00006464} } };
-DecisionTreeNonLeafNode D_800F8E18_EternalStar[2] = { { 0x06000000, {func_800F7BD4_EternalStar}, {0x00016464} },               { 0x00000000, {0x00000000},           {0x00006464} } };
-DecisionTreeNonLeafNode D_800F8E30_EternalStar[3] = { { 0x02000000, {(void*) 0x00000010},   {(u32) D_800F8DAC_EternalStar} },  { 0x06000000, {func_800F7C08_EternalStar}, {0x00016464} }, { 0x00000000, {0x00000000}, {0x00006464} } };
-DecisionTreeNonLeafNode D_800F8E54_EternalStar[3] = { { 0x02000000, {(void*) 0x00000040},   {(u32) D_800F8DAC_EternalStar} },  { 0x06000000, {func_800F7C3C_EternalStar}, {0x00016464} }, { 0x00000000, {0x00000000}, {0x00006464} } };
+DecisionTreeNonLeafNode D_800F8DDC_EternalStar[2] = { { 0x06, {func_800F7B6C_EternalStar}, {0x00016464} },               { 0x00, {0x00000000},           {0x00006464} } };
+DecisionTreeNonLeafNode D_800F8DF4_EternalStar[3] = { { 0x02, {(void*) 0x00000004},   {(u32) D_800F8DAC_EternalStar} },  { 0x06, {func_800F7BA0_EternalStar}, {0x00016464} }, { 0x00, {0x00000000}, {0x00006464} } };
+DecisionTreeNonLeafNode D_800F8E18_EternalStar[2] = { { 0x06, {func_800F7BD4_EternalStar}, {0x00016464} },               { 0x00, {0x00000000},           {0x00006464} } };
+DecisionTreeNonLeafNode D_800F8E30_EternalStar[3] = { { 0x02, {(void*) 0x00000010},   {(u32) D_800F8DAC_EternalStar} },  { 0x06, {func_800F7C08_EternalStar}, {0x00016464} }, { 0x00, {0x00000000}, {0x00006464} } };
+DecisionTreeNonLeafNode D_800F8E54_EternalStar[3] = { { 0x02, {(void*) 0x00000040},   {(u32) D_800F8DAC_EternalStar} },  { 0x06, {func_800F7C3C_EternalStar}, {0x00016464} }, { 0x00, {0x00000000}, {0x00006464} } };
 s16 D_800F8E78_EternalStar[] = {0x0002, 0x0002, 0x0002, 0x0000};
 s16 D_800F8E80_EternalStar[] = {0x000D, 0x000D, 0x000D, 0x0000};
 s16 D_800F8E88_EternalStar[] = {0x0005, 0x000A, 0x0013, 0x0000};
@@ -169,7 +169,7 @@ EventTableEntry D_800F9164_EternalStar[] = {
     {0x0000, 0x00000000}
 };
 
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 
 s16 func_800F6610_EternalStar(void) {
     s16 cur_space = GetCurrentSpaceIndex();
@@ -225,7 +225,7 @@ s16 func_800F67AC_EternalStar(s16 arg0) {
             if (_CheckFlag(D_800F8BC0_EternalStar[i]) != 0) {
                 return 2;
             } else {
-                gameStatus->unk_1A = D_800F8BC0_EternalStar[i];
+                gameStatus->starFlagNo = D_800F8BC0_EternalStar[i];
                 return 1;
             }
         }
@@ -234,10 +234,10 @@ s16 func_800F67AC_EternalStar(s16 arg0) {
 }
 
 void func_800F6850_EternalStar(void) {
-    func_8001D494(1, 40.0f, 80.0f, 8000.0f);
-    func_8001D420(1, &D_800F9180_EternalStar, &D_800F918C_EternalStar, &D_800F9198_EternalStar);
-    func_8001D57C(1);
-    func_8001D520(1, &D_800F91A4_EternalStar, &D_800F91B0_EternalStar);
+    Hu3DCamSetPerspective(1, 40.0f, 80.0f, 8000.0f);
+    Hu3DCamSetPositionOrientation(1, &D_800F9180_EternalStar, &D_800F918C_EternalStar, &D_800F9198_EternalStar);
+    Hu3DCamUpdateMtx(1);
+    CameraViewportSet(1, &D_800F91A4_EternalStar, &D_800F91B0_EternalStar);
 }
 
 void func_800F68B8_EternalStar(void) {
@@ -256,8 +256,8 @@ ProcessHeader* func_800F68E4_EternalStar(s32* arg0) {
     if (temp_s0 != NULL) {
         temp_v0 = MBModelCreate(0x7B, arg0);
         temp_s0->prev = temp_v0;
-        func_800A0D00(&temp_v0->xScale, 0.5f, 0.5f, 0.5f);
-        func_80025F10(*temp_s0->prev->unk_3C->unk_40, 2);
+        HuVecCopyXYZ(&temp_v0->xScale, 0.5f, 0.5f, 0.5f);
+        Hu3DModelCameraSet(*temp_s0->prev->omObj1->model, 2);
         process = omAddPrcObj(&func_800F68B8_EternalStar, 0x4000, 0, 0);
         temp_s0->process = process;
         process->user_data = temp_s0;
@@ -278,8 +278,8 @@ ProcessHeader* func_800F68E4_EternalStar(s32* arg0) {
         D_800F91B0_EternalStar.y =  temp_s0->unk_0A * 4.0f + 480.0f;
         D_800F91B0_EternalStar.z = 511.5f;
         func_800F6850_EternalStar();
-        temp_s0->unk_08 = func_8007194C(0x4B, temp_s0->unk_0A + 0x5A, 3);
-        func_8006E070(temp_s0->unk_08, 0);
+        temp_s0->unk_08 = HuWinStyledCreate(0x4B, temp_s0->unk_0A + 0x5A, 3);
+        HuWinMesSpeedSet(temp_s0->unk_08, 0);
     }
     return temp_s0;
 }
@@ -288,7 +288,7 @@ void func_800F6AA0_EternalStar(ProcessHeader* arg0) {
     if (arg0 != NULL) {
         MBModelKill(arg0->prev);
         EndProcess(arg0->process);
-        func_80072080(arg0->unk_08);
+        HuWinStyledKill(arg0->unk_08);
         FreeTemp(arg0);
     }
 }
@@ -296,7 +296,7 @@ void func_800F6AA0_EternalStar(ProcessHeader* arg0) {
 void func_800F6AE8_EternalStar(ProcessHeader* arg0, s16 arg1) {
     arg0->unk_0A = arg1;
     D_800F91B4_EternalStar = (arg1 * 4.0f) + 480.0f;
-    func_8006DDC8(arg0->unk_08, 0x4B, (arg0->unk_0A + 0x5A));
+    HuWinPosSet(arg0->unk_08, 0x4B, (arg0->unk_0A + 0x5A));
 }
 
 void func_800F6B58_EternalStar(ProcessHeader* arg0) {
@@ -317,11 +317,11 @@ void func_800F6BD8_EternalStar(void) {
     s32 var_a1_2;
     ProcessHeader* temp_s0;
 
-    func_80060128(0x30);
+    PlayMusic(0x30);
     temp_s0 = func_800F68E4_EternalStar(D_800F8BF0_EternalStar);
     SetFadeInTypeAndTime(2, 0x10);
 
-    while (func_80072718() != 0) {
+    while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     
@@ -334,11 +334,11 @@ void func_800F6BD8_EternalStar(void) {
     }
 
     LoadStringIntoWindow(temp_s0->unk_08, (void*)var_a1, -1, -1);
-    func_80071C8C(temp_s0->unk_08, 1);
+    HuWinStyledOpen(temp_s0->unk_08, 1);
     PlaySound(0xF0);
     WaitForTextConfirmation(temp_s0->unk_08);
-    func_80071E80(temp_s0->unk_08, 1);
-    func_8006EB40(temp_s0->unk_08);
+    HuWinStyledClose(temp_s0->unk_08, 1);
+    HuWinMesClear(temp_s0->unk_08);
     
     if (_CheckFlag(0x44) == 0) {
         var_a1_2 = 0x4EF;
@@ -347,15 +347,15 @@ void func_800F6BD8_EternalStar(void) {
     }
 
     LoadStringIntoWindow(temp_s0->unk_08, (void*)var_a1_2, -1, -1);
-    func_80071C8C(temp_s0->unk_08, 1);
+    HuWinStyledOpen(temp_s0->unk_08, 1);
     WaitForTextConfirmation(temp_s0->unk_08);
-    func_80071E80(temp_s0->unk_08, 1);
-    func_800601D4(0x5A);
+    HuWinStyledClose(temp_s0->unk_08, 1);
+    HuAudSeqFadeOut(0x5A);
     HuPrcSleep(5);
-    func_800726AC(2, 0x10);
+    InitFadeOut(2, 0x10);
     HuPrcSleep(0x11);
     func_800F6AA0_EternalStar(temp_s0);
-    func_80056AF4();
+    MBDExit();
     omOvlReturnEx(1);
     omOvlKill();
     HuPrcVSleep();
@@ -387,21 +387,21 @@ void func_800F6E34_EternalStar(void) {
     s32 i;
 
     omInitObjMan(0x50, 0x28);
-    func_80060088();
-    func_80023448(1);
-    func_800234B8(0, 0x78, 0x78, 0x78);
-    func_800234B8(1, 0x40, 0x40, 0x60);
-    func_80023504(1, -100.0f, 100.0f, 300.0f);
-    func_80056A08(0x44, 0x4C, 0x48, 0);
-    func_80052E84(0);
-    func_80052E84(1);
-    func_80052E84(2);
-    func_80052E84(3);
+    omSysObjInit();
+    HmfLightMaxSet(1);
+    HmfLightColorSet(0, 0x78, 0x78, 0x78);
+    HmfLightColorSet(1, 0x40, 0x40, 0x60);
+    HmfLightDirSet(1, -100.0f, 100.0f, 300.0f);
+    MBDInit(0x44, 0x4C, 0x48, 0);
+    MBPlayerModelDefaultCreate(0);
+    MBPlayerModelDefaultCreate(1);
+    MBPlayerModelDefaultCreate(2);
+    MBPlayerModelDefaultCreate(3);
     
     for (i = 0; i < 4; i++) {
         temp_s0 = GetPlayerStruct(i);
-        func_8003E174(temp_s0->player_obj);
-        temp_s0->player_obj->unk_0A |= 2;
+        MBModelTempAllocFree(temp_s0->player_obj);
+        temp_s0->player_obj->flags |= 2;
     }
 
     if (_CheckFlag(0x4E) != 0) {
@@ -423,7 +423,7 @@ void func_800F6F68_EternalStar(void) {
     GW_PLAYER* playerFeatureFlag;
     s32 i;
 
-    func_80060128(0xF);
+    PlayMusic(0xF);
     InitCameras(2);
     func_800F6E34_EternalStar();
     EventTableHydrate(D_800F905C_EternalStar);
@@ -432,20 +432,20 @@ void func_800F6F68_EternalStar(void) {
         EventTableHydrate(D_800F9164_EternalStar);
     }
     
-    func_800584F0(0);
+    MBStart(0);
     
     if (_CheckFlag(0x4F) != 0) {
         playerNoFeatureFlag = GetPlayerStruct(-1);
         ClearBoardFeatureFlag(0x4F);
-        func_800A0D50(&playerNoFeatureFlag->player_obj->coords, &BoardSpaceGet(0x4E)->coords);
-        func_800A0E80(&playerNoFeatureFlag->player_obj->unk_18, &BoardSpaceGet(2)->coords, &playerNoFeatureFlag->player_obj->coords);
+        HuVecCopy3F(&playerNoFeatureFlag->player_obj->coords, &BoardSpaceGet(0x4E)->coords);
+        HuVecSubtract(&playerNoFeatureFlag->player_obj->rot, &BoardSpaceGet(2)->coords, &playerNoFeatureFlag->player_obj->coords);
     }
     
     if (_CheckFlag(0x50) != 0) {
         ClearBoardFeatureFlag(0x50);
         for (i = 0; i < 4; i++) {
             playerFeatureFlag = GetPlayerStruct(i);
-            playerFeatureFlag->player_obj->unk_0A &= ~2;
+            playerFeatureFlag->player_obj->flags &= ~2;
             MBModelDispOff(playerFeatureFlag->player_obj);
         }
     }
@@ -454,7 +454,7 @@ void func_800F6F68_EternalStar(void) {
 void func_800F7070_EternalStar(void) {
     InitCameras(1);
     func_800F6E34_EternalStar();
-    func_800584F0(1);
+    MBStart(1);
 }
 
 void func_800F709C_EternalStar(s16 arg0) {
@@ -464,19 +464,19 @@ void func_800F709C_EternalStar(s16 arg0) {
     if (D_800F91C0_EternalStar[arg0] == 0) {
         if (D_800F91BC_EternalStar == NULL) {
             var_s2 = MBModelCreate(0x79, NULL);
-            func_8003E174(var_s2);
+            MBModelTempAllocFree(var_s2);
             D_800F91BC_EternalStar = var_s2;
         } else {
             var_s2 = MBModelParamCreate(D_800F91BC_EternalStar);
         }
         
-        var_s2->unk_0A |= 2;
+        var_s2->flags |= 2;
 
         D_800F91C0_EternalStar[arg0] = var_s2;
-        func_8004CDCC(var_s2);
+        MBModelCameraFace(var_s2);
         space = BoardSpaceGet(D_800F8BF8_EternalStar[arg0]);
-        func_800A0D50(&var_s2->coords, &space->coords);
-        func_8003C314(0xA, var_s2, D_800F8C18_EternalStar[arg0].unk0, D_800F8C18_EternalStar[arg0].unk2);
+        HuVecCopy3F(&var_s2->coords, &space->coords);
+        MBMapFullIconAdd(0xA, var_s2, D_800F8C18_EternalStar[arg0].unk0, D_800F8C18_EternalStar[arg0].unk2);
     }
 }
 
@@ -498,17 +498,17 @@ void func_800F7224_EternalStar(s16 arg0) {
     if (D_800F91E0_EternalStar[arg0] == 0) {
         if (D_800F91DC_EternalStar == NULL) {
             var_s1 = MBModelCreate(0x6A, NULL);
-            func_8003E174(var_s1);
+            MBModelTempAllocFree(var_s1);
             D_800F91DC_EternalStar = var_s1;
         } else {
             var_s1 = MBModelParamCreate(D_800F91DC_EternalStar);
         }
         D_800F91E0_EternalStar[arg0] = var_s1;
-        var_s1->unk_0A |= 2;
-        func_800A0D00(&var_s1->xScale, 0.6f, 0.6f, 0.6f);
-        var_s1->unk_30 = 100.0f;
-        func_800A0D50(&var_s1->coords, &(BoardSpaceGet(D_800F8C34_EternalStar[arg0])->coords) );
-        func_8003C314(8, var_s1, 0, 0);
+        var_s1->flags |= 2;
+        HuVecCopyXYZ(&var_s1->xScale, 0.6f, 0.6f, 0.6f);
+        var_s1->height = 100.0f;
+        HuVecCopy3F(&var_s1->coords, &(BoardSpaceGet(D_800F8C34_EternalStar[arg0])->coords) );
+        MBMapFullIconAdd(8, var_s1, 0, 0);
     }
 }
 
@@ -526,11 +526,11 @@ void func_800F736C_EternalStar(void) {
 
     if (D_800F91E4_EternalStar == NULL) {
         temp_s0 = MBModelCreate(0x3B, &D_800F8C38_EternalStar);
-        func_8003E174(temp_s0);
+        MBModelTempAllocFree(temp_s0);
         D_800F91E4_EternalStar = temp_s0;
-        temp_s0->unk_0A |= 2;
-        func_800A0D50(&temp_s0->coords, &BoardSpaceGet(2)->coords);
-        func_8003C314(7, temp_s0, 0, 0);
+        temp_s0->flags |= 2;
+        HuVecCopy3F(&temp_s0->coords, &BoardSpaceGet(2)->coords);
+        MBMapFullIconAdd(7, temp_s0, 0, 0);
     }
 }
 
@@ -539,7 +539,7 @@ void func_800F73F0_EternalStar(void) {
     Process* process;
     Vec3f sp10;
     
-    while (func_80072718() != 0) {
+    while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     
@@ -552,9 +552,9 @@ void func_800F73F0_EternalStar(void) {
     }
 
     MBMotionSet(D_800F91E4_EternalStar, -1, 2);
-    func_8004CD84(&sp10);
+    MBVecForwardSet(&sp10);
     process = HuPrcCurrentGet();
-    HuPrcChildLink(process, func_8004D1EC(&D_800F91E4_EternalStar->unk_18, &sp10, &D_800F91E4_EternalStar->unk_18, 0x14));
+    HuPrcChildLink(process, MBVecTurnCreate(&D_800F91E4_EternalStar->rot, &sp10, &D_800F91E4_EternalStar->rot, 0x14));
     HuPrcChildWatch();
     EndProcess(NULL);
 }
@@ -564,7 +564,7 @@ void func_800F74D4_EternalStar(void) {
     func_800F736C_EternalStar();
     
     if (_CheckFlag(0x4F)) {
-        func_800A0E80(&D_800F91E4_EternalStar->unk_18, &(BoardSpaceGet(0x4E)->coords), &D_800F91E4_EternalStar->coords);
+        HuVecSubtract(&D_800F91E4_EternalStar->rot, &(BoardSpaceGet(0x4E)->coords), &D_800F91E4_EternalStar->coords);
         omAddPrcObj(func_800F73F0_EternalStar, 0x1005, 0, 0);
     }
 }
@@ -800,24 +800,24 @@ void func_800F7C3C_EternalStar(void) {
 
 
 void func_800F7C70_EternalStar(void) {
-    while (func_8004B850() != 0) {
+    while (MBCameraStopCheck() != 0) {
         HuPrcVSleep();
     }
     HuPrcVSleep();
-    D_800F91E8_EternalStar = func_80045D84(0, 0x92, 1);
-    D_800F91EC_EternalStar = func_80045D84(1, 0xA0, 1);
-    D_800F91F0_EternalStar = func_80045D84(3, 0xAE, 1);
-    D_800F91F4_EternalStar = func_80045D84(0xB, 0xBC, 1);
+    D_800F91E8_EternalStar = MBHelpWinCreate(0, 0x92, 1);
+    D_800F91EC_EternalStar = MBHelpWinCreate(1, 0xA0, 1);
+    D_800F91F0_EternalStar = MBHelpWinCreate(3, 0xAE, 1);
+    D_800F91F4_EternalStar = MBHelpWinCreate(0xB, 0xBC, 1);
     HuPrcSleep(3);
-    D_800EE320 = 1;
+    mbPlayerBtnF = 1;
 }
 
 void func_800F7D20_EternalStar(void) {
-    D_800EE320 = 0;
-    func_80045E6C(D_800F91E8_EternalStar);
-    func_80045E6C(D_800F91EC_EternalStar);
-    func_80045E6C(D_800F91F0_EternalStar);
-    func_80045E6C(D_800F91F4_EternalStar);
+    mbPlayerBtnF = 0;
+    MBHelpWinKill(D_800F91E8_EternalStar);
+    MBHelpWinKill(D_800F91EC_EternalStar);
+    MBHelpWinKill(D_800F91F0_EternalStar);
+    MBHelpWinKill(D_800F91F4_EternalStar);
 }
 
 Object* func_800F7D6C_EternalStar(s16 arg0) {
@@ -827,14 +827,14 @@ Object* func_800F7D6C_EternalStar(s16 arg0) {
     if (temp_s1->player_index == GetCurrentPlayerIndex()) {
         temp_s0 = MBModelCreate(temp_s1->character, NULL);
     } else {
-        temp_s0 = MBModelCreate(func_80052F6C(arg0), NULL);
+        temp_s0 = MBModelCreate(MBPlayerModelLowNoGet(arg0), NULL);
     }
-    func_800A0D50(&temp_s0->coords, &temp_s1->player_obj->coords);
-    func_800A0D50(&temp_s0->unk_18, &temp_s1->player_obj->unk_18);
-    func_80025930(*temp_s0->unk_3C->unk_40, 0, 0x8000);
-    func_80025930(*temp_s0->unk_40->unk_40, 0, 0x8000);
-    func_80021240(*temp_s0->unk_3C->unk_40);
-    func_80021240(*temp_s0->unk_40->unk_40);
+    HuVecCopy3F(&temp_s0->coords, &temp_s1->player_obj->coords);
+    HuVecCopy3F(&temp_s0->rot, &temp_s1->player_obj->rot);
+    HmfModelObjAttrSet(*temp_s0->omObj1->model, 0, 0x8000);
+    HmfModelObjAttrSet(*temp_s0->omObj2->model, 0, 0x8000);
+    Hu3DModelColorChangeInit(*temp_s0->omObj1->model);
+    Hu3DModelColorChangeInit(*temp_s0->omObj2->model);
     return temp_s0;
 }
 
@@ -846,8 +846,8 @@ void func_800F7E78_EternalStar(Object* arg0) {
     s32 i;
 
     for (i = 255; i >= 0; i = i - 8) {
-        func_800211BC(*arg0->unk_3C->unk_40, i);
-        func_800211BC(*arg0->unk_40->unk_40, ~i); 
+        Hu3DModelTPLvlSet(*arg0->omObj1->model, i);
+        Hu3DModelTPLvlSet(*arg0->omObj2->model, ~i); 
         HuPrcVSleep();
     }
 }
@@ -856,8 +856,8 @@ void func_800F7EE0_EternalStar(Object* arg0) {
     s32 i;
 
     for (i = 0; i <= 255; i = i + 8) {
-        func_800211BC(*arg0->unk_3C->unk_40, i);
-        func_800211BC(*arg0->unk_40->unk_40, ~i); 
+        Hu3DModelTPLvlSet(*arg0->omObj1->model, i);
+        Hu3DModelTPLvlSet(*arg0->omObj2->model, ~i); 
         HuPrcVSleep();
     }
 }
@@ -877,32 +877,32 @@ void func_800F7F7C_EternalStar(void) {
     BoardSpace* space;
     GW_PLAYER* player = GetPlayerStruct(-1);
 
-    player->player_obj->unk_0A &= ~2;
+    player->player_obj->flags &= ~2;
     MBModelDispOff(player->player_obj);
     temp_s3 = func_800F7D6C_EternalStar(-1);
     temp_s1 = MBModelCreate(0x4C, NULL);
-    func_80025EB4(*temp_s1->unk_3C->unk_40, 2, 0);
-    func_800A0D50(&temp_s1->coords, &player->player_obj->coords);
-    func_80058910(-1, 3);
+    Hu3DMotionAttrChange(*temp_s1->omObj1->model, 2, 0);
+    HuVecCopy3F(&temp_s1->coords, &player->player_obj->coords);
+    MBPlayerVibrate(-1, 3);
     PlaySound(0x47);
     func_800F7EE0_EternalStar(temp_s3);
     MBModelKill(temp_s1);
     space = BoardSpaceGet(GetAbsSpaceIndexFromChainSpaceIndex(player->next_chain, player->next_space));
     process = HuPrcCurrentGet();
-    HuPrcChildLink(process, func_8004D648(&player->player_obj->coords, &space->coords, &player->player_obj->coords, 25.0f));
+    HuPrcChildLink(process, MBPosStepCreate(&player->player_obj->coords, &space->coords, &player->player_obj->coords, 25.0f));
     HuPrcChildWatch();
     SetPlayerOntoChain(-1, player->next_chain, player->next_space);
     temp_s1 = MBModelCreate(0x4C, NULL);
-    func_80025EB4(*temp_s1->unk_3C->unk_40, 2, 0);
-    func_800A0D50(&temp_s1->coords, &player->player_obj->coords);
+    Hu3DMotionAttrChange(*temp_s1->omObj1->model, 2, 0);
+    HuVecCopy3F(&temp_s1->coords, &player->player_obj->coords);
     PlaySound(0x47);
-    func_800A0D50(&temp_s3->coords, &player->player_obj->coords);
-    func_800A0D50(&temp_s3->unk_18, &player->player_obj->unk_18);
+    HuVecCopy3F(&temp_s3->coords, &player->player_obj->coords);
+    HuVecCopy3F(&temp_s3->rot, &player->player_obj->rot);
     func_800F7E78_EternalStar(temp_s3);
     MBModelKill(temp_s1);
     func_800F7E5C_EternalStar(temp_s3);
     MBModelDispOn(player->player_obj);
-    player->player_obj->unk_0A |= 2;
+    player->player_obj->flags |= 2;
 }
 
 void func_800F8130_EternalStar(void) {
@@ -914,16 +914,16 @@ void func_800F8130_EternalStar(void) {
         if (D_800F8F08_EternalStar[i] != cur_space) {
             continue;
         } else {
-            while (func_8004B850() != 0) {
+            while (MBCameraStopCheck() != 0) {
                 HuPrcSleep(1);
             }
             
             GwCommon.boardWork[i] = 1;
 
             SetNextChainAndSpace(-1, D_800F8ED8_EternalStar[i][GwCommon.boardWork[15]], 0);
-            func_800405DC(player->player_index);
+            MBDiceNumberKill(player->player_index);
             func_800F7F7C_EternalStar();
-            func_8003FEFC(player->player_index);
+            MBDiceNumberDisp(player->player_index);
             break;
         }        
     }
@@ -935,7 +935,7 @@ void func_800F8240_EternalStar(void) {
     SetPlayerAnimation(-1, -1, 2);
     HuPrcSleep(30);
     SetBoardFeatureFlag(0x4F);
-    func_800587BC(0x5D, 0, 3, 1);
+    MBExitOvlDataSet(0x5D, 0, 3, 1);
     SetEventReturnFlag(1);
     EndProcess(NULL);
 }
@@ -949,7 +949,7 @@ void func_800F8298_EternalStar(void) {
 
     player = GetPlayerStruct(-1);
 
-    while (func_80072718() != 0) {
+    while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     
@@ -958,21 +958,21 @@ void func_800F8298_EternalStar(void) {
     func_800F7F7C_EternalStar();
     SetPlayerAnimation(-1, 0, 2);
     temp_s0 = BoardSpaceGet(GetAbsSpaceIndexFromChainSpaceIndex(0x12, 1));
-    func_800A0E80(&player->player_obj->unk_18, &temp_s0->coords, &player->player_obj->coords);
-    func_8004D3F4(&player->player_obj->coords, &temp_s0->coords, &player->player_obj->coords, 0xF);
+    HuVecSubtract(&player->player_obj->rot, &temp_s0->coords, &player->player_obj->coords);
+    MBPlayerPosMoveCreate(&player->player_obj->coords, &temp_s0->coords, &player->player_obj->coords, 0xF);
     HuPrcSleep(0xF);
     SetPlayerOntoChain(-1, 0x12, 1);
     SetPlayerAnimation(-1, -1, 2);
     HuPrcSleep(0xF);
-    func_800A0D50(&sp10, &player->player_obj->unk_18);
-    func_8003D514(&sp10, -90.0f);
-    func_8004D1EC(&player->player_obj->unk_18, &sp10, &player->player_obj->unk_18, 4);
+    HuVecCopy3F(&sp10, &player->player_obj->rot);
+    MBVecRotateY(&sp10, -90.0f);
+    MBVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, 4);
     HuPrcSleep(4);
-    func_8003D514(&sp10, 170.0f);
-    func_8004D1EC(&player->player_obj->unk_18, &sp10, &player->player_obj->unk_18, 8);
+    MBVecRotateY(&sp10, 170.0f);
+    MBVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, 8);
     HuPrcSleep(8);
-    func_8003D514(&sp10, -80.0f);
-    func_8004D1EC(&player->player_obj->unk_18, &sp10, &player->player_obj->unk_18, 4);
+    MBVecRotateY(&sp10, -80.0f);
+    MBVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, 4);
     HuPrcSleep(4);
     tempVar = GwCommon.boardWork[15];
     
@@ -998,16 +998,16 @@ void func_800F8298_EternalStar(void) {
         break;
     }
     
-    func_8006E070(textWindowID, 0);
+    HuWinMesSpeedSet(textWindowID, 0);
     ShowTextWindow(textWindowID);
-    func_8004DBD4(textWindowID, player->player_index);
+    sMBWinInputExec(textWindowID, player->player_index);
     HideTextWindow(textWindowID);
     EndProcess(NULL);
 }
 
 void func_800F8514_EternalStar(void) {
     SetBoardFeatureFlag(0x50);
-    func_800587EC(0x5C, 0, 4);
+    MBExitOvlSet(0x5C, 0, 4);
     SetEventReturnFlag(1);
     SetPlayerOntoChain(0, 0x12, 1);
     SetPlayerOntoChain(1, 0x12, 1);
@@ -1025,7 +1025,7 @@ void func_800F8588_EternalStar(void) {
 
     curPlayer = GetPlayerStruct(-1);
     
-    while (func_80072718() != 0) {
+    while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     
@@ -1035,13 +1035,13 @@ void func_800F8588_EternalStar(void) {
     PlaySound(0x47);
 
     for (i = 255; i >= 0; i = i - 8) { 
-        func_800211BC(*objectStructs[playerIndex]->unk_3C->unk_40, i & 0xFF);
-        func_800211BC(*objectStructs[playerIndex]->unk_40->unk_40, ~i & 0xFF);
+        Hu3DModelTPLvlSet(*objectStructs[playerIndex]->omObj1->model, i & 0xFF);
+        Hu3DModelTPLvlSet(*objectStructs[playerIndex]->omObj2->model, ~i & 0xFF);
         HuPrcVSleep();
     }
 
     func_800F7E5C_EternalStar(objectStructs[playerIndex]);
-    curPlayer->player_obj->unk_0A |= 2;
+    curPlayer->player_obj->flags |= 2;
     MBModelDispOn(curPlayer->player_obj);
     HuPrcSleep(0xA);
 
@@ -1049,7 +1049,7 @@ void func_800F8588_EternalStar(void) {
         temp_s0_3 = GetPlayerStruct(j);
         if (temp_s0_3 != curPlayer) {
             objectStructs[j] = func_800F7D6C_EternalStar(j);
-            func_800A0D00(&objectStructs[j]->xScale, 0.7f, 0.7f, 0.7f);
+            HuVecCopyXYZ(&objectStructs[j]->xScale, 0.7f, 0.7f, 0.7f);
         }
     }
 
@@ -1059,8 +1059,8 @@ void func_800F8588_EternalStar(void) {
         for (j = 0; j < 4; j++) {
             temp_s0_3 = GetPlayerStruct(j);
             if (temp_s0_3 != curPlayer) {
-                func_800211BC(*objectStructs[j]->unk_3C->unk_40, i);
-                func_800211BC(*objectStructs[j]->unk_40->unk_40, ~i); 
+                Hu3DModelTPLvlSet(*objectStructs[j]->omObj1->model, i);
+                Hu3DModelTPLvlSet(*objectStructs[j]->omObj2->model, ~i); 
             }       
         }
         HuPrcVSleep();
@@ -1070,7 +1070,7 @@ void func_800F8588_EternalStar(void) {
         temp_s0_3 = GetPlayerStruct(j);
         if (temp_s0_3 != curPlayer) {
             func_800F7E5C_EternalStar(objectStructs[j]);
-            temp_s0_3->player_obj->unk_0A |= 2;
+            temp_s0_3->player_obj->flags |= 2;
             MBModelDispOn(temp_s0_3->player_obj);            
         }
     }
@@ -1087,22 +1087,22 @@ void func_800F87E4_EternalStar(EventTableUnkStruct* arg0) {
     SetPlayerAnimation(-1, -1, 2);
     HuPrcVSleep();
     func_800F7C70_EternalStar();
-    temp_s2 = func_8003C218(GwSystem.curPlayerIndex, arg0->spaceIDs);
-    func_8003C060(temp_s2, GwSystem.curPlayerIndex, 0);
+    temp_s2 = sMBArrowSelSpacesCreate(GwSystem.curPlayerIndex, arg0->spaceIDs);
+    MBArrowSelStart(temp_s2, GwSystem.curPlayerIndex, 0);
     
     if (PlayerIsCPU(-1) != 0) {
         tempVar = RunDecisionTree(arg0->decisionTree);
 
         for (i = 0; i < tempVar; i++) {
-            func_8003BE84(temp_s2, -2);
+            MBArrowSelMesgSend(temp_s2, -2);
         }
         
-        func_8003BE84(temp_s2, -4);
+        MBArrowSelMesgSend(temp_s2, -4);
     }
     
     directionResult = DirectionPrompt(temp_s2);
     
-    func_8003B908(temp_s2);
+    MBArrowSelKill(temp_s2);
     func_800F7D20_EternalStar();
     
     if (directionResult == 0) {
@@ -1146,14 +1146,14 @@ void func_800F89D8_EternalStar(void) {
 }
 
 void func_800F89FC_EternalStar(void) {
-    func_8004D2A4(-1, 8, 0);
-    func_800587EC(0x65, 0, 1);
+    MBPlayerTurnMasu(-1, 8, 0);
+    MBExitOvlSet(0x65, 0, 1);
 }
 
 void func_800F8A30_EternalStar(void) {
     if (func_800F67AC_EternalStar(GetCurrentSpaceIndex()) == 1) {
-        func_800587EC(0x5E, 0, 2);
-        func_8004D2A4(-1, 8, func_800F6610_EternalStar());
+        MBExitOvlSet(0x5E, 0, 2);
+        MBPlayerTurnMasu(-1, 8, func_800F6610_EternalStar());
     }
 }
 
@@ -1166,14 +1166,14 @@ void func_800F8A94_EternalStar(void) {
             temp_s0 = GetPlayerStruct(i);
             temp_s0->group = i != GetCurrentPlayerIndex();
         }
-        func_800587BC(1, 0, 5, 1);
+        MBExitOvlDataSet(1, 0, 5, 1);
     }
 }
 
 void func_800F8B20_EternalStar(void) {
     InitCameras(2);
-    func_8001D4D4(1, &D_800F8BB0_EternalStar);
+    CameraScissorSet(1, &D_800F8BB0_EternalStar);
     func_800F6E34_EternalStar();
-    func_800584F0(2);
+    MBStart(2);
     omAddPrcObj(&func_800F6BD8_EternalStar, 0x1005, 0, 0);
 }
