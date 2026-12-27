@@ -292,6 +292,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1F_TightropeTreachery/197E20.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1F_TightropeTreachery/19A360.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1F_TightropeTreachery/19ACC0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1F_TightropeTreachery/19D510.c.o \
     $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/19FEE0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A2E40.c.o \
     $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A42B0.c.o \
