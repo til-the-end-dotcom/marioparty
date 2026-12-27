@@ -1,9 +1,12 @@
+// Calls the overlays of Minigame Island: the maps, the minigames and the menu.
+
 #include "common.h"
 
 void island_OvlCallInit(void);
 void island_OvlCallExec(void);
 
-void func_800F6610_MinigameIslandOverworld(void) {
+// Event 0: first call. Sets the board number of the island (10) and restarts this overlay with event 1.
+void minigameIslandOverworld_Init(void) {
     GwSystem.curBoardIndex = 0xA;
     omInitObjMan(0xA, 0);
     island_OvlCallInit();
@@ -11,7 +14,8 @@ void func_800F6610_MinigameIslandOverworld(void) {
     omOvlHisChg(0, 0x71, 1, 0x92);
 }
 
-void func_800F6668_MinigameIslandOverworld(void) {
+// Event 1: also runs when an island overlay returns, and calls the next one.
+void minigameIslandOverworld_CallExec(void) {
     omInitObjMan(0xA, 0);
     island_OvlCallExec();
 }
