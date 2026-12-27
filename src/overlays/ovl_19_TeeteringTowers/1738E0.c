@@ -1,192 +1,236 @@
+// Teetering Towers, a minigame for one player: jump from tower to tower to the goal while each tower begins to shake and falls.
+// Reaching the goal gives 10 coins, falling costs 5.
 #include "common.h"
+#include "TeeteringTowers.h"
 
-enum {
-    PLATFORM_ITEM_NONE = 0,
-    PLATFORM_ITEM_COIN = 1,
-    PLATFORM_ITEM_MONEY_BAG = 2
+void teeteringTowers_PlatformHide(omObjData *obj);
+void teeteringTowers_GoalMain(omObjData *obj);
+void teeteringTowers_TowerMain(omObjData *obj);
+void teeteringTowers_BackMain(s32 obj);
+
+s32 teeteringTowers_StepTime = 0;
+s32 teeteringTowers_GameStep = 0; // 0 and 1: start, 2: game, 3: goal, 4: fell, 5 to 7: end
+s32 teeteringTowers_PlayerNo = 0;
+s32 teeteringTowers_EndTime = 0xFFFF; // 0xFFFF: not yet set
+s32 teeteringTowers_Result = 0; // 1: goal, 2: fell
+s32 teeteringTowers_IsBackMoving = 0;
+s32 teeteringTowers_PlatformNo = 0; // the platform that is created
+s32 D_800FA94C_TeeteringTowers[2] = { 0 };
+s32 teeteringTowers_ItemPlaceNo = 0;
+
+PlatformData teeteringTowers_Platforms[] = {
+    { 4, 0, teeteringTowers_BackMain, 0.0f, 250.0f, -6350.5f, { 0 } },
+    { 2, 0, teeteringTowers_PlatformHide, 0.0f, 50.0f, 400.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 0.0f, 50.0f, -977.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, -1150.0f, -150.0f, -1954.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 0.0f, -150.0f, -1954.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 1150.0f, -150.0f, -1954.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, -2300.0f, -350.0f, -2931.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, -1150.0f, -350.0f, -2931.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 0.0f, -350.0f, -2931.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 1150.0f, -350.0f, -2931.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 2300.0f, -350.0f, -2931.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, -1725.0f, -550.0f, -3908.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -575.0f, -550.0f, -3908.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 575.0f, -550.0f, -3908.0f, { 0 } },
+    { 1, 0, teeteringTowers_TowerMain, 1725.0f, -550.0f, -3908.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -1150.0f, -750.0f, -4885.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 0.0f, -750.0f, -4885.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 1150.0f, -750.0f, -4885.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -1725.0f, -950.0f, -5862.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -575.0f, -950.0f, -5862.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 575.0f, -950.0f, -5862.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 1725.0f, -950.0f, -5862.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -1150.0f, -1150.0f, -6839.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 0.0f, -1150.0f, -6839.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 1150.0f, -1150.0f, -6839.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, -575.0f, -1350.0f, -7816.0f, { 0 } },
+    { 1, 1, teeteringTowers_TowerMain, 575.0f, -1350.0f, -7816.0f, { 0 } },
+    { 3, 0, teeteringTowers_GoalMain, 0.0f, -1550.0f, -9193.0f, { 0 } },
+    { 0, 0, NULL, 0.0f, 0.0f, 0.0f, { 0 } },
 };
 
-typedef struct UnkTeeteringTowers0 {
-    s32 unk_00;
-    s32 unk_04;
-    void* func; //
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    char unk_18[0xC];
-} UnkTeeteringTowers0; //sizeof 0x24
+s32 teeteringTowers_ItemNum = 0;
+s32 teeteringTowers_ItemTypes[] = { 1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s32 teeteringTowers_FallLight = 255; // brightness while the player falls
+s32 teeteringTowers_PlayTime = 0;
+s32 teeteringTowers_Coins = 0; // not used
+s32 teeteringTowers_ComAngle = 180; // direction of the stick, -1: not moved
+s32 teeteringTowers_ComBtn = 0;
+s32 teeteringTowers_ComSide = -1; // 0: right, 1: left, -1: not yet chosen
+s32 teeteringTowers_ItemNo = 0;
 
-typedef struct ItemOnPlatform {
-/* 0x00 */ s32 type; //0 is none, 1 is coin, 2 is money bag
-/* 0x04 */ Vec pos;
-} ItemOnPlatform; //sizeof 0x10
-
-typedef struct UnkTeeteringTowers1 {
-/* 0x00 */ char unk_00[0x24];
-/* 0x24 */ u8 unk_24;
-/* 0x25 */ char unk_25[0xF];
-/* 0x34 */ f32 unk_34;
-/* 0x38 */ char unk_38[4];
-/* 0x3C */ f32 unk_3C;
-/* 0x40 */ char unk_40[4];
-/* 0x44 */ f32 unk_44;
-/* 0x48 */ f32 unk_48;
-/* 0x4C */ char unk_4C[6];
-/* 0x52 */ u8 unk_52;
-/* 0x53 */ char unk_53[1];
-/* 0x54 */ u8 unk_54;
-/* 0x55 */ char unk_55[7];
-/* 0x5C*/ s32 unk_5C;
-/* 0x60 */ s32 unk_60;
-/* 0x64 */ char unk_64[8];
-} UnkTeeteringTowers1; //sizeof 0x6C
-
-extern s32 D_800FADC0_TeeteringTowers;
-extern ItemOnPlatform D_800FB1E0_TeeteringTowers[9];
-extern omObjData* MgObjs[];
-extern u16 MgObjNum; //obj count
-extern s32 D_800FA948_TeeteringTowers;
-extern UnkTeeteringTowers0 D_800FA958_TeeteringTowers[];
-extern s32 D_800FAD70_TeeteringTowers[]; //array for items on spaces
-
-void func_800F8DC0_TeeteringTowers(omObjData*);
-void MgObjSpriteModelSet(omObjData*, s32, s32, s32);
-void HmfLightStatSet(s32, s32, s32);
-void func_800F6C44_TeeteringTowers(s32*, s32*);
-void func_800F7A94_TeeteringTowers(omObjData*);
-void func_800F8AF4_TeeteringTowers(omObjData*);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F65E0_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6748_TeeteringTowers);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", D_800FAFE0_TeeteringTowers);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", D_800FAFEC_TeeteringTowers);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", D_800FAFFC_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6780_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6C20_TeeteringTowers);
-
-//swap
-void func_800F6C44_TeeteringTowers(s32* arg0, s32* arg1) {
-    s32 temp_v1;
-
-    temp_v1 = *arg0;
-    *arg0 = *arg1;
-    *arg1 = temp_v1;
+// Starts the minigame and adds its objects.
+void teeteringTowers_OvlEntry(void) {
+    teeteringTowers_StepTime = 0;
+    teeteringTowers_GameStep = 0;
+    teeteringTowers_PlayerNo = 0;
+    teeteringTowers_WorkInit();
+    teeteringTowers_CameraWorkInit();
+    Hu3DAnimInit(0x32);
+    Hu3DGridHitListInit(&MgHitList, 0x40);
+    HmfSprInit(0x20);
+    omInitObjMan(0x32, 0);
+    omSysObjInit();
+    MgPlayStatInitSet();
+    GMesPreload("\x82\x72\x82\x73\x82\x60\x82\x71\x82\x73", 1); // "ＳＴＡＲＴ"
+    GMesPreload("\x82\x65\x82\x68\x82\x6D\x82\x68\x82\x72\x82\x67", 1); // "ＦＩＮＩＳＨ"
+    GMesPreload("\x82\x6C\x82\x68\x82\x72\x82\x72\x81\x49", 1); // "ＭＩＳＳ！"
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
+    omAddObj(4, 0, 0, -1, teeteringTowers_ExitCheck);
+    omAddObj(1, 0, 0, 1, teeteringTowers_GameMain);
+    teeteringTowers_GameStep = 0;
+    teeteringTowers_StepTime = 0;
+    Hu3DBGColorSet(0, 0, 0xA);
+    teeteringTowers_CameraInit();
+    teeteringTowers_PlayerCreate();
+    teeteringTowers_StageCreate();
+    teeteringTowers_StartPathInit();
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6C58_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6CA0_TeeteringTowers);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", D_800FB030_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F6CE4_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F773C_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F77E4_TeeteringTowers);
-
-void func_800F7864_TeeteringTowers(void) {
-    s32 i;
-    //15 platforms total, dont include the starting one?
-    for (i = 0; i < 14; i++) {
-        //swap item between 2 platforms
-        func_800F6C44_TeeteringTowers(&D_800FAD70_TeeteringTowers[i], &D_800FAD70_TeeteringTowers[rand8() % 14]);
+// Leaves the overlay when the game asks for it.
+void teeteringTowers_ExitCheck(void) {
+    if (omSysExitReq == 1) {
+        HuAudSeqFadeOut(0x28);
+        omOvlReturnEx(1);
     }
-
-    D_800FA948_TeeteringTowers = 0;
-
-    MgStageObjSet(MgFloorObjNum);
-    HmfLightMaxSet(3);
-    HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
-    HmfLightStatSet(0, 1, 1);
-    HmfLightColorSet(1, 0, 0, 0xC8);
-    HmfLightStatSet(1, 1, 0);
-    HmfLightDirSet(1, 0.0f, 36.0f, -114.0f);
-    HmfLightColorSet(2, 0, 0, 0);
-    HmfLightDirSet(2, 0.0f, 100.0f, 65.0f);
-    HmfLightStatSet(2, 1, 0);
-    HmfLightColorSet(3, 0, 0, 0);
-    HmfLightDirSet(3, 0.0f, -35.0f, 114.0f);
-    HmfLightStatSet(3, 1, 0);
-    for (i = 0; D_800FA958_TeeteringTowers[i].unk_00 != 0; i++) {
-        omAddObj(5, 3, 1, -1, &func_800F7A94_TeeteringTowers);
-    }
-
-    //only spawn 3 items? (coin/money bag)
-    for (i = 0; i < 3; i++) {
-        MgObjs[MgObjNum++] = omAddObj(6, 3, 0, -1, &func_800F8AF4_TeeteringTowers);
-    }
-
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F7A94_TeeteringTowers);
+// Runs the parts of the game: start, game, goal or fall, end.
+void teeteringTowers_GameMain(void) {
+    s32 step;
+    s32 prize;
+    s32 coins;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F7EE4_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F7FF0_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F8094_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F8330_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F83F4_TeeteringTowers);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F85EC_TeeteringTowers);
-
-void func_800F8AF4_TeeteringTowers(omObjData* arg0) {
-    UnkTeeteringTowers1* temp_v0_2;
-    
-    arg0->trans.x = D_800FB1E0_TeeteringTowers[D_800FADC0_TeeteringTowers].pos.x;
-    arg0->trans.y = D_800FB1E0_TeeteringTowers[D_800FADC0_TeeteringTowers].pos.y + 50.0f;
-    arg0->trans.z = D_800FB1E0_TeeteringTowers[D_800FADC0_TeeteringTowers].pos.z;
-    arg0->func_ptr = &func_800F8DC0_TeeteringTowers;
-    arg0->work[3] = 0;
-    arg0->work[2] = 0;
-    arg0->work[1] = 0;
-    arg0->work[0] = 0;
-    arg0->model[0] = -1;
-    temp_v0_2 = arg0->data = HuMemAllocTag(sizeof(UnkTeeteringTowers1), 0x7918);
-    memset(temp_v0_2, 0, 0x6C);
-    if (D_800FB1E0_TeeteringTowers[D_800FADC0_TeeteringTowers].type == PLATFORM_ITEM_MONEY_BAG) {
-        MgObjSpriteModelSet(arg0, 0x37, 0x289, 8);
-        MgObjSpriteModelAdd(arg0, 2, 0x25, 0x289, 8);
-        MgObjSpriteModelAdd(arg0, 3, 0x2A, 0x689, 8);
-        HmfSprColorSet(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
-        MgObjScaleSet(arg0, 4.5f, 4.5f, 4.5f);
-        Hu3DModelScaleSet(arg0->model[3], 2.0f, 2.0f, 2.0f);
-        temp_v0_2->unk_52 = 6;
-    } else {
-        MgObjSpriteModelSet(arg0, 0x21, 0x289, 8);
-        MgObjSpriteModelAdd(arg0, 2, 0x25, 0x289, 8);
-        MgObjSpriteModelAdd(arg0, 3, 0x2A, 0x689, 8);
-        HmfSprColorSet(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
-        MgObjScaleSet(arg0, 4.5f, 4.5f, 4.5f);
-        Hu3DModelScaleSet(arg0->model[3], 2.0f, 2.0f, 2.0f);
-        temp_v0_2->unk_52 = 3;
+    MgPlayStatUpdate();
+    switch (teeteringTowers_GameStep) {
+    case 0:
+        teeteringTowers_GameStep = 1;
+        SetFadeInTypeAndTime(0, 0x10);
+        break;
+    case 1:
+        if (teeteringTowers_StartMain() != 0) {
+            teeteringTowers_GameStep = 2;
+        }
+        break;
+    case 2:
+        MgPlayStatGameSet();
+        switch (teeteringTowers_ResultGet()) {
+        case 1:
+            teeteringTowers_StepTime = 0;
+            step = 3;
+            teeteringTowers_GameStep = step;
+            break;
+        case 2:
+            CharFXPlayPlayer(0x45F, teeteringTowers_PlayerNo);
+            step = 4;
+            teeteringTowers_GameStep = step;
+            break;
+        }
+        teeteringTowers_CameraMain();
+        break;
+    case 3:
+        teeteringTowers_WinCameraMain();
+        if (teeteringTowers_StepTime == 1) {
+            HuAudSeqFadeOut(0x28);
+            MgPlayerMotionSet(teeteringTowers_PlayerObj, 0x11);
+            ((s32 *) teeteringTowers_PlayerObj[0].data)[0x10] = 0;
+            ((s32 *) teeteringTowers_PlayerObj[0].data)[0xF] = 0;
+            GwPlayer[teeteringTowers_PlayerNo].coins_mg += 0xA;
+        } else if (teeteringTowers_StepTime == 0x1E) {
+            GMesCreate(2);
+            if (_CheckFlag(FLAG_ISLAND) != 0) {
+                teeteringTowers_GameStep = 6;
+                teeteringTowers_StepTime = 0;
+            }
+        } else if ((GMesStatAllGet() == 2) && (teeteringTowers_EndTime == 0xFFFF) && (teeteringTowers_StepTime >= 0x1F)) {
+            PlayMusic(0x33);
+            MgPlayerMotionSet(teeteringTowers_PlayerObj, 0xD);
+            teeteringTowers_EndTime = teeteringTowers_StepTime;
+        } else if (teeteringTowers_StepTime == (teeteringTowers_EndTime + 0x24)) {
+            PlaySound(GwPlayer[teeteringTowers_PlayerNo].character + 0x451);
+        } else if ((teeteringTowers_EndTime + 0x39) < teeteringTowers_StepTime) {
+            teeteringTowers_StepTime = 0x1E;
+            teeteringTowers_GameStep = 5;
+        }
+        break;
+    case 4:
+        if (teeteringTowers_EndTime == 0xFFFF) {
+            if (teeteringTowers_FallCameraMain() != 0) {
+                Hu3DModelAttrChange(teeteringTowers_PlayerObj[0].model[0], 4, 4);
+                if (_CheckFlag(FLAG_ISLAND) != 0) {
+                    GMesCreate(2);
+                    teeteringTowers_GameStep = 6;
+                    teeteringTowers_StepTime = 0;
+                    break;
+                }
+                GMesCreate(0xE);
+                teeteringTowers_EndTime = 0xFFFE;
+            }
+        }
+        if ((teeteringTowers_EndTime == 0xFFFE) && (GMesStatAllGet() == 2)) {
+            PlayMusic(0x34);
+            teeteringTowers_GameStep = 5;
+            teeteringTowers_StepTime = 0;
+            GwPlayer[teeteringTowers_PlayerNo].coins_mg -= 5;
+            prize = GwPlayer[teeteringTowers_PlayerNo].coins_mg;
+            coins = GwPlayer[teeteringTowers_PlayerNo].coins;
+            if (prize + coins < 0) {
+                GwPlayer[teeteringTowers_PlayerNo].coins_mg = -coins;
+            }
+        }
+        break;
+    case 5:
+        if (((u32) (teeteringTowers_StepTime - 0x3D) < 0x1D) && (ContBtnTrg[((s8 *) teeteringTowers_PlayerObj[0].data)[0x56]] & A_BUTTON)) {
+            HuAudSeqFadeOut(0x28);
+            teeteringTowers_StepTime = 0x5A;
+        }
+        if (teeteringTowers_StepTime == 0x5A) {
+            InitFadeOut(0, 0x14);
+        } else if (WipeStatGet() == 0) {
+            if (teeteringTowers_StepTime >= 0x5B) {
+                omOvlReturnEx(1);
+            }
+        }
+        break;
+    case 6:
+        if (GMesWait() == 0) {
+            HuAudFXAllFadeOut(0x28);
+            InitFadeOut(0, 0x14);
+            teeteringTowers_GameStep = 7;
+        }
+        break;
+    case 7:
+        if (WipeStatGet() == 0) {
+            omOvlReturnEx(1);
+        }
+        break;
     }
-    arg0->model[1] = ModelRead2(0x2B0004, 0xA99);
-    Hu3DModelPosSet(arg0->model[1], arg0->trans.x, arg0->trans.y - 35.0f, arg0->trans.z);
-    Hu3DModelScaleSet(arg0->model[1], 1.5f, 1.5f, 1.5f);
-    Hu3DModelTPLvlSet(arg0->model[1], 0x32);
-    temp_v0_2->unk_5C = 0;
-    temp_v0_2->unk_60 = 60;
-    temp_v0_2->unk_44 = 0.1f;
-    temp_v0_2->unk_48 = 200.0f;
-    temp_v0_2->unk_34 = 50.0f;
-    temp_v0_2->unk_3C = 0;
-    temp_v0_2->unk_54 = 1;
-    D_800FADC0_TeeteringTowers++;
+    teeteringTowers_StepTime++;
 }
 
+// Clears the variables of the stage.
+void teeteringTowers_WorkInit(void) {
+    teeteringTowers_ItemPlaceNo = 0;
+    teeteringTowers_Result = 0;
+    teeteringTowers_IsBackMoving = 0;
+    teeteringTowers_PlatformNo = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F8DC0_TeeteringTowers);
+// Exchanges two numbers.
+void teeteringTowers_Swap(s32* a, s32* b) {
+    s32 temp;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", func_800F8E20_TeeteringTowers);
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_19_TeeteringTowers/1738E0", D_800FB0E8_TeeteringTowers);
+// Takes a platform away. It is used for one that is not in the game.
+void teeteringTowers_PlatformHide(omObjData *obj) {
+    Hu3DModelAttrChange(*obj->model, 0x4, 0x4);
+    obj->trans.y = -10000.0f;
+}

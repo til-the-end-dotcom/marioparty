@@ -275,6 +275,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16C6A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/170470.c.o \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/172490.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/1738E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/173FA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/176130.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/1784E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/17BDC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1B_HammerDrop/17E710.c.o \
