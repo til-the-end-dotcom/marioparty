@@ -1,27 +1,30 @@
+// Board scene on Bowser's Magma Mountain: Bowser steals a star or up to 20 coins. When the player has both, a dice block decides.
 #include "engine/process.h"
 #include "296B70.h"
 
-Object* D_800F7590_BowservisitMagmaMountain = NULL;
-s32 D_800F7594_BowservisitMagmaMountain = -1;
-s32 D_800F7598_BowservisitMagmaMountain = -1;
-void* D_800F759C_BowservisitMagmaMountain = NULL;
-Vec3f D_800F75A0_BowservisitMagmaMountain = {0.0f, 0.0f, 840.0f};
-Vec3f D_800F75AC_BowservisitMagmaMountain = {0.0f, 0.0f, 1250.0f};
-Vec3f D_800F75B8_BowservisitMagmaMountain = {80.0f, 0.0f, 1520.0f};
-s32 D_800F75C4_BowservisitMagmaMountain[] = {0x00000004, 0x000A006A, 0x000A006C, 0x000A006B, 0x000A0068};
-s32 D_800F75D8_BowservisitMagmaMountain[] = {0x00000002, 0x0001000A, 0x0001003E};
-s32 D_800F75E4_BowservisitMagmaMountain[] = {0x00000002, 0x0002000A, 0x0002003E};
-s32 D_800F75F0_BowservisitMagmaMountain[] = {0x00000002, 0x0006000A, 0x0006003E};
-s32 D_800F75FC_BowservisitMagmaMountain[] = {0x00000002, 0x0003000A, 0x0003003E};
-s32 D_800F7608_BowservisitMagmaMountain[] = {0x00000002, 0x0004000A, 0x0004003E};
-s32 D_800F7614_BowservisitMagmaMountain[] = {0x00000002, 0x0005000A, 0x0005003E};
-s32* D_800F7620_BowservisitMagmaMountain[] = {D_800F75D8_BowservisitMagmaMountain, D_800F75E4_BowservisitMagmaMountain, D_800F75F0_BowservisitMagmaMountain, D_800F75FC_BowservisitMagmaMountain, D_800F7608_BowservisitMagmaMountain, D_800F7614_BowservisitMagmaMountain};
+Object* bowservisitMagmaMountain_StarModel = NULL;
+s32 bowservisitMagmaMountain_EffModel = -1; // effect at the player (file 0x1D), -1: none
+s32 bowservisitMagmaMountain_EffModel2 = -1; // effect at the player (file 0x1E), -1: none
+void* bowservisitMagmaMountain_StarTrail = NULL; // the sparkles behind the star
+Vec3f bowservisitMagmaMountain_StagePos = {0.0f, 0.0f, 840.0f}; // Bowser stands 200 units in front of this point
+Vec3f bowservisitMagmaMountain_DicePos = {0.0f, 0.0f, 1250.0f}; // below the dice block
+Vec3f bowservisitMagmaMountain_PlayerPos = {80.0f, 0.0f, 1520.0f};
+s32 bowservisitMagmaMountain_BowserMotions[] = {0x00000004, 0x000A006A, 0x000A006C, 0x000A006B, 0x000A0068};
+s32 bowservisitMagmaMountain_MotionsMario[] = {0x00000002, 0x0001000A, 0x0001003E}; // motion files: how many, then their numbers
+s32 bowservisitMagmaMountain_MotionsLuigi[] = {0x00000002, 0x0002000A, 0x0002003E};
+s32 bowservisitMagmaMountain_MotionsPeach[] = {0x00000002, 0x0006000A, 0x0006003E};
+s32 bowservisitMagmaMountain_MotionsYoshi[] = {0x00000002, 0x0003000A, 0x0003003E};
+s32 bowservisitMagmaMountain_MotionsWario[] = {0x00000002, 0x0004000A, 0x0004003E};
+s32 bowservisitMagmaMountain_MotionsDK[] = {0x00000002, 0x0005000A, 0x0005003E};
+// the motion files of each character
+s32* bowservisitMagmaMountain_PlayerMotions[] = {bowservisitMagmaMountain_MotionsMario, bowservisitMagmaMountain_MotionsLuigi, bowservisitMagmaMountain_MotionsPeach, bowservisitMagmaMountain_MotionsYoshi, bowservisitMagmaMountain_MotionsWario, bowservisitMagmaMountain_MotionsDK};
 
-void func_800F65E0_BowservisitMagmaMountain(void) {
-    D_800F7650_BowservisitMagmaMountain = GwSystem.curPlayerIndex;
+// Overlay entry: sets up the scene.
+void bowservisitMagmaMountain_OvlEntry(void) {
+    bowservisitMagmaMountain_PlayerNo = GwSystem.curPlayerIndex;
     omInitObjMan(0x32, 0x32);
-    func_800F74C0_BowservisitMagmaMountain();
-    func_800F7120_BowservisitMagmaMountain();
+    bowservisitMagmaMountain_BackInit();
+    bowservisitMagmaMountain_ModelInit();
     MBStatusInit();
     MBStatusColorSet(0, GwPlayer[0].turn_status);
     MBStatusColorSet(1, GwPlayer[1].turn_status);
@@ -29,190 +32,192 @@ void func_800F65E0_BowservisitMagmaMountain(void) {
     MBStatusColorSet(3, GwPlayer[3].turn_status);
     HuWinInit();
     MBDiceInit();
-    omAddPrcObj(func_800F66C4_BowservisitMagmaMountain, 0x300, 0, 0);
-    omAddObj(0x1000, 0, 0, -1, &func_800F70D4_BowservisitMagmaMountain);
+    omAddPrcObj(bowservisitMagmaMountain_Main, 0x300, 0, 0);
+    omAddObj(0x1000, 0, 0, -1, &bowservisitMagmaMountain_ExitCheck);
     PlayMusic(0x12);
     SetFadeInTypeAndTime(3, 0x10);
 }
 
-void func_800F66C4_BowservisitMagmaMountain(void) { //fix me: remove gotos
-    char sp10;
-    f32 temp_f20;
-    f32 temp_f20_2;
-    f32 var_f22;
-    f32 var_f24;
-    s32 var_s2;
-    s32 var_s1_3;
-    Object* temp_s0_4;
-    omObjData* tempStruct04;
+// The scene itself.
+void bowservisitMagmaMountain_Main(void) {
+    char text;
+    f32 angle;
+    f32 spinAngle;
+    f32 radius;
+    f32 spin;
+    s32 coins2;
+    s32 time;
+    Object* star;
+    omObjData* starObj;
     s32 windowID;
-    s32 tempVar;
-    s32 tempVar2;
-    s32 temp_s2;
+    s32 state;
+    s32 jumpTime;
+    s32 waitTime;
 
     HuPrcSleep(0x10);
     PlaySound(0x46A);
     HuPrcSleep(0xA);
 
-    if (GwPlayer[D_800F7650_BowservisitMagmaMountain].stars != 0 && GwPlayer[D_800F7650_BowservisitMagmaMountain].coins == 0) {
+    if (GwPlayer[bowservisitMagmaMountain_PlayerNo].stars != 0 && GwPlayer[bowservisitMagmaMountain_PlayerNo].coins == 0) {
         windowID = CreateTextWindow(0x3C, 0x3C, 0x12, 3);
         LoadStringIntoWindow(windowID, (void* )0x1EE, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
-        sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+        sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
-        labelTest:
-        MBMotionShiftSetQuick(D_800F7658_BowservisitMagmaMountain, 2, 0);
+        stealStar:
+        MBMotionShiftSetQuick(bowservisitMagmaMountain_BowserModel, 2, 0);
         HuPrcSleep(15);
         PlaySound(0x6C);
         HuPrcSleep(5);
-        MBMotionSet(D_800F765C_BowservisitMagmaMountain, 0, 0);
-        D_800F7598_BowservisitMagmaMountain = LoadFormFile(0x1E, 0x6B9);
-        var_s1_3 = 0;
-        Hu3DModelPosSet(D_800F7598_BowservisitMagmaMountain, D_800F765C_BowservisitMagmaMountain->coords.x, D_800F765C_BowservisitMagmaMountain->coords.y, D_800F765C_BowservisitMagmaMountain->coords.z);
-        Hu3DModelScaleSet(D_800F7598_BowservisitMagmaMountain, 0.5f, 0.5f, 0.5f);
-        MBStatusFaceReset(D_800F7650_BowservisitMagmaMountain, 2);
-        GwPlayer[D_800F7650_BowservisitMagmaMountain].stars--;
-        MBPlayerVibrateSet(D_800F7650_BowservisitMagmaMountain, 6);
-        CharFXPlayPlayer(0x44A, D_800F7650_BowservisitMagmaMountain);
+        MBMotionSet(bowservisitMagmaMountain_PlayerModel, 0, 0);
+        bowservisitMagmaMountain_EffModel2 = LoadFormFile(0x1E, 0x6B9);
+        time = 0;
+        Hu3DModelPosSet(bowservisitMagmaMountain_EffModel2, bowservisitMagmaMountain_PlayerModel->coords.x, bowservisitMagmaMountain_PlayerModel->coords.y, bowservisitMagmaMountain_PlayerModel->coords.z);
+        Hu3DModelScaleSet(bowservisitMagmaMountain_EffModel2, 0.5f, 0.5f, 0.5f);
+        MBStatusFaceReset(bowservisitMagmaMountain_PlayerNo, 2);
+        GwPlayer[bowservisitMagmaMountain_PlayerNo].stars--;
+        MBPlayerVibrateSet(bowservisitMagmaMountain_PlayerNo, 6);
+        CharFXPlayPlayer(0x44A, bowservisitMagmaMountain_PlayerNo);
         PlaySound(0x79);
-        D_800F7590_BowservisitMagmaMountain = MBModelCreate(0x25, 0);
-        D_800F7590_BowservisitMagmaMountain->coords.x = D_800F75B8_BowservisitMagmaMountain.x;
-        D_800F7590_BowservisitMagmaMountain->coords.y = D_800F75B8_BowservisitMagmaMountain.y + 200.0f;
-        D_800F7590_BowservisitMagmaMountain->coords.z = D_800F75B8_BowservisitMagmaMountain.z;
-        tempStruct04 = D_800F7590_BowservisitMagmaMountain->omObj1;
-        tempStruct04->rot.x = 90.0f;
-        D_800F7590_BowservisitMagmaMountain->xScale = D_800F7590_BowservisitMagmaMountain->yScale = D_800F7590_BowservisitMagmaMountain->zScale = 0.5f;
-        D_800F759C_BowservisitMagmaMountain = MBTrailCreate(D_800F7590_BowservisitMagmaMountain, 0);
-            var_f24 = 0.0f;
-            var_f22 = 7.0f;
+        bowservisitMagmaMountain_StarModel = MBModelCreate(0x25, 0);
+        bowservisitMagmaMountain_StarModel->coords.x = bowservisitMagmaMountain_PlayerPos.x;
+        bowservisitMagmaMountain_StarModel->coords.y = bowservisitMagmaMountain_PlayerPos.y + 200.0f;
+        bowservisitMagmaMountain_StarModel->coords.z = bowservisitMagmaMountain_PlayerPos.z;
+        starObj = bowservisitMagmaMountain_StarModel->omObj1;
+        starObj->rot.x = 90.0f;
+        bowservisitMagmaMountain_StarModel->xScale = bowservisitMagmaMountain_StarModel->yScale = bowservisitMagmaMountain_StarModel->zScale = 0.5f;
+        bowservisitMagmaMountain_StarTrail = MBTrailCreate(bowservisitMagmaMountain_StarModel, 0);
+            spin = 0.0f;
+            radius = 7.0f;
             do {
-                temp_s0_4 = D_800F7590_BowservisitMagmaMountain;
-                temp_s0_4->coords.y = D_800F75B8_BowservisitMagmaMountain.y + 200.0f + (f32) (var_s1_3 / 2);
-                temp_f20 = var_s1_3 * 5 * (M_PI/180);
-                temp_s0_4->coords.x = (sinf(temp_f20) * var_f22) + D_800F75B8_BowservisitMagmaMountain.x;
-                temp_s0_4 = D_800F7590_BowservisitMagmaMountain;
-                temp_s0_4->coords.z = (cosf(temp_f20) * var_f22) + D_800F75B8_BowservisitMagmaMountain.z;
-                temp_s0_4 = D_800F7590_BowservisitMagmaMountain;
-                temp_f20_2 = var_f24 * (M_PI/180);
-                temp_s0_4->rot.x = sinf(temp_f20_2);
-                temp_s0_4 = D_800F7590_BowservisitMagmaMountain;
-                temp_s0_4->rot.z = cosf(temp_f20_2);
+                star = bowservisitMagmaMountain_StarModel;
+                star->coords.y = bowservisitMagmaMountain_PlayerPos.y + 200.0f + (time / 2);
+                angle = time * 5 * (M_PI/180);
+                star->coords.x = (sinf(angle) * radius) + bowservisitMagmaMountain_PlayerPos.x;
+                star = bowservisitMagmaMountain_StarModel;
+                star->coords.z = (cosf(angle) * radius) + bowservisitMagmaMountain_PlayerPos.z;
+                star = bowservisitMagmaMountain_StarModel;
+                spinAngle = spin * (M_PI/180);
+                star->rot.x = sinf(spinAngle);
+                star = bowservisitMagmaMountain_StarModel;
+                star->rot.z = cosf(spinAngle);
                 HuPrcVSleep();
-                if (var_s1_3 == 0x4B) {
-                    MBMotionSet(D_800F7658_BowservisitMagmaMountain, 0, 0);
-                    MBMotionEndShiftSet(D_800F7658_BowservisitMagmaMountain, 3, 2);
+                // Bowser is glad while the star flies up
+                if (time == 0x4B) {
+                    MBMotionSet(bowservisitMagmaMountain_BowserModel, 0, 0);
+                    MBMotionEndShiftSet(bowservisitMagmaMountain_BowserModel, 3, 2);
                     PlaySound(0x9E);
-                    D_800F7594_BowservisitMagmaMountain = LoadFormFile(0x1D, 0x6B9);
-                    Hu3DModelPosSet(D_800F7594_BowservisitMagmaMountain, D_800F765C_BowservisitMagmaMountain->coords.x, D_800F765C_BowservisitMagmaMountain->coords.y, D_800F765C_BowservisitMagmaMountain->coords.z);
+                    bowservisitMagmaMountain_EffModel = LoadFormFile(0x1D, 0x6B9);
+                    Hu3DModelPosSet(bowservisitMagmaMountain_EffModel, bowservisitMagmaMountain_PlayerModel->coords.x, bowservisitMagmaMountain_PlayerModel->coords.y, bowservisitMagmaMountain_PlayerModel->coords.z);
                 }
-                var_s1_3 += 5;
-                var_f24 += 10.0f;
-                var_f22 += 0.0f;
-            } while (var_s1_3 < 0x15F);
-            MBModelKill(D_800F7590_BowservisitMagmaMountain);
-            D_800F7590_BowservisitMagmaMountain = NULL;
-            MBTrailStop(D_800F759C_BowservisitMagmaMountain);
-            D_800F759C_BowservisitMagmaMountain = NULL;
+                time += 5;
+                spin += 10.0f;
+                radius += 0.0f;
+            } while (time < 0x15F);
+            MBModelKill(bowservisitMagmaMountain_StarModel);
+            bowservisitMagmaMountain_StarModel = NULL;
+            MBTrailStop(bowservisitMagmaMountain_StarTrail);
+            bowservisitMagmaMountain_StarTrail = NULL;
     }
 
-    else if (GwPlayer[D_800F7650_BowservisitMagmaMountain].coins != 0 && GwPlayer[D_800F7650_BowservisitMagmaMountain].stars == 0) {
+    else if (GwPlayer[bowservisitMagmaMountain_PlayerNo].coins != 0 && GwPlayer[bowservisitMagmaMountain_PlayerNo].stars == 0) {
         windowID = CreateTextWindow(0x3C, 0x3C, 0x12, 3);
-        if (!(GwPlayer[D_800F7650_BowservisitMagmaMountain].coins < 0x14)) {
-            var_s2 = 0x14;
+        if (!(GwPlayer[bowservisitMagmaMountain_PlayerNo].coins < 0x14)) {
+            coins2 = 0x14;
         } else {
-            var_s2 = GwPlayer[D_800F7650_BowservisitMagmaMountain].coins;
+            coins2 = GwPlayer[bowservisitMagmaMountain_PlayerNo].coins;
         }
-        sprintf(&sp10, "%d", var_s2);
-        HuWinInsertMesSet(windowID, &sp10, 0);
+        sprintf(&text, "%d", coins2);
+        HuWinInsertMesSet(windowID, &text, 0);
         LoadStringIntoWindow(windowID, (void* )0x1E6, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
-        sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+        sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
-        labelTemp2:
-        MBMotionSet(D_800F7658_BowservisitMagmaMountain, 0, 0);
-        MBMotionEndShiftSet(D_800F7658_BowservisitMagmaMountain, 3, 2);
-        MBMotionShiftSetQuick(D_800F765C_BowservisitMagmaMountain, 1, 0);
-        MBCoinTakeCreate(D_800F7650_BowservisitMagmaMountain, -var_s2);
-        MBPlayerVibrateSet(D_800F7650_BowservisitMagmaMountain, 5);
-        CharFXPlayPlayer(0x44A, D_800F7650_BowservisitMagmaMountain);
+        stealCoins:
+        MBMotionSet(bowservisitMagmaMountain_BowserModel, 0, 0);
+        MBMotionEndShiftSet(bowservisitMagmaMountain_BowserModel, 3, 2);
+        MBMotionShiftSetQuick(bowservisitMagmaMountain_PlayerModel, 1, 0);
+        MBCoinTakeCreate(bowservisitMagmaMountain_PlayerNo, -coins2);
+        MBPlayerVibrateSet(bowservisitMagmaMountain_PlayerNo, 5);
+        CharFXPlayPlayer(0x44A, bowservisitMagmaMountain_PlayerNo);
         HuPrcSleep(0x1E);
     }
 
-    else if (GwPlayer[D_800F7650_BowservisitMagmaMountain].stars == 0 && GwPlayer[D_800F7650_BowservisitMagmaMountain].coins == 0) {
+    else if (GwPlayer[bowservisitMagmaMountain_PlayerNo].stars == 0 && GwPlayer[bowservisitMagmaMountain_PlayerNo].coins == 0) {
         windowID = CreateTextWindow(0x3C, 0x3C, 0x11, 3);
         LoadStringIntoWindow(windowID, (void*)0x1EA, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
-        goto label3;
+        goto closeWin;
     } else {
         windowID = CreateTextWindow(0x3C, 0x3C, 0x10, 3);
         LoadStringIntoWindow(windowID, (void*)0x1E7, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
-        sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+        sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
-        MBDiceKoopaBlockCreate(D_800F7650_BowservisitMagmaMountain);
-        temp_s2 = 0;
-        tempVar2 = 0;
-        tempVar = 0;
-        while (tempVar != 2) {
-            switch (tempVar) {
+        MBDiceKoopaBlockCreate(bowservisitMagmaMountain_PlayerNo);
+        waitTime = 0;
+        jumpTime = 0;
+        state = 0;
+        while (state != 2) {
+            switch (state) {
             case 0:
-                if (((GwPlayer[D_800F7650_BowservisitMagmaMountain].flags & 1) && (temp_s2 >= 0xF)) || (!(GwPlayer[D_800F7650_BowservisitMagmaMountain].flags & 1) && (ContBtnTrg[GwPlayer[D_800F7650_BowservisitMagmaMountain].port] & 0x8000))) {
-                    tempVar = 1;
-                    MBMotionShiftSetQuick(D_800F7658_BowservisitMagmaMountain, 1, 0);
-                    MBMotionEndShiftSet(D_800F7658_BowservisitMagmaMountain, 3, 2); 
+                if (((GwPlayer[bowservisitMagmaMountain_PlayerNo].flags & 1) && (waitTime >= 0xF)) || (!(GwPlayer[bowservisitMagmaMountain_PlayerNo].flags & 1) && (ContBtnTrg[GwPlayer[bowservisitMagmaMountain_PlayerNo].port] & A_BUTTON))) {
+                    state = 1;
+                    MBMotionShiftSetQuick(bowservisitMagmaMountain_BowserModel, 1, 0);
+                    MBMotionEndShiftSet(bowservisitMagmaMountain_BowserModel, 3, 2); 
                 }
                 break;
             case 1:
-                if (++tempVar2 == 20) {
-                    tempVar = 2;
-                    MBDiceBlockHit(D_800F7650_BowservisitMagmaMountain);
+                if (++jumpTime == 20) {
+                    state = 2;
+                    MBDiceBlockHit(bowservisitMagmaMountain_PlayerNo);
                 }
                 break;
             }
-            temp_s2++;
+            waitTime++;
             HuPrcVSleep();
         }
 
         HuPrcSleep(0x1E);
 
-        if (MBDiceKoopaResultGet(D_800F7650_BowservisitMagmaMountain) == 0) {
+        if (MBDiceKoopaResultGet(bowservisitMagmaMountain_PlayerNo) == 0) {
             windowID = CreateTextWindow(0x46, 0x41, 0xE, 2);
-            if (!(GwPlayer[D_800F7650_BowservisitMagmaMountain].coins < 0x14)) {
-                var_s2 = 0x14;
+            if (!(GwPlayer[bowservisitMagmaMountain_PlayerNo].coins < 0x14)) {
+                coins2 = 0x14;
             } else {
-                var_s2 = GwPlayer[D_800F7650_BowservisitMagmaMountain].coins;
+                coins2 = GwPlayer[bowservisitMagmaMountain_PlayerNo].coins;
             }
 
-            sprintf(&sp10, "%d", var_s2);
-            HuWinInsertMesSet(windowID, &sp10, 0);
+            sprintf(&text, "%d", coins2);
+            HuWinInsertMesSet(windowID, &text, 0);
             LoadStringIntoWindow(windowID, (void* )0x1E9, -1, -1);
             HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
-            sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+            sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
             HideTextWindow(windowID);
-            MBDiceNumberKill(D_800F7650_BowservisitMagmaMountain);
-            goto labelTemp2;
+            MBDiceNumberKill(bowservisitMagmaMountain_PlayerNo);
+            goto stealCoins;
         }
         windowID = CreateTextWindow(0x50, 0x41, 0x0D, 2);
         LoadStringIntoWindow(windowID, (void*)0x1E8, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
-        sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+        sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
-        MBDiceNumberKill(D_800F7650_BowservisitMagmaMountain);
-        goto labelTest;
+        MBDiceNumberKill(bowservisitMagmaMountain_PlayerNo);
+        goto stealStar;
     }
     windowID = CreateTextWindow(0x50, 0x3C, 0xF, 3);
     LoadStringIntoWindow(windowID, (void* )0x1EF, -1, -1);
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(0x469);
-    label3:
-    sMBWinInputExec(windowID, D_800F7650_BowservisitMagmaMountain);
+    closeWin:
+    sMBWinInputExec(windowID, bowservisitMagmaMountain_PlayerNo);
     HideTextWindow(windowID);
     omSysExitReq = 1;
     while (1) {
@@ -220,88 +225,93 @@ void func_800F66C4_BowservisitMagmaMountain(void) { //fix me: remove gotos
     }
 }
 
-void func_800F7074_BowservisitMagmaMountain(void) {
+// Closes the scene after the fade out and returns to the board.
+void bowservisitMagmaMountain_ExitWait(void) {
     if (WipeStatGet() == 0) {
-        func_800F7560_BowservisitMagmaMountain();
-        func_800F7404_BowservisitMagmaMountain();
+        bowservisitMagmaMountain_BackKill();
+        bowservisitMagmaMountain_ModelKill();
         MBStatusClose();
         HuWinAllKill();
         MBDiceKillAll();
-        MBDiceNumberKill(D_800F7650_BowservisitMagmaMountain);
+        MBDiceNumberKill(bowservisitMagmaMountain_PlayerNo);
         omOvlReturnEx(1);
     }
 }
 
-void func_800F70D4_BowservisitMagmaMountain(omObjData* arg0) {
+// Starts the fade out when the scene has ended.
+void bowservisitMagmaMountain_ExitCheck(omObjData* obj) {
     if (omSysExitReq != 0) {
         InitFadeOut(3, 0x10);
         HuAudSeqFadeOut(0x20);
-        arg0->func_ptr = &func_800F7074_BowservisitMagmaMountain;
+        obj->func_ptr = &bowservisitMagmaMountain_ExitWait;
     }
 }
 
-void func_800F7120_BowservisitMagmaMountain(void) {
-    Object* temp_s0;
-    Object* temp_s0_2;
+// Creates the models of the scene.
+void bowservisitMagmaMountain_ModelInit(void) {
+    Object* stage;
+    Object* stage2;
 
     MBModelInit();
     MBMotionEndShiftInit();
-    D_800F7654_BowservisitMagmaMountain = MBModelCreate(0x76U, NULL);
-    Hu3DModelDynamicFree(*D_800F7654_BowservisitMagmaMountain->omObj1->model);
-    VEC3F_COPY_TO_OBJ(D_800F7654_BowservisitMagmaMountain, D_800F75A0_BowservisitMagmaMountain);
-    D_800F7654_BowservisitMagmaMountain->xScale = D_800F7654_BowservisitMagmaMountain->yScale = D_800F7654_BowservisitMagmaMountain->zScale = 1.5f;
-    Hu3DModelTaskModeSet(*D_800F7654_BowservisitMagmaMountain->omObj1->model, 0);
-    temp_s0 = D_800F7654_BowservisitMagmaMountain;
-    temp_s0->rot.x = sinf(0.10471976f);
-    temp_s0_2 = D_800F7654_BowservisitMagmaMountain;
-    temp_s0_2->rot.z = cosf(0.10471976f);
-    D_800F7658_BowservisitMagmaMountain = MBModelCreate(6U, &D_800F75C4_BowservisitMagmaMountain);
-    Hu3DModelDynamicFree(*D_800F7658_BowservisitMagmaMountain->omObj1->model);
-    D_800F7658_BowservisitMagmaMountain->coords.x = D_800F75A0_BowservisitMagmaMountain.x;
-    D_800F7658_BowservisitMagmaMountain->coords.y = D_800F75A0_BowservisitMagmaMountain.y;
-    D_800F7658_BowservisitMagmaMountain->coords.z = D_800F75A0_BowservisitMagmaMountain.z + 200.0f;
-    D_800F7658_BowservisitMagmaMountain->xScale = D_800F7658_BowservisitMagmaMountain->yScale = D_800F7658_BowservisitMagmaMountain->zScale = 1.5f;
-    Hu3DModelTaskModeSet(*D_800F7658_BowservisitMagmaMountain->omObj1->model, 0);
-    Hu3DModelAttrChange(*D_800F7658_BowservisitMagmaMountain->omObj2->model, 0x180, 0x80);
-    Hu3DModelRemakeStatic(*D_800F7658_BowservisitMagmaMountain->omObj2->model);
-    D_800F765C_BowservisitMagmaMountain = MBModelCreate(MBPlayerModelNoGet(D_800F7650_BowservisitMagmaMountain), D_800F7620_BowservisitMagmaMountain[GwPlayer[D_800F7650_BowservisitMagmaMountain].character]);
-    Hu3DModelDynamicFree(*D_800F765C_BowservisitMagmaMountain->omObj1->model);
-    VEC3F_COPY_TO_OBJ(D_800F765C_BowservisitMagmaMountain, D_800F75B8_BowservisitMagmaMountain);
-    MBVecDirGet(&D_800F765C_BowservisitMagmaMountain->coords, &D_800F7658_BowservisitMagmaMountain->coords, &D_800F765C_BowservisitMagmaMountain->rot);
-    MBVecDirGet(&D_800F7658_BowservisitMagmaMountain->coords, &D_800F765C_BowservisitMagmaMountain->coords, &D_800F7658_BowservisitMagmaMountain->rot);
-    MBPlayerModelDefaultCreate(D_800F7650_BowservisitMagmaMountain);
-    MBModelDispOff(GwPlayer[D_800F7650_BowservisitMagmaMountain].player_obj);
-    (GwPlayer[D_800F7650_BowservisitMagmaMountain].player_obj)->coords.x = D_800F75AC_BowservisitMagmaMountain.x;
-    (GwPlayer[D_800F7650_BowservisitMagmaMountain].player_obj)->coords.y = D_800F75AC_BowservisitMagmaMountain.y;
-    (GwPlayer[D_800F7650_BowservisitMagmaMountain].player_obj)->coords.z = D_800F75AC_BowservisitMagmaMountain.z;
+    bowservisitMagmaMountain_StageModel = MBModelCreate(0x76U, NULL);
+    Hu3DModelDynamicFree(*bowservisitMagmaMountain_StageModel->omObj1->model);
+    VEC3F_COPY_TO_OBJ(bowservisitMagmaMountain_StageModel, bowservisitMagmaMountain_StagePos);
+    bowservisitMagmaMountain_StageModel->xScale = bowservisitMagmaMountain_StageModel->yScale = bowservisitMagmaMountain_StageModel->zScale = 1.5f;
+    Hu3DModelTaskModeSet(*bowservisitMagmaMountain_StageModel->omObj1->model, 0);
+    stage = bowservisitMagmaMountain_StageModel;
+    stage->rot.x = sinf(0.10471976f);
+    stage2 = bowservisitMagmaMountain_StageModel;
+    stage2->rot.z = cosf(0.10471976f);
+    bowservisitMagmaMountain_BowserModel = MBModelCreate(6U, &bowservisitMagmaMountain_BowserMotions);
+    Hu3DModelDynamicFree(*bowservisitMagmaMountain_BowserModel->omObj1->model);
+    bowservisitMagmaMountain_BowserModel->coords.x = bowservisitMagmaMountain_StagePos.x;
+    bowservisitMagmaMountain_BowserModel->coords.y = bowservisitMagmaMountain_StagePos.y;
+    bowservisitMagmaMountain_BowserModel->coords.z = bowservisitMagmaMountain_StagePos.z + 200.0f;
+    bowservisitMagmaMountain_BowserModel->xScale = bowservisitMagmaMountain_BowserModel->yScale = bowservisitMagmaMountain_BowserModel->zScale = 1.5f;
+    Hu3DModelTaskModeSet(*bowservisitMagmaMountain_BowserModel->omObj1->model, 0);
+    Hu3DModelAttrChange(*bowservisitMagmaMountain_BowserModel->omObj2->model, 0x180, 0x80);
+    Hu3DModelRemakeStatic(*bowservisitMagmaMountain_BowserModel->omObj2->model);
+    bowservisitMagmaMountain_PlayerModel = MBModelCreate(MBPlayerModelNoGet(bowservisitMagmaMountain_PlayerNo), bowservisitMagmaMountain_PlayerMotions[GwPlayer[bowservisitMagmaMountain_PlayerNo].character]);
+    Hu3DModelDynamicFree(*bowservisitMagmaMountain_PlayerModel->omObj1->model);
+    VEC3F_COPY_TO_OBJ(bowservisitMagmaMountain_PlayerModel, bowservisitMagmaMountain_PlayerPos);
+    MBVecDirGet(&bowservisitMagmaMountain_PlayerModel->coords, &bowservisitMagmaMountain_BowserModel->coords, &bowservisitMagmaMountain_PlayerModel->rot);
+    MBVecDirGet(&bowservisitMagmaMountain_BowserModel->coords, &bowservisitMagmaMountain_PlayerModel->coords, &bowservisitMagmaMountain_BowserModel->rot);
+    MBPlayerModelDefaultCreate(bowservisitMagmaMountain_PlayerNo);
+    MBModelDispOff(GwPlayer[bowservisitMagmaMountain_PlayerNo].player_obj);
+    (GwPlayer[bowservisitMagmaMountain_PlayerNo].player_obj)->coords.x = bowservisitMagmaMountain_DicePos.x;
+    (GwPlayer[bowservisitMagmaMountain_PlayerNo].player_obj)->coords.y = bowservisitMagmaMountain_DicePos.y;
+    (GwPlayer[bowservisitMagmaMountain_PlayerNo].player_obj)->coords.z = bowservisitMagmaMountain_DicePos.z;
 }
 
-void func_800F7404_BowservisitMagmaMountain(void) {
-    MBModelKill(D_800F7654_BowservisitMagmaMountain);
-    MBModelKill(D_800F7658_BowservisitMagmaMountain);
-    MBModelKill(D_800F765C_BowservisitMagmaMountain);
+// Removes the models of the scene.
+void bowservisitMagmaMountain_ModelKill(void) {
+    MBModelKill(bowservisitMagmaMountain_StageModel);
+    MBModelKill(bowservisitMagmaMountain_BowserModel);
+    MBModelKill(bowservisitMagmaMountain_PlayerModel);
     
-    if (D_800F7590_BowservisitMagmaMountain != NULL) {
-        MBModelKill(D_800F7590_BowservisitMagmaMountain);
+    if (bowservisitMagmaMountain_StarModel != NULL) {
+        MBModelKill(bowservisitMagmaMountain_StarModel);
     }
 
-    if (D_800F759C_BowservisitMagmaMountain != NULL) {
-        MBTrailStop(D_800F759C_BowservisitMagmaMountain);
+    if (bowservisitMagmaMountain_StarTrail != NULL) {
+        MBTrailStop(bowservisitMagmaMountain_StarTrail);
     }
     
-    if (D_800F7594_BowservisitMagmaMountain != -1) {
-        Hu3DModelKill(D_800F7594_BowservisitMagmaMountain);
+    if (bowservisitMagmaMountain_EffModel != -1) {
+        Hu3DModelKill(bowservisitMagmaMountain_EffModel);
     }
     
-    if (D_800F7598_BowservisitMagmaMountain != -1) {
-        Hu3DModelKill(D_800F7598_BowservisitMagmaMountain);
+    if (bowservisitMagmaMountain_EffModel2 != -1) {
+        Hu3DModelKill(bowservisitMagmaMountain_EffModel2);
     }
     
-    MBPlayerModelKill(D_800F7650_BowservisitMagmaMountain);
+    MBPlayerModelKill(bowservisitMagmaMountain_PlayerNo);
     MBMotionEndShiftClose();
 }
 
-void func_800F74C0_BowservisitMagmaMountain(void) {
+// Sets up the camera and loads the background picture.
+void bowservisitMagmaMountain_BackInit(void) {
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -309,7 +319,8 @@ void func_800F74C0_BowservisitMagmaMountain(void) {
     LoadBackgroundIndex(0x3B);
 }
 
-void func_800F7560_BowservisitMagmaMountain(void) {
+// Removes the background picture.
+void bowservisitMagmaMountain_BackKill(void) {
     MBBackKill();
     MBBackClose();
 }

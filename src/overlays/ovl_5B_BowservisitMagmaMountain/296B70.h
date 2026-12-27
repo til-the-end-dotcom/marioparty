@@ -1,26 +1,25 @@
 #include "common.h"
 
-void sMBWinInputExec(s32, u8);
-void MBStatusFaceReset(u8, s32);
+void sMBWinInputExec(s32 winId, s32 playerNo);
+void MBStatusFaceReset(s32 arg0, s32 arg1);
 
-void func_800F66C4_BowservisitMagmaMountain(void);
-void func_800F7120_BowservisitMagmaMountain(void);
-void func_800F74C0_BowservisitMagmaMountain(void);
-void func_800F70D4_BowservisitMagmaMountain(omObjData*);
-void func_800F7404_BowservisitMagmaMountain(void);
-void func_800F7560_BowservisitMagmaMountain(void);
-void func_800F7074_BowservisitMagmaMountain(void);
+void bowservisitMagmaMountain_Main(void);
+void bowservisitMagmaMountain_ModelInit(void);
+void bowservisitMagmaMountain_BackInit(void);
+void bowservisitMagmaMountain_ExitCheck(omObjData*);
+void bowservisitMagmaMountain_ModelKill(void);
+void bowservisitMagmaMountain_BackKill(void);
+void bowservisitMagmaMountain_ExitWait(void);
 
 //bss
-extern Object* D_800F7590_BowservisitMagmaMountain;
-extern s32 D_800F7594_BowservisitMagmaMountain;
-extern s32 D_800F7598_BowservisitMagmaMountain;
-extern void* D_800F759C_BowservisitMagmaMountain;
-extern Vec3f D_800F75A0_BowservisitMagmaMountain;
-extern Vec3f D_800F75AC_BowservisitMagmaMountain;
-extern Vec3f D_800F75B8_BowservisitMagmaMountain;
-extern s32 D_800F7640_BowservisitMagmaMountain;
-extern u8 D_800F7650_BowservisitMagmaMountain;
-extern Object* D_800F7654_BowservisitMagmaMountain;
-extern Object* D_800F7658_BowservisitMagmaMountain;
-extern Object* D_800F765C_BowservisitMagmaMountain;
+extern Object* bowservisitMagmaMountain_StarModel;
+extern s32 bowservisitMagmaMountain_EffModel;
+extern s32 bowservisitMagmaMountain_EffModel2;
+extern void* bowservisitMagmaMountain_StarTrail;
+extern Vec3f bowservisitMagmaMountain_StagePos;
+extern Vec3f bowservisitMagmaMountain_DicePos;
+extern Vec3f bowservisitMagmaMountain_PlayerPos;
+extern u8 bowservisitMagmaMountain_PlayerNo; // the player of this scene
+extern Object* bowservisitMagmaMountain_StageModel; // model 0x76, behind Bowser
+extern Object* bowservisitMagmaMountain_BowserModel;
+extern Object* bowservisitMagmaMountain_PlayerModel;
