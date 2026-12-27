@@ -1,9 +1,57 @@
+// C library of the compiler (KMC): __fint, fmod, ceil and kmc_floor.
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9C190", __fint);
+double __fint(double x);
+double fmod(double x, double y);
+double ceil(double x);
+double kmc_floor(double x);
 
-INCLUDE_ASM("asm/nonmatchings/9C190", fmod);
+// Drop the fraction of a double.
+double __fint(double x) {
+    union {
+        double d;
+        s64 l;
+        struct {
+            u32 hi;
+            u32 lo;
+        } w;
+    } u;
+    int e;
 
-INCLUDE_ASM("asm/nonmatchings/9C190", ceil);
+    u.d = x;
+    e = ((u.w.hi >> 20) & 0x7FF) - 0x3FF;
+    if (e < 0) {
+        return 0.0;
+    }
+    u.l &= (s64)0x8000000000000000LL >> (e + 11);
+    return u.d;
+}
 
-INCLUDE_ASM("asm/nonmatchings/9C190", kmc_floor);
+// Remainder of x / y, or 0 if y is 0.
+double fmod(double x, double y) {
+    if (y == 0.0) {
+        return 0.0;
+    }
+    return x - __fint(x / y) * y;
+}
+
+// Round up.
+double ceil(double x) {
+    double i = __fint(x);
+
+    if ((x >= 0.0) & (i != x)) {
+        return i + 1.0;
+    }
+    return i;
+}
+
+// Round down.
+double kmc_floor(double x) {
+    double i = __fint(x);
+
+    if ((x < 0.0) & (i != x)) {
+        return i - 1.0;
+    }
+    return i;
+}

@@ -1,5 +1,8 @@
+// C library of the compiler: absolute value.
+
 #include "common.h"
 
-s32 kmc_abs(s32 arg0) {
-    return (arg0 > 0) ? arg0 : -arg0;
+// Absolute value.
+s32 kmc_abs(s32 x) {
+    return (x > 0) ? x : -x;
 }

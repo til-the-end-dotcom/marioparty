@@ -313,7 +313,29 @@ build/src/9AF70.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUI
 build/src/9B9F0.c.o: OPTFLAGS = -O3 -funsigned-char
 build/src/9B9F0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
 build/src/9B9F0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9BBD0.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9BBD0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9BBD0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9BD50.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9BD50.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9BD50.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C190.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C190.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C190.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C370.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C370.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C370.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C440.c.o: OPTFLAGS = -O1 -funsigned-char -ffast-math
+build/src/9C440.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C440.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
 # square roots: the bare instruction, without the check for NaN
+build/src/B2340.c.o build/src/B2350.c.o: OPTFLAGS = -O1 -ffast-math
+build/src/9C560.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C560.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C560.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C630.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C630.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C630.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
 
 # Compile .c files with kmc gcc (use strip to fix objects so that they can be linked with modern gnu ld) 
 $(BUILD_DIR)/src/%.c.o: src/%.c
