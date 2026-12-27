@@ -169,6 +169,7 @@ D_800FC354_ResultsScene = 0x800FC354;
 D_800F9320_UnusedMinigame1 = 0x800F9320;
 D_800F932C_UnusedMinigame1 = 0x800F932C;
 /* part of HuSndSettings that HuSndFxdLoad reads through its own symbol */
+HuSndSettingsFxd = HuSndSettings + 0x24;
 mainfs_ROM_START = 0x31C7E0;
 strings_ROM_START = 0xFCB860;
 audio_mbf0_ROM_START = 0x15396A0;

@@ -199,6 +199,7 @@ $(O0_OBJECTS): OPTFLAGS = -O0
 
 # These files of the main code need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
 MAIN_MUL_OBJECTS := \
+    $(BUILD_DIR)/src/B980.c.o \
     $(BUILD_DIR)/src/156F0.c.o \
     $(BUILD_DIR)/src/69010.c.o \
     $(BUILD_DIR)/src/6C470.c.o \
