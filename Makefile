@@ -300,6 +300,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CE8D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1D3040.c.o \
     $(BUILD_DIR)/src/overlays/ovl_28_ShyGuySays/1D9690.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_29_LimboDance/1E0A30.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_29_LimboDance/1E4480.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F0DA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F5700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1F62C0.c.o \
