@@ -1786,7 +1786,7 @@ segments:
     bss_size: 0x10
     subsegments:
       - [0x280C80, c]
-      - [0x281BA0, data, 280C80]
+      - [0x281BA0, .data, 280C80]
       - [0x281D00, .rodata, 280C80]
       - {0x281D40, type: bss, vram: 0x800F76A0, name: ovl_44_bss}
   - type: code
