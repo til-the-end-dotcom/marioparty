@@ -247,6 +247,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11C810.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11F890.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/1250D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/12AFE0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
