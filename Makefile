@@ -236,7 +236,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246E20.c.o
+    $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246E20.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_39_WariosBattleCanyon/248F00.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_39_WariosBattleCanyon/248F30.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
