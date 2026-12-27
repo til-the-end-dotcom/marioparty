@@ -1,14 +1,12 @@
+// The SI thread: does every access to the controllers, the Controller Paks and the EEPROM one after the other.
+// Mario Party 2: part of 7E850.c.
+
 #include "common.h"
 #include "PR/os.h"
 #include "engine/process.h"
 #include "engine/siman.h"
 
-typedef struct {
-    s32 unk0[4];
-    HuSiMessage* unkMsg;
-} unkMesgWrapper;
-
-
+// Creates the queues and the thread that talks to controllers, Rumble Paks and the EEPROM.
 void InitSI(void) {
     siClientList = NULL;
     siClientListHead = NULL;
@@ -19,6 +17,7 @@ void InitSI(void) {
     osStartThread(&HuSiThread);
 }
 
+// The head of the client list for an entry's type.
 functionListEntry ** GetSIClientListTable(functionListEntry * entry) {
     switch (entry->type) {
     case 0:
@@ -31,6 +30,7 @@ functionListEntry ** GetSIClientListTable(functionListEntry * entry) {
 }
 
 /* Function Linked List Insertion */
+// SI thread part of AddSIClient: puts the entry at the end of its list.
 s32 _AddSIClient(functionListEntry* node) {
     functionListEntry* pYoungest;
     functionListEntry* child;
@@ -51,6 +51,7 @@ s32 _AddSIClient(functionListEntry* node) {
     return 0;
 }
 
+// Register a function to be called by the SI thread, and wait until it is added.
 void AddSIClient(functionListEntry * entry, s16 type, void * func) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
@@ -68,33 +69,35 @@ void AddSIClient(functionListEntry * entry, s16 type, void * func) {
 }
 
 /* Function Linked List Deletion */
-s32 _RemoveSIClient(functionListEntry* arg0) {
-    functionListEntry* var_v0;
-    functionListEntry* var_v1;
+// SI thread part of RemoveSIClient: takes the entry off its list.
+s32 _RemoveSIClient(functionListEntry* entry) {
+    functionListEntry* cur;
+    functionListEntry* prev;
     functionListEntry** root;
 
-    root = GetSIClientListTable(arg0);
-    var_v0 = *root;
-    var_v1 = NULL;
+    root = GetSIClientListTable(entry);
+    cur = *root;
+    prev = NULL;
     // Search until the end of the list
-    while (var_v0 != NULL) {
+    while (cur != NULL) {
         // Check if the node is the one we're looking for
-        if (var_v0 == arg0) {
+        if (cur == entry) {
             // If this wasn't at the start of the list (previous node is nonnull), remove it from the list
-            if (var_v1 != NULL) {
-                var_v1->child = arg0->child;
+            if (prev != NULL) {
+                prev->child = entry->child;
             } else {
                 // Otherwise set the root of the list to the next node
-                *root = arg0->child;
+                *root = entry->child;
             }
             return 0;
         }
-        var_v1 = var_v0;        
-        var_v0 = var_v0->child;
+        prev = cur;        
+        cur = cur->child;
     }
     return 0;
 }
 
+// Unregister a client and wait until it is removed.
 void RemoveSIClient(void *entry) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
@@ -110,6 +113,7 @@ void RemoveSIClient(void *entry) {
 }
 
 /* Do all functions in functionList of type "type" */
+// Call every client of one type.
 void CallSIClient(s16 type) {
     functionListEntry* funcList;
 
@@ -133,14 +137,16 @@ void CallSIClient(s16 type) {
 /* Wait for message to do all functions in a global function list
  * or to run custom functions?
  */
-void SIProc(void* arg0) {
-    unkMesgWrapper msgWrapper;
+// SI thread. Message 1 is a retrace, 2 the reset button, anything else a request.
+void SIProc(void* unused) {
+    SchedClient client;
+    HuSiMessage* msg;
 
-    AddSchedulerClient((SchedClient *) &msgWrapper, &HuSiMesgQ, 3);
+    AddSchedulerClient(&client, &HuSiMesgQ, 3);
 
     while (TRUE) {
-        osRecvMesg(&HuSiMesgQ, (OSMesg*) &msgWrapper.unkMsg, OS_MESG_BLOCK);       
-        switch ((s32) msgWrapper.unkMsg) {
+        osRecvMesg(&HuSiMesgQ, (OSMesg*) &msg, OS_MESG_BLOCK);       
+        switch ((s32) msg) {
             case 1:
                 CallSIClient((s16) 0);
                 break;
@@ -150,7 +156,7 @@ void SIProc(void* arg0) {
             default:
             {
                 HuSiMessage* recvdMsg;
-                recvdMsg = msgWrapper.unkMsg;
+                recvdMsg = msg;
                 recvdMsg->ret = recvdMsg->func(recvdMsg->arg);
                 if (recvdMsg->recvQueue != NULL) {
                     osSendMesg(recvdMsg->recvQueue, NULL, OS_MESG_BLOCK);
@@ -160,6 +166,7 @@ void SIProc(void* arg0) {
     }
 }
 
+// Run a function on the SI thread and return its result. type is SI_WAIT_*; with SI_WAIT_NONE the result is 0.
 s32 RequestSIFunction(HuSiMessage * siMessg, HuSiFunc func, void * arg, s32 type) 
 {
     OSMesgQueue msgQueue;
@@ -171,13 +178,13 @@ s32 RequestSIFunction(HuSiMessage * siMessg, HuSiFunc func, void * arg, s32 type
     osCreateMesgQueue(&msgQueue, &tmpMsg, 1);
     osSendMesg(&HuSiMesgQ, siMessg, OS_MESG_BLOCK);
     switch (type) {
-    case 0:
+    case SI_WAIT_NONE:
         siMessg->ret = 0;
         break;
-    case 1:
+    case SI_WAIT_BLOCK:
         osRecvMesg(&msgQueue, NULL, OS_MESG_BLOCK);
         break;
-    case 2:
+    case SI_WAIT_SLEEP:
         while (osRecvMesg(&msgQueue, NULL, OS_MESG_NOBLOCK)) {
             HuPrcVSleep();
         }
