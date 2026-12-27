@@ -380,6 +380,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_77_MinigameIslandFinish/2FADB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_78_MinigameIslandStart/2FD940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_79_MinigameIslandMenu/3005B0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7B_MinigameStadiumMinigameResultsScreen/303E70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7D_MinigameIslandMISS/30C540.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o
