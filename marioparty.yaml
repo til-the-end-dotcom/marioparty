@@ -1121,11 +1121,14 @@ segments:
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
     bss_size: 0x2B0
+    subalign: 4
     subsegments:
       - [0x1784E0, c]
       - [0x17BDC0, c]
-      - [0x17E600, data, 1784E0]
-      - [0x17E620, data, 17BDC0]
+      - [0x17E600, .data, 1784E0]
+      - [0x17E620, .data, 17BDC0]
+      - [0x17E640, .rodata, 1784E0]
+      - [0x17E6FC, .rodata, 17BDC0]
       - {0x17E710, type: bss, vram: 0x800FC810, name: ovl_1A_bss}
   - type: code
     start: 0x17E710
