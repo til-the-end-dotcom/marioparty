@@ -1,28 +1,24 @@
+// Tells the player that the saved game was damaged and has been erased.
+
 #include "common.h"
 #include "2BB390.h"
 
-typedef struct unk_800F5460 {
-/* 0x00 */ s16 unk_00;
-/* 0x00 */ s16 unk_02;
-/* 0x00 */ s16 unk_04;
-/* 0x00 */ s16 unk_06;
-} unk_800F5460;
-
-void func_800F6610_SaveDataCorrupted(void) {
-    s16 temp_s2;
-    s16 new_var;
+// Shows both windows until a button is pressed, then goes on to the 64DD check (ovl_67).
+void saveDataCorrupted_MesMain(void) {
+    s16 mesWin;
+    s16 keyWin;
     
     HuWinInit();
-    temp_s2 = HuWinCreate(0x34, 0x41, 0xD9, 0x22, 0, 0);
-    HuWinBGTPLvlSet(temp_s2, 0xFF);
-    HuWinColorTblSet(temp_s2);
-    LoadStringIntoWindow(temp_s2, (void*)0x38, -1, -1);
-    HuWinMesSpeedSet(temp_s2, 0);
-    new_var = HuWinCreate(0x3E, 0x8C, 0xC3, 0x14, 0, 0);
-    HuWinBGTPLvlSet(new_var, 0xFF);
-    HuWinColorTblSet(new_var);
-    LoadStringIntoWindow(new_var, (void*)0x39, -1, -1);
-    HuWinMesSpeedSet(new_var, 0);
+    mesWin = HuWinCreate(0x34, 0x41, 0xD9, 0x22, 0, 0);
+    HuWinBGTPLvlSet(mesWin, 0xFF);
+    HuWinColorTblSet(mesWin);
+    LoadStringIntoWindow(mesWin, (void*)0x38, -1, -1);
+    HuWinMesSpeedSet(mesWin, 0);
+    keyWin = HuWinCreate(0x3E, 0x8C, 0xC3, 0x14, 0, 0);
+    HuWinBGTPLvlSet(keyWin, 0xFF);
+    HuWinColorTblSet(keyWin);
+    LoadStringIntoWindow(keyWin, (void*)0x39, -1, -1);
+    HuWinMesSpeedSet(keyWin, 0);
     SetFadeInTypeAndTime(0xFF, 8);
     
     while (WipeStatGet() != 0) {
@@ -39,16 +35,17 @@ void func_800F6610_SaveDataCorrupted(void) {
         HuPrcVSleep();
     }
 
-    HuWinKill(temp_s2);
-    HuWinKill(new_var);
+    HuWinKill(mesWin);
+    HuWinKill(keyWin);
     HuWinAllKill();
     omOvlGotoEx(0x67, 0, 0x91);
     omOvlKill();
     HuPrcVSleep();
 }
 
-void func_800F67C0_SaveDataCorrupted(void) {
+// Sets up the scene.
+void saveDataCorrupted_Init(void) {
     omInitObjMan(0xA, 0xA);
     omSysObjInit();
-    omAddPrcObj(&func_800F6610_SaveDataCorrupted, 0x1005, 0, 0);
+    omAddPrcObj(&saveDataCorrupted_MesMain, 0x1005, 0, 0);
 }
