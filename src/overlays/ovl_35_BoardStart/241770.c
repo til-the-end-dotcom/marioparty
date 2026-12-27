@@ -1,12 +1,15 @@
+// Start of a board game. Every game goes through this overlay before the overlay of its board.
+
 #include "common.h"
 
-void func_800F66AC_BoardStart(void);
+void boardStart_ReturnProc(void);
 
-void func_800F6610_BoardStart(void) {
-    if (_CheckFlag(0) != 0) {
-        SetBoardFeatureFlag(0x41);
+// Remember flag 0 in the board flag 0x41, set up the list of overlays, and go on with event 1.
+void boardStart_StartOvl(void) {
+    if (_CheckFlag(FLAG_BOARD_SAVED) != 0) {
+        SetBoardFeatureFlag(FLAG_BOARD_LOADED);
     } else {
-        ClearBoardFeatureFlag(0x41);
+        ClearBoardFeatureFlag(FLAG_BOARD_LOADED);
     }
     omInitObjMan(0xA, 0);
     MBOvlCallInit();
@@ -14,19 +17,22 @@ void func_800F6610_BoardStart(void) {
     omOvlHisChg(0, 0x35, 1, 0x92);
 }
 
-void func_800F6684_BoardStart(void) {
+// Run the overlay that is next in the list.
+void boardStart_ExecOvl(void) {
     omInitObjMan(10, 0);
     MBOvlCallExec();
 }
 
-void func_800F66AC_BoardStart(void) {
+// Goes back to the overlay before.
+void boardStart_ReturnProc(void) {
     omOvlReturnEx(1);
     omOvlKill();
     HuPrcVSleep();
 }
 
-void func_800F66D8_BoardStart(void) {
+// Set up the objects and go back.
+void boardStart_ReturnOvl(void) {
     omInitObjMan(10, 10);
     omSysObjInit();
-    omAddPrcObj(&func_800F66AC_BoardStart, 0x1005, 0, 0);
+    omAddPrcObj(&boardStart_ReturnProc, 0x1005, 0, 0);
 }

@@ -1,17 +1,19 @@
+// Start of a board game: start of the overlay.
+
 #include "common.h"
 
-void func_800F6610_BoardStart(void);
-void func_800F6684_BoardStart(void);
-void func_800F66D8_BoardStart(void);
+void boardStart_StartOvl(void);
+void boardStart_ExecOvl(void);
+void boardStart_ReturnOvl(void);
 
-// extern board_overlay_entrypoint D_800F6720[];
-board_overlay_entrypoint D_800F6720_BoardStart[] = {
-    {0, &func_800F6610_BoardStart},
-    {1, &func_800F6684_BoardStart},
-    {2, &func_800F66D8_BoardStart},
+board_overlay_entrypoint boardStart_OvlEventTbl[] = {
+    {0, &boardStart_StartOvl},
+    {1, &boardStart_ExecOvl},
+    {2, &boardStart_ReturnOvl},
     {-1, 0},
 };
 
-void func_800F65E0_BoardStart(void) {
-    ExecBoardScene(D_800F6720_BoardStart, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void boardStart_OvlEntry(void) {
+    ExecBoardScene(boardStart_OvlEventTbl, omovlevtno);
 }
