@@ -242,6 +242,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/EE9A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F2800.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F4420.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CD10.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CF70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
