@@ -165,7 +165,6 @@ __umoddi3 = 0x8009BE30;
 __fixdfdi = 0x8009BE70;
 D_800F820C_FlyGuyWarioBoard = 0x800F820C;
 D_800F95A0_UnknownBooStealScene = 0x800F95A0;
-D_800CBA70 = 0x800CBA70;
 D_800FC354_ResultsScene = 0x800FC354;
 D_800F9320_UnusedMinigame1 = 0x800F9320;
 D_800F932C_UnusedMinigame1 = 0x800F932C;
