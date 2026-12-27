@@ -1,7 +1,10 @@
+// Buried Treasure: the ground, the sprites and the treasure.
+// The ground is a picture of 320 x 240 with a second picture of 4 bits for each point, which tells how hard the ground is there. 0 is open.
 #include "common.h"
 #include "BuriedTreasure.h"
 
-void func_800F8760_BuriedTreasure(void) {
+// Sets the camera.
+void buriedTreasure_CameraInit(void) {
     CZoom = 2000.0f;
     CRot.x = 0.0f;
     CRot.y = 0.0f;
@@ -11,71 +14,76 @@ void func_800F8760_BuriedTreasure(void) {
     Center.z = -100.0f;
 }
 
-unkStructSize0x5C* func_800F87A8_BuriedTreasure(omObjData* arg0) {
-    unkStructSize0x5C* temp_v0;
+// Creates the work data of a player. Its address is kept in the four work numbers of the object.
+DigPlayer* buriedTreasure_PlayerWorkCreate(omObjData* obj) {
+    DigPlayer* work;
 
-    D_800FC188_BuriedTreasure[D_800FC140_BuriedTreasure] = temp_v0 = HuMemDirectMalloc(sizeof(unkStructSize0x5C));
+    buriedTreasure_PlayerWorks[buriedTreasure_PlayerWorkNum] = work = HuMemDirectMalloc(sizeof(DigPlayer));
 
-    arg0->work[0] = ((u32) temp_v0 >> 24);
-    arg0->work[1] = ((u32) temp_v0 >> 16);
-    arg0->work[2] = ((u32) temp_v0 >> 8);
-    arg0->work[3] = (u32) temp_v0;
+    obj->work[0] = (u32) work >> 24;
+    obj->work[1] = (u32) work >> 16;
+    obj->work[2] = (u32) work >> 8;
+    obj->work[3] = (u32) work;
 
-    temp_v0->unk_00 = 0;
-    temp_v0->unk_02 = 0;
-    temp_v0->unk_08 = 0;
-    temp_v0->unk_0A = D_800FC140_BuriedTreasure;
-    temp_v0->unk_0C = temp_v0->unk_10 = temp_v0->unk_14 = 0.0f;
-    temp_v0->unk_18 = temp_v0->unk_1C = temp_v0->unk_20 = 0.0f;
-    temp_v0->unk_24 = temp_v0->unk_28 = temp_v0->unk_2C = 0.0f;
-    temp_v0->unk_3C = temp_v0->unk_3E = temp_v0->unk_40 = temp_v0->unk_42 = 0;
-    temp_v0->unk_44 = temp_v0->unk_46 = temp_v0->unk_48 = temp_v0->unk_4A = 0;
-    temp_v0->unk_4C = temp_v0->unk_4E = temp_v0->unk_50 = temp_v0->unk_52 = 0;
-    temp_v0->unk_54 = temp_v0->unk_56 = temp_v0->unk_58 = temp_v0->unk_5A = 0;
+    work->state = 0;
+    work->flags = 0;
+    work->step = 0;
+    work->no = buriedTreasure_PlayerWorkNum;
+    work->x = work->y = work->z = 0.0f;
+    work->oldX = work->oldY = work->oldZ = 0.0f;
+    work->unk_24 = work->unk_28 = work->dirtAngle = 0.0f;
+    work->startTimer = work->goalAngle = work->playerNo = work->unk_42 = 0;
+    work->goalX = work->goalY = work->comTimer = work->treasureNo = 0;
+    work->digTimer = work->hitTimer = work->digPower = work->unk_52 = 0;
+    work->vibrateTimer = work->lastBtn = work->unk_58 = work->dirtColor = 0;
 
-    D_800FC140_BuriedTreasure++;
-    return temp_v0;
+    buriedTreasure_PlayerWorkNum++;
+    return work;
 }
 
-void func_800F8894_BuriedTreasure(void) {
+// Frees the work data of all players.
+void buriedTreasure_PlayerWorkKill(void) {
     s16 i;
 
-    for (i = 0; i < D_800FC140_BuriedTreasure; i++) {
-        if (D_800FC188_BuriedTreasure[i] != NULL) {
-            HuMemDirectFree(D_800FC188_BuriedTreasure[i]);
+    for (i = 0; i < buriedTreasure_PlayerWorkNum; i++) {
+        if (buriedTreasure_PlayerWorks[i] != NULL) {
+            HuMemDirectFree(buriedTreasure_PlayerWorks[i]);
         }
     }
 }
 
-unkStructSize0x5C* func_800F8914_BuriedTreasure(omObjData* arg0) {
-    return (unkStructSize0x5C*) ((arg0->work[0] << 24) | (arg0->work[1] << 16) | (arg0->work[2] << 8) | arg0->work[3]);
+// Returns the work data of a player.
+DigPlayer* buriedTreasure_PlayerWorkGet(omObjData* obj) {
+    return (DigPlayer*) ((obj->work[0] << 24) | (obj->work[1] << 16) | (obj->work[2] << 8) | obj->work[3]);
 }
 
-u32 func_800F8940_BuriedTreasure(void) {
+// Random number from 0 to 65535.
+u32 buriedTreasure_RandGet(void) {
     return (rand8() << 8) | rand8();
 }
 
-void func_800F8978_BuriedTreasure(Matrix4f arg0) {
-    f32 temp_f4;
-    f32 temp_f6;
+// Replaces a matrix by its inverse.
+void buriedTreasure_MtxInverse(Matrix4f mtx) {
+    f32 rate;
+    f32 pivot;
     s32 i;
     s32 j;
     s32 k;
 
     for (i = 0; i < 4; i++) {
-        temp_f6 = arg0[i][i];
+        pivot = mtx[i][i];
         for (k = 0; k < 4; k++) {
-            if (temp_f6 != 0.0f) {
-                arg0[i][k] /= temp_f6;
+            if (pivot != 0.0f) {
+                mtx[i][k] /= pivot;
             } else {
-                arg0[i][k] = 0.0f;
+                mtx[i][k] = 0.0f;
             }
         }
 
-        if (temp_f6 != 0.0f) {
-            arg0[i][i] = 1.0f / temp_f6;
+        if (pivot != 0.0f) {
+            mtx[i][i] = 1.0f / pivot;
         } else {
-            arg0[i][i] = 0.0f;
+            mtx[i][i] = 0.0f;
         }
 
         for (j = 0; j < 4; j++) {
@@ -83,355 +91,348 @@ void func_800F8978_BuriedTreasure(Matrix4f arg0) {
                 continue;
             }
 
-            temp_f4 = arg0[j][i];
+            rate = mtx[j][i];
             for (k = 0; k < 4; k++) {
                 if (k != i) {
-                    arg0[j][k] -= temp_f4 * arg0[i][k];
-                } else if (temp_f6 != 0.0f) {
-                    arg0[j][k] = -temp_f4 / temp_f6;
+                    mtx[j][k] -= rate * mtx[i][k];
+                } else if (pivot != 0.0f) {
+                    mtx[j][k] = -rate / pivot;
                 } else {
-                    arg0[j][k] = 0.0f;
+                    mtx[j][k] = 0.0f;
                 }
             }
         }
     }
 }
 
-void func_800F8AE8_BuriedTreasure(f32* arg0, f32* arg1) {
-    Matrix4f sp10;
-    f32 temp_f4;
-    f32 temp_f0;
+// Position on the screen of a point in the world.
+void buriedTreasure_ScreenPosGet(f32* pos, f32* screenPos) {
+    Matrix4f mtx;
+    f32 absDepth;
+    f32 depth;
 
-    guTranslateF(sp10, arg0[0], arg0[1], arg0[2]);
-    guMtxCatF(sp10, D_800FC0C0_BuriedTreasure, sp10);
+    guTranslateF(mtx, pos[0], pos[1], pos[2]);
+    guMtxCatF(mtx, buriedTreasure_ViewMtx, mtx);
 
-    temp_f0 = sp10[3][2] * D_800FC5F0_BuriedTreasure;
-    temp_f4 = fabsf(temp_f0);
+    depth = mtx[3][2] * buriedTreasure_FovTan;
+    absDepth = fabsf(depth);
 
-    if (temp_f4 != 0.0) {
-        arg1[0] = sp10[3][0] * 160.0f / temp_f4 / 1.3333334f;
-        arg1[1] = -sp10[3][1] * 120.0f / temp_f4;
+    if (absDepth != 0.0) {
+        screenPos[0] = mtx[3][0] * 160.0f / absDepth / 1.3333334f;
+        screenPos[1] = -mtx[3][1] * 120.0f / absDepth;
     }
 }
 
-void func_800F8BB8_BuriedTreasure(f32 arg0, f32 arg1, f32 arg2, Vec3f* arg3) {
-    Matrix4f sp10;
-    f32 temp_f12;
-    f32 temp_f14;
-    f32 temp_f2;
-    f32 temp_f6;
+// Position in the world of a point on the screen.
+void buriedTreasure_WorldPosGet(f32 x, f32 y, f32 z, Vec3f* pos) {
+    Matrix4f mtx;
+    f32 rate;
+    f32 depth;
 
-    temp_f6 = arg2 + D_800FC0C0_BuriedTreasure[3][2];
-    temp_f2 = fabsf(temp_f6 * D_800FC5F0_BuriedTreasure);
+    depth = z + buriedTreasure_ViewMtx[3][2];
+    rate = fabsf(depth * buriedTreasure_FovTan);
 
-    guTranslateF(sp10, 2.0f * arg0 * temp_f2 * 1.3333334f / 320.0f, -(2.0f * arg1 * temp_f2 / 240.0f), temp_f6);
-    guMtxCatF(sp10, D_800FC148_BuriedTreasure, sp10);
+    guTranslateF(mtx, 2.0f * x * rate * 1.3333334f / 320.0f, -(2.0f * y * rate / 240.0f), depth);
+    guMtxCatF(mtx, buriedTreasure_ViewMtxInv, mtx);
 
-    arg3->x = sp10[3][0];
-    arg3->y = sp10[3][1];
-    arg3->z = sp10[3][2];
+    pos->x = mtx[3][0];
+    pos->y = mtx[3][1];
+    pos->z = mtx[3][2];
 }
 
-void func_800F8C84_BuriedTreasure(s16 arg0, f32* arg1, f32* arg2, f32* arg3) {
-    if (*arg1 < -144.0f) {
-        *arg1 = -144.0f;
+// Keeps a player on the screen.
+void buriedTreasure_PosLimit(s16 no, f32* x, f32* y, f32* z) {
+    if (*x < -144.0f) {
+        *x = -144.0f;
     }
-    if (*arg1 > 144.0f) {
-        *arg1 = 144.0f;
+    if (*x > 144.0f) {
+        *x = 144.0f;
     }
-    if (*arg2 < -104.0f) {
-        *arg2 = -104.0f;
+    if (*y < -104.0f) {
+        *y = -104.0f;
     }
-    if (*arg2 > 104.0f) {
-        *arg2 = 104.0f;
+    if (*y > 104.0f) {
+        *y = 104.0f;
     }
 }
 
-#ifdef NON_MATCHING // missing nop, matches without vr4300mul-off
-void func_800F8D1C_BuriedTreasure(unkStructSize0x5C* arg0) {
-    unkStructSize0x5C* temp_v0;
-    f32 var_f20;
-    f32 var_f22;
-    f32 var_f24;
-    f32 var_f26;
-    f32 var_f4;
+// Pushes a player away from the others.
+void buriedTreasure_PlayerCollide(DigPlayer *work) {
+    DigPlayer *other;
+    f32 dx;
+    f32 dy;
+    f32 radius;
+    f32 otherRadius;
+    f32 dist;
+    f32 over;
     s16 i;
 
-    if (arg0->unk_04 > arg0->unk_06) {
-        var_f26 = arg0->unk_04;
+    if (work->radiusX > work->radiusY) {
+        radius = work->radiusX;
     } else {
-        var_f26 = arg0->unk_06;
+        radius = work->radiusY;
     }
-
     for (i = 0; i < MgPlayerNum; i++) {
-        temp_v0 = func_800F8914_BuriedTreasure(MgPlayerObjs[i]);
-
-        if (temp_v0 == arg0 || temp_v0->unk_08 < 0) {
-            continue;
-        }
-
-        var_f22 = temp_v0->unk_0C - arg0->unk_0C;
-        var_f24 = temp_v0->unk_10 - arg0->unk_10;
-
-        if (temp_v0->unk_04 > temp_v0->unk_06) {
-            var_f20 = temp_v0->unk_04;
-        } else {
-            var_f20 = temp_v0->unk_06;
-        }
-
-        var_f4 = sqrtf(SQ(var_f22) + SQ(var_f24));
-        if (var_f4 < var_f26 + var_f20) {
-            if (var_f4 != 0.0) {
-                var_f22 /= var_f4;
-                var_f24 /= var_f4;
+        other = buriedTreasure_PlayerWorkGet((MgPlayerObjs)[i]);
+        if ((other != work) && (other->step >= 0)) {
+            dx = other->x - work->x;
+            dy = other->y - work->y;
+            if (other->radiusX > other->radiusY) {
+                otherRadius = other->radiusX;
+            } else {
+                otherRadius = other->radiusY;
             }
-            arg0->unk_0C -= var_f22 * (var_f26 + var_f20 - var_f4);
-            arg0->unk_10 -= var_f24 * (var_f26 + var_f20 - var_f4);
+            dist = sqrtf((dx * dx) + (dy * dy));
+            if (dist < radius + otherRadius) {
+                if (dist != 0.0) {
+                    dx /= dist;
+                    dy /= dist;
+                }
+                over = (radius + otherRadius) - dist;
+                work->x -= dx * over;
+                work->y -= dy * over;
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_03_BuriedTreasure/EB0E0", func_800F8D1C_BuriedTreasure);
-#endif
 
-#ifdef NON_MATCHING // missing nops, doesn't match even without vr4300mul-off
-// rodata (func_800F8EF0_BuriedTreasure)
-extern const f64 D_800FBF30_BuriedTreasure; // 1.0
-
-s16 func_800F8EF0_BuriedTreasure(f32* arg0, f32* arg1, s16 arg2) {
-    unkStructSize0xC* temp_s6;
-    u8* temp_s5;
+// Pushes a round object out of the nearest point of the ground. Returns 1 when it touched the ground.
+s16 buriedTreasure_GroundPush(f32* x, f32* y, s16 radius) {
+    DigBmp* bmp;
+    u8* data;
     f64 incr;
-    f32 var_f20;
-    f32 var_f22;
-    f32 var_f24;
-    f32 var_f26;
-    f32 var_f28;
-    f32 var_f4;
-    s16 temp_s7;
-    s16 var_s2;
+    f32 dx;
+    f32 dy;
+    f32 nearY;
+    f32 nearDist;
+    f32 nearX;
+    f32 dist;
+    s16 odd;
+    s16 num;
     s16 i;
     s16 j;
 
-    var_s2 = 0;
-    var_f24 = 0.0f;
-    var_f28 = 0.0f;
-    var_f26 = 65535.0f;
-    temp_s6 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00;
-    temp_s5 = temp_s6->unk_00 + ((s16) *arg0 + 148) / 2 + ((s16) *arg1 + 108) * temp_s6->unk_04 / 2;
+    num = 0;
+    nearY = 0.0f;
+    nearX = 0.0f;
+    nearDist = 65535.0f;
+    bmp = HuSprResTbl[buriedTreasure_Anims[3]]->bmp;
+    data = bmp->data + ((s16) *x + 148) / 2 + ((s16) *y + 108) * bmp->w / 2;
 
-    var_f22 = -12.0f;
-    for (i = 0, temp_s7 = ((s16) *arg0) & 1; i < 24; i++) {
-        var_f20 = -12.0f;
+    dy = -12.0f;
+    for (i = 0, odd = ((s16) *x) & 1; i < 24; i++) {
+        dx = -12.0f;
         for (j = 0; j < 24; j++) {
-            if ((*(temp_s5 + (j + temp_s7) / 2 + i * temp_s6->unk_04 / 2) & D_800FBE20_BuriedTreasure[(j + temp_s7) & 1])
-                && !(D_800FBD00_BuriedTreasure[i * 12 + j / 2] & D_800FBE20_BuriedTreasure[j & 1])) {
-                var_f4 = sqrtf(SQ(var_f20) + SQ(var_f22));
-                var_s2++;
-                if (var_f4 < var_f26) {
-                    var_f28 = var_f20;
-                    var_f24 = var_f22;
-                    var_f26 = var_f4;
+            if ((*(data + (j + odd) / 2 + i * bmp->w / 2) & buriedTreasure_PointMasks[(j + odd) & 1])
+                && !(buriedTreasure_HoleMask[i * 12 + j / 2] & buriedTreasure_PointMasks[j & 1])) {
+                dist = sqrtf(SQ(dx) + SQ(dy));
+                num++;
+                if (dist < nearDist) {
+                    nearX = dx;
+                    nearY = dy;
+                    nearDist = dist;
                 }
             }
-            var_f20 += incr = 1.0; // necessary to match
+            dx += incr = 1.0; // necessary to match
         }
-        var_f22 += incr;
+        dy += incr;
     }
 
-    if (var_s2 != 0 && var_f26 < arg2) {
-        var_f4 = sqrtf(SQ(var_f28) + SQ(var_f24));
-        if (var_f4 != 0.0) {
-            var_f28 /= var_f4;
-            var_f24 /= var_f4;
-            *arg0 -= var_f28 * (arg2 - var_f26);
-            *arg1 -= var_f24 * (arg2 - var_f26);
+    if (num != 0 && nearDist < radius) {
+        dist = sqrtf(SQ(nearX) + SQ(nearY));
+        if (dist != 0.0) {
+            nearX /= dist;
+            nearY /= dist;
+            *x -= nearX * (radius - nearDist);
+            *y -= nearY * (radius - nearDist);
         }
         return 1;
     }
 
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_03_BuriedTreasure/EB0E0", func_800F8EF0_BuriedTreasure);
-#endif
 
-s16 func_800F9260_BuriedTreasure(f32* arg0, f32* arg1, s16 arg2) {
+// Repeats GroundPush up to 8 times, until the object is free.
+s16 buriedTreasure_GroundCollide(f32* x, f32* y, s16 radius) {
     s16 i;
 
-    for (i = 0; func_800F8EF0_BuriedTreasure(arg0, arg1, arg2) != 0 && i < 8; i++);
+    for (i = 0; buriedTreasure_GroundPush(x, y, radius) != 0 && i < 8; i++);
 
     return 1;
 }
 
-u16 func_800F92D4_BuriedTreasure(f32 arg0, f32 arg1, s16 arg2, void* arg3, s16* arg4) {
-    unkStructSize0xC* temp_t3;
-    unkStructSize0xC* temp_t7;
-    s16 sp10[574];
+// Digs a round hole. Returns 0: no ground, 1: ground, 3: hard ground.
+u16 buriedTreasure_GroundDig(f32 x, f32 y, s16 power, void* color, s16* openNum) {
+    DigBmp* picture;
+    DigBmp* map;
+    s16 colors[574];
     s32 temp_a0;
     s32 temp_a1;
-    s16 var_s1;
-    s16 var_a1;
-    s16 var_s0;
+    s16 k;
+    s16 hardness;
+    s16 ret;
     s16 temp_f0;
-    u8* temp_t5;
-    u8* temp_t9;
-    u8* var_a3;
+    u8* pictureData;
+    u8* mapData;
+    u8* mapPtr;
     s16* temp_s5;
     s16* var_a0;
     s16 i;
     s16 j;
 
-    var_a3 = arg3;
-    var_s0 = 0;
-    var_s1 = 0;
-    temp_t3 = HuSprResTbl[D_800FC198_BuriedTreasure[1]]->unk_00;
-    temp_t7 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00;
-    temp_t9 = temp_t7->unk_00 + ((s16) arg0 + 148 + ((s16) arg1 + 108) * temp_t7->unk_04) / 2;
-    temp_t5 = temp_t3->unk_00 + ((s16) arg0 + 148 + ((s16) arg1 + 108) * temp_t3->unk_04) * 2;
-    temp_f0 = (s16) arg0;
-    *arg4 = 0;
+    mapPtr = color;
+    ret = 0;
+    k = 0;
+    picture = HuSprResTbl[buriedTreasure_Anims[1]]->bmp;
+    map = HuSprResTbl[buriedTreasure_Anims[3]]->bmp;
+    mapData = map->data + ((s16) x + 148 + ((s16) y + 108) * map->w) / 2;
+    pictureData = picture->data + ((s16) x + 148 + ((s16) y + 108) * picture->w) * 2;
+    temp_f0 = x;
+    *openNum = 0;
 
     for (i = 0; i < 24; i++) {
         for (j = 0; j < 24; j++) {
-            if (arg0 + j - 12.0f >= -160.0f && arg0 + j - 12.0f < 160.0f
-                && arg1 + i - 12.0f >= -120.0f && arg1 + i - 12.0f < 120.0f) {
-                if (!(D_800FBD00_BuriedTreasure[i * 12 + j / 2] & D_800FBE24_BuriedTreasure[j & 1])) {
+            if (x + j - 12.0f >= -160.0f && x + j - 12.0f < 160.0f
+                && y + i - 12.0f >= -120.0f && y + i - 12.0f < 120.0f) {
+                if (!(buriedTreasure_HoleMask[i * 12 + j / 2] & buriedTreasure_PointMasks2[j & 1])) {
                     temp_a1 = j + (temp_f0 & 1);
-                    var_a3 = temp_t9 + temp_a1 / 2 + i * temp_t7->unk_04 / 2;
-                    if (*var_a3 & D_800FBE24_BuriedTreasure[temp_a1 & 1]) {
+                    mapPtr = mapData + temp_a1 / 2 + i * map->w / 2;
+                    if (*mapPtr & buriedTreasure_PointMasks2[temp_a1 & 1]) {
                         if (!(temp_a1 & 1)) {
-                            var_a1 = *var_a3 >> 4;
+                            hardness = *mapPtr >> 4;
                         } else {
-                            var_a1 = *var_a3 & 0xF;
+                            hardness = *mapPtr & 0xF;
                         }
-                        if (var_a1 == 4) {
-                            var_s0 |= 2;
+                        if (hardness == 4) {
+                            ret |= 2;
                         }
-                        var_a1 -= arg2;
-                        if (var_a1 <= 0) {
-                            var_a1 = 0;
-                            (*arg4)++;
+                        hardness -= power;
+                        if (hardness <= 0) {
+                            hardness = 0;
+                            (*openNum)++;
                         }
                         temp_a0 = (j + (temp_f0 & 1)) & 1;
-                        *var_a3 &= D_800FBE24_BuriedTreasure[temp_a0 ^ 1];
-                        *var_a3 |= (temp_a0 == 0) ? (var_a1 << 4) : var_a1;
-                        var_s0 |= 1;
+                        *mapPtr &= buriedTreasure_PointMasks2[temp_a0 ^ 1];
+                        *mapPtr |= (temp_a0 == 0) ? (hardness << 4) : hardness;
+                        ret |= 1;
                     }
                 }
 
-                if (D_800FBAB8_BuriedTreasure[i * 12 + j / 2] & D_800FBE24_BuriedTreasure[j & 1]) {
-                    sp10[var_s1++] = (temp_t5[(j + i * temp_t3->unk_04) * 2] << 8) + temp_t5[(j + i * temp_t3->unk_04) * 2 + 1];
-                    temp_t5[(j + i * temp_t3->unk_04) * 2 + 1] &= 0xFE;
+                if (buriedTreasure_RimMask[i * 12 + j / 2] & buriedTreasure_PointMasks2[j & 1]) {
+                    colors[k++] = (pictureData[(j + i * picture->w) * 2] << 8) + pictureData[(j + i * picture->w) * 2 + 1];
+                    pictureData[(j + i * picture->w) * 2 + 1] &= 0xFE;
                 }
             }
         }
     }
 
-    if (var_s0 != 0) {
-        *((s16*) arg3) = sp10[(func_800F8940_BuriedTreasure() * var_s1) >> 16];
+    if (ret != 0) {
+        *((s16*) color) = colors[(buriedTreasure_RandGet() * k) >> 16];
     } else {
-        *((s16*) arg3) = 0;
+        *((s16*) color) = 0;
     }
 
-    return var_s0;
+    return ret;
 }
 
-void func_800F9700_BuriedTreasure(Gfx* arg0) {
-    u8* timg = HuSprResTbl[D_800FC198_BuriedTreasure[1]]->unk_00->unk_00;
+// Creates the display list that draws the picture of the ground, in 61 strips of 4 lines.
+void buriedTreasure_GroundDlCreate(Gfx* gfx) {
+    u8* timg = HuSprResTbl[buriedTreasure_Anims[1]]->bmp->data;
     s16 i;
 
-    gDPPipeSync(arg0++);
-    gDPSetCycleType(arg0++, G_CYC_1CYCLE);
-    gSPSetGeometryMode(arg0++, G_TEXTURE_GEN_LINEAR);
-    gDPSetCombineMode(arg0++, G_CC_DECALRGBA, G_CC_DECALRGBA);
-    gDPSetRenderMode(arg0++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    gDPSetTextureFilter(arg0++, G_TF_POINT);
-    gDPSetTexturePersp(arg0++, G_TP_NONE);
-    gDPSetColorDither(arg0++, G_CD_DISABLE);
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gSPSetGeometryMode(gfx++, G_TEXTURE_GEN_LINEAR);
+    gDPSetCombineMode(gfx++, G_CC_DECALRGBA, G_CC_DECALRGBA);
+    gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    gDPSetTextureFilter(gfx++, G_TF_POINT);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetColorDither(gfx++, G_CD_DISABLE);
 
     for (i = 0; i < 61; i++) {
-        gDPLoadTextureTile(arg0++, timg, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0, 0, i * 4, 319, i * 4 + 3, 0,
+        gDPLoadTextureTile(gfx++, timg, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0, 0, i * 4, 319, i * 4 + 3, 0,
             G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, 2, G_TX_NOLOD, G_TX_NOLOD);
-        gSPTextureRectangle(arg0++, 0, (i * 4) * 4, 320 * 4, (i * 4 + 4) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
+        gSPTextureRectangle(gfx++, 0, (i * 4) * 4, 320 * 4, (i * 4 + 4) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
     }
 
-    gSPEndDisplayList(arg0++);
+    gSPEndDisplayList(gfx++);
 }
 
-void func_800F9990_BuriedTreasure(void) {
+// Loads the pictures and creates the sprites.
+void buriedTreasure_SpriteInit(void) {
     s16 i;
 
-    D_800FC198_BuriedTreasure[0] = InitSprite(0x150000);
-    D_800FC198_BuriedTreasure[1] = InitSprite(0x150001);
-    D_800FC198_BuriedTreasure[2] = InitSprite(0x150002);
-    D_800FC198_BuriedTreasure[3] = InitSprite(0x150003);
-    D_800FC198_BuriedTreasure[4] = InitSprite(0x150004);
-    D_800FC198_BuriedTreasure[5] = InitSprite(0x34);
+    buriedTreasure_Anims[0] = InitSprite(0x150000);
+    buriedTreasure_Anims[1] = InitSprite(0x150001);
+    buriedTreasure_Anims[2] = InitSprite(0x150002);
+    buriedTreasure_Anims[3] = InitSprite(0x150003);
+    buriedTreasure_Anims[4] = InitSprite(0x150004);
+    buriedTreasure_Anims[5] = InitSprite(0x34);
 
-    for (i = 0; i < ARRAY_COUNT(D_800FC040_BuriedTreasure); i++) {
-        D_800FC040_BuriedTreasure[i] = SprCreate(1, 0);
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_BackSprites); i++) {
+        buriedTreasure_BackSprites[i] = SprCreate(1, 0);
 
-        SprAnimSet(D_800FC040_BuriedTreasure[i], 0, D_800FC198_BuriedTreasure[2 - i], 0);
-        HuSprAnmModeSet(D_800FC040_BuriedTreasure[i], 0, 0);
+        SprAnimSet(buriedTreasure_BackSprites[i], 0, buriedTreasure_Anims[2 - i], 0);
+        HuSprAnmModeSet(buriedTreasure_BackSprites[i], 0, 0);
 
         if (i == 0) {
-            SprAttrSet(D_800FC040_BuriedTreasure[i], 0, 0x4000);
+            SprAttrSet(buriedTreasure_BackSprites[i], 0, 0x4000);
         } else {
-            SprAttrSet(D_800FC040_BuriedTreasure[i], 0, 0x1000);
+            SprAttrSet(buriedTreasure_BackSprites[i], 0, 0x1000);
         }
 
-        SprPosSet(D_800FC040_BuriedTreasure[i], 0, 0xA0, 0x78);
-        SprScaleSet(D_800FC040_BuriedTreasure[i], 0, 1.0f, 1.0f);
-        SprBankSet(D_800FC040_BuriedTreasure[i], 0, 0);
-        SprPrioSet(D_800FC040_BuriedTreasure[i], 0, 0x8000);
+        SprPosSet(buriedTreasure_BackSprites[i], 0, 0xA0, 0x78);
+        SprScaleSet(buriedTreasure_BackSprites[i], 0, 1.0f, 1.0f);
+        SprBankSet(buriedTreasure_BackSprites[i], 0, 0);
+        SprPrioSet(buriedTreasure_BackSprites[i], 0, 0x8000);
     }
 
-    D_800FC5E8_BuriedTreasure = HuMemDirectMalloc(1024 * sizeof(Gfx));
-    func_800F9700_BuriedTreasure(D_800FC5E8_BuriedTreasure);
-    Hu3DDisplayListModelCreate(0xC0, D_800FC5E8_BuriedTreasure, 4);
+    buriedTreasure_GroundDl = HuMemDirectMalloc(1024 * sizeof(Gfx));
+    buriedTreasure_GroundDlCreate(buriedTreasure_GroundDl);
+    Hu3DDisplayListModelCreate(0xC0, buriedTreasure_GroundDl, 4);
 
-    for (i = 0; i < ARRAY_COUNT(D_800FC1C0_BuriedTreasure); i++) {
-        D_800FC1C0_BuriedTreasure[i].unk_00 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_02 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_04 = SprCreate(1, 0);
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Sprites); i++) {
+        buriedTreasure_Sprites[i].state = 0;
+        buriedTreasure_Sprites[i].type = 0;
+        buriedTreasure_Sprites[i].spr = SprCreate(1, 0);
 
-        SprAttrReset(D_800FC1C0_BuriedTreasure[i].unk_04, 0, -1);
-        SprAttrSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xC000);
+        SprAttrReset(buriedTreasure_Sprites[i].spr, 0, -1);
+        SprAttrSet(buriedTreasure_Sprites[i].spr, 0, 0xC000);
 
-        D_800FC1C0_BuriedTreasure[i].unk_06 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_08 = 0.0f;
-        D_800FC1C0_BuriedTreasure[i].unk_0C = 0.0f;
-        D_800FC1C0_BuriedTreasure[i].unk_10 = D_800FC1C0_BuriedTreasure[i].unk_12 = D_800FC1C0_BuriedTreasure[i].unk_14 = D_800FC1C0_BuriedTreasure[i].unk_16 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_18 = D_800FC1C0_BuriedTreasure[i].unk_1A = D_800FC1C0_BuriedTreasure[i].unk_1C = D_800FC1C0_BuriedTreasure[i].unk_1E = 0;
+        buriedTreasure_Sprites[i].param = 0;
+        buriedTreasure_Sprites[i].x = 0.0f;
+        buriedTreasure_Sprites[i].y = 0.0f;
+        buriedTreasure_Sprites[i].timer = buriedTreasure_Sprites[i].unk_12 = buriedTreasure_Sprites[i].unk_14 = buriedTreasure_Sprites[i].unk_16 = 0;
+        buriedTreasure_Sprites[i].unk_18 = buriedTreasure_Sprites[i].unk_1A = buriedTreasure_Sprites[i].unk_1C = buriedTreasure_Sprites[i].unk_1E = 0;
     }
 }
 
-s16 func_800F9C40_BuriedTreasure(s16 arg0, f32 arg1, f32 arg2, s16 arg3) {
+// Starts a free sprite and returns its number, -1 when there is none.
+s16 buriedTreasure_SpriteCreate(s16 type, f32 x, f32 y, s16 param) {
     s16 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_800FC1C0_BuriedTreasure); i++) {
-        if (D_800FC1C0_BuriedTreasure[i].unk_00 != 0) {
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Sprites); i++) {
+        if (buriedTreasure_Sprites[i].state != 0) {
             continue;
         }
 
-        D_800FC1C0_BuriedTreasure[i].unk_00 = 1;
-        D_800FC1C0_BuriedTreasure[i].unk_02 = arg0;
-        D_800FC1C0_BuriedTreasure[i].unk_06 = arg3;
-        D_800FC1C0_BuriedTreasure[i].unk_08 = arg1;
-        D_800FC1C0_BuriedTreasure[i].unk_0C = arg2;
+        buriedTreasure_Sprites[i].state = 1;
+        buriedTreasure_Sprites[i].type = type;
+        buriedTreasure_Sprites[i].param = param;
+        buriedTreasure_Sprites[i].x = x;
+        buriedTreasure_Sprites[i].y = y;
 
-        if (D_800FC1C0_BuriedTreasure[i].unk_04 >= 0) {
-            HuSprAlphaSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x100);
-            SprAttrReset(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xFFFF);
-            SprAttrSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x1000);
-            SprScaleSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1.0f, 1.0f);
-            HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1);
-            SprRotSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0.0f);
+        if (buriedTreasure_Sprites[i].spr >= 0) {
+            HuSprAlphaSet(buriedTreasure_Sprites[i].spr, 0, 0x100);
+            SprAttrReset(buriedTreasure_Sprites[i].spr, 0, 0xFFFF);
+            SprAttrSet(buriedTreasure_Sprites[i].spr, 0, 0x1000);
+            SprScaleSet(buriedTreasure_Sprites[i].spr, 0, 1.0f, 1.0f);
+            HuSprAnmModeSet(buriedTreasure_Sprites[i].spr, 0, 1);
+            SprRotSet(buriedTreasure_Sprites[i].spr, 0, 0.0f);
         }
 
-        D_800FC1C0_BuriedTreasure[i].unk_10 = D_800FC1C0_BuriedTreasure[i].unk_12 = D_800FC1C0_BuriedTreasure[i].unk_14 = D_800FC1C0_BuriedTreasure[i].unk_16 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_18 = D_800FC1C0_BuriedTreasure[i].unk_1A = D_800FC1C0_BuriedTreasure[i].unk_1C = D_800FC1C0_BuriedTreasure[i].unk_1E = 0;
+        buriedTreasure_Sprites[i].timer = buriedTreasure_Sprites[i].unk_12 = buriedTreasure_Sprites[i].unk_14 = buriedTreasure_Sprites[i].unk_16 = 0;
+        buriedTreasure_Sprites[i].unk_18 = buriedTreasure_Sprites[i].unk_1A = buriedTreasure_Sprites[i].unk_1C = buriedTreasure_Sprites[i].unk_1E = 0;
 
         return i;
     }
@@ -439,546 +440,513 @@ s16 func_800F9C40_BuriedTreasure(s16 arg0, f32 arg1, f32 arg2, s16 arg3) {
     return -1;
 }
 
-void func_800F9DCC_BuriedTreasure(s16 arg0) {
-    D_800FC1C0_BuriedTreasure[arg0].unk_00 = 0;
+// Hides a sprite and makes it free again.
+void buriedTreasure_SpriteKill(s16 no) {
+    buriedTreasure_Sprites[no].state = 0;
 
-    if (D_800FC1C0_BuriedTreasure[arg0].unk_04 >= 0) {
-        SprAttrSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x8000);
+    if (buriedTreasure_Sprites[no].spr >= 0) {
+        SprAttrSet(buriedTreasure_Sprites[no].spr, 0, 0x8000);
     }
 }
 
-void func_800F9E10_BuriedTreasure(void) {
+// Runs all sprites every frame.
+void buriedTreasure_SpriteMain(void) {
     s16 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_800FC1C0_BuriedTreasure); i++) {
-        if (D_800FC1C0_BuriedTreasure[i].unk_00 == 0) {
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Sprites); i++) {
+        if (buriedTreasure_Sprites[i].state == 0) {
             continue;
         }
 
-        switch (D_800FC1C0_BuriedTreasure[i].unk_02) {
+        switch (buriedTreasure_Sprites[i].type) {
             case 0:
-                func_800F7D50_BuriedTreasure(i);
+                buriedTreasure_IconSprMain(i);
                 break;
             case 1:
-                func_800F7E48_BuriedTreasure(i);
+                buriedTreasure_DirtSprMain(i);
                 break;
             case 2:
-                func_800FB918_BuriedTreasure(i);
+                buriedTreasure_CoinSprMain(i);
                 break;
             case 3:
-                func_800FB920_BuriedTreasure(i);
+                buriedTreasure_ArrowSprMain(i);
                 break;
             case 4:
-                func_800F815C_BuriedTreasure(i);
+                buriedTreasure_HitSprMain(i);
                 break;
         }
 
-        if (D_800FC1C0_BuriedTreasure[i].unk_00 != 0 && D_800FC1C0_BuriedTreasure[i].unk_04 >= 0) {
-            SprPosSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, D_800FC1C0_BuriedTreasure[i].unk_08 + 160.0, D_800FC1C0_BuriedTreasure[i].unk_0C + 120.0);
+        if (buriedTreasure_Sprites[i].state != 0 && buriedTreasure_Sprites[i].spr >= 0) {
+            SprPosSet(buriedTreasure_Sprites[i].spr, 0, buriedTreasure_Sprites[i].x + 160.0, buriedTreasure_Sprites[i].y + 120.0);
         }
     }
 }
 
-void func_800F9F90_BuriedTreasure(void) {
-    unkStructSize0xC* var_a0;
+// Adds the treasure and loads its sprites.
+void buriedTreasure_TreasureCreate(void) {
+    DigBmp* bmp;
     u16 i;
 
-    D_800FC05C_BuriedTreasure = omAddObj(5, 0, 0, -1, &func_800FA090_BuriedTreasure);
-    func_800FB998_BuriedTreasure(rand8());
+    buriedTreasure_TreasureMainObj = omAddObj(5, 0, 0, -1, &buriedTreasure_TreasureInit);
+    buriedTreasure_RandInit(rand8());
 
-    D_800FC0B8_BuriedTreasure[0] = InitSprite(0x150000);
-    D_800FC0B8_BuriedTreasure[1] = InitSprite(0x150004);
-    D_800FC0B8_BuriedTreasure[2] = InitSprite(0x21);
-    D_800FC0B8_BuriedTreasure[3] = InitSprite(0x2A);
+    buriedTreasure_TreasureAnims[0] = InitSprite(0x150000);
+    buriedTreasure_TreasureAnims[1] = InitSprite(0x150004);
+    buriedTreasure_TreasureAnims[2] = InitSprite(0x21);
+    buriedTreasure_TreasureAnims[3] = InitSprite(0x2A);
 
-    var_a0 = HuSprResTbl[D_800FC0B8_BuriedTreasure[2]]->unk_00;
-    for (i = 0; i < HuSprResTbl[D_800FC0B8_BuriedTreasure[2]]->unk_10; i++) {
-        var_a0->unk_08 = 16;
-        var_a0->unk_0A = 16;
-        var_a0++;
+    bmp = HuSprResTbl[buriedTreasure_TreasureAnims[2]]->bmp;
+    for (i = 0; i < HuSprResTbl[buriedTreasure_TreasureAnims[2]]->bmpNum; i++) {
+        bmp->unk_08 = 16;
+        bmp->unk_0A = 16;
+        bmp++;
     }
 
-    D_800FC5EC_BuriedTreasure = -1;
+    buriedTreasure_Finder = -1;
 }
 
-void func_800FA090_BuriedTreasure(omObjData* arg0) {
-    arg0->func_ptr = &func_800FA0B4_BuriedTreasure;
-    func_800FA138_BuriedTreasure();
+// Places the treasure.
+void buriedTreasure_TreasureInit(omObjData* obj) {
+    obj->func_ptr = &buriedTreasure_TreasureMain;
+    buriedTreasure_TreasurePlace();
 }
 
-void func_800FA0B4_BuriedTreasure(void) {
-    func_800FA90C_BuriedTreasure();
+// Runs the treasure and gives 10 coins to the finder.
+void buriedTreasure_TreasureMain(void) {
+    buriedTreasure_TreasureUpdate();
 
-    if (D_800FC5EC_BuriedTreasure < 0 && func_800FB780_BuriedTreasure() == 2) {
-        GwPlayer[D_800FC5EC_BuriedTreasure].coins_mg += 10;
-        omVibrate(D_800FC5EC_BuriedTreasure, 20, 0, 20);
+    if (buriedTreasure_Finder < 0 && buriedTreasure_TreasureFindCheck() == 2) {
+        GwPlayer[buriedTreasure_Finder].coins_mg += 10;
+        omVibrate(buriedTreasure_Finder, 20, 0, 20);
     }
 }
 
-void func_800FA138_BuriedTreasure(void) {
-    Vec3f sp18;
-    unkStructSize0x28* var_s2;
-    f32 temp_f12;
-    f32 temp_f14;
-    s16 temp_s0;
-    s16 temp_f2;
+// Places the treasure and the two arrows by chance. The arrows point to the treasure.
+void buriedTreasure_TreasurePlace(void) {
+    Vec3f vec;
+    DigTreasure* treasure;
+    f32 dy;
+    f32 dx;
+    s16 spr;
+    s16 dir;
     s16 i;
     s16 j;
 
-    D_800FC060_BuriedTreasure = omAddObj(0, 3, 2, -1, NULL);
+    buriedTreasure_TreasureObj = omAddObj(0, 3, 2, -1, NULL);
 
-    var_s2 = D_800FC5C0_BuriedTreasure;
-    for (i = 0; i < ARRAY_COUNT(D_800FC5C0_BuriedTreasure); i++) {
-        if (func_800FB928_BuriedTreasure(0) & 1) {
-            var_s2->unk_0C = func_800FB928_BuriedTreasure(64) + 128;
-            var_s2->unk_0E = func_800FB928_BuriedTreasure(176) + 32;
+    treasure = buriedTreasure_Treasures;
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Treasures); i++) {
+        if (buriedTreasure_RandModGet(0) & 1) {
+            treasure->x = buriedTreasure_RandModGet(64) + 128;
+            treasure->y = buriedTreasure_RandModGet(176) + 32;
         } else {
-            var_s2->unk_0C = func_800FB928_BuriedTreasure(256) + 32;
-            var_s2->unk_0E = func_800FB928_BuriedTreasure(40) + 100;
+            treasure->x = buriedTreasure_RandModGet(256) + 32;
+            treasure->y = buriedTreasure_RandModGet(40) + 100;
         }
 
-        var_s2->unk_10 = 16;
-        var_s2->unk_09 = 0;
-        var_s2->unk_0A = 1;
+        treasure->size = 16;
+        treasure->unk_09 = 0;
+        treasure->state = 1;
 
-        if (func_800FB520_BuriedTreasure(var_s2->unk_0C, var_s2->unk_0E) == 0) {
+        if (buriedTreasure_PlaceCheck(treasure->x, treasure->y) == 0) {
             i--;
             continue;
         }
 
-        var_s2->unk_08 = 0;
-        var_s2->unk_12 = 0;
-        var_s2->unk_1C = NULL;
+        treasure->kind = 0;
+        treasure->openNum = 0;
+        treasure->finder = NULL;
 
         if (i & 1) {
-            var_s2->unk_00 = HuMemDirectMalloc(sizeof(u16));
-            var_s2->unk_04 = 1;
+            treasure->sprIds = HuMemDirectMalloc(sizeof(u16));
+            treasure->sprNum = 1;
 
-            *var_s2->unk_00 = func_800F9C40_BuriedTreasure(2, var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0);
-            temp_s0 = D_800FC1C0_BuriedTreasure[*var_s2->unk_00].unk_04;
+            *treasure->sprIds = buriedTreasure_SpriteCreate(2, treasure->x - 160, treasure->y - 120, 0);
+            spr = buriedTreasure_Sprites[*treasure->sprIds].spr;
 
-            SprPrioSet(temp_s0, 0, 0x7FFE);
-            SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
-            HuSprAnmModeSet(temp_s0, 0, 0);
-            SprAttrSet(temp_s0, 0, 0x4000);
-            SprBankSet(temp_s0, 0, 2);
-            SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
+            SprPrioSet(spr, 0, 0x7FFE);
+            SprAnimSet(spr, 0, buriedTreasure_TreasureAnims[0], 3);
+            HuSprAnmModeSet(spr, 0, 0);
+            SprAttrSet(spr, 0, 0x4000);
+            SprBankSet(spr, 0, 2);
+            SprScaleSet(spr, 0, 0.65f, 0.65f);
         } else {
-            var_s2->unk_00 = HuMemDirectMalloc(10 * sizeof(u16));
-            var_s2->unk_04 = 10;
+            treasure->sprIds = HuMemDirectMalloc(10 * sizeof(u16));
+            treasure->sprNum = 10;
 
-            for (j = 0; j < var_s2->unk_04; j++) {
-                var_s2->unk_00[j] = func_800F9C40_BuriedTreasure(2, var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0);
-                temp_s0 = D_800FC1C0_BuriedTreasure[var_s2->unk_00[j]].unk_04;
+            for (j = 0; j < treasure->sprNum; j++) {
+                treasure->sprIds[j] = buriedTreasure_SpriteCreate(2, treasure->x - 160, treasure->y - 120, 0);
+                spr = buriedTreasure_Sprites[treasure->sprIds[j]].spr;
 
-                SprPrioSet(temp_s0, 0, 0x7FFE);
-                SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
-                HuSprAnmModeSet(temp_s0, 0, 0);
-                SprAttrSet(temp_s0, 0, 0x4000);
-                SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[2], 0);
-                HuSprAnmModeSet(temp_s0, 0, 0);
-                SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
-                SprAttrSet(temp_s0, 0, 0xC80C);
+                SprPrioSet(spr, 0, 0x7FFE);
+                SprAnimSet(spr, 0, buriedTreasure_TreasureAnims[0], 3);
+                HuSprAnmModeSet(spr, 0, 0);
+                SprAttrSet(spr, 0, 0x4000);
+                SprAnimSet(spr, 0, buriedTreasure_TreasureAnims[2], 0);
+                HuSprAnmModeSet(spr, 0, 0);
+                SprScaleSet(spr, 0, 0.65f, 0.65f);
+                SprAttrSet(spr, 0, 0xC80C);
             }
 
-            var_s2->unk_24 = 0;
-            var_s2->unk_25 = var_s2->unk_04;
+            treasure->shownNum = 0;
+            treasure->leftNum = treasure->sprNum;
 
-            D_800FC060_BuriedTreasure->model[0] = LoadFormFile(0x150005, 0x99);
-            D_800FC060_BuriedTreasure->model[1] = LoadFormFile(0x150006, 0x9D);
-            D_800FC060_BuriedTreasure->model[2] = LoadFormFile(0x150005, 0x49D);
+            buriedTreasure_TreasureObj->model[0] = LoadFormFile(0x150005, 0x99);
+            buriedTreasure_TreasureObj->model[1] = LoadFormFile(0x150006, 0x9D);
+            buriedTreasure_TreasureObj->model[2] = LoadFormFile(0x150005, 0x49D);
 
-            HmfModelData[D_800FC060_BuriedTreasure->model[0]].motionSpeed = 0.0f;
-            HmfModelData[D_800FC060_BuriedTreasure->model[2]].motionSpeed = 0.0f;
+            HmfModelData[buriedTreasure_TreasureObj->model[0]].motionSpeed = 0.0f;
+            HmfModelData[buriedTreasure_TreasureObj->model[2]].motionSpeed = 0.0f;
 
-            func_800F8BB8_BuriedTreasure(var_s2->unk_0C - 160, var_s2->unk_0E - 120, -400.0f, &sp18);
+            buriedTreasure_WorldPosGet(treasure->x - 160, treasure->y - 120, -400.0f, &vec);
 
-            D_800FC060_BuriedTreasure->trans.x = sp18.x;
-            D_800FC060_BuriedTreasure->trans.y = sp18.y;
-            D_800FC060_BuriedTreasure->trans.z = sp18.z;
-            D_800FC060_BuriedTreasure->scale.z = 0.25f;
-            D_800FC060_BuriedTreasure->scale.y = 0.25f;
-            D_800FC060_BuriedTreasure->scale.x = 0.25f;
-            D_800FC060_BuriedTreasure->rot.x = 0.0f;
-            D_800FC060_BuriedTreasure->rot.y = -30.0f;
-            D_800FC060_BuriedTreasure->rot.z = 0.0f;
+            buriedTreasure_TreasureObj->trans.x = vec.x;
+            buriedTreasure_TreasureObj->trans.y = vec.y;
+            buriedTreasure_TreasureObj->trans.z = vec.z;
+            buriedTreasure_TreasureObj->scale.z = 0.25f;
+            buriedTreasure_TreasureObj->scale.y = 0.25f;
+            buriedTreasure_TreasureObj->scale.x = 0.25f;
+            buriedTreasure_TreasureObj->rot.x = 0.0f;
+            buriedTreasure_TreasureObj->rot.y = -30.0f;
+            buriedTreasure_TreasureObj->rot.z = 0.0f;
 
             for (j = 0; j < 2; j++) {
                 if (j == 0) {
-                    Hu3DModelPosSet(D_800FC060_BuriedTreasure->model[1], D_800FC060_BuriedTreasure->trans.x, D_800FC060_BuriedTreasure->trans.y, D_800FC060_BuriedTreasure->trans.z);
+                    Hu3DModelPosSet(buriedTreasure_TreasureObj->model[1], buriedTreasure_TreasureObj->trans.x, buriedTreasure_TreasureObj->trans.y, buriedTreasure_TreasureObj->trans.z);
                 } else {
-                    func_800F8BB8_BuriedTreasure(var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0.0f, &sp18);
-                    Hu3DModelPosSet(D_800FC060_BuriedTreasure->model[j + 1], sp18.x, sp18.y, sp18.z);
+                    buriedTreasure_WorldPosGet(treasure->x - 160, treasure->y - 120, 0.0f, &vec);
+                    Hu3DModelPosSet(buriedTreasure_TreasureObj->model[j + 1], vec.x, vec.y, vec.z);
                 }
-                Hu3DModelScaleSet(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->scale.x, D_800FC060_BuriedTreasure->scale.y, D_800FC060_BuriedTreasure->scale.z);
-                Hu3DModelRotSet(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->rot.x, D_800FC060_BuriedTreasure->rot.y, D_800FC060_BuriedTreasure->rot.z);
+                Hu3DModelScaleSet(buriedTreasure_TreasureObj->model[j + 1], buriedTreasure_TreasureObj->scale.x, buriedTreasure_TreasureObj->scale.y, buriedTreasure_TreasureObj->scale.z);
+                Hu3DModelRotSet(buriedTreasure_TreasureObj->model[j + 1], buriedTreasure_TreasureObj->rot.x, buriedTreasure_TreasureObj->rot.y, buriedTreasure_TreasureObj->rot.z);
             }
 
-            var_s2->unk_20 = D_800FC060_BuriedTreasure;
-            D_800FC060_BuriedTreasure->work[0] = 0;
-            var_s2->unk_06 = D_800FC060_BuriedTreasure->model[0];
-            var_s2->unk_08 = 2;
+            treasure->obj = buriedTreasure_TreasureObj;
+            buriedTreasure_TreasureObj->work[0] = 0;
+            treasure->modelNo = buriedTreasure_TreasureObj->model[0];
+            treasure->kind = 2;
         }
 
-        var_s2++;
+        treasure++;
     }
 
-    var_s2 = D_800FC068_BuriedTreasure;
-    for (i = 0; i < ARRAY_COUNT(D_800FC068_BuriedTreasure); i++) {
-        var_s2->unk_0C = func_800FB928_BuriedTreasure(208) + 56;
-        var_s2->unk_0E = func_800FB928_BuriedTreasure(128) + 56;
+    treasure = buriedTreasure_Arrows;
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Arrows); i++) {
+        treasure->x = buriedTreasure_RandModGet(208) + 56;
+        treasure->y = buriedTreasure_RandModGet(128) + 56;
 
-        if (func_800FB520_BuriedTreasure(var_s2->unk_0C, var_s2->unk_0E) == 0) {
+        if (buriedTreasure_PlaceCheck(treasure->x, treasure->y) == 0) {
             i--;
             continue;
         }
 
-        var_s2->unk_00 = HuMemDirectMalloc(sizeof(u16));
-        var_s2->unk_04 = 1;
+        treasure->sprIds = HuMemDirectMalloc(sizeof(u16));
+        treasure->sprNum = 1;
 
-        *var_s2->unk_00 = func_800F9C40_BuriedTreasure(3, var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0);
-        var_s2->unk_08 = 0;
-        temp_s0 = D_800FC1C0_BuriedTreasure[*var_s2->unk_00].unk_04;
+        *treasure->sprIds = buriedTreasure_SpriteCreate(3, treasure->x - 160, treasure->y - 120, 0);
+        treasure->kind = 0;
+        spr = buriedTreasure_Sprites[*treasure->sprIds].spr;
 
-        SprPrioSet(temp_s0, 0, 0x7FFE);
-        SprAnimSet(temp_s0, 0, D_800FC198_BuriedTreasure[0], 0);
-        HuSprAnmModeSet(temp_s0, 0, 0);
-        SprAttrSet(temp_s0, 0, 0x4008);
-        SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
+        SprPrioSet(spr, 0, 0x7FFE);
+        SprAnimSet(spr, 0, buriedTreasure_Anims[0], 0);
+        HuSprAnmModeSet(spr, 0, 0);
+        SprAttrSet(spr, 0, 0x4008);
+        SprScaleSet(spr, 0, 0.65f, 0.65f);
 
-        temp_f12 = var_s2->unk_0E - D_800FC5C0_BuriedTreasure[0].unk_0E;
-        temp_f14 = D_800FC5C0_BuriedTreasure[0].unk_0C - var_s2->unk_0C;
-        var_s2++;
+        dy = treasure->y - buriedTreasure_Treasures[0].y;
+        dx = buriedTreasure_Treasures[0].x - treasure->x;
+        treasure++;
 
-        temp_f2 = fmod(atan2df(temp_f12, temp_f14) + 360.0 + 22.5, 360.0) / 45.0;
-        SprRotSet(temp_s0, 0, temp_f2 / 2 * 90.0 - 90.0);
-        SprBankSet(temp_s0, 0, temp_f2 & 1);
+        dir = fmod(atan2df(dy, dx) + 360.0 + 22.5, 360.0) / 45.0;
+        SprRotSet(spr, 0, dir / 2 * 90.0 - 90.0);
+        SprBankSet(spr, 0, dir & 1);
     }
 }
 
-#ifdef NON_MATCHING // missing nop, matches without vr4300mul-off
-// rodata (func_800FA90C_BuriedTreasure)
-extern const f64 D_800FBF80_BuriedTreasure; // 16.0
-extern const f64 D_800FBF88_BuriedTreasure; // 0.25
-extern const f64 D_800FBF90_BuriedTreasure; // 5.625
-extern const f64 D_800FBF98_BuriedTreasure; // 0.1
-extern const f64 D_800FBFA0_BuriedTreasure; // 46.0
-extern const f64 D_800FBFA8_BuriedTreasure; // 90.0
-extern const f64 D_800FBFB0_BuriedTreasure; // 0.5
-extern const f64 D_800FBFB8_BuriedTreasure; // 46.0
-extern const f64 D_800FBFC0_BuriedTreasure; // 0.75
-extern const f64 D_800FBFC8_BuriedTreasure; // 360.0
-extern const f64 D_800FBFD0_BuriedTreasure; // 0.07
-extern const f64 D_800FBFD8_BuriedTreasure; // 1.0
-extern const f64 D_800FBFE0_BuriedTreasure; // 1.0
-extern const f64 D_800FBFE8_BuriedTreasure; // 0.0666
-extern const f64 D_800FBFF0_BuriedTreasure; // 1.966
-extern const f64 D_800FBFF8_BuriedTreasure; // 360.0
-extern const f64 D_800FC000_BuriedTreasure; // 90.0
-
-void func_800FA90C_BuriedTreasure(void) {
-    unkStructSize0x28* var_s1;
-    omObjData* temp_s0;
-    unkStructSize0x5C* var_s4;
-    f32 sp18[3];
-    f32 sp28[3];
-    f32 temp_f20_2;
-    f32 temp_f22_2;
-    f32 temp_f20_3;
-    u16 temp_s3;
-    u16 var_v0;
+// The chest opens and its coins fly to the finder.
+void buriedTreasure_TreasureUpdate(void) {
+    Vec screen;
+    Vec pos;
+    DigPlayer *work;
+    DigTreasure *treasure;
+    omObjData *obj;
     u16 i;
     u16 j;
+    u16 id;
+    f32 rate;
+    f32 dx;
+    f32 dy;
+    f32 angle;
 
-    var_s4 = NULL;
-    var_s1 = D_800FC5C0_BuriedTreasure;
-
-    for (i = 0; i < 1; i++) {
-        if (var_s1->unk_1C != NULL) {
-            var_s4 = func_800F8914_BuriedTreasure(var_s1->unk_1C);
+    work = NULL;
+    treasure = buriedTreasure_Treasures;
+    for (i = 0; i < 1; treasure++, i++) {
+        if (treasure->finder != NULL) {
+            work = buriedTreasure_PlayerWorkGet(treasure->finder);
         }
-
         switch (i) {
             case 0:
-                if (var_s1->unk_0A == 1) {
-                    temp_s0 = var_s1->unk_20;
-                    if (temp_s0->work[0] & 7) {
-                        HmfModelData[temp_s0->unk_40[0]].unk_20 &= ~4;
-                        HmfModelData[temp_s0->unk_40[1]].unk_20 |= 4;
+                if (treasure->state == 1) {
+                    obj = treasure->obj;
+                    if (obj->work[0] & 7) {
+                        HmfModelData[obj->model[0]].attr &= ~4;
+                        HmfModelData[obj->model[1]].attr |= 4;
                     } else {
-                        HmfModelData[temp_s0->unk_40[0]].unk_20 |= 4;
-                        HmfModelData[temp_s0->unk_40[1]].unk_20 &= ~4;
+                        HmfModelData[obj->model[0]].attr |= 4;
+                        HmfModelData[obj->model[1]].attr &= ~4;
                     }
-                    temp_s0->work[0]++;
+                    obj->work[0]++;
                 }
-
-                if (var_s1->unk_0A >= 2 && var_s1->unk_0A < 32) {
-                    if (var_s1->unk_0A == 2) {
+                if (treasure->state >= 2 && treasure->state < 32) {
+                    if (treasure->state == 2) {
                         PlaySound(0x196);
                     }
-                    var_s1->unk_0A++;
-                    temp_s0 = var_s1->unk_20;
-                    var_v0 = var_s1->unk_0A;
-                    temp_f20_3 = sindf((var_v0 - 2) * D_800FBF90_BuriedTreasure) * D_800FBF98_BuriedTreasure;
-                    Hu3DModelScaleSet(temp_s0->unk_40[2], temp_f20_3 + temp_s0->unk_30, temp_f20_3 + temp_s0->unk_34, temp_f20_3 + temp_s0->unk_38);
-                } else if (var_s1->unk_0A >= 32) {
-                    if (var_s1->unk_0A == 32) {
-                        temp_f22_2 = var_s1->unk_0C - 160 - var_s4->unk_0C;
-                        temp_f20_2 = var_s1->unk_0E - 120 - D_800FBFA0_BuriedTreasure - var_s4->unk_10;
-
-                        var_s1->unk_14 = sqrtf(SQ(temp_f22_2) + SQ(temp_f20_2));
-                        var_s1->unk_18 = atan2df(temp_f22_2, temp_f20_2) - D_800FBFA8_BuriedTreasure;
-
-                        if (var_s1->unk_18 < 0.0f) {
-                            var_s1->unk_18 += 360.0f;
+                    treasure->state++;
+                    obj = treasure->obj;
+                    rate = sindf((treasure->state - 2) * 5.625) * 0.1;
+                    Hu3DModelScaleSet(obj->model[2], rate + obj->scale.x, rate + obj->scale.y, rate + obj->scale.z);
+                } else if (treasure->state >= 32) {
+                    if (treasure->state == 32) {
+                        dx = treasure->x - 160 - work->x;
+                        dy = treasure->y - 120 - 46.0 - work->y;
+                        treasure->dist = sqrtf(dx * dx + dy * dy);
+                        treasure->angle = atan2df(dx, dy) - 90.0;
+                        if (treasure->angle < 0.0f) {
+                            treasure->angle += 360.0f;
                         }
                     }
-
-                    if ((var_s1->unk_0A & 1) == 0 && var_s1->unk_24 < var_s1->unk_04) {
-                        for (j = 0; j < var_s1->unk_24 + 1; j++) {
-                            temp_s3 = var_s1->unk_00[j];
-                            SprAttrReset(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0xC000);
-                            HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1);
-                            HuSprAnmSpeedSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1.0f);
+                    if ((treasure->state & 1) == 0 && treasure->shownNum < treasure->sprNum) {
+                        for (j = 0; j < treasure->shownNum + 1; j++) {
+                            id = treasure->sprIds[j];
+                            SprAttrReset(buriedTreasure_Sprites[id].spr, 0, 0xC000);
+                            HuSprAnmModeSet(buriedTreasure_Sprites[id].spr, 0, 1);
+                            HuSprAnmSpeedSet(buriedTreasure_Sprites[id].spr, 0, 1.0f);
                         }
-                        var_s1->unk_24++;
+                        treasure->shownNum++;
                     }
-
-                    for (j = 0; j < var_s1->unk_24; j++) {
-                        temp_s3 = var_s1->unk_00[j];
-                        if (!(D_800FC1C0_BuriedTreasure[temp_s3].unk_00 & 0x80)) {
-                            if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 < 16) {
-                                temp_f20_3 = D_800FC1C0_BuriedTreasure[temp_s3].unk_10 / D_800FBF80_BuriedTreasure;
-                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure);
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_08 = var_s1->unk_0C - 160;
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_0C = var_s1->unk_0E - 120 - temp_f20_3 * D_800FBFB8_BuriedTreasure;
-                            } else if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 < 32) {
-                                temp_f20_3 = (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 - 16) / D_800FBF80_BuriedTreasure;
-                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure);
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_08 = cosdf(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_0C;
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_0C = sindf(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_10;
+                    for (j = 0; j < treasure->shownNum; j++) {
+                        id = treasure->sprIds[j];
+                        if ((buriedTreasure_Sprites[id].state & 0x80) == 0) {
+                            if (buriedTreasure_Sprites[id].timer < 16) {
+                                rate = buriedTreasure_Sprites[id].timer / 16.0;
+                                SprScaleSet(buriedTreasure_Sprites[id].spr, 0, rate * 0.25 + 0.5, rate * 0.25 + 0.5);
+                                buriedTreasure_Sprites[id].x = treasure->x - 160;
+                                buriedTreasure_Sprites[id].y = treasure->y - 120 - rate * 46.0;
+                            } else if (buriedTreasure_Sprites[id].timer < 32) {
+                                rate = (buriedTreasure_Sprites[id].timer - 16) / 16.0;
+                                SprScaleSet(buriedTreasure_Sprites[id].spr, 0, 0.75 - rate * 0.25, 0.75 - rate * 0.25);
+                                buriedTreasure_Sprites[id].x = cosdf(rate * 360.0 - treasure->angle) * (treasure->dist - rate * treasure->dist) + work->x;
+                                buriedTreasure_Sprites[id].y = sindf(rate * 360.0 - treasure->angle) * (treasure->dist - rate * treasure->dist) + work->y;
                             }
-
-                            D_800FC1C0_BuriedTreasure[temp_s3].unk_10++;
-                            if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 == 32) {
-                                SprAnimSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FC0BE_BuriedTreasure, 0);
-                                HuSprColorSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 255, 255, 190);
-                                HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2);
-                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2.0f, 2.0f);
+                            buriedTreasure_Sprites[id].timer++;
+                            if (buriedTreasure_Sprites[id].timer == 32) {
+                                SprAnimSet(buriedTreasure_Sprites[id].spr, 0, buriedTreasure_SparkleAnim, 0);
+                                HuSprColorSet(buriedTreasure_Sprites[id].spr, 0, 255, 255, 190);
+                                HuSprAnmModeSet(buriedTreasure_Sprites[id].spr, 0, 2);
+                                SprScaleSet(buriedTreasure_Sprites[id].spr, 0, 2.0f, 2.0f);
                                 PlaySound(0xFC);
-                            } else if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 > 32 && HuSprAnmFlagsGet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0) & 4) {
-                                SprAttrSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0x8000);
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_00 |= 0x80;
-                                var_s1->unk_25--;
+                            } else if (buriedTreasure_Sprites[id].timer > 32 && (HuSprAnmFlagsGet(buriedTreasure_Sprites[id].spr, 0) & 4)) {
+                                SprAttrSet(buriedTreasure_Sprites[id].spr, 0, 0x8000);
+                                buriedTreasure_Sprites[id].state |= 0x80;
+                                treasure->leftNum--;
                             }
                         }
                     }
-
-                    if (var_s1->unk_0A < 63) {
-                        temp_s0 = var_s1->unk_20;
-                        HmfModelData[temp_s0->unk_40[2]].unk_20 ^= 4;
+                    if (treasure->state < 63) {
+                        obj = treasure->obj;
+                        HmfModelData[obj->model[2]].attr ^= 4;
                     }
-
-                    var_s1->unk_0A++;
-                    if (var_s1->unk_25 == 0) {
-                        var_s1->unk_0A = 0;
-                        for (j = 0; j < var_s1->unk_04; j++) {
-                            func_800F9DCC_BuriedTreasure(var_s1->unk_00[j]);
+                    treasure->state++;
+                    if (treasure->leftNum == 0) {
+                        treasure->state = 0;
+                        for (j = 0; j < treasure->sprNum; j++) {
+                            buriedTreasure_SpriteKill(treasure->sprIds[j]);
                         }
                     }
                 }
-
                 break;
+            // Only case 0 exists in the game. This was a second item that made a player larger
             case 1:
-                if (var_s1->unk_0A >= 2) {
-                    SprAttrReset(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, 0x4000);
-
-                    var_s4 = func_800F8914_BuriedTreasure(var_s1->unk_1C);
-                    sp28[0] = var_s4->unk_0C;
-                    sp28[1] = var_s4->unk_10;
-                    sp28[2] = var_s4->unk_14;
-
-                    func_800F8AE8_BuriedTreasure(sp28, sp18);
-
-                    if (var_s1->unk_0A >= 2 && var_s1->unk_0A <= 16) {
-                        temp_f20_3 = (var_s1->unk_0A - 2) * D_800FBFD0_BuriedTreasure;
-                        if (D_800FBFD8_BuriedTreasure < temp_f20_3) {
-                            temp_f20_3 = 1.0f;
+                if (treasure->state >= 2) {
+                    SprAttrReset(buriedTreasure_Sprites[treasure->sprIds[0]].spr, 0, 0x4000);
+                    work = buriedTreasure_PlayerWorkGet(treasure->finder);
+                    pos.x = work->x;
+                    pos.y = work->y;
+                    pos.z = work->z;
+                    buriedTreasure_ScreenPosGet(&pos.x, &screen.x);
+                    if (treasure->state >= 2 && treasure->state < 17) {
+                        rate = (treasure->state - 2) * 0.07;
+                        if (rate > 1.0) {
+                            rate = 1.0f;
                         }
-
-                        SprScaleSet(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, temp_f20_3 + D_800FBFE0_BuriedTreasure, temp_f20_3 + D_800FBFE0_BuriedTreasure);
-
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_08 = var_s1->unk_0C - 160 + temp_f20_3 * (sp28[0] - (var_s1->unk_0C - 160));
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_0C = var_s1->unk_0E - 120 + temp_f20_3 * (sp28[1] - 32.0f - (var_s1->unk_0E - 120));
-
-                        var_s1->unk_0A++;
-                    } else if (var_s1->unk_0A > 16 && var_s1->unk_0A < 32) {
-                        temp_f20_3 = (var_s1->unk_0A - 17) * D_800FBFE8_BuriedTreasure;
-
-                        SprScaleSet(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3);
-
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_08 = cosdf(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[0];
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_0C = sindf(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[1];
-
-                        var_s1->unk_0A++;
-                    } else if (var_s1->unk_0A >= 32) {
-                        var_s1->unk_0A = 0;
-                        func_800F9DCC_BuriedTreasure(*var_s1->unk_00);
+                        SprScaleSet(buriedTreasure_Sprites[treasure->sprIds[0]].spr, 0, rate + 1.0, rate + 1.0);
+                        buriedTreasure_Sprites[treasure->sprIds[0]].x = (treasure->x - 160) + rate * (pos.x - (treasure->x - 160));
+                        buriedTreasure_Sprites[treasure->sprIds[0]].y = (treasure->y - 120) + rate * (pos.y - 32.0f - (treasure->y - 120));
+                        treasure->state++;
+                    } else if (treasure->state >= 17 && treasure->state < 32) {
+                        rate = (treasure->state - 17) * 0.0666;
+                        SprScaleSet(buriedTreasure_Sprites[treasure->sprIds[0]].spr, 0, 1.966 - rate * 2.0f, 1.966 - rate * 2.0f);
+                        angle = rate * 360.0 - 90.0;
+                        buriedTreasure_Sprites[treasure->sprIds[0]].x = cosdf(angle) * (32.0f - rate * 32.0f) + pos.x;
+                        buriedTreasure_Sprites[treasure->sprIds[0]].y = sindf(angle) * (32.0f - rate * 32.0f) + pos.y;
+                        treasure->state++;
+                    } else if (treasure->state >= 32) {
+                        treasure->state = 0;
+                        buriedTreasure_SpriteKill(treasure->sprIds[0]);
                     }
                 }
                 break;
         }
-
-        var_s1++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_03_BuriedTreasure/EB0E0", func_800FA90C_BuriedTreasure);
-#endif
 
-s16 func_800FB380_BuriedTreasure(u16 arg0, u8* arg1) {
-    unkStructSize0x28* temp_t0;
-    u32 temp_a0;
-    s16 temp_v1;
-    s16 var_a2;
-    s16 var_a3;
+// Counts how many of 9 points of the treasure are free of ground. Returns 1 when there are more than 6.
+s16 buriedTreasure_TreasureOpenCheck(u16 no, u8* map) {
+    DigTreasure* treasure;
+    u32 mapNo;
+    s16 x;
+    s16 y;
+    s16 openNum;
     s16 i;
 
-    temp_t0 = &D_800FC5C0_BuriedTreasure[arg0];
-    var_a3 = 0;
+    treasure = &buriedTreasure_Treasures[no];
+    openNum = 0;
 
-    if (temp_t0->unk_0A != 1) {
+    if (treasure->state != 1) {
         return 0;
     }
 
     for (i = 0; i < 9; i++) {
-        temp_v1 = temp_t0->unk_0C + D_800FBE30_BuriedTreasure[i].unk_00 * (temp_t0->unk_10 / 2 - 1);
-        var_a2 = temp_t0->unk_0E + D_800FBE30_BuriedTreasure[i].unk_02 * (temp_t0->unk_10 / 2 - 1);
+        x = treasure->x + buriedTreasure_CheckOffsets[i].x * (treasure->size / 2 - 1);
+        y = treasure->y + buriedTreasure_CheckOffsets[i].y * (treasure->size / 2 - 1);
 
-        if (temp_v1 < 0) {
-            temp_v1 = 0;
-        } else if (temp_v1 > 319) {
-            temp_v1 = 319;
+        if (x < 0) {
+            x = 0;
+        } else if (x > 319) {
+            x = 319;
         }
 
-        if (var_a2 < 0) {
-            var_a2 = 0;
-        } else if (var_a2 > 239) {
-            var_a2 = 239;
+        if (y < 0) {
+            y = 0;
+        } else if (y > 239) {
+            y = 239;
         }
 
-        temp_a0 = temp_v1 + var_a2 * 320;
+        mapNo = x + y * 320;
 
-        if (temp_a0 & 1) {
-            if ((arg1[temp_a0 / 2] & 0xF) == 0) {
-                var_a3++;
+        if (mapNo & 1) {
+            if ((map[mapNo / 2] & 0xF) == 0) {
+                openNum++;
             }
         } else {
-            if (arg1[temp_a0 / 2] >> 4 == 0) {
-                var_a3++;
+            if (map[mapNo / 2] >> 4 == 0) {
+                openNum++;
             }
         }
 
     }
 
-    if (var_a3 > 3 && arg0 == 1) {
-        temp_t0->unk_0A = 0;
-        temp_t0->unk_12 = 0;
+    if (openNum > 3 && no == 1) {
+        treasure->state = 0;
+        treasure->openNum = 0;
         return 1;
     }
 
-    if (var_a3 > 6 && arg0 == 0) {
-        temp_t0->unk_0A = 0;
-        temp_t0->unk_12 = 0;
+    if (openNum > 6 && no == 0) {
+        treasure->state = 0;
+        treasure->openNum = 0;
         return 1;
     }
 
-    temp_t0->unk_12 = var_a3;
+    treasure->openNum = openNum;
     return 0;
 }
 
-s16 func_800FB520_BuriedTreasure(u16 arg0, u16 arg1) {
-    s32 temp_v1;
-    s32 var_v0;
-    s16 var_a2;
-    s16 var_v1;
+// Returns 1 and keeps the place when it is far enough from the others.
+s16 buriedTreasure_PlaceCheck(u16 x, u16 y) {
+    s32 dx;
+    s32 dy;
+    s16 absY;
+    s16 absX;
     u16 i;
 
-    for (i = 0; i < D_800FBE58_BuriedTreasure; i++) {
-        temp_v1 = D_800FC050_BuriedTreasure[i].unk_00 - arg0;
-        var_v1 = (temp_v1 >= 0) ? temp_v1 : -temp_v1;
+    for (i = 0; i < buriedTreasure_PlaceNum; i++) {
+        dx = buriedTreasure_Places[i].x - x;
+        absX = (dx >= 0) ? dx : -dx;
 
-        var_v0 = D_800FC050_BuriedTreasure[i].unk_02 - arg1;
-        var_a2 = (var_v0 >= 0) ? var_v0 : -var_v0;
+        dy = buriedTreasure_Places[i].y - y;
+        absY = (dy >= 0) ? dy : -dy;
 
-        if (var_v1 < 16) {
+        if (absX < 16) {
             return 0;
         }
 
-        if (var_a2 < 16) {
+        if (absY < 16) {
             return 0;
         }
 
-        if (SQ(var_v1) + SQ(var_a2) < 2500) {
+        if (SQ(absX) + SQ(absY) < 2500) {
             return 0;
         }
     }
 
-    D_800FC050_BuriedTreasure[i].unk_00 = arg0;
-    D_800FC050_BuriedTreasure[i].unk_02 = arg1;
+    buriedTreasure_Places[i].x = x;
+    buriedTreasure_Places[i].y = y;
 
-    D_800FBE58_BuriedTreasure++;
+    buriedTreasure_PlaceNum++;
     return 1;
 }
 
-omObjData* func_800FB62C_BuriedTreasure(unkStructSize0x28* arg0) {
-    unkStructSize0x5C* temp_v0;
-    omObjData* var_s1;
-    s32 temp_f0;
-    s32 var_s2;
+// Returns the player nearest to the treasure.
+omObjData* buriedTreasure_NearestPlayerGet(DigTreasure* treasure) {
+    DigPlayer* work;
+    omObjData* nearest;
+    s32 dist;
+    s32 minDist;
     s16 i;
 
-    var_s2 = 9999;
-    var_s1 = NULL;
+    minDist = 9999;
+    nearest = NULL;
 
     for (i = 0; i < MgPlayerNum; i++) {
-        temp_v0 = func_800F8914_BuriedTreasure(MgPlayerObjs[i]);
-        temp_f0 = sqrtf(SQ(arg0->unk_0C - 160.0 - temp_v0->unk_0C)
-            + SQ(arg0->unk_0E - 120.0 - temp_v0->unk_10));
+        work = buriedTreasure_PlayerWorkGet(MgPlayerObjs[i]);
+        dist = sqrtf(SQ(treasure->x - 160.0 - work->x)
+            + SQ(treasure->y - 120.0 - work->y));
 
-        if (temp_f0 < var_s2) {
-            var_s2 = temp_f0;
-            var_s1 = MgPlayerObjs[i];
+        if (dist < minDist) {
+            minDist = dist;
+            nearest = MgPlayerObjs[i];
         }
     }
 
-    return var_s1;
+    return nearest;
 }
 
-s16 func_800FB780_BuriedTreasure(void) {
-    unkStructSize0x5C* temp_a3;
-    omObjData* temp_v0;
-    u8* temp_s3;
+// Returns 2 when the treasure has been found. The nearest player gets it.
+s16 buriedTreasure_TreasureFindCheck(void) {
+    DigPlayer* work;
+    omObjData* player;
+    u8* map;
     s16 i;
 
-    temp_s3 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00->unk_00;
+    map = HuSprResTbl[buriedTreasure_Anims[3]]->bmp->data;
 
     for (i = 0; i < 1; i++) {
-        if (func_800FB380_BuriedTreasure(i, temp_s3) != 1) {
+        if (buriedTreasure_TreasureOpenCheck(i, map) != 1) {
             continue;
         }
 
-        temp_v0 = func_800FB62C_BuriedTreasure(&D_800FC5C0_BuriedTreasure[i]);
-        temp_a3 = func_800F8914_BuriedTreasure(temp_v0);
+        player = buriedTreasure_NearestPlayerGet(&buriedTreasure_Treasures[i]);
+        work = buriedTreasure_PlayerWorkGet(player);
 
         if (i == 0) {
-            D_800FC5C0_BuriedTreasure[i].unk_0A = 2;
-            D_800FC5C0_BuriedTreasure[i].unk_1C = temp_v0;
-            HmfModelData[D_800FC060_BuriedTreasure->model[0]].attr |= 4;
-            HmfModelData[D_800FC060_BuriedTreasure->model[1]].attr |= 4;
-            HmfModelData[D_800FC060_BuriedTreasure->model[2]].attr &= ~4;
-            HmfModelData[D_800FC060_BuriedTreasure->model[2]].motionSpeed = 1.0f;
-            D_800FC5EC_BuriedTreasure = temp_a3->unk_40;
+            buriedTreasure_Treasures[i].state = 2;
+            buriedTreasure_Treasures[i].finder = player;
+            HmfModelData[buriedTreasure_TreasureObj->model[0]].attr |= 4;
+            HmfModelData[buriedTreasure_TreasureObj->model[1]].attr |= 4;
+            HmfModelData[buriedTreasure_TreasureObj->model[2]].attr &= ~4;
+            HmfModelData[buriedTreasure_TreasureObj->model[2]].motionSpeed = 1.0f;
+            buriedTreasure_Finder = work->playerNo;
             return 2;
         }
     }
@@ -986,43 +954,48 @@ s16 func_800FB780_BuriedTreasure(void) {
     return 0;
 }
 
-void func_800FB918_BuriedTreasure(s16 arg0) {
+// The coins are moved by TreasureUpdate.
+void buriedTreasure_CoinSprMain(s16 no) {
 }
 
-void func_800FB920_BuriedTreasure(s16 arg0) {
+// The arrows do not move.
+void buriedTreasure_ArrowSprMain(s16 no) {
 }
 
-u16 func_800FB928_BuriedTreasure(u16 arg0) { //shared overlay func
-    D_800FBE54_BuriedTreasure = (D_800FBE54_BuriedTreasure * 0x19971204 + 0x19760831) >> 16;
+// Random number from 0 to max - 1, or any number when max is 0.
+u16 buriedTreasure_RandModGet(u16 max) { //shared overlay func
+    buriedTreasure_RandSeed = (buriedTreasure_RandSeed * 0x19971204 + 0x19760831) >> 16;
 
-    if (arg0 == 0) {
-        return D_800FBE54_BuriedTreasure;
+    if (max == 0) {
+        return buriedTreasure_RandSeed;
     } else {
-        return (D_800FBE54_BuriedTreasure % arg0);
+        return (buriedTreasure_RandSeed % max);
     }
 }
 
-void func_800FB998_BuriedTreasure(u16 randByte) {
+// Skips some random numbers, so that each game is different.
+void buriedTreasure_RandInit(u16 randByte) {
     u16 i;
-    
+
     for (i = 0; i < randByte; i++) {
-        func_800FB928_BuriedTreasure(0); //pass 0 to getRand function to shuffle rng
+        buriedTreasure_RandModGet(0); //pass 0 to getRand function to shuffle rng
     }
 }
 
-void func_800FB9E8_BuriedTreasure(void) {
-    unkStructSize0x28* var_s0;
+// Frees the memory of the treasure and the arrows.
+void buriedTreasure_TreasureKill(void) {
+    DigTreasure* treasure;
     s16 i;
 
-    var_s0 = D_800FC5C0_BuriedTreasure;
-    for (i = 0; i < ARRAY_COUNT(D_800FC5C0_BuriedTreasure); i++) {
-        HuMemDirectFree(var_s0->unk_00);
-        var_s0++;
+    treasure = buriedTreasure_Treasures;
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Treasures); i++) {
+        HuMemDirectFree(treasure->sprIds);
+        treasure++;
     }
 
-    var_s0 = D_800FC068_BuriedTreasure;
-    for (i = 0; i < ARRAY_COUNT(D_800FC068_BuriedTreasure); i++) {
-        HuMemDirectFree(var_s0->unk_00);
-        var_s0++;
+    treasure = buriedTreasure_Arrows;
+    for (i = 0; i < ARRAY_COUNT(buriedTreasure_Arrows); i++) {
+        HuMemDirectFree(treasure->sprIds);
+        treasure++;
     }
 }
