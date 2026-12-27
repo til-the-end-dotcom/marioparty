@@ -203,6 +203,7 @@ bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
 bobsledRun_MapGoalSprite1 = 0x800FFAD6;
 memoryMatch_PanelsLeft = 0x800FE30E;
+unusedMinigame0_CellBase = 0x8010B14C;
 chanceTime_MiddleItem = 0x80101ABE;
 handcarHavoc_RecordTimer = 0x800FF5CE;
 whackAPlant_VoiceNo = 0x800FB696;

@@ -250,6 +250,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F4420.c.o \
     $(BUILD_DIR)/src/overlays/ovl_05_ShellGame/F6AB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_05_ShellGame/FD460.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_06_UnusedMinigame0/103D80.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_06_UnusedMinigame0/105EA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_06_UnusedMinigame0/FF570.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CD10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CF70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
