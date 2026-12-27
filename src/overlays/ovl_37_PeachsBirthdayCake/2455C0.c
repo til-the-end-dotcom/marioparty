@@ -1,20 +1,23 @@
+// Peach's Birthday Cake: start of the overlay.
+
 #include "common.h"
 
-void func_800F6A80_PeachsBirthdayCake(void);
-void func_800F6ABC_PeachsBirthdayCake(void);
-void func_800F6CB4_PeachsBirthdayCake(void);
-void func_800F6D2C_PeachsBirthdayCake(void);
-void func_800F7A28_PeachsBirthdayCake(void);
+void mb2_StartOvl(void);
+void mb2_SaveInitOvl(void);
+void mb2_MainOvl(void);
+void mb2_ReturnOvl(void);
+void mb2_NextStarOvl(void);
 
-board_overlay_entrypoint D_800F7A80_PeachsBirthdayCake[] = {
-    {0, func_800F6A80_PeachsBirthdayCake},
-    {1, func_800F6ABC_PeachsBirthdayCake},
-    {2, func_800F6CB4_PeachsBirthdayCake},
-    {3, func_800F6D2C_PeachsBirthdayCake},
-    {4, func_800F7A28_PeachsBirthdayCake},
+board_overlay_entrypoint mb2_OvlEventTbl[] = {
+    {0, mb2_StartOvl},
+    {1, mb2_SaveInitOvl},
+    {2, mb2_MainOvl},
+    {3, mb2_ReturnOvl},
+    {4, mb2_NextStarOvl},
     {-1, 0}
 };
 
-void func_800F65E0_PeachsBirthdayCake(void) {
-    ExecBoardScene(D_800F7A80_PeachsBirthdayCake, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mb2_OvlEntry(void) {
+    ExecBoardScene(mb2_OvlEventTbl, omovlevtno);
 }

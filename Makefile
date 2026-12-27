@@ -233,7 +233,8 @@ $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 
 # These minigame and overlay files need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
 MINIGAME_OBJECTS := \
-    $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o
+    $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
