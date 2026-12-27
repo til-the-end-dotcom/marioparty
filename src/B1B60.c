@@ -1,44 +1,47 @@
+// Maths library: HuMathLogF.
+
 #include "common.h"
 
 extern f32 HuMathRecipTblF[];
 
-f32 HuMathLogF(f32 arg0) {
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    f32 sp20;
-    f32 sp24;
-    f32 sp28;
-    s32 sp2C;
+// Natural logarithm, added up as a series.
+f32 HuMathLogF(f32 x) {
+    f32 whole;
+    f32 power;
+    f32 unused;
+    f32 term;
+    f32 sum;
+    f32 ratio;
+    f32 ratioSq;
+    s32 i;
 
-    if (arg0 == 1.0f) {
+    if (x == 1.0f) {
         return 0.0f;
     }
-    if (arg0 < 0.5f) {
-        return -HuMathLogF(1.0f / arg0);
+    if (x < 0.5f) {
+        return -HuMathLogF(1.0f / x);
     }
-    sp20 = 1.0f;
-    sp2C = 3;
-    sp10 = 0.0f;
-    sp14 = sp18 = sp1C = 1.0f;
+    sum = 1.0f;
+    i = 3;
+    whole = 0.0f;
+    power = unused = term = 1.0f;
 
-    while (arg0 > M_Ef) {
-        arg0 *= 1/M_Ef;
-        sp10 += 1.0f;
+    while (x > M_Ef) {
+        x *= 1/M_Ef;
+        whole += 1.0f;
     }
 
-    sp24 = (arg0 - 1.0f) / (arg0 + 1.0f);
-    sp28 = sp24 * sp24;
+    ratio = (x - 1.0f) / (x + 1.0f);
+    ratioSq = ratio * ratio;
 
-    for (; sp2C < 100; sp2C += 2) {
-        sp14 *= sp28;
-        sp1C = HuMathRecipTblF[sp2C] * sp14;
-        sp20 += sp1C;
-        if ((-1e-7f <= sp1C) && (sp1C <= 1e-7f)) {
+    for (; i < 100; i += 2) {
+        power *= ratioSq;
+        term = HuMathRecipTblF[i] * power;
+        sum += term;
+        if ((-1e-7f <= term) && (term <= 1e-7f)) {
             break;
         }
     }
 
-    return (2.0f * sp24 * sp20) + sp10;
+    return (2.0f * ratio * sum) + whole;
 }

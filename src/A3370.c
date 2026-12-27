@@ -1,44 +1,38 @@
+// Maths library: projection matrices (HuGuPerspectiveVF).
+
 #include "common.h"
+#include "hu_geo.h"
 
 void sincosdf(f32, f32*, f32*);
 
-typedef struct unkFloatStruct {
-/* 0x00 */ f32 unk_00;
-/* 0x04 */ f32 unk_04;
-/* 0x08 */ f32 unk_08;
-/* 0x0C */ f32 unk_0C;
-/* 0x10 */ f32 unk_10;
-/* 0x14 */ f32 unk_14;
-} unkFloatStruct;
+// HuGuPerspectiveF with the arguments in a structure.
+void HuGuPerspectiveVF(Matrix4f m, u16* perspNorm, HuGuPerspectiveParam* p) {
+    f32 cot;
+    f32 zScale;
+    f32 nearFar;
+    f32 s;
+    f32 c;
 
-void HuGuPerspectiveVF(Matrix4f arg0, u16* perspNorm, unkFloatStruct* arg2) {
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    f32 sp20;
-    f32 temp_f0_3;
-
-    sincosdf(arg2->unk_00 * 0.5f, &sp1C, &sp20);
-    sp10 = (sp20 / sp1C) * arg2->unk_10;
-    sp14 = arg2->unk_10 / (arg2->unk_08 - arg2->unk_0C);
-    sp18 = arg2->unk_08 + arg2->unk_0C;
+    sincosdf(p->fovy * 0.5f, &s, &c);
+    cot = (c / s) * p->scale;
+    zScale = p->scale / (p->near - p->far);
+    nearFar = p->near + p->far;
     
-    arg0[0][0] = sp10 / arg2->unk_04;
-    arg0[1][1] = sp10;
-    arg0[2][2] = sp18 * sp14;
-    arg0[2][3] = -arg2->unk_10;
-    arg0[3][2]= (arg2->unk_08 + arg2->unk_08) * arg2->unk_0C * sp14;
-    arg0[0][1] = arg0[0][2] = arg0[0][3] = arg0[1][0] = arg0[1][2] =
-    arg0[1][3] = arg0[2][0] = arg0[2][1] = arg0[3][0] = arg0[3][1] = arg0[3][3] = 0.0f;
+    m[0][0] = cot / p->aspect;
+    m[1][1] = cot;
+    m[2][2] = nearFar * zScale;
+    m[2][3] = -p->scale;
+    m[3][2]= (p->near + p->near) * p->far * zScale;
+    m[0][1] = m[0][2] = m[0][3] = m[1][0] = m[1][2] =
+    m[1][3] = m[2][0] = m[2][1] = m[3][0] = m[3][1] = m[3][3] = 0.0f;
     
     if (perspNorm != NULL) {
-        if (sp18 <= 2.0f) {
+        if (nearFar <= 2.0f) {
             *perspNorm = -1;
             return;
         }
         
-        *perspNorm = 131072.0f / sp18;
+        *perspNorm = 131072.0f / nearFar;
         
         if (*perspNorm == 0) {
             *perspNorm = 1;

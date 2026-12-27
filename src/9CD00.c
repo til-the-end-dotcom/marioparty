@@ -1,3 +1,10 @@
+// Maths library: vectors (HuVecLenXYZ).
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9CD00", HuVecLenXYZ);
+f32 HuVecSqLenXYZ(f32 x, f32 y, f32 z);
+
+// Length of a vector.
+f32 HuVecLenXYZ(f32 x, f32 y, f32 z) {
+    return kmc_sqrtf(HuVecSqLenXYZ(x, y, z));
+}

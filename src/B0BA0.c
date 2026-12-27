@@ -1,18 +1,22 @@
+// Maths library: sine, cosine and arc tangent (cosdfSeries).
+
 #include "common.h"
 
-f32 kmc_sqrtf(f32);
 extern f32 HuMathRecipTblF[];
 extern f32 sindfTbl[];
 extern f32 sindfSignTbl[];
-extern f32 cosdfSignTbl[];
 extern s32 cosdfSign;
 
+// Signs of the terms of the series.
+f32 cosdfSignTbl[] = { 1.0f, 1.0f, -1.0f, -1.0f, 1.0f };
+
+// Cosine of an angle in degrees, added up as a series.
 f32 cosdfSeries(f32 angle) {
     f32 sp10;
     f32 sp14;
     f32 sp18;
     f32 sp1C;
-    s32 pad;
+    s32 pad; // NO-EFFECT-REVIEW: never used. Only the size of the stack frame in the ROM asks for it.
     f32 sp24;
     f32 sp28;
     s32 sp2C;

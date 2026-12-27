@@ -1,14 +1,17 @@
+// Maths library: point multiplied by a matrix (HuMtxMulVec4PerspF).
+
 #include "common.h"
 
-void HuMtxMulVec4PerspF(f32* arg0, Vec4f* arg1, Vec4f* arg2) {
-    f32 sp0 = arg1->x;
-    f32 sp4 = arg1->y;
-    f32 sp8 = arg1->z;
-    f32 spC = arg1->w;
-    f32 sp10 = 1.0f / ((arg0[3] * sp0) + (arg0[7] * sp4) + (arg0[11] * sp8) + (arg0[15] * spC));
+// Vector of four numbers * matrix, divided by w.
+void HuMtxMulVec4PerspF(f32* m, Vec4f* v, Vec4f* dst) {
+    f32 x = v->x;
+    f32 y = v->y;
+    f32 z = v->z;
+    f32 w = v->w;
+    f32 wInv = 1.0f / ((m[3] * x) + (m[7] * y) + (m[11] * z) + (m[15] * w));
 
-    arg2->x = ((arg0[0] * sp0) + (arg0[4] * sp4) + (arg0[8] * sp8) + (arg0[12] * spC)) * sp10;
-    arg2->y = ((arg0[1] * sp0) + (arg0[5] * sp4) + (arg0[9] * sp8) + (arg0[13] * spC)) * sp10;
-    arg2->z = ((arg0[2] * sp0) + (arg0[6] * sp4) + (arg0[10] * sp8) + (arg0[14] * spC)) * sp10;
-    arg2->w = 1.0f;
+    dst->x = ((m[0] * x) + (m[4] * y) + (m[8] * z) + (m[12] * w)) * wInv;
+    dst->y = ((m[1] * x) + (m[5] * y) + (m[9] * z) + (m[13] * w)) * wInv;
+    dst->z = ((m[2] * x) + (m[6] * y) + (m[10] * z) + (m[14] * w)) * wInv;
+    dst->w = 1.0f;
 }

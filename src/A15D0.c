@@ -1,3 +1,10 @@
+// Maths library: HuMathEqualCheck.
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/A15D0", HuMathEqualCheck);
+s32 HuMathZeroCheck(f32 x);
+
+// Are two numbers nearly the same?
+s32 HuMathEqualCheck(f32 a, f32 b) {
+    return HuMathZeroCheck(a - b);
+}

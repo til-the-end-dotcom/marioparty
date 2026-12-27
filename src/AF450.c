@@ -1,8 +1,10 @@
+// Maths library: sine, cosine and arc tangent (sind).
+
 #include "common.h"
 
 extern f64 sindTbl[];
 extern s32 cosdSign;
-// sin
+// Sine of an angle in degrees (f64). Also notes the sign of the cosine for sincosd.
 f64 sind(f64 angle) {
     f64 result;
     f64 angleDegrees;

@@ -1,11 +1,14 @@
+// Maths library: point multiplied by a matrix (HuMtxMulVecF).
+
 #include "common.h"
 
-void HuMtxMulVecF(Matrix4f mf, Vec3f* src, Vec3f* dest) {
-    f32 sp0 = src->x;
-    f32 sp4 = src->y;
-    f32 sp8 = src->z;
+// Point * matrix. v and dst may be the same.
+void HuMtxMulVecF(Matrix4f mf, Vec3f* v, Vec3f* dst) {
+    f32 x = v->x;
+    f32 y = v->y;
+    f32 z = v->z;
 
-    dest->x = (mf[0][0] * sp0) + (mf[1][0] * sp4) + (mf[2][0] * sp8) + mf[3][0];
-    dest->y = (mf[0][1] * sp0) + (mf[1][1] * sp4) + (mf[2][1] * sp8) + mf[3][1];
-    dest->z = (mf[0][2] * sp0) + (mf[1][2] * sp4) + (mf[2][2] * sp8) + mf[3][2];
+    dst->x = (mf[0][0] * x) + (mf[1][0] * y) + (mf[2][0] * z) + mf[3][0];
+    dst->y = (mf[0][1] * x) + (mf[1][1] * y) + (mf[2][1] * z) + mf[3][1];
+    dst->z = (mf[0][2] * x) + (mf[1][2] * y) + (mf[2][2] * z) + mf[3][2];
 }

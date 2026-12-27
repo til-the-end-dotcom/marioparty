@@ -1,7 +1,10 @@
+// Maths library: HuMathExpHalfLimitFSet.
+
 #include "common.h"
 
 extern f32 HuMathExpHalfLimitF;
 
-void HuMathExpHalfLimitFSet(f32 arg0) {
-    HuMathExpHalfLimitF = arg0;
+// Sets how small HuMathExpF makes x before it starts.
+void HuMathExpHalfLimitFSet(f32 limit) {
+    HuMathExpHalfLimitF = limit;
 }

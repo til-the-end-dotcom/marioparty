@@ -1,44 +1,48 @@
+// Maths library: HuMathExp.
+
 #include "common.h"
 
-extern f64 HuMathExpHalfLimit;
 extern f64 HuMathEpsilon;
 extern f64 HuMathRecipTbl[];
 
-f64 HuMathExp(f64 arg0) {
-    f64 sp10;
-    f64 sp18;
-    f64 sp20;
-    s32 sp28;
-    s32 sp2C;
+f64 HuMathExpHalfLimit = 0.0625;
 
-    sp10 = HuMathEpsilon;
-    sp28 = 0;
-    if (arg0 == 0.0) {
+// e to the power of x (f64), added up as a series.
+f64 HuMathExp(f64 x) {
+    f64 limit;
+    f64 term;
+    f64 sum;
+    s32 halfNum;
+    s32 i;
+
+    limit = HuMathEpsilon;
+    halfNum = 0;
+    if (x == 0.0) {
         return 1.0;
     }
-    if (arg0 < 0.0) {
-        return 1.0 / HuMathExp(-arg0);
+    if (x < 0.0) {
+        return 1.0 / HuMathExp(-x);
     }
 
-    while (arg0 > HuMathExpHalfLimit) {
-        arg0 *= 0.5;
-        sp28++;
-        sp10 *= 0.5;
+    while (x > HuMathExpHalfLimit) {
+        x *= 0.5;
+        halfNum++;
+        limit *= 0.5;
     }
-    sp20 = 1.0;
-    sp2C = 1;
-    sp18 = 1.0;
+    sum = 1.0;
+    i = 1;
+    term = 1.0;
 
-    for (; sp2C < 100; sp2C++) {
-        sp18 = sp18 * (arg0 * HuMathRecipTbl[sp2C]);
-        sp20 += sp18;
-        if (sp18 <= sp10) {
+    for (; i < 100; i++) {
+        term = term * (x * HuMathRecipTbl[i]);
+        sum += term;
+        if (term <= limit) {
             break;
         }
     }
 
-    for (sp2C = 0; sp2C < sp28; sp2C++) {
-        sp20 *= sp20;
+    for (i = 0; i < halfNum; i++) {
+        sum *= sum;
     }
-    return sp20;
+    return sum;
 }
