@@ -263,6 +263,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_0E_FaceLift/12BC20.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0F_WhackAPlant/131FA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_10_BashNCash/137050.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_11_BowlOver/13EFB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_11_BowlOver/142EA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_12_GroundPound/146B60.c.o \
     $(BUILD_DIR)/src/overlays/ovl_12_GroundPound/148840.c.o \
     $(BUILD_DIR)/src/overlays/ovl_13_BalloonBurst/149E80.c.o \
