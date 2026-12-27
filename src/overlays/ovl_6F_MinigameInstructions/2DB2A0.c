@@ -1,15 +1,19 @@
+// Minigame instructions: the entries of the overlay.
+
 #include "common.h"
+#include "MinigameInstructions.h"
 
-void func_800F6610_MinigameInstructions(void);
-void func_800F6924_MinigameInstructions(void);
+void minigameInstructions_Init(void);
+void minigameInstructions_Entry1(void);
 
-board_overlay_entrypoint D_8010E4D0_MinigameInstructions[] = {
-    {0, &func_800F6610_MinigameInstructions},
-    {1, &func_800F6924_MinigameInstructions},
-    {1, &func_800F6924_MinigameInstructions},
+board_overlay_entrypoint minigameInstructions_EntryTbl[] = {
+    {0, &minigameInstructions_Init},
+    {1, &minigameInstructions_Entry1},
+    {1, &minigameInstructions_Entry1},
     {-1, 0}
 };
 
-void func_800F65E0_MinigameInstructions(void) {
-    ExecBoardScene(D_8010E4D0_MinigameInstructions, omovlevtno);
+// Runs the entry of the table for the event number.
+void minigameInstructions_OvlEntry(void) {
+    ExecBoardScene(minigameInstructions_EntryTbl, omovlevtno);
 }
