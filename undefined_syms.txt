@@ -196,6 +196,7 @@ bowserVisitDKBoard_StatueObj = 0x800F7180;
 slotCarDerby_EffectAnims = 0x8010247C;
 bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
+memoryMatch_PanelsLeft = 0x800FE30E;
 chanceTime_MiddleItem = 0x80101ABE;
 D_800FF0AC_ovl05 = 0x800FF0AC;
 D_800C59AC = 0x800C59AC;
