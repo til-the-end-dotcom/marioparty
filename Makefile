@@ -409,6 +409,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/26E620.c.o \
     $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2643A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7E_DebugSequentialPlay/30F1B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_80_MinigameStadiumResults/312850.c.o \
     $(BUILD_DIR)/src/overlays/ovl_81_PressStartScreen/314950.c.o \
