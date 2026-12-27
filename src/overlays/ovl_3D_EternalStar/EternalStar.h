@@ -2,164 +2,126 @@
 #include "engine/process.h"
 #include "spaces.h"
 
-typedef struct ProcessHeader { //?
-/* 0x00 */ struct Object* prev;
-/* 0x04 */ Process* process;
-/* 0x08 */ s16 unk_08;
-/* 0x0A */ s16 unk_0A;
-} ProcessHeader;
+s16 mb8_ComSelEven(void);
+s16 mb8_ComSel01(void);
+s16 mb8_ComSel02(void);
+s16 mb8_ComSel03(void);
+s16 mb8_ComSel10(void);
+s16 mb8_ComSel12(void);
+s16 mb8_ComSel13(void);
+s16 mb8_ComSel20(void);
+s16 mb8_ComSel21(void);
+s16 mb8_ComSel23(void);
+s16 mb8_ComSel30(void);
+s16 mb8_ComSel31(void);
+s16 mb8_ComSel32(void);
 
-//start of rodata 800F8B80
-//bss 800F9160 - 800F91B0
+void mb8_ComFork1Sel(void);
+void mb8_ComFork2Sel(void);
+void mb8_ComFork3Sel(void);
+void mb8_ComFork4Sel(void);
+void mb8_ComFork5Sel(void);
+void mb8_WarpPass(void);
+void mb8_BowserPass(void);
+void mb8_BowserReturn(void);
+void mb8_HappeningStop(void);
+void mb8_HappeningReturn(void);
+void mb8_Fork1Proc(void);
+void mb8_Fork2Proc(void);
+void mb8_Fork3Proc(void);
+void mb8_Fork4Proc(void);
+void mb8_Fork5Proc(void);
+void mb8_Link18Masu2(void);
+void mb8_Link7(void);
+void mb8_BooPass(void);
+void mb8_StarMasuPass(void);
+void mb8_StarMasuStop(void);
 
+// Offset of an icon on the map.
+typedef struct MB8IconOfs {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+} MB8IconOfs; // sizeof 4
 
-s16 func_800F753C_EternalStar(void);
-s16 func_800F7564_EternalStar(void);
-s16 func_800F758C_EternalStar(void);
-s16 func_800F75B4_EternalStar(void);
-s16 func_800F75DC_EternalStar(void);
-s16 func_800F7608_EternalStar(void);
-s16 func_800F7630_EternalStar(void);
-s16 func_800F7658_EternalStar(void);
-s16 func_800F7684_EternalStar(void);
-s16 func_800F76B0_EternalStar(void);
-s16 func_800F76D8_EternalStar(void);
-s16 func_800F7704_EternalStar(void);
-s16 func_800F7730_EternalStar(void);
+// A fork.
+typedef struct MB8Fork {
+    /* 0x00 */ s16 *arrowTbl;
+    /* 0x04 */ DecisionTreeNonLeafNode *comTree;
+    /* 0x08 */ s16 link0;
+    /* 0x0A */ s16 link1;
+} MB8Fork; // sizeof 0xC
 
-void func_800F7B6C_EternalStar(void);
-void func_800F7BA0_EternalStar(void);
-void func_800F7BD4_EternalStar(void);
-void func_800F7C08_EternalStar(void);
-void func_800F7C3C_EternalStar(void);
-void func_800F8130_EternalStar(void);
-void func_800F8240_EternalStar(void);
-void func_800F8298_EternalStar(void);
-void func_800F8514_EternalStar(void);
-void func_800F8588_EternalStar(void);
-void func_800F88EC_EternalStar(void);
-void func_800F8914_EternalStar(void);
-void func_800F893C_EternalStar(void);
-void func_800F8964_EternalStar(void);
-void func_800F898C_EternalStar(void);
-void func_800F89B4_EternalStar(void);
-void func_800F89D8_EternalStar(void);
-void func_800F89FC_EternalStar(void);
-void func_800F8A30_EternalStar(void);
-void func_800F8A94_EternalStar(void);
+// The figure that talks when a star was won.
+typedef struct MB8Talk {
+    /* 0x00 */ Object *obj;
+    /* 0x04 */ Process *process;
+    /* 0x08 */ s16 win;
+    /* 0x0A */ s16 posY;
+} MB8Talk; // sizeof 0xC
 
-
-typedef struct {
-    /* 0x0 */ s16 unk0;
-    /* 0x2 */ s16 unk2;
-} my_struct; // size 0x4
-
-typedef struct EventTableUnkStruct {
-    s16* spaceIDs;
-    DecisionTreeNonLeafNode* decisionTree;
-    s16 unk_08;
-    s16 unk_0A;
-} EventTableUnkStruct;
-
-// extern my_struct D_800F8C18_EternalStar[]; // tbd how big it is :)
-
-// extern s16* D_800F8ED8_EternalStar[];
-extern s16 D_800F8F08_EternalStar[];
+extern s16 mb8_WarpMasuTbl[];
 extern s16 D_800ED156;
 extern s16 D_800ED158[];
 
-// extern s32 D_800F8CA0_EternalStar[]; //ai decision struct
-// extern s32 D_800F8D30_EternalStar[]; //ai decision struct
-// extern s32 D_800F8D00_EternalStar[]; //ai decision struct
-// extern s32 D_800F8CD0_EternalStar[]; //ai decision struct
-// extern s32 D_800F8CA0_EternalStar[]; //ai decision struct
-// extern s32 D_800F8C40_EternalStar[]; //ai decision struct
-// extern s32 D_800F8C70_EternalStar[]; //ai decision struct
-// extern s32 D_800F8D60_EternalStar[]; //ai decision struct
 extern s16 D_800ED172;
-// extern s32 D_800F8BF0_EternalStar[];
-// extern s16 D_800F8BC0_EternalStar[]; //more spaceIDs
-// extern s16 D_800F8BD0_EternalStar[]; //spaceIDs
-// extern s16 D_800F8BE0_EternalStar[];
-extern Vec3f D_800F9180_EternalStar;
-extern Vec3f D_800F918C_EternalStar;
-extern Vec3f D_800F9198_EternalStar;
-extern Vec3f D_800F91A4_EternalStar;
-extern Vec3f D_800F91B0_EternalStar;
-extern f32 D_800F91B4_EternalStar;
-extern s16 D_800F8BF8_EternalStar[];
-extern Object* D_800F91BC_EternalStar;
-extern Object* D_800F91C0_EternalStar[];
-// extern s16 D_800F8C08_EternalStar[];
-// extern s16 D_800F8C34_EternalStar[];
-extern Object* D_800F91DC_EternalStar;
-extern Object* D_800F91E0_EternalStar[];
-// extern s16 D_800F8C38_EternalStar[];
-extern Object* D_800F91E4_EternalStar;
-// extern s16 mbPlayerBtnF;
-extern s32 D_800F91E8_EternalStar;
-extern s32 D_800F91EC_EternalStar;
-extern s32 D_800F91F0_EternalStar;
-extern s32 D_800F91F4_EternalStar;
+extern Vec3f mb8_TalkCamPos;
+extern Vec3f mb8_TalkCamTarget;
+extern Vec3f mb8_TalkCamUp;
+extern Vec3f mb8_TalkCamScale;
+extern Vec3f mb8_TalkCamTrans;
+extern f32 mb8_TalkCamTransY; // TalkCamTrans.y
+extern s16 mb8_BabyBowserPosMasuTbl[];
+extern Object* mb8_BabyBowserBaseObj;
+extern Object* mb8_BabyBowserObj[];
+extern Object* mb8_BooBaseObj;
+extern Object* mb8_BooObj[];
+extern Object* mb8_BowserObj;
+extern s32 mb8_HelpWin1;
+extern s32 mb8_HelpWin2;
+extern s32 mb8_HelpWin3;
+extern s32 mb8_HelpWin4;
 extern s16 mbPlayerBtnF;
-// extern s32 D_800F91E8_EternalStar;
-// extern s32 D_800F91EC_EternalStar;
-// extern s32 D_800F91F0_EternalStar;
-// extern s32 D_800F91F4_EternalStar;
-// extern ProcessHeader D_800F8F68_EternalStar;
-// extern ProcessHeader D_800F8F8C_EternalStar;
-// extern ProcessHeader D_800F8FB0_EternalStar;
-// extern ProcessHeader D_800F8FD4_EternalStar;
-// extern ProcessHeader D_800F8FF8_EternalStar;
-// //extern s32 D_800F8BB0_EternalStar;
-// extern void (*D_800F8D6C_EternalStar[16])();
 
-void func_800F6D30_EternalStar(void);
-void InitBoard(void);
-void func_800F6F68_EternalStar(void);
-void func_800F7070_EternalStar(void);
-void func_800F8B20_EternalStar(void);
+void mb8_StartOvl(void);
+void mb8_SaveInitOvl(void);
+void mb8_MainOvl(void);
+void mb8_ReturnOvl(void);
+void mb8_NextStarOvl(void);
 
-Object* func_800F7D6C_EternalStar(s16);
-void func_800F7E5C_EternalStar(Object*);
-s32 func_800F775C_EternalStar(void);
-s32 func_800F7794_EternalStar(void);
-void func_800F7B30_EternalStar(s32, s32);
-void func_800F6BD8_EternalStar(void);
-void func_800F6E34_EternalStar(void);
-s16 func_800F6610_EternalStar(void);
-s16 func_800F67AC_EternalStar(s16);
-void func_800F87E4_EternalStar(EventTableUnkStruct*);
-void func_800F7C70_EternalStar(void);
-void func_800F7D20_EternalStar(void);
-void func_800F7F7C_EternalStar(void);
-Object* func_800F7D6C_EternalStar(s16);
-void func_800F7E5C_EternalStar(Object*);
-void func_800F7E78_EternalStar(Object*);
-void func_800F7EE0_EternalStar(Object*);
-s32 func_800F7A60_EternalStar(void);
-s32 func_800F7AE8_EternalStar(void);
-s32 func_800F79BC_EternalStar(void);
-s32 func_800F7A2C_EternalStar(void);
-s32 func_800F78CC_EternalStar(void);
-s32 func_800F7934_EternalStar(void);
-s32 func_800F77CC_EternalStar(void);
-s32 func_800F784C_EternalStar(void);
-void func_800F7B30_EternalStar(s32, s32);
-void func_800F7224_EternalStar(s16);
-void func_800F709C_EternalStar(s16);
-void func_800F6E34_EternalStar(void);
-ProcessHeader* func_800F68E4_EternalStar(s32*);
-void func_800F6AA0_EternalStar(ProcessHeader*);
-void func_800F6B58_EternalStar(ProcessHeader*);
-void func_800F667C_EternalStar(void);
-void func_800F66C8_EternalStar(void);
-void func_800F671C_EternalStar(void);
-void func_800F719C_EternalStar(void);
-void func_800F732C_EternalStar(void);
-void func_800F74D4_EternalStar(void);
-void func_800F667C_EternalStar(void);
-void func_800F7F4C_EternalStar(void);
-void func_800F6850_EternalStar(void);
-void func_800F6850_EternalStar(void);
-void func_800F68B8_EternalStar(void);
+Object* mb8_WarpObjCreate(s16);
+void mb8_WarpObjKill(Object*);
+s32 mb8_ComWarp1Get(void);
+s32 mb8_ComWarp2Get(void);
+void mb8_ComForkSel(s32, s32);
+void mb8_NextStarProc(void);
+void mb8_BoardInit(void);
+s16 mb8_BabyBowserMasuGet(void);
+s16 mb8_StarMasuCheck(s16);
+void mb8_ForkExec(MB8Fork*);
+void mb8_HelpWinOpen(void);
+void mb8_HelpWinClose(void);
+void mb8_WarpExec(void);
+void mb8_WarpObjAppear(Object*);
+void mb8_WarpObjVanish(Object*);
+s32 mb8_ComWarp9Get(void);
+s32 mb8_ComWarp10Get(void);
+s32 mb8_ComWarp7Get(void);
+s32 mb8_ComWarp8Get(void);
+s32 mb8_ComWarp5Get(void);
+s32 mb8_ComWarp6Get(void);
+s32 mb8_ComWarp3Get(void);
+s32 mb8_ComWarp4Get(void);
+void mb8_BooCreate(s16);
+void mb8_BabyBowserCreate(s16);
+MB8Talk* mb8_TalkCreate(s32*);
+void mb8_TalkKill(MB8Talk*);
+void mb8_TalkJump(MB8Talk*);
+void mb8_StarFlagClear(void);
+void mb8_StarNext(void);
+void mb8_StarMasuInit(void);
+void mb8_BabyBowserInit(void);
+void mb8_BooInit(void);
+void mb8_BowserInit(void);
+void mb8_WarpUsedClear(void);
+void mb8_TalkCameraSet(void);
+void mb8_TalkCameraProc(void);
