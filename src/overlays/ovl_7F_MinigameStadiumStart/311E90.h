@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_800F6610_MinigameStadiumStart(void);
-void func_800F6654_MinigameStadiumStart(void);
-void func_800F67B8_MinigameStadiumStart(void);
-void func_800F67F8_MinigameStadiumStart(void);
+void minigameStadiumStart_Init(void);
+void minigameStadiumStart_PlayerPosInit(void);
+void minigameStadiumStart_OvlEntry1(void);
+void minigameStadiumStart_OvlEntry2(void);
