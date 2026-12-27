@@ -326,6 +326,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_31_PiranhasPursuit/225DF0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_32_TugOWar/22D5F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_32_TugOWar/231180.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_33_PaddleBattle/2341E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_33_PaddleBattle/234F80.c.o \
     $(BUILD_DIR)/src/overlays/ovl_34_BumperBallMaze/23CF40.c.o \
     $(BUILD_DIR)/src/overlays/ovl_34_BumperBallMaze/240010.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \

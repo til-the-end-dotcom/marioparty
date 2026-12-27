@@ -205,6 +205,7 @@ memoryMatch_PanelsLeft = 0x800FE30E;
 chanceTime_MiddleItem = 0x80101ABE;
 whackAPlant_VoiceNo = 0x800FB696;
 bumperBallMaze_FadeWait = 0x800FADEE;
+paddleBattle_PlayerPower = 0x800FFFB4;
 D_800C59AC = 0x800C59AC;
 
 /* Addresses inside tables of finished files, still read by the assembly of files that are not finished. */
