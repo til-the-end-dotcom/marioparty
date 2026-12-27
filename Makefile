@@ -328,6 +328,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_2E_HotRopeJump/207040.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2F_HandcarHavoc/20F570.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2F_HandcarHavoc/216140.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_30_DeepSeaDivers/218510.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_30_DeepSeaDivers/21D790.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_30_DeepSeaDivers/21FAD0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_30_DeepSeaDivers/220930.c.o \
     $(BUILD_DIR)/src/overlays/ovl_31_PiranhasPursuit/222320.c.o \
     $(BUILD_DIR)/src/overlays/ovl_31_PiranhasPursuit/225DF0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_32_TugOWar/22D5F0.c.o \

@@ -1489,8 +1489,14 @@ segments:
     bss_size: 0x17F0
     subsegments:
       - [0x218510, c]
-      - [0x221890, data, 218510]
+      - [0x21D790, c]
+      - [0x21FAD0, c]
+      - [0x220930, c]
+      - [0x221890, .data, 218510]
       - [0x221DB0, .rodata, 218510]
+      - [0x222110, .rodata, 21D790]
+      - [0x2221F0, .rodata, 21FAD0]
+      - [0x2222B0, .rodata, 220930]
       - {0x222320, type: bss, vram: 0x801003F0, name: ovl_30_bss}
   - type: code
     start: 0x222320
