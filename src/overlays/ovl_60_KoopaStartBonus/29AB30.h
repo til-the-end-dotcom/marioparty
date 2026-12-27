@@ -1,20 +1,15 @@
 #include "common.h"
 
-void func_800F692C_KoopaStartBonus(void);
-void func_800F6B58_KoopaStartBonus(void);
-void func_800F6D04_KoopaStartBonus(void);
-void func_800F69BC_KoopaStartBonus(void);
-void func_800F6B8C_KoopaStartBonus(void);
-void func_800F66C4_KoopaStartBonus(void);
-void func_800F6978_KoopaStartBonus(omObjData*);
+void koopaStartBonus_ExitWait(void);
+void koopaStartBonus_ModelKill(void);
+void koopaStartBonus_BackKill(void);
+void koopaStartBonus_ModelInit(void);
+void koopaStartBonus_BackInit(void);
+void koopaStartBonus_Main(void);
+void koopaStartBonus_ExitCheck(omObjData*);
 
-extern u8 D_800F6EC0_KoopaStartBonus;
-extern u8 D_800F6EC1_KoopaStartBonus;
-extern Vec3f D_800F6E10_KoopaStartBonus;
-extern Object* D_800F6EC4_KoopaStartBonus;
-extern Object* D_800F6EC8_KoopaStartBonus;
-extern s32 D_800F6ECC_KoopaStartBonus;
-extern s32 D_800F6ED0_KoopaStartBonus;
-extern s32 D_800F6ED4_KoopaStartBonus;
-extern s32 D_800F6ED8_KoopaStartBonus;
-extern s32 D_800F6EDC_KoopaStartBonus;
+extern u8 koopaStartBonus_BoardNo;
+extern u8 koopaStartBonus_PlayerNo; // the player of this scene
+extern Vec3f koopaStartBonus_KoopaLeavePos;
+extern Object* koopaStartBonus_KoopaModel;
+extern Object* koopaStartBonus_PlayerModel;
