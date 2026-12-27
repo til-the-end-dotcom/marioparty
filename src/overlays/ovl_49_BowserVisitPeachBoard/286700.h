@@ -1,18 +1,18 @@
 #include "common.h"
 
-void func_800F66BC_BowserVisitPeachBoard(void);
-void func_800F6E18_BowserVisitPeachBoard(void);
-void func_800F7008_BowserVisitPeachBoard(void);
-void func_800F6DCC_BowserVisitPeachBoard(omObjData*);
-void func_800F6FBC_BowserVisitPeachBoard(void);
-void func_800F70A8_BowserVisitPeachBoard(void);
-void func_800F6D80_BowserVisitPeachBoard(void);
-void func_800F6C10_BowserVisitPeachBoard(omObjData*);
-s32 sMBWinInputExec(s32, u8);
+void bowserVisitPeachBoard_Main(void);
+void bowserVisitPeachBoard_ModelInit(void);
+void bowserVisitPeachBoard_BackInit(void);
+void bowserVisitPeachBoard_ExitCheck(omObjData*);
+void bowserVisitPeachBoard_ModelKill(void);
+void bowserVisitPeachBoard_BackKill(void);
+void bowserVisitPeachBoard_ExitWait(void);
+void bowserVisitPeachBoard_CakeMain(omObjData*);
+void sMBWinInputExec(s32 winId, s32 playerNo);
 
 //bss
-extern u8 D_800F7180_BowserVisitPeachBoard;
-extern Object* D_800F7184_BowserVisitPeachBoard;
-extern Object* D_800F7188_BowserVisitPeachBoard;
-extern Object* D_800F718C_BowserVisitPeachBoard;
-extern omObjData* D_800F7190_BowserVisitPeachBoard;
+extern u8 bowserVisitPeachBoard_PlayerNo; // the player of this scene
+extern Object* bowserVisitPeachBoard_BowserModel;
+extern Object* bowserVisitPeachBoard_CakeModel;
+extern Object* bowserVisitPeachBoard_PlayerModel;
+extern omObjData* bowserVisitPeachBoard_CakeObj; // turns the cake
