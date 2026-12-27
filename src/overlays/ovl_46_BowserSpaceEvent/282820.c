@@ -1,52 +1,57 @@
+// Board scene of all boards: the Bowser Space. A roulette picks one of seven events, all of them good for Bowser.
+// Mario Party 2 has the same scene in overlay 0x53.
 #include "engine/process.h"
 #include "282820.h"
 
-void func_800F677C_BowserSpaceEvent(void);
-void func_800F69F0_BowserSpaceEvent(void);
-void func_800F6AF8_BowserSpaceEvent(void);
-void func_800F7044_BowserSpaceEvent(void);
-void func_800F7410_BowserSpaceEvent(void);
-void func_800F7BFC_BowserSpaceEvent(void);
-void func_800F80EC_BowserSpaceEvent(void);
+void bowserSpaceEvent_CoinEvent(void);
+void bowserSpaceEvent_ChanceTimeEvent(void);
+void bowserSpaceEvent_RevolutionEvent(void);
+void bowserSpaceEvent_BashNCashEvent(void);
+void bowserSpaceEvent_FaceLiftEvent(void);
+void bowserSpaceEvent_TugOWarEvent(void);
+void bowserSpaceEvent_BalloonBurstEvent(void);
 
-s32 D_800F8ED0_BowserSpaceEvent = 0;
-s32 D_800F8ED4_BowserSpaceEvent[] = {0x00000002, 0x0000000C, 0x00000014, 0x00000020, 0x0000029, 0x00000031, 0x0000003A, 0x00000047};
+s32 bowserSpaceEvent_NextOvl = 0; // where the scene leads to. 0: the board, 1: Chance Time, 2 to 5: the minigame of an event
+// background picture of each board
+s32 bowserSpaceEvent_BackNoTbl[] = {0x00000002, 0x0000000C, 0x00000014, 0x00000020, 0x0000029, 0x00000031, 0x0000003A, 0x00000047};
 
-Vec3f D_800F8EF4_BowserSpaceEvent = {-115.0f, 0.0f, 1120.0f};
-Vec3f D_800F8F00_BowserSpaceEvent = {115.0f, 0.0f, 1520.0f};
+Vec3f bowserSpaceEvent_BowserPos = {-115.0f, 0.0f, 1120.0f};
+Vec3f bowserSpaceEvent_PlayerPos = {115.0f, 0.0f, 1520.0f};
 
-s32 D_800F8F0C_BowserSpaceEvent[] =  {0x00000005, 0x000A0068, 0x000A006A, 0x000A006C, 0x000A006D, 0x000A006B};
-s32 D_800F8F24_BowserSpaceEvent[] = {0x00000004, 0x0001003E, 0x0001003D, 0x00010095, 0x00010039};
-s32 D_800F8F38_BowserSpaceEvent[] = {0x00000004, 0x0002003E, 0x0002003D, 0x00020095, 0x00020039};
-s32 D_800F8F4C_BowserSpaceEvent[] = {0x00000004, 0x0006003E, 0x0006003D, 0x00060095, 0x00060039};
-s32 D_800F8F60_BowserSpaceEvent[] = {0x00000004, 0x0003003E, 0x0003003D, 0x00030095, 0x00030039,};
-s32 D_800F8F74_BowserSpaceEvent[] = {0x00000004, 0x0004003E, 0x0004003D, 0x00040095, 0x00040039,};
-s32 D_800F8F88_BowserSpaceEvent[] = {0x00000004, 0x0005003E, 0x0005003D, 0x00050095, 0x00050039,};
+s32 bowserSpaceEvent_BowserMotions[] =  {0x00000005, 0x000A0068, 0x000A006A, 0x000A006C, 0x000A006D, 0x000A006B};
+// motion files: how many, then their numbers
+s32 bowserSpaceEvent_MotionsMario[] = {0x00000004, 0x0001003E, 0x0001003D, 0x00010095, 0x00010039};
+s32 bowserSpaceEvent_MotionsLuigi[] = {0x00000004, 0x0002003E, 0x0002003D, 0x00020095, 0x00020039};
+s32 bowserSpaceEvent_MotionsPeach[] = {0x00000004, 0x0006003E, 0x0006003D, 0x00060095, 0x00060039};
+s32 bowserSpaceEvent_MotionsYoshi[] = {0x00000004, 0x0003003E, 0x0003003D, 0x00030095, 0x00030039,};
+s32 bowserSpaceEvent_MotionsWario[] = {0x00000004, 0x0004003E, 0x0004003D, 0x00040095, 0x00040039,};
+s32 bowserSpaceEvent_MotionsDK[] = {0x00000004, 0x0005003E, 0x0005003D, 0x00050095, 0x00050039,};
 
-void* D_800F8F9C_BowserSpaceEvent[] = {
-    D_800F8F24_BowserSpaceEvent, D_800F8F38_BowserSpaceEvent, D_800F8F4C_BowserSpaceEvent,
-    D_800F8F60_BowserSpaceEvent, D_800F8F74_BowserSpaceEvent, D_800F8F88_BowserSpaceEvent, 
+void* bowserSpaceEvent_PlayerMotions[] = { // the motion files of each character
+    bowserSpaceEvent_MotionsMario, bowserSpaceEvent_MotionsLuigi, bowserSpaceEvent_MotionsPeach,
+    bowserSpaceEvent_MotionsYoshi, bowserSpaceEvent_MotionsWario, bowserSpaceEvent_MotionsDK, 
 };
 
-void (*D_800F8FB4_BowserSpaceEvent[7])() = {
-    &func_800F677C_BowserSpaceEvent, &func_800F69F0_BowserSpaceEvent, &func_800F6AF8_BowserSpaceEvent, &func_800F7044_BowserSpaceEvent, &func_800F7410_BowserSpaceEvent, &func_800F7BFC_BowserSpaceEvent, &func_800F80EC_BowserSpaceEvent
+void (*bowserSpaceEvent_EventTbl[7])() = { // the seven events of the roulette
+    &bowserSpaceEvent_CoinEvent, &bowserSpaceEvent_ChanceTimeEvent, &bowserSpaceEvent_RevolutionEvent, &bowserSpaceEvent_BashNCashEvent, &bowserSpaceEvent_FaceLiftEvent, &bowserSpaceEvent_TugOWarEvent, &bowserSpaceEvent_BalloonBurstEvent
 };
 
 //bss
-extern u8 D_800F8FF0_BowserSpaceEvent;
-extern u8 D_800F8FF1_BowserSpaceEvent;
-extern u8 D_800F8FF2_BowserSpaceEvent;
-extern u8 D_800F8FF3_BowserSpaceEvent;
-extern Object* D_800F8FF4_BowserSpaceEvent;
-extern Object* D_800F8FF8_BowserSpaceEvent;
-extern u8 D_800F8FFC_BowserSpaceEvent[4];
+extern u8 bowserSpaceEvent_BoardNo;
+extern u8 bowserSpaceEvent_PlayerNo; // the player of this scene
+extern u8 bowserSpaceEvent_Unused1;
+extern u8 bowserSpaceEvent_Unused2;
+extern Object* bowserSpaceEvent_BowserModel;
+extern Object* bowserSpaceEvent_PlayerModel;
+extern u8 bowserSpaceEvent_IsCoinSeOn[4]; // for each player: 1 when the coins of this player make the sound
 
-void func_800F65E0_BowserSpaceEvent(void) {
-    D_800F8FF0_BowserSpaceEvent = GwSystem.curBoardIndex;
-    D_800F8FF1_BowserSpaceEvent = GwSystem.curPlayerIndex;
+// Overlay entry: sets up the scene.
+void bowserSpaceEvent_OvlEntry(void) {
+    bowserSpaceEvent_BoardNo = GwSystem.curBoardIndex;
+    bowserSpaceEvent_PlayerNo = GwSystem.curPlayerIndex;
     omInitObjMan(50, 10);
-    func_800F8DF4_BowserSpaceEvent();
-    func_800F8C6C_BowserSpaceEvent();
+    bowserSpaceEvent_BackInit();
+    bowserSpaceEvent_ModelInit();
     MBStatusInit();
     MBStatusColorSet(0, GwPlayer[0].turn_status);
     MBStatusColorSet(1, GwPlayer[1].turn_status);
@@ -57,13 +62,14 @@ void func_800F65E0_BowserSpaceEvent(void) {
     HidePlayerHUDVisibility(2, 1);
     HidePlayerHUDVisibility(3, 1);
     HuWinInit();
-    omAddPrcObj(func_800F8608_BowserSpaceEvent, 0x300, 0x2000, 0);
-    omAddObj(0x1000, 0, 0, -1, &func_800F8C20_BowserSpaceEvent);
+    omAddPrcObj(bowserSpaceEvent_Main, 0x300, 0x2000, 0);
+    omAddObj(0x1000, 0, 0, -1, &bowserSpaceEvent_ExitCheck);
     PlayMusic(18);
     SetFadeInTypeAndTime(3, 16);
 }
 
-s32 func_800F66FC_BowserSpaceEvent(void) {
+// How many coins Bowser takes: 10 to 50, more in later turns.
+s32 bowserSpaceEvent_CoinCostGet(void) {
     s32 currentTurn = GwSystem.currentTurn;
 
     if (currentTurn <= 5) {
@@ -79,58 +85,60 @@ s32 func_800F66FC_BowserSpaceEvent(void) {
     }
 }
 
-void func_800F6744_BowserSpaceEvent(void) {
-    MBStatusPairNo2Set(D_800F8FF1_BowserSpaceEvent);
+// Moves the coin display of the player into view.
+void bowserSpaceEvent_StatusShow(void) {
+    MBStatusPairNo2Set(bowserSpaceEvent_PlayerNo);
     MBStatusDispMoveSet(24);
     MBStatusPairNo2Set(-1);
     HuPrcSleep(20);
 }
 
-void func_800F677C_BowserSpaceEvent(void) {
-    char sp10;
+// Event 0: coins for Bowser.
+void bowserSpaceEvent_CoinEvent(void) {
+    char text;
     s32 windowID;
-    s32 var_s0;
+    s32 cost;
 
-    if (func_800F66FC_BowserSpaceEvent() > GwPlayer[D_800F8FF1_BowserSpaceEvent].coins ) {
+    if (bowserSpaceEvent_CoinCostGet() > GwPlayer[bowserSpaceEvent_PlayerNo].coins ) {
         windowID = CreateTextWindow(40, 60, 18, 3);
         LoadStringIntoWindow(windowID, (void*)0xCD, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(145);
-        sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+        sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
         HideTextWindow(windowID);
-        var_s0 = GwPlayer[D_800F8FF1_BowserSpaceEvent].coins;
+        cost = GwPlayer[bowserSpaceEvent_PlayerNo].coins;
     } else {
         windowID = CreateTextWindow(40, 60, 19, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(windowID, &sp10, 0);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(windowID, &text, 0);
         LoadStringIntoWindow(windowID, (void*)0xCC, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(145);
-        sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+        sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
         HideTextWindow(windowID);
-        var_s0 = func_800F66FC_BowserSpaceEvent();
+        cost = bowserSpaceEvent_CoinCostGet();
     }
-    func_800F6744_BowserSpaceEvent();
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
-    MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
-    CharFXPlay(0x44A, GwPlayer[D_800F8FF1_BowserSpaceEvent].character);
-    MBCoinTakeCreate(D_800F8FF1_BowserSpaceEvent, -var_s0);
-    MBPlayerVibrateSet(D_800F8FF1_BowserSpaceEvent, 5);
-    MBModelMotionWait(D_800F8FF4_BowserSpaceEvent);
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
+    bowserSpaceEvent_StatusShow();
+    MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
+    MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
+    CharFXPlay(0x44A, GwPlayer[bowserSpaceEvent_PlayerNo].character);
+    MBCoinTakeCreate(bowserSpaceEvent_PlayerNo, -cost);
+    MBPlayerVibrateSet(bowserSpaceEvent_PlayerNo, 5);
+    MBModelMotionWait(bowserSpaceEvent_BowserModel);
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
     windowID = CreateTextWindow(80, 60, 14, 3);
     LoadStringIntoWindow(windowID, (void*)0xCE, -1, -1);
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(76);
-    sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+    sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
     HideTextWindow(windowID);
 }
 
-
-void func_800F69F0_BowserSpaceEvent(void) {
+// Event 1: Chance Time. The player is alone against the other three.
+void bowserSpaceEvent_ChanceTimeEvent(void) {
     s32 windowID;
     s32 i;
 
@@ -139,43 +147,44 @@ void func_800F69F0_BowserSpaceEvent(void) {
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(0x91);
-    sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+    sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
     HideTextWindow(windowID);
 
     for (i = 0; i < 4; i++) {
-        if (i == D_800F8FF1_BowserSpaceEvent) {
+        if (i == bowserSpaceEvent_PlayerNo) {
             GwPlayer[i].group = 0;
         } else {
             GwPlayer[i].group = 1;
         }        
     }
-    D_800F8ED0_BowserSpaceEvent = 1;
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 2, 0);
+    bowserSpaceEvent_NextOvl = 1;
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 2, 0);
     HuPrcSleep(30);
 }
 
-void func_800F6AF8_BowserSpaceEvent(void) {
+// Event 2: Bowser Revolution. The coins of all players are added up and shared equally.
+void bowserSpaceEvent_RevolutionEvent(void) {
     s32 windowID;
-    s32 temp_s4;
-    s32 temp_s2;
-    s32 var_a0;
-    s32 var_s0;
+    s32 oldCoins;
+    s32 average;
+    s32 mostNo;
+    s32 sum;
     s32 i;
-    s32 var_s3;
-    s32 var_v1;
+    s32 change;
+    s32 most;
 
-    var_s3 = 0;
+    change = 0;
     windowID = CreateTextWindow(40, 60, 19, 4);
     LoadStringIntoWindow(windowID, (void*)0xD4, -1, -1);
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(145);
-    sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+    sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
     HideTextWindow(windowID);
     MBStatusDispMoveSet(0);
     HuPrcSleep(20);
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 2, 0);
-    MBMotionEndShiftSet(D_800F8FF4_BowserSpaceEvent, 0, 2);
+    MBMotionSet(bowserSpaceEvent_BowserModel, 2, 0);
+    MBMotionEndShiftSet(bowserSpaceEvent_BowserModel, 0, 2);
     PlaySound(0x56);
     MBStatusPulseStart(0);
     MBStatusPulseStart(1);
@@ -190,47 +199,49 @@ void func_800F6AF8_BowserSpaceEvent(void) {
         HuPrcVSleep();
     }
 
-    temp_s2 = 0;
+    average = 0;
     
     for (i = 0; i < 4; i++) {
-        temp_s2 += GwPlayer[i].coins;
+        average += GwPlayer[i].coins;
     }
 
-    if (temp_s2 >= 0) {
-        var_s0 = temp_s2;
+    if (average >= 0) {
+        sum = average;
     } else {
-        var_s0 = temp_s2 + 3;
+        sum = average + 3;
     }
     
-    temp_s2 = var_s0 >> 2;
+    average = sum >> 2;
     
-    if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins < temp_s2) {
-        var_s3 = 1;
-    } else if (temp_s2 < GwPlayer[D_800F8FF1_BowserSpaceEvent].coins) {
-        var_s3 = 2;
+    if (GwPlayer[bowserSpaceEvent_PlayerNo].coins < average) {
+        // 1: the player gets coins, 2: the player loses coins
+        change = 1;
+    } else if (average < GwPlayer[bowserSpaceEvent_PlayerNo].coins) {
+        change = 2;
     }
     
-    var_a0 = -1;
-    var_v1 = 0;
+    // Only one player's coins make the sound: the one who gets the most
+    mostNo = -1;
+    most = 0;
 
     for (i = 0; i < 4; i++) {
-        if (var_v1 < (temp_s2 - GwPlayer[i].coins)) {
-            if (var_a0 != -1) {
-                D_800F8FFC_BowserSpaceEvent[var_a0] = 0;
+        if (most < (average - GwPlayer[i].coins)) {
+            if (mostNo != -1) {
+                bowserSpaceEvent_IsCoinSeOn[mostNo] = 0;
             }
-            D_800F8FFC_BowserSpaceEvent[i] = 1;
-            var_a0 = i;
-            var_v1 = temp_s2 - GwPlayer[i].coins;
+            bowserSpaceEvent_IsCoinSeOn[i] = 1;
+            mostNo = i;
+            most = average - GwPlayer[i].coins;
         } else {
-            D_800F8FFC_BowserSpaceEvent[i] = 0;
+            bowserSpaceEvent_IsCoinSeOn[i] = 0;
         }
     }
 
-    temp_s4 = GwPlayer[D_800F8FF1_BowserSpaceEvent].coins;
+    oldCoins = GwPlayer[bowserSpaceEvent_PlayerNo].coins;
     
     for (i = 0; i < 4; i++) {
-        MBCoinTakeCreateSound(i, temp_s2 - GwPlayer[i].coins, D_800F8FFC_BowserSpaceEvent[i]);
-        if ((temp_s2 - GwPlayer[i].coins) < 0) {
+        MBCoinTakeCreateSound(i, average - GwPlayer[i].coins, bowserSpaceEvent_IsCoinSeOn[i]);
+        if ((average - GwPlayer[i].coins) < 0) {
             MBPlayerVibrateSet(i, 5);
         }
     }
@@ -256,21 +267,21 @@ void func_800F6AF8_BowserSpaceEvent(void) {
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(0x4C);
-    sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+    sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
     HideTextWindow(windowID);
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 2);
-    switch (var_s3) {
+    MBMotionSet(bowserSpaceEvent_BowserModel, 1, 2);
+    switch (change) {
     case 1:
-        MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 3, 0);
-        if (temp_s4 + 10 <= GwPlayer[D_800F8FF1_BowserSpaceEvent].coins) {
-            CharFXPlay(0x451, GwPlayer[D_800F8FF1_BowserSpaceEvent].character);
+        MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 3, 0);
+        if (oldCoins + 10 <= GwPlayer[bowserSpaceEvent_PlayerNo].coins) {
+            CharFXPlay(0x451, GwPlayer[bowserSpaceEvent_PlayerNo].character);
             HuPrcSleep(10);
         }
         break;
     case 2:
-        MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
-        if (temp_s4 - 10 >= GwPlayer[D_800F8FF1_BowserSpaceEvent].coins) {
-            CharFXPlay(0x44A, GwPlayer[D_800F8FF1_BowserSpaceEvent].character);
+        MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
+        if (oldCoins - 10 >= GwPlayer[bowserSpaceEvent_PlayerNo].coins) {
+            CharFXPlay(0x44A, GwPlayer[bowserSpaceEvent_PlayerNo].character);
             HuPrcSleep(10); 
         }
         break;
@@ -278,11 +289,12 @@ void func_800F6AF8_BowserSpaceEvent(void) {
     HuPrcSleep(30);
 }
 
-void func_800F7044_BowserSpaceEvent(void) {
-    char sp10;
+// Event 3: Bash 'n' Cash. After the minigame the player pays the coins that were lost in it, or 15 when none were lost.
+void bowserSpaceEvent_BashNCashEvent(void) {
+    char text;
     s32 windowID;
-    s32 var_a2;
-    s32 var_s0_2;
+    s32 lostCoins;
+    s32 coins;
     s32 i;
 
     if (omovlevtno == 0) {
@@ -291,11 +303,11 @@ void func_800F7044_BowserSpaceEvent(void) {
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(0x91);
-        sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+        sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
         HideTextWindow(windowID);
         
         for (i = 0; i < 4; i++) {
-            if (i == D_800F8FF1_BowserSpaceEvent)
+            if (i == bowserSpaceEvent_PlayerNo)
                 GwPlayer[i].group = 0;
             else {
                 GwPlayer[i].group = 1;
@@ -303,193 +315,194 @@ void func_800F7044_BowserSpaceEvent(void) {
             
         }
         
-        D_800F8ED0_BowserSpaceEvent = 2;
-        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 2, 0);
+        bowserSpaceEvent_NextOvl = 2;
+        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 2, 0);
         HuPrcSleep(0x1E);
         return;
     }
 
-    if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg == 0) {
+    if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg == 0) {
         windowID = CreateTextWindow(80, 60, 14, 3);
         LoadStringIntoWindow(windowID, (void*)0xD9, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(0x4D);
-        sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+        sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
         HideTextWindow(windowID);
-        var_s0_2 = 0xF;
+        coins = 0xF;
     } else {
         windowID = CreateTextWindow(60, 60, 16, 3);
-        var_a2 = GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg;
+        lostCoins = GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg;
         
-        if (var_a2 < 0) {
-            var_a2 = -var_a2;
+        if (lostCoins < 0) {
+            lostCoins = -lostCoins;
         }
         
-        sprintf(&sp10, "%d", var_a2);
-        HuWinInsertMesSet(windowID, &sp10, 1);
+        sprintf(&text, "%d", lostCoins);
+        HuWinInsertMesSet(windowID, &text, 1);
         LoadStringIntoWindow(windowID, (void*)0xD7, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(0x4D);
-        sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+        sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
         HideTextWindow(windowID);
-        var_s0_2 = -GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg;
+        coins = -GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg;
     }
 
-    func_800F6744_BowserSpaceEvent();
-    MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
-    if (var_s0_2 >= 10) {
-        CharFXPlay(0x44A, GwPlayer[D_800F8FF1_BowserSpaceEvent].character);
+    bowserSpaceEvent_StatusShow();
+    MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
+    MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
+    if (coins >= 10) {
+        CharFXPlay(0x44A, GwPlayer[bowserSpaceEvent_PlayerNo].character);
     }
 
-    MBCoinTakeCreate(D_800F8FF1_BowserSpaceEvent, -var_s0_2);
-    MBPlayerVibrateSet(D_800F8FF1_BowserSpaceEvent, 5);
+    MBCoinTakeCreate(bowserSpaceEvent_PlayerNo, -coins);
+    MBPlayerVibrateSet(bowserSpaceEvent_PlayerNo, 5);
 
     for (i = 0; i < 4; i++) {
-        if (i != D_800F8FF1_BowserSpaceEvent) {
+        if (i != bowserSpaceEvent_PlayerNo) {
             MBCoinTakeCreateSound(i, GwPlayer[i].coins_mg, 0);
         }        
     }
 
-    MBModelMotionWait(D_800F8FF4_BowserSpaceEvent);
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
+    MBModelMotionWait(bowserSpaceEvent_BowserModel);
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
     windowID = CreateTextWindow(80, 60, 14, 3);
     LoadStringIntoWindow(windowID, (void*)0xD8, -1, -1);
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
     PlaySound(0x4C);
-    sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+    sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
     HideTextWindow(windowID);
 }
 
-void func_800F7410_BowserSpaceEvent(void) {
-    char sp10;
-    s32 var_a1_2;
-    s32 var_s2;
-    s32 var_s1;
-    s32 var_s4;
+// Event 4: Bowser's Face Lift. After the minigame everybody who lost pays Bowser. When nobody lost, the player of this turn pays.
+void bowserSpaceEvent_FaceLiftEvent(void) {
+    char text;
+    s32 most;
+    s32 cost;
+    s32 win;
+    s32 loserNum;
     s32 i;
-    s32 tempVar;
+    s32 mostNo;
 
-    var_s2 = 0;
+    cost = 0;
     if (omovlevtno == 0) {
-        var_s1 = CreateTextWindow(40, 60, 19, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        LoadStringIntoWindow(var_s1, (void*)0xDA, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        win = CreateTextWindow(40, 60, 19, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xDA, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x91);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         
         for (i = 0; i < 4; i++) {
             GwPlayer[i].group = i;
         }
         
-        D_800F8ED0_BowserSpaceEvent = 3;
-        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 2, 0);
+        bowserSpaceEvent_NextOvl = 3;
+        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 2, 0);
         HuPrcSleep(0x1E);
         return;
     }
     
-    var_s4 = 0;
+    loserNum = 0;
     
     for (i = 0; i < 4; i++) {
         switch (GwPlayer[i].coins_mg) {
         case 0:
-            var_s4++;
+            loserNum++;
         }
     }
     
-    switch (var_s4) {
+    switch (loserNum) {
     case 4:
-        var_s1 = CreateTextWindow(60, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        LoadStringIntoWindow(var_s1, (void*)0xDB, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        win = CreateTextWindow(60, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xDB, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         break;
     case 3:
-        var_s1 = CreateTextWindow(60, 60, 16, 4);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        for (i = 0, var_s2 = 1; i < 4; i++) {
+        win = CreateTextWindow(60, 60, 16, 4);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        for (i = 0, cost = 1; i < 4; i++) {
             if (GwPlayer[i].coins_mg == 0) {
-                HuWinInsertMesSet(var_s1, mbCharNameMesTbl[GwPlayer[i].character], var_s2++);
+                HuWinInsertMesSet(win, mbCharNameMesTbl[GwPlayer[i].character], cost++);
             }
         }
-        LoadStringIntoWindow(var_s1, (void*)0xDC, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        LoadStringIntoWindow(win, (void*)0xDC, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         break;
     case 2:
-        var_s1 = CreateTextWindow(60, 60, 16, 4);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        for (i = 0, var_s2 = 1; i < 4; i++) {
+        win = CreateTextWindow(60, 60, 16, 4);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        for (i = 0, cost = 1; i < 4; i++) {
             if (GwPlayer[i].coins_mg == 0) {
-                HuWinInsertMesSet(var_s1, mbCharNameMesTbl[GwPlayer[i].character], var_s2++);
+                HuWinInsertMesSet(win, mbCharNameMesTbl[GwPlayer[i].character], cost++);
             }
         }
-        LoadStringIntoWindow(var_s1, (void*)0xDD, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        LoadStringIntoWindow(win, (void*)0xDD, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         break;
     case 1:
-        var_s1 = CreateTextWindow(80, 60, 14, 4);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
+        win = CreateTextWindow(80, 60, 14, 4);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
         i = 0;
-        var_s2 = 1;
+        cost = 1;
         for (; i < 4; i++) {
             if (GwPlayer[i].coins_mg == 0) {
-                HuWinInsertMesSet(var_s1, mbCharNameMesTbl[GwPlayer[i].character], var_s2++);
+                HuWinInsertMesSet(win, mbCharNameMesTbl[GwPlayer[i].character], cost++);
             }
         }
-        LoadStringIntoWindow(var_s1, (void*)0xDE, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        LoadStringIntoWindow(win, (void*)0xDE, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         break;
     default:
-        var_s1 = CreateTextWindow(60, 60, 16, 4);
-        if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins < func_800F66FC_BowserSpaceEvent()) {
-            var_s2 = GwPlayer[D_800F8FF1_BowserSpaceEvent].coins;
+        win = CreateTextWindow(60, 60, 16, 4);
+        if (GwPlayer[bowserSpaceEvent_PlayerNo].coins < bowserSpaceEvent_CoinCostGet()) {
+            cost = GwPlayer[bowserSpaceEvent_PlayerNo].coins;
         } else {
-            var_s2 = func_800F66FC_BowserSpaceEvent();
+            cost = bowserSpaceEvent_CoinCostGet();
         }
-        sprintf(&sp10, "%d", var_s2);
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        LoadStringIntoWindow(var_s1, (void*)0xDF, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        sprintf(&text, "%d", cost);
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xDF, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
     }
 
-    if (var_s4 == 0) {
-        func_800F6744_BowserSpaceEvent();
-        MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
-        MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
-        MBCoinTakeCreate(D_800F8FF1_BowserSpaceEvent, -var_s2);
-        if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins != 0) {
-            MBPlayerVibrateSet(D_800F8FF1_BowserSpaceEvent, 5);
+    if (loserNum == 0) {
+        bowserSpaceEvent_StatusShow();
+        MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
+        MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
+        MBCoinTakeCreate(bowserSpaceEvent_PlayerNo, -cost);
+        if (GwPlayer[bowserSpaceEvent_PlayerNo].coins != 0) {
+            MBPlayerVibrateSet(bowserSpaceEvent_PlayerNo, 5);
         }
     } else {
         for (i = 0; i < 4; i++) {
@@ -500,32 +513,32 @@ void func_800F7410_BowserSpaceEvent(void) {
         
         HuPrcSleep(0x14);
         
-        if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg == 0) {
-            MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
+        if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg == 0) {
+            MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
         }
-        MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0U);
+        MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0U);
         
-        tempVar = -1;
-        var_a1_2 = 0; //a0
+        mostNo = -1;
+        most = 0; //a0
         
     
         for (i = 0; i < 4; i++) {
-            if ((GwPlayer[i].coins_mg == 0) && (var_a1_2 < GwPlayer[i].coins)) {
-                if (tempVar != -1) {
-                    D_800F8FFC_BowserSpaceEvent[tempVar] = 0;
+            if ((GwPlayer[i].coins_mg == 0) && (most < GwPlayer[i].coins)) {
+                if (mostNo != -1) {
+                    bowserSpaceEvent_IsCoinSeOn[mostNo] = 0;
                 }
-                D_800F8FFC_BowserSpaceEvent[i] = 1;
-                var_a1_2 = GwPlayer[i].coins;
-                tempVar = i;
+                bowserSpaceEvent_IsCoinSeOn[i] = 1;
+                most = GwPlayer[i].coins;
+                mostNo = i;
             } else {
-                D_800F8FFC_BowserSpaceEvent[i] = 0;
+                bowserSpaceEvent_IsCoinSeOn[i] = 0;
             }
             
         }
 
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].coins_mg == 0) {
-                MBCoinTakeCreateSound(i, -func_800F66FC_BowserSpaceEvent(), D_800F8FFC_BowserSpaceEvent[i]);
+                MBCoinTakeCreateSound(i, -bowserSpaceEvent_CoinCostGet(), bowserSpaceEvent_IsCoinSeOn[i]);
                 if (GwPlayer[i].coins != 0) {
                     MBPlayerVibrateSet(i, 5);
                 }
@@ -533,76 +546,77 @@ void func_800F7410_BowserSpaceEvent(void) {
         }
     }
     
-    MBModelMotionWait(D_800F8FF4_BowserSpaceEvent);
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
-    var_s1 = CreateTextWindow(80, 60, 14, 3);
-    LoadStringIntoWindow(var_s1, (void*)0xE0, -1, -1);
-    HuWinMesSpeedSet(var_s1, 0);
-    ShowTextWindow(var_s1);
+    MBModelMotionWait(bowserSpaceEvent_BowserModel);
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
+    win = CreateTextWindow(80, 60, 14, 3);
+    LoadStringIntoWindow(win, (void*)0xE0, -1, -1);
+    HuWinMesSpeedSet(win, 0);
+    ShowTextWindow(win);
     PlaySound(76);
-    sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-    HideTextWindow(var_s1);
+    sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+    HideTextWindow(win);
 }
 
-void func_800F7BFC_BowserSpaceEvent(void) {
-    char sp10;
-    s32 var_a1_2;
-    s32 temp_s1;
-    s32 tempVar;
+// Event 5: Bowser's Tug o' War. After the minigame the losing side pays Bowser. At a tie all pay.
+void bowserSpaceEvent_TugOWarEvent(void) {
+    char text;
+    s32 most;
+    s32 win;
+    s32 mostNo;
     s32 i;
 
     if (omovlevtno == 0) {
-        temp_s1 = CreateTextWindow(40, 60, 17, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(temp_s1, &sp10, 0);
-        LoadStringIntoWindow(temp_s1, (void*)0xE1, -1, -1);
-        HuWinMesSpeedSet(temp_s1, 0);
-        ShowTextWindow(temp_s1);
+        win = CreateTextWindow(40, 60, 17, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE1, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(145);
-        sMBWinInputExec(temp_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(temp_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         for (i = 0; i < 4; i++) {
-            if (i == D_800F8FF1_BowserSpaceEvent) {
+            if (i == bowserSpaceEvent_PlayerNo) {
                 GwPlayer[i].group = 0;
             } else {
                 GwPlayer[i].group = 1;
             }
         }
-        D_800F8ED0_BowserSpaceEvent = 4;
-        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 2, 0);
+        bowserSpaceEvent_NextOvl = 4;
+        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 2, 0);
         HuPrcSleep(0x1E);
         return;
     }
-    if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg < 0) {
-        temp_s1 = CreateTextWindow(60, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(temp_s1, &sp10, 0);
-        LoadStringIntoWindow(temp_s1, (void*)0xE2, -1, -1);
-        HuWinMesSpeedSet(temp_s1, 0);
-        ShowTextWindow(temp_s1);
+    if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg < 0) {
+        win = CreateTextWindow(60, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE2, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(temp_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(temp_s1);
-    } else if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg > 0) {
-        temp_s1 = CreateTextWindow(60, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(temp_s1, &sp10, 0);
-        LoadStringIntoWindow(temp_s1, (void*)0xE3, -1, -1);
-        HuWinMesSpeedSet(temp_s1, 0);
-        ShowTextWindow(temp_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
+    } else if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg > 0) {
+        win = CreateTextWindow(60, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE3, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(temp_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(temp_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
     } else {
-        temp_s1 = CreateTextWindow(60, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(temp_s1, &sp10, 0);
-        LoadStringIntoWindow(temp_s1, (void*)0xE4, -1, -1);
-        HuWinMesSpeedSet(temp_s1, 0);
-        ShowTextWindow(temp_s1);
+        win = CreateTextWindow(60, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE4, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x4D);
-        sMBWinInputExec(temp_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(temp_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
     }
 
     for (i = 0; i < 4; i++) {
@@ -613,26 +627,26 @@ void func_800F7BFC_BowserSpaceEvent(void) {
     
     HuPrcSleep(20);
     
-    if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg <= 0) {
-        MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
+    if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg <= 0) {
+        MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
     }
     
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
+    MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
     
-    tempVar = -1;
-    var_a1_2 = 0; //a0
+    mostNo = -1;
+    most = 0; //a0
     
 
     for (i = 0; i < 4; i++) {
-        if ((GwPlayer[i].coins_mg <= 0) && (var_a1_2 < GwPlayer[i].coins)) {
-            if (tempVar != -1) {
-                D_800F8FFC_BowserSpaceEvent[tempVar] = 0;
+        if ((GwPlayer[i].coins_mg <= 0) && (most < GwPlayer[i].coins)) {
+            if (mostNo != -1) {
+                bowserSpaceEvent_IsCoinSeOn[mostNo] = 0;
             }
-            D_800F8FFC_BowserSpaceEvent[i] = 1;
-            var_a1_2 = GwPlayer[i].coins;
-            tempVar = i;
+            bowserSpaceEvent_IsCoinSeOn[i] = 1;
+            most = GwPlayer[i].coins;
+            mostNo = i;
         } else {
-            D_800F8FFC_BowserSpaceEvent[i] = 0;
+            bowserSpaceEvent_IsCoinSeOn[i] = 0;
         }
         
     }
@@ -641,53 +655,54 @@ void func_800F7BFC_BowserSpaceEvent(void) {
         if (GwPlayer[i].coins_mg > 0) {
             continue;
         } else {
-            MBCoinTakeCreateSound(i, -(func_800F66FC_BowserSpaceEvent()), D_800F8FFC_BowserSpaceEvent[i]);
+            MBCoinTakeCreateSound(i, -(bowserSpaceEvent_CoinCostGet()), bowserSpaceEvent_IsCoinSeOn[i]);
             if (GwPlayer[i].coins) {
                 MBPlayerVibrateSet(i, 5);
             }
         }
     }
     
-    MBModelMotionWait(D_800F8FF4_BowserSpaceEvent);
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
-    temp_s1 = CreateTextWindow(80, 60, 14, 3);
-    LoadStringIntoWindow(temp_s1, (void*)0xE5, -1, -1);
-    HuWinMesSpeedSet(temp_s1, 0);
-    ShowTextWindow(temp_s1);
+    MBModelMotionWait(bowserSpaceEvent_BowserModel);
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
+    win = CreateTextWindow(80, 60, 14, 3);
+    LoadStringIntoWindow(win, (void*)0xE5, -1, -1);
+    HuWinMesSpeedSet(win, 0);
+    ShowTextWindow(win);
     PlaySound(0x4C);
-    sMBWinInputExec(temp_s1, D_800F8FF1_BowserSpaceEvent);
-    HideTextWindow(temp_s1);
+    sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+    HideTextWindow(win);
 }
 
-void func_800F80EC_BowserSpaceEvent(void) {
-    char sp10;
-    s32 var_a1_2;
-    s32 var_s1;
-    s32 var_s2;
+// Event 6: Bowser Balloon Burst. After the minigame the losers pay Bowser.
+void bowserSpaceEvent_BalloonBurstEvent(void) {
+    char text;
+    s32 most;
+    s32 win;
+    s32 nameNo;
     s32 i;
-    s32 tempVar;
+    s32 mostNo;
 
     if (omovlevtno == 0) {
-        var_s1 = CreateTextWindow(40, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        LoadStringIntoWindow(var_s1, (void*)0xE6, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        win = CreateTextWindow(40, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE6, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(0x91);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
         
         for (i = 0; i < 4; i++) {
-            if (i == D_800F8FF1_BowserSpaceEvent) {
+            if (i == bowserSpaceEvent_PlayerNo) {
                 GwPlayer[i].group = 0;
             } else {
                 GwPlayer[i].group = 1;
             }
         }
         
-        D_800F8ED0_BowserSpaceEvent = 5;
-        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 2, 0);
+        bowserSpaceEvent_NextOvl = 5;
+        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 2, 0);
         HuPrcSleep(0x1E);
         return;
     }
@@ -699,32 +714,32 @@ void func_800F80EC_BowserSpaceEvent(void) {
     }
     
     if (i != 4) {
-        var_s1 = CreateTextWindow(60, 60, 16, 4);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
+        win = CreateTextWindow(60, 60, 16, 4);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
 
-        for (i = 0, var_s2 = 1; i < 4; i++) {
+        for (i = 0, nameNo = 1; i < 4; i++) {
             if (GwPlayer[i].coins_mg == 0) {
-                HuWinInsertMesSet(var_s1, mbCharNameMesTbl[GwPlayer[i].character], var_s2++);
+                HuWinInsertMesSet(win, mbCharNameMesTbl[GwPlayer[i].character], nameNo++);
             }
         }
 
-        LoadStringIntoWindow(var_s1, (void*)0xE7, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        LoadStringIntoWindow(win, (void*)0xE7, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(77);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
     } else {
-        var_s1 = CreateTextWindow(60, 60, 16, 3);
-        sprintf(&sp10, "%d", func_800F66FC_BowserSpaceEvent());
-        HuWinInsertMesSet(var_s1, &sp10, 0);
-        LoadStringIntoWindow(var_s1, (void*)0xE8, -1, -1);
-        HuWinMesSpeedSet(var_s1, 0);
-        ShowTextWindow(var_s1);
+        win = CreateTextWindow(60, 60, 16, 3);
+        sprintf(&text, "%d", bowserSpaceEvent_CoinCostGet());
+        HuWinInsertMesSet(win, &text, 0);
+        LoadStringIntoWindow(win, (void*)0xE8, -1, -1);
+        HuWinMesSpeedSet(win, 0);
+        ShowTextWindow(win);
         PlaySound(77);
-        sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-        HideTextWindow(var_s1);
+        sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+        HideTextWindow(win);
     }
 
     for (i = 0; i < 4; i++) {
@@ -734,80 +749,82 @@ void func_800F80EC_BowserSpaceEvent(void) {
     }
     
     HuPrcSleep(20);
-    if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins_mg == 0) {
-        MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 0, 0);
+    if (GwPlayer[bowserSpaceEvent_PlayerNo].coins_mg == 0) {
+        MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 0, 0);
     }
     
-    MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
+    MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
     
-    tempVar = -1;
-    var_a1_2 = 0;
+    mostNo = -1;
+    most = 0;
 
     for (i = 0; i < 4; i++) {
-        if ((GwPlayer[i].coins_mg == 0) && (var_a1_2 < GwPlayer[i].coins)) {
-            if (tempVar != -1) {
-                D_800F8FFC_BowserSpaceEvent[tempVar] = 0;
+        if ((GwPlayer[i].coins_mg == 0) && (most < GwPlayer[i].coins)) {
+            if (mostNo != -1) {
+                bowserSpaceEvent_IsCoinSeOn[mostNo] = 0;
             }
             
-            D_800F8FFC_BowserSpaceEvent[i] = 1;
-            var_a1_2 = GwPlayer[i].coins;
-            tempVar = i;
+            bowserSpaceEvent_IsCoinSeOn[i] = 1;
+            most = GwPlayer[i].coins;
+            mostNo = i;
         } else {
-            D_800F8FFC_BowserSpaceEvent[i] = 0;
+            bowserSpaceEvent_IsCoinSeOn[i] = 0;
         }
     }
 
     for (i = 0; i < 4; i++) {
         if (GwPlayer[i].coins_mg == 0) {
-            MBCoinTakeCreateSound(i, -func_800F66FC_BowserSpaceEvent(), D_800F8FFC_BowserSpaceEvent[i]);
+            MBCoinTakeCreateSound(i, -bowserSpaceEvent_CoinCostGet(), bowserSpaceEvent_IsCoinSeOn[i]);
             if (GwPlayer[i].coins != 0) {
                 MBPlayerVibrateSet(i, 5);
             }
         }
     }
     
-    MBModelMotionWait(D_800F8FF4_BowserSpaceEvent);
-    MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
-    var_s1 = CreateTextWindow(80, 60, 14, 3);
-    LoadStringIntoWindow(var_s1, (void*)0xE9, -1, -1);
-    HuWinMesSpeedSet(var_s1, 0);
-    ShowTextWindow(var_s1);
+    MBModelMotionWait(bowserSpaceEvent_BowserModel);
+    MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
+    win = CreateTextWindow(80, 60, 14, 3);
+    LoadStringIntoWindow(win, (void*)0xE9, -1, -1);
+    HuWinMesSpeedSet(win, 0);
+    ShowTextWindow(win);
     PlaySound(0x4C);
-    sMBWinInputExec(var_s1, D_800F8FF1_BowserSpaceEvent);
-    HideTextWindow(var_s1);
+    sMBWinInputExec(win, bowserSpaceEvent_PlayerNo);
+    HideTextWindow(win);
 }
 
-void func_800F8608_BowserSpaceEvent(void) {
+// The scene itself. omovlevtno 0: the player has just landed on the space. Otherwise the event's minigame is over and its result is handled.
+void bowserSpaceEvent_Main(void) {
     s32 windowID;
-    s32 var_s0_2;
-    s32 var_s2;
+    s32 spinTime;
+    s32 isTurned;
     s32 i;
-    u8 new_var2;
+    u8 playerNo;
 
-    var_s2 = 0;
+    isTurned = 0;
     if (omovlevtno == 0) {
         MBRouletteInit();
-        MBRouletteCreate(D_800F8FF1_BowserSpaceEvent);
+        MBRouletteCreate(bowserSpaceEvent_PlayerNo);
         HuPrcSleep(0x1A);
-        if (GwPlayer[D_800F8FF1_BowserSpaceEvent].coins == 0) {
-            if (GwPlayer[D_800F8FF1_BowserSpaceEvent].stars == 0) {
+        // Without coins there is no roulette. Bowser gives 20 coins for nothing, or 10 coins for a star
+        if (GwPlayer[bowserSpaceEvent_PlayerNo].coins == 0) {
+            if (GwPlayer[bowserSpaceEvent_PlayerNo].stars == 0) {
                 windowID = CreateTextWindow(80, 60, 14, 4);
                 LoadStringIntoWindow(windowID, (void*)0xCA, -1, -1);
                 HuWinMesSpeedSet(windowID, 0);
                 ShowTextWindow(windowID);
                 PlaySound(77);
-                sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+                sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
                 HideTextWindow(windowID);
-                func_800F6744_BowserSpaceEvent();
-                MBMotionShiftSetQuick(D_800F8FF8_BowserSpaceEvent, 2, 0);
-                MBCoinTakeCreate(D_800F8FF1_BowserSpaceEvent, 20);
+                bowserSpaceEvent_StatusShow();
+                MBMotionShiftSetQuick(bowserSpaceEvent_PlayerModel, 2, 0);
+                MBCoinTakeCreate(bowserSpaceEvent_PlayerNo, 20);
                 HuPrcSleep(30);
                 windowID = CreateTextWindow(80, 60, 14, 3);
                 LoadStringIntoWindow(windowID, (void*)0xCB, -1, -1);
                 HuWinMesSpeedSet(windowID, 0);
                 ShowTextWindow(windowID);
                 PlaySound(76);
-                sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+                sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
                 HideTextWindow(windowID);
             } else {
                 windowID = CreateTextWindow(80, 60, 14, 4);
@@ -815,25 +832,25 @@ void func_800F8608_BowserSpaceEvent(void) {
                 HuWinMesSpeedSet(windowID, 0);
                 ShowTextWindow(windowID);
                 PlaySound(0x4D);
-                sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+                sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
                 HideTextWindow(windowID);
-                func_800F6744_BowserSpaceEvent();
-                MBMotionSet(D_800F8FF4_BowserSpaceEvent, 1, 0);
-                MBMotionEndShiftSet(D_800F8FF4_BowserSpaceEvent, 0, 2);
-                MBMotionSet(D_800F8FF8_BowserSpaceEvent, 1, 0);
-                MBStatusFaceReset(D_800F8FF1_BowserSpaceEvent, 2);
-                new_var2 = D_800F8FF1_BowserSpaceEvent; //?
-                GwPlayer[new_var2].stars--;
-                CharFXPlayPlayer(0x44A, D_800F8FF1_BowserSpaceEvent);
-                MBCoinTakeCreate(D_800F8FF1_BowserSpaceEvent, 10);
-                MBPlayerVibrateSet(D_800F8FF1_BowserSpaceEvent, 6);
+                bowserSpaceEvent_StatusShow();
+                MBMotionSet(bowserSpaceEvent_BowserModel, 1, 0);
+                MBMotionEndShiftSet(bowserSpaceEvent_BowserModel, 0, 2);
+                MBMotionSet(bowserSpaceEvent_PlayerModel, 1, 0);
+                MBStatusFaceReset(bowserSpaceEvent_PlayerNo, 2);
+                playerNo = bowserSpaceEvent_PlayerNo; //?
+                GwPlayer[playerNo].stars--;
+                CharFXPlayPlayer(0x44A, bowserSpaceEvent_PlayerNo);
+                MBCoinTakeCreate(bowserSpaceEvent_PlayerNo, 10);
+                MBPlayerVibrateSet(bowserSpaceEvent_PlayerNo, 6);
                 HuPrcSleep(0x1E);
                 windowID = CreateTextWindow(80, 60, 14, 3);
                 LoadStringIntoWindow(windowID, (void*)0xC9, -1, -1);
                 HuWinMesSpeedSet(windowID, 0);
                 ShowTextWindow(windowID);
                 PlaySound(0x4C);
-                sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+                sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
                 HideTextWindow(windowID);
             }
         } else {
@@ -842,28 +859,28 @@ void func_800F8608_BowserSpaceEvent(void) {
             HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
             PlaySound(77);
-            sMBWinInputExec(windowID, D_800F8FF1_BowserSpaceEvent);
+            sMBWinInputExec(windowID, bowserSpaceEvent_PlayerNo);
             HideTextWindow(windowID);
-            MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 3, 0);
+            MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 3, 0);
             HuPrcSleep(0x20);
-            MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
-            MBTweenTurnCreate(0, Hu3DCameraCur, 15, D_800F8FF4_BowserSpaceEvent);
-            var_s0_2 = 0;
+            MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
+            MBTweenTurnCreate(0, Hu3DCameraCur, 15, bowserSpaceEvent_BowserModel);
+            spinTime = 0;
             MBRouletteStart();
             
             while (MBRouletteResultGet() == -1) {
                 if (MBRouletteModeGet() == 2) {
-                    if (var_s0_2 == 0) {
-                        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 1, 0);
-                        var_s0_2 = 1;
-                    } else if (++var_s0_2 == 40) {
-                        MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 4, 6);
+                    if (spinTime == 0) {
+                        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 1, 0);
+                        spinTime = 1;
+                    } else if (++spinTime == 40) {
+                        MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 4, 6);
                     }
                 }
                 
-                if ((MBRouletteModeGet() == 4) && (var_s2 == 0)) {
-                    MBTweenTurnCreate(0, &D_800F8F00_BowserSpaceEvent.x, 15, D_800F8FF4_BowserSpaceEvent);
-                    var_s2 = 1;
+                if ((MBRouletteModeGet() == 4) && (isTurned == 0)) {
+                    MBTweenTurnCreate(0, &bowserSpaceEvent_PlayerPos.x, 15, bowserSpaceEvent_BowserModel);
+                    isTurned = 1;
                 }
                 
                 HuPrcVSleep();     
@@ -871,18 +888,18 @@ void func_800F8608_BowserSpaceEvent(void) {
             }
 
             MBRouletteKill();
-            MBMotionShiftSetQuick(D_800F8FF4_BowserSpaceEvent, 0, 2);
+            MBMotionShiftSetQuick(bowserSpaceEvent_BowserModel, 0, 2);
             
             if (omovlevtno == 0) {
-                D_800F8FB4_BowserSpaceEvent[MBRouletteResultGet()]();
+                bowserSpaceEvent_EventTbl[MBRouletteResultGet()]();
             } else {
                 HuPrcSleep(26);
-                D_800F8FB4_BowserSpaceEvent[MBRouletteEventGet()](); //function ptr array
+                bowserSpaceEvent_EventTbl[MBRouletteEventGet()](); //function ptr array
             }
         }
     } else {
         HuPrcSleep(26);
-        D_800F8FB4_BowserSpaceEvent[MBRouletteEventGet()](); //function ptr array
+        bowserSpaceEvent_EventTbl[MBRouletteEventGet()](); //function ptr array
     }
 
     for (i = 0; i < 4; i++) {
@@ -896,40 +913,41 @@ void func_800F8608_BowserSpaceEvent(void) {
     }
 }
 
-void func_800F8B1C_BowserSpaceEvent(void) {
+// Closes the scene after the fade out and returns to the board.
+void bowserSpaceEvent_ExitWait(void) {
     if ( WipeStatGet() == 0 ) {
-        func_800F8EA8_BowserSpaceEvent();
-        func_800F8DC0_BowserSpaceEvent();
+        bowserSpaceEvent_BackKill();
+        bowserSpaceEvent_ModelKill();
         MBStatusClose();
         HuWinAllKill();
-        switch (D_800F8ED0_BowserSpaceEvent) {
+        switch (bowserSpaceEvent_NextOvl) {
             case 0:
                 omOvlReturnEx(1);
                 break;
             case 1:
-                SetBoardFeatureFlag(69);
+                SetBoardFeatureFlag(FLAG_BOWSER_GAME);
                 omOvlGotoEx(1, 0, 146);
                 break;
             case 2:
-                SetBoardFeatureFlag(69);
+                SetBoardFeatureFlag(FLAG_BOWSER_GAME);
                 GWMgNoSet(16);
                 omOvlCallEx(111, 0, 148);
                 omOvlHisChg(1, 70, 1, 146);
                 break;
             case 3:
-                SetBoardFeatureFlag(69);
+                SetBoardFeatureFlag(FLAG_BOWSER_GAME);
                 GWMgNoSet(14);
                 omOvlCallEx(111, 0, 148);
                 omOvlHisChg(1, 70, 1, 146);
                 break;
             case 4:
-                SetBoardFeatureFlag(69);
+                SetBoardFeatureFlag(FLAG_BOWSER_GAME);
                 GWMgNoSet(51);
                 omOvlCallEx(111, 0, 148);
                 omOvlHisChg(1, 70, 1, 146);
                 break;
             case 5:
-                SetBoardFeatureFlag(69);
+                SetBoardFeatureFlag(FLAG_BOWSER_GAME);
                 GWMgNoSet(19);
                 omOvlCallEx(111, 0, 148);
                 omOvlHisChg(1, 70, 1, 146);
@@ -938,46 +956,51 @@ void func_800F8B1C_BowserSpaceEvent(void) {
     }
 }
 
-void func_800F8C20_BowserSpaceEvent(omObjData* arg0) {
+// Starts the fade out when the scene has ended.
+void bowserSpaceEvent_ExitCheck(omObjData* obj) {
     if (omSysExitReq != 0) {
         InitFadeOut(3, 16);
         HuAudSeqFadeOut(32);
-        arg0->func_ptr = &func_800F8B1C_BowserSpaceEvent;
+        obj->func_ptr = &bowserSpaceEvent_ExitWait;
     }
 }
 
-void func_800F8C6C_BowserSpaceEvent(void) {
+// Creates the models of the scene.
+void bowserSpaceEvent_ModelInit(void) {
     MBModelInit();
     MBMotionEndShiftInit();
-    D_800F8FF4_BowserSpaceEvent = MBModelCreate(6, &D_800F8F0C_BowserSpaceEvent);
-    D_800F8FF4_BowserSpaceEvent->coords.x = D_800F8EF4_BowserSpaceEvent.x;
-    D_800F8FF4_BowserSpaceEvent->coords.y = D_800F8EF4_BowserSpaceEvent.y;
-    D_800F8FF4_BowserSpaceEvent->coords.z = D_800F8EF4_BowserSpaceEvent.z;
-    D_800F8FF4_BowserSpaceEvent->xScale = D_800F8FF4_BowserSpaceEvent->yScale = D_800F8FF4_BowserSpaceEvent->zScale = 1.5f;
-    D_800F8FF8_BowserSpaceEvent = MBModelCreate(MBPlayerModelNoGet(D_800F8FF1_BowserSpaceEvent), D_800F8F9C_BowserSpaceEvent[GwPlayer[D_800F8FF1_BowserSpaceEvent].character]);
-    D_800F8FF8_BowserSpaceEvent->coords.x = D_800F8F00_BowserSpaceEvent.x;
-    D_800F8FF8_BowserSpaceEvent->coords.y = D_800F8F00_BowserSpaceEvent.y;
-    D_800F8FF8_BowserSpaceEvent->coords.z = D_800F8F00_BowserSpaceEvent.z;
-    HuCharFaceMotionLoad(*D_800F8FF8_BowserSpaceEvent->omObj1->model, GwPlayer[D_800F8FF1_BowserSpaceEvent].character, 0x80);
-    MBVecDirGet(&D_800F8FF8_BowserSpaceEvent->coords, &D_800F8FF4_BowserSpaceEvent->coords, &D_800F8FF8_BowserSpaceEvent->rot);
-    MBVecDirGet(&D_800F8FF4_BowserSpaceEvent->coords, &D_800F8FF8_BowserSpaceEvent->coords, &D_800F8FF4_BowserSpaceEvent->rot);
+    bowserSpaceEvent_BowserModel = MBModelCreate(6, &bowserSpaceEvent_BowserMotions);
+    bowserSpaceEvent_BowserModel->coords.x = bowserSpaceEvent_BowserPos.x;
+    bowserSpaceEvent_BowserModel->coords.y = bowserSpaceEvent_BowserPos.y;
+    bowserSpaceEvent_BowserModel->coords.z = bowserSpaceEvent_BowserPos.z;
+    bowserSpaceEvent_BowserModel->xScale = bowserSpaceEvent_BowserModel->yScale = bowserSpaceEvent_BowserModel->zScale = 1.5f;
+    bowserSpaceEvent_PlayerModel = MBModelCreate(MBPlayerModelNoGet(bowserSpaceEvent_PlayerNo), bowserSpaceEvent_PlayerMotions[GwPlayer[bowserSpaceEvent_PlayerNo].character]);
+    bowserSpaceEvent_PlayerModel->coords.x = bowserSpaceEvent_PlayerPos.x;
+    bowserSpaceEvent_PlayerModel->coords.y = bowserSpaceEvent_PlayerPos.y;
+    bowserSpaceEvent_PlayerModel->coords.z = bowserSpaceEvent_PlayerPos.z;
+    HuCharFaceMotionLoad(*bowserSpaceEvent_PlayerModel->omObj1->model, GwPlayer[bowserSpaceEvent_PlayerNo].character, 0x80);
+    MBVecDirGet(&bowserSpaceEvent_PlayerModel->coords, &bowserSpaceEvent_BowserModel->coords, &bowserSpaceEvent_PlayerModel->rot);
+    MBVecDirGet(&bowserSpaceEvent_BowserModel->coords, &bowserSpaceEvent_PlayerModel->coords, &bowserSpaceEvent_BowserModel->rot);
 }
 
-void func_800F8DC0_BowserSpaceEvent(void) {
-    MBModelKill(D_800F8FF8_BowserSpaceEvent);
-    MBModelKill(D_800F8FF4_BowserSpaceEvent);
+// Removes the models of the scene.
+void bowserSpaceEvent_ModelKill(void) {
+    MBModelKill(bowserSpaceEvent_PlayerModel);
+    MBModelKill(bowserSpaceEvent_BowserModel);
     MBMotionEndShiftClose();
 }
 
-void func_800F8DF4_BowserSpaceEvent(void) {
+// Sets up the camera and loads the background picture.
+void bowserSpaceEvent_BackInit(void) {
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     LoadBackgroundData(FE2310_ROM_START);
-    LoadBackgroundIndex(D_800F8ED4_BowserSpaceEvent[D_800F8FF0_BowserSpaceEvent]);
+    LoadBackgroundIndex(bowserSpaceEvent_BackNoTbl[bowserSpaceEvent_BoardNo]);
 }
 
-void func_800F8EA8_BowserSpaceEvent(void) {
+// Removes the background picture.
+void bowserSpaceEvent_BackKill(void) {
     MBBackKill();
     MBBackClose();
 }
