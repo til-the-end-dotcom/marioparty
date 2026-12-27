@@ -233,6 +233,10 @@ $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 
 # These minigame and overlay files need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
 MINIGAME_OBJECTS := \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/D51E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DAF90.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DD760.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \

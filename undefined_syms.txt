@@ -188,6 +188,7 @@ audio_sbf0_ROM_START = 0x1832AE0;
 audio_sbf1_ROM_START = 0x1BB8460;
 audio_fxd_ROM_START = 0x1CECC60;
 audio_fxd_ROM_END = 0x1CED490;
+chanceTime_MiddleItem = 0x80101ABE;
 D_800F7170_ovl48 = 0x800F7170;
 D_800F7174_ovl48 = 0x800F7174;
 D_800F7178_ovl48 = 0x800F7178;
