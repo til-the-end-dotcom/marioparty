@@ -193,6 +193,7 @@ bowserVisitDKBoard_BowserModel = 0x800F7174;
 bowserVisitDKBoard_StatueModel = 0x800F7178;
 bowserVisitDKBoard_PlayerModel = 0x800F717C;
 bowserVisitDKBoard_StatueObj = 0x800F7180;
+slotCarDerby_EffectAnims = 0x8010247C;
 bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
 chanceTime_MiddleItem = 0x80101ABE;
