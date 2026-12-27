@@ -1,0 +1,4 @@
+extern Vec3f changeCannonTargetWarioBoard_BobOmbPos;
+extern Vec3f changeCannonTargetWarioBoard_CannonPosTbl[];
+extern Object *changeCannonTargetWarioBoard_BobOmbModel;
+extern Object *changeCannonTargetWarioBoard_CannonModel;
