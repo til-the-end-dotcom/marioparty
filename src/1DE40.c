@@ -1,5 +1,36 @@
+// Cameras: position, view, viewport, and the way between the world and the screen. Mario Party 2: 20C70.c.
+
 #include "common.h"
 
+void HuMtxIdentL(void *m);
+
+HuCamera *gCameraList = NULL;
+
+Vec3f cameraViewportScaleDef[] = {
+    { 640.0f, 480.0f, 511.0f },
+    { 320.0f, 240.0f, 511.0f },
+    { 320.0f, 240.0f, 511.0f },
+    { 320.0f, 240.0f, 511.0f },
+    { 320.0f, 240.0f, 511.0f }
+};
+
+Vec3f cameraViewportTransDef[] = {
+    { 640.0f, 480.0f, 511.0f },
+    { 320.0f, 240.0f, 511.0f },
+    { 960.0f, 240.0f, 511.0f },
+    { 320.0f, 720.0f, 511.0f },
+    { 960.0f, 720.0f, 511.0f }
+};
+
+Vec4f cameraScissorDef[] = {
+    { 0.0f, 0.0f, 320.0f, 240.0f },
+    { 0.0f, 0.0f, 160.0f, 120.0f },
+    { 160.0f, 0.0f, 320.0f, 120.0f },
+    { 0.0f, 120.0f, 160.0f, 240.0f },
+    { 160.0f, 120.0f, 320.0f, 240.0f }
+};
+
+// Mario Party 2: Hu3DCamInit
 void InitCameras(s16 count) {
     s16 j;
     s16 i;
@@ -15,8 +46,8 @@ void InitCameras(s16 count) {
         gCameraList[i].near = 80.0f;
         gCameraList[i].far = 8000.0f;
         gCameraList[i].unk4E = 0;
-        CameraViewportSet(i, &cameraViewportScaleDef, &cameraViewportTransDef);
-        CameraScissorSet(i, &cameraScissorDef);
+        CameraViewportSet(i, cameraViewportScaleDef, cameraViewportTransDef);
+        CameraScissorSet(i, cameraScissorDef);
         gCameraList[i].modelHook = 0;
         gCameraList[i].preDrawHook = 0;
         gCameraList[i].postDrawHook = 0;
@@ -25,178 +56,192 @@ void InitCameras(s16 count) {
             HuMtxIdentL(&gCameraList[i].mtxs[0].projMtx + j * 2 + 1);
         }
     }
-    Hu3DCameraCur = (HuCamera *) gCameraList;
+    Hu3DCameraCur = gCameraList;
     Hu3DCamMtxP = &gCameraList->mtxs[0].projMtx;
 }
 
+// Use the matrix set of the current frame buffer.
 void Hu3DCamBufSync() {
     Hu3DCamBufNo = Hu3DBufNo;
 }
 
-void Hu3DCamSetPositionOrientation(s16 index, Vec3f* arg1, Vec3f* arg2, Vec3f* arg3) {
-    HuCamera* temp_v0;
+// Set a camera's position, target and up vector.
+void Hu3DCamSetPositionOrientation(s16 index, Vec3f* pos, Vec3f* at, Vec3f* up) {
+    HuCamera* camera;
 
-    temp_v0 = &gCameraList[index];
-    temp_v0->pos = *arg1;
-    temp_v0->at = *arg2;
-    temp_v0->up = *arg3;
+    camera = &gCameraList[index];
+    camera->pos = *pos;
+    camera->at = *at;
+    camera->up = *up;
 }
 
-void Hu3DCamSetPerspective(s16 index, f32 arg1, f32 arg2, f32 arg3) {
-    HuCamera* temp_v0;
+// Set a camera's field of view and near and far planes.
+void Hu3DCamSetPerspective(s16 index, f32 fov, f32 near, f32 far) {
+    HuCamera* camera;
 
-    temp_v0 = &gCameraList[index];
-    temp_v0->fov = arg1;
-    temp_v0->near = arg2;
-    temp_v0->far = arg3;
-    temp_v0->perspNorm = 1;
+    camera = &gCameraList[index];
+    camera->fov = fov;
+    camera->near = near;
+    camera->far = far;
+    camera->perspNorm = 1;
 }
 
-void CameraScissorSet(s16 index, Vec4f* arg1) {
-    HuCamera* temp_v0;
+// Set a camera's scissor box.
+void CameraScissorSet(s16 index, Vec4f* rect) {
+    HuCamera* camera;
 
-    temp_v0 = &gCameraList[index];
-    temp_v0->scissor.x = arg1->x;
-    temp_v0->scissor.y = arg1->y;
-    temp_v0->scissor.z = arg1->z;
-    temp_v0->scissor.w = arg1->w;
+    camera = &gCameraList[index];
+    camera->scissor.x = rect->x;
+    camera->scissor.y = rect->y;
+    camera->scissor.z = rect->z;
+    camera->scissor.w = rect->w;
 }
 
-void CameraViewportSet(s16 index, Vec3f* arg1, Vec3f* arg2) {
-    HuCamera* temp_v0;
+// Set a camera's viewport scale and position.
+void CameraViewportSet(s16 index, Vec3f* scale, Vec3f* pos) {
+    HuCamera* camera;
 
-    temp_v0 = &gCameraList[index];
-    temp_v0->screenScale = *arg1;
-    temp_v0->screenPos = *arg2;
+    camera = &gCameraList[index];
+    camera->screenScale = *scale;
+    camera->screenPos = *pos;
 }
 
+// Rebuild a camera's projection and view matrices.
 void Hu3DCamUpdateMtx(s16 index) {
-    HuCamera* temp_s0;
-    Mtx* temp_s1;
+    HuCamera* camera;
+    Mtx* mtxs;
 
-    temp_s0 = &gCameraList[index];
-    temp_s1 = &temp_s0->mtxs[0].projMtx + (Hu3DCamBufNo << 1);
-    guPerspective(temp_s1, &temp_s0->perspNorm, temp_s0->fov, (4.0f / 3.0f), temp_s0->near, temp_s0->far, 1.0f);
-    guLookAt(temp_s1 + 0x1, temp_s0->pos.x, temp_s0->pos.y, temp_s0->pos.z, temp_s0->at.x, temp_s0->at.y, temp_s0->at.z, temp_s0->up.x, temp_s0->up.y, temp_s0->up.z);
+    camera = &gCameraList[index];
+    mtxs = &camera->mtxs[0].projMtx + (Hu3DCamBufNo << 1);
+    guPerspective(mtxs, &camera->perspNorm, camera->fov, (4.0f / 3.0f), camera->near, camera->far, 1.0f);
+    guLookAt(mtxs + 0x1, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
 }
 
+// Load a camera's viewport and matrices into the display list.
 void Hu3DCamDisplayListSet(s16 index, Gfx** gfx) {
-    HuCamera* temp_v1;
-    HuCamera* temp_a0;
-    Mtx* temp_s1;
+    HuCamera* camera;
+    HuCamera* bufCamera;
+    Mtx* mtxs;
 
-    temp_v1 = &gCameraList[index];
-    temp_s1 = &temp_v1->mtxs[0].projMtx + (Hu3DCamBufNo * 2);
-    temp_a0 = (void*) temp_v1 + (Hu3DCamBufNo * 16);
-    temp_a0->viewports[0].vp.vscale[0] = temp_v1->screenScale.x;
-    temp_a0->viewports[0].vp.vscale[1] = temp_v1->screenScale.y;
-    temp_a0->viewports[0].vp.vscale[2] = temp_v1->screenScale.z;
-    temp_a0->viewports[0].vp.vtrans[0] = temp_v1->screenPos.x;
-    temp_a0->viewports[0].vp.vtrans[1] = temp_v1->screenPos.y;
-    temp_a0->viewports[0].vp.vtrans[2] = temp_v1->screenPos.z;
+    camera = &gCameraList[index];
+    mtxs = &camera->mtxs[0].projMtx + (Hu3DCamBufNo * 2);
+    bufCamera = (void*) camera + (Hu3DCamBufNo * 16);
+    bufCamera->viewports[0].vp.vscale[0] = camera->screenScale.x;
+    bufCamera->viewports[0].vp.vscale[1] = camera->screenScale.y;
+    bufCamera->viewports[0].vp.vscale[2] = camera->screenScale.z;
+    bufCamera->viewports[0].vp.vtrans[0] = camera->screenPos.x;
+    bufCamera->viewports[0].vp.vtrans[1] = camera->screenPos.y;
+    bufCamera->viewports[0].vp.vtrans[2] = camera->screenPos.z;
 
-    gSPViewport((*gfx)++, &temp_v1->viewports[0] + Hu3DCamBufNo);
-    gSPPerspNormalize((*gfx)++, temp_v1->perspNorm);
-    gSPMatrix((*gfx)++, osVirtualToPhysical(temp_s1), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
-    gSPMatrix((*gfx)++, (void*) temp_s1 + 0x80000040, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPViewport((*gfx)++, &camera->viewports[0].vp.vscale[0] + (Hu3DCamBufNo * 8));
+    gSPPerspNormalize((*gfx)++, camera->perspNorm);
+    gSPMatrix((*gfx)++, osVirtualToPhysical(mtxs), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPMatrix((*gfx)++, (void*) mtxs + 0x80000040, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 }
 
 
+// Load a camera's scissor box into the display list.
 void Hu3DCamScissorApply(s16 index, Gfx** gfx) {
-    HuCamera* temp_a2;
+    HuCamera* camera;
 
-    temp_a2 = &gCameraList[index];
-    gDPSetScissor((*gfx)++, G_SC_NON_INTERLACE, temp_a2->scissor.x, temp_a2->scissor.y, temp_a2->scissor.z, temp_a2->scissor.w);
+    camera = &gCameraList[index];
+    gDPSetScissor((*gfx)++, G_SC_NON_INTERLACE, camera->scissor.x, camera->scissor.y, camera->scissor.z, camera->scissor.w);
 }
 
-void Hu3DCamModelHookSet(s16 index, s32 arg1, s32 arg2) {
-    HuCamera* temp_v0;
+// Store a callback, taking a model, and its argument in the camera.
+void Hu3DCamModelHookSet(s16 index, s32 func, s32 data) {
+    HuCamera* camera;
 
-    temp_v0 = &gCameraList[index];
-    temp_v0->modelHook = arg1;
-    temp_v0->modelHookData = arg2;
+    camera = &gCameraList[index];
+    camera->modelHook = func;
+    camera->modelHookData = data;
 }
 
-void Hu3DCamPreDrawHookSet(s16 index, s32 arg1) {
-    gCameraList[index].preDrawHook = arg1;
+// Set a function to call before the camera's view is drawn.
+void Hu3DCamPreDrawHookSet(s16 index, s32 func) {
+    gCameraList[index].preDrawHook = func;
 }
 
-void Hu3DCamPostDrawHookSet(s16 index, s32 arg1) {
-    gCameraList[index].postDrawHook = arg1;
+// Set a function to call after the camera's view is drawn.
+void Hu3DCamPostDrawHookSet(s16 index, s32 func) {
+    gCameraList[index].postDrawHook = func;
 }
 
-void Convert3DTo2D(s16 index, Vec3f* arg1, Vec2f* arg2) {
-    Matrix4f sp28;
-    f32 temp_f20;
-    f32 temp_f22;
-    f32 temp_f24;
-    f32 temp_f28;
-    f32 temp_f2;
-    f32 temp_f30;
-    HuCamera* temp_s0;
+// Mario Party 2: Hu3DCam3DToScreen
+void Convert3DTo2D(s16 index, Vec3f* worldPos, Vec2f* outPos) {
+    Matrix4f viewMtx;
+    f32 projectedZ;
+    f32 viewY;
+    f32 projectedX;
+    f32 y;
+    f32 z;
+    f32 x;
+    HuCamera* camera;
 
-    temp_s0 = &gCameraList[index];
-    HuGuLookAtF(sp28, temp_s0->pos.x, temp_s0->pos.y, temp_s0->pos.z, temp_s0->at.x, temp_s0->at.y, temp_s0->at.z, temp_s0->up.x, temp_s0->up.y, temp_s0->up.z);
-    temp_f30 = arg1->x;
-    temp_f28 = arg1->y;
-    temp_f2 = arg1->z;
-    temp_f30 -= temp_s0->pos.x;
-    temp_f28 -= temp_s0->pos.y;
-    temp_f2 -= temp_s0->pos.z;
-    temp_f24 = ((temp_f30 * sp28[0][0]) + (temp_f28 * sp28[1][0])) + (temp_f2 * sp28[2][0]);
-    temp_f22 = ((temp_f30 * sp28[0][1]) + (temp_f28 * sp28[1][1])) + (temp_f2 * sp28[2][1]);
-    temp_f20 = ((temp_f30 * sp28[0][2]) + (temp_f28 * sp28[1][2])) + (temp_f2 * sp28[2][2]);
-    temp_f30 = sindf(temp_s0->fov / 2.0f) / cosdf(temp_s0->fov / 2.0f) * temp_f20 * (4.0f / 3.0f);
-    temp_f28 = (sindf(temp_s0->fov / 2.0f) / cosdf(temp_s0->fov / 2.0f)) * temp_f20;
-    arg2->x = (temp_f24 * (160.0f / (-temp_f30))) + 160.0f;
-    arg2->y = ((temp_f22 * (120.0f / temp_f28)) + 120.0f);
+    camera = &gCameraList[index];
+    HuGuLookAtF(viewMtx, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
+    x = worldPos->x;
+    y = worldPos->y;
+    z = worldPos->z;
+    x -= camera->pos.x;
+    y -= camera->pos.y;
+    z -= camera->pos.z;
+    projectedX = ((x * viewMtx[0][0]) + (y * viewMtx[1][0])) + (z * viewMtx[2][0]);
+    viewY = ((x * viewMtx[0][1]) + (y * viewMtx[1][1])) + (z * viewMtx[2][1]);
+    projectedZ = ((x * viewMtx[0][2]) + (y * viewMtx[1][2])) + (z * viewMtx[2][2]);
+    x = sindf(camera->fov / 2.0f) / cosdf(camera->fov / 2.0f) * projectedZ * (4.0f / 3.0f);
+    y = (sindf(camera->fov / 2.0f) / cosdf(camera->fov / 2.0f)) * projectedZ;
+    outPos->x = (projectedX * (160.0f / (-x))) + 160.0f;
+    outPos->y = ((viewY * (120.0f / y)) + 120.0f);
 }
 
-void Hu3DCam3DToViewport(s16 index, Vec3f* arg1, Vec2f* arg2) {
-    Matrix4f sp28;
-    f32 temp_f0;
-    f32 temp_f20;
-    f32 temp_f22;
-    f32 temp_f24;
-    f32 temp_f28;
-    f32 temp_f30;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    HuCamera* temp_s0;
+// Like Hu3DCam3DToScreen, but for the camera's own viewport size and position.
+void Hu3DCam3DToViewport(s16 index, Vec3f* worldPos, Vec2f* outPos) {
+    Matrix4f viewMtx;
+    f32 centerY;
+    f32 projectedZ;
+    f32 viewY;
+    f32 viewX;
+    f32 y;
+    f32 x;
+    f32 z;
+    f32 centerX;
+    HuCamera* camera;
 
-    temp_s0 = &gCameraList[index];
-    HuGuLookAtF(sp28, temp_s0->pos.x, temp_s0->pos.y, temp_s0->pos.z, temp_s0->at.x, temp_s0->at.y, temp_s0->at.z, temp_s0->up.x, temp_s0->up.y, temp_s0->up.z);
-    temp_f30 = arg1->x;
-    temp_f28 = arg1->y;
-    temp_f2 = arg1->z;
-    temp_f30 -= temp_s0->pos.x;
-    temp_f28 -= temp_s0->pos.y;
-    temp_f2 -= temp_s0->pos.z;
-    temp_f24 = (temp_f30 * sp28[0][0]) + (temp_f28 * sp28[1][0]) + (temp_f2 * sp28[2][0]);
-    temp_f22 = (temp_f30 * sp28[0][1]) + (temp_f28 * sp28[1][1]) + (temp_f2 * sp28[2][1]);
-    temp_f20 = (temp_f30 * sp28[0][2]) + (temp_f28 * sp28[1][2]) + (temp_f2 * sp28[2][2]);
-    temp_f30 = sindf(temp_s0->fov / 2.0f) / cosdf(temp_s0->fov / 2.0f) * temp_f20 * (temp_s0->screenScale.x / temp_s0->screenScale.y);
-    temp_f28 = sindf(temp_s0->fov / 2.0f) / cosdf(temp_s0->fov / 2.0f) * temp_f20;
-    temp_f2_2 = temp_s0->screenPos.x / 4.0f;
-    arg2->x = temp_f24 * (temp_f2_2 / -temp_f30) + temp_f2_2;
-    temp_f0 = temp_s0->screenPos.y / 4.0f;
-    arg2->y = temp_f22 * (temp_f0 / temp_f28) + temp_f0;
+    camera = &gCameraList[index];
+    HuGuLookAtF(viewMtx, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
+    x = worldPos->x;
+    y = worldPos->y;
+    z = worldPos->z;
+    x -= camera->pos.x;
+    y -= camera->pos.y;
+    z -= camera->pos.z;
+    viewX = (x * viewMtx[0][0]) + (y * viewMtx[1][0]) + (z * viewMtx[2][0]);
+    viewY = (x * viewMtx[0][1]) + (y * viewMtx[1][1]) + (z * viewMtx[2][1]);
+    projectedZ = (x * viewMtx[0][2]) + (y * viewMtx[1][2]) + (z * viewMtx[2][2]);
+    x = sindf(camera->fov / 2.0f) / cosdf(camera->fov / 2.0f) * projectedZ * (camera->screenScale.x / camera->screenScale.y);
+    y = sindf(camera->fov / 2.0f) / cosdf(camera->fov / 2.0f) * projectedZ;
+    centerX = camera->screenPos.x / 4.0f;
+    outPos->x = viewX * (centerX / -x) + centerX;
+    centerY = camera->screenPos.y / 4.0f;
+    outPos->y = viewY * (centerY / y) + centerY;
 }
 
-void Hu3DCamScreenTo3D(s16 index, f32 arg1, Vec3f* arg2, Vec3f* arg3) {
-    Matrix4f sp28;
-    f32 temp_f20;
-    f32 temp_f4;
-    f32 unk_var1;
-    f32 unk_var2;
-    HuCamera* temp_s0;
+// Screen point to x and y in camera space at distance dist in front of the camera.
+void Hu3DCamScreenTo3D(s16 index, f32 dist, Vec3f* screen, Vec3f* out) {
+    Matrix4f viewMtx;
+    f32 y;
+    f32 x;
+    f32 sx;
+    f32 sy;
+    HuCamera* camera;
 
-    temp_s0 = &gCameraList[index];
-    HuGuLookAtF(sp28, temp_s0->pos.x, temp_s0->pos.y, temp_s0->pos.z, temp_s0->at.x, temp_s0->at.y, temp_s0->at.z, temp_s0->up.x, temp_s0->up.y, temp_s0->up.z);
-    temp_f20 = sindf(temp_s0->fov / 2.0f) / cosdf(temp_s0->fov / 2.0f) * arg1;
-    temp_f4 = temp_f20 * (4.0f / 3.0f);
-    unk_var1 = arg2->x / 320.0f;
-    unk_var2 = (240.0f - arg2->y) / 240.0f;
-    arg3->x = 2.0f * temp_f4 * unk_var1 - temp_f4;
-    arg3->y = 2.0f * temp_f20 * unk_var2 - temp_f20;
+    camera = &gCameraList[index];
+    HuGuLookAtF(viewMtx, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
+    y = sindf(camera->fov / 2.0f) / cosdf(camera->fov / 2.0f) * dist;
+    x = y * (4.0f / 3.0f);
+    sx = screen->x / 320.0f;
+    sy = (240.0f - screen->y) / 240.0f;
+    out->x = 2.0f * x * sx - x;
+    out->y = 2.0f * y * sy - y;
 }

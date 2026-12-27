@@ -151,6 +151,7 @@ __Dom1SpeedParam = 0x800F3108;
 D_800CB2A4 = 0x800CB2A4;
 D_800FC09C_25F96C = 0x800FC09C;
 D_800FD794 = 0x800FD794;
+Hu3DMotionLoadHmf = 0x800ECB40;
 D_800CA8C4 = 0x800CA8C4;
 nnEventStack = 0x800E2640;
 nnAudioStack = 0x800E2BF0;
@@ -184,7 +185,6 @@ D_800F7178_ovl48 = 0x800F7178;
 D_800F717C_ovl48 = 0x800F717C;
 D_800F7180_ovl48 = 0x800F7180;
 D_800FF0AC_ovl05 = 0x800FF0AC;
-D_800C4174 = 0x800C4174;
 D_800C59AC = 0x800C59AC;
 
 /* Addresses inside tables of finished files, still read by the assembly of files that are not finished. */

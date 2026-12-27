@@ -1,25 +1,106 @@
+// Builds and draws the display lists of the models. Mario Party 2: 30560.c.
+
 #include "common.h"
 #include "PR/os.h"
 #include "engine/mallocblock.h"
+#include "game/hmfman.h"
+#include "2C0C0.h"
 
-extern u8 *D_800C4174[]; // one before Hu3DHiliteTexTbl
+void Hu3DObjQueueMtx(HmfData *hmfAddr, s16 objIdx, Mtx *mtx);
+void HuMtxL2F(Matrix4f mf, void *m);
 
-void Hu3DGfxInit(void* (*arg0)(s32), void (*arg1)(void*), u16 arg2, u16 arg3, u16 arg4, u8 arg5) {
+void Hu3DHierMtxGet(HmfData *hmf, s16 target, f32 (*out)[4]);
+s32 Hu3DHierMtxSearch(HmfData *, s16, s16);
+
+void Hu3DObjReplaceByName(HmfData *hmf, const char *name, HmfData *other);
+
+#define SET_COMBINE(a0, b0, c0, d0, Aa0, Ab0, Ac0, Ad0, a1, b1, c1, d1, Aa1, Ab1, Ac1, Ad1)                  \
+    {                                                                                                         \
+        cc = (u64)(_SHIFTL(G_SETCOMBINE, 24, 8) |                                                             \
+                   GCCc0w0(G_CCMUX_##a0, G_CCMUX_##c0, G_ACMUX_##Aa0, G_ACMUX_##Ac0) |                        \
+                   GCCc1w0(G_CCMUX_##a1, G_CCMUX_##c1))                                                       \
+             << 32;                                                                                           \
+        cc |= GCCc0w1(G_CCMUX_##b0, G_CCMUX_##d0, G_ACMUX_##Ab0, G_ACMUX_##Ad0) |                             \
+              GCCc1w1(G_CCMUX_##b1, G_ACMUX_##Aa1, G_ACMUX_##Ac1, G_CCMUX_##d1, G_ACMUX_##Ab1, G_ACMUX_##Ad1); \
+    }
+
+#define RM_BLEND(m1b,m2a,m2b,flags,mode) ((GBL_c1(G_BL_CLR_IN, m1b, m2a, m2b) | (flags) | (mode)) | (GBL_c2(G_BL_CLR_IN, m1b, m2a, m2b) | (flags) | (mode)))
+
+#define RM_OPA(flags,mode) RM_BLEND(G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM, flags, mode)
+
+#define RM_XLU(flags,mode) RM_BLEND(G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA, flags, mode)
+
+#define RM_BLEND_FOG(m1b,m2a,m2b,flags,mode) (G_RM_FOG_SHADE_A | (GBL_c2(G_BL_CLR_IN, m1b, m2a, m2b) | (flags) | (mode)))
+
+#define RM_FOG_XLU(flags,mode) RM_BLEND_FOG(G_BL_A_IN, G_BL_CLR_MEM, G_BL_1MA, flags, mode)
+
+#define RM_FOG_OPA(flags,mode) RM_BLEND_FOG(G_BL_A_IN, G_BL_CLR_MEM, G_BL_A_MEM, flags, mode)
+
+#define RM_PASS(flags,mode) RM_BLEND(G_BL_0, G_BL_CLR_IN, G_BL_1, flags, mode)
+
+#define RM_FOG_PASS(flags,mode) RM_BLEND_FOG(G_BL_0, G_BL_CLR_IN, G_BL_1, flags, mode)
+
+void guLookAtHilite (Mtx*, LookAt*, Hilite*, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
+
+Gfx Hu3DObjStateDL[] = {
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetAlphaCompare(G_AC_NONE),
+    gsDPSetTexturePersp(G_TP_PERSP),
+    gsDPSetTextureLUT(G_TT_NONE),
+    gsDPSetAlphaDither(G_AD_DISABLE),
+    gsSPClearGeometryMode(G_CULL_BACK | G_FOG | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR),
+    gsSPSetGeometryMode(G_ZBUFFER | G_LIGHTING),
+    gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
+    gsSPEndDisplayList()
+};
+
+u8 Hu3DSortListSizeTbl[] = { 0xC0, 0xC0, 0x80, 0x40, 0x40, 0x40, 0x40, 0x40 };
+s16 Hu3DFilterModeTbl[] = { 0, 12288, 8192 };
+s32 Hu3DClipRatioTbl[] = { 1, 0xFFFF, 2, 0xFFFE, 3, 0xFFFD, 4, 0xFFFC, 5, 0xFFFB, 6, 0xFFFA };
+
+// Textures of the highlights, 32 x 32 points, IA8. `make setup` takes them out of the ROM.
+u8 Hu3DHiliteTex2[] = {
+#include "../assets/textures/D_800C3540.inc.c"
+};
+
+u8 Hu3DHiliteTex1[] = {
+#include "../assets/textures/D_800C3940.inc.c"
+};
+
+u8 Hu3DHiliteTex0[] = {
+#include "../assets/textures/D_800C3D40.inc.c"
+};
+
+Gfx Hu3DHiliteDL[] = {
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetTextureLOD(G_TL_TILE),
+    gsSPSetGeometryMode(G_ZBUFFER | G_LIGHTING | G_TEXTURE_GEN),
+    gsDPSetCombineMode(G_CC_HILITERGBDECALA, G_CC_HILITERGBDECALA),
+    gsSPTexture(0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON),
+    gsSPEndDisplayList()
+};
+
+u8 *Hu3DHiliteTexTbl[] = { Hu3DHiliteTex0, Hu3DHiliteTex1, Hu3DHiliteTex2 };
+
+// Start the graphics memory: heap, per-frame buffers, sort lists, lights and defaults.
+void Hu3DGfxInit(void* (*malloc)(s32), void (*free)(void*), u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum) {
     s16 i;
 
-    Hu3DBufNum = arg5;
+    Hu3DBufNum = frameNum;
     Hu3DBufNo = 0;
 
-    HuMemInit(arg0, arg1);
+    HuMemInit(malloc, free);
 
-    Hu3DVtxBufNum = arg2;
-    Hu3DMtxBufNum = arg4;
-    Hu3DGfxBufNum = arg3;
+    Hu3DVtxBufNum = vtxBufNum;
+    Hu3DMtxBufNum = mtxBufNum;
+    Hu3DGfxBufNum = gfxBufNum;
 
-    for (i = 0; i < arg5; i++) {
-        Hu3DVtxBufTbl[i] = HuMemAlloc(arg2 * sizeof(HmfVtx));
-        Hu3DMtxBufTbl[i] = HuMemAlloc(arg4 * 64);
-        Hu3DGfxBufTbl[i] = HuMemAlloc(arg3 * sizeof(Gfx));
+    for (i = 0; i < frameNum; i++) {
+        Hu3DVtxBufTbl[i] = HuMemAlloc(vtxBufNum * sizeof(HmfVtx));
+        Hu3DMtxBufTbl[i] = HuMemAlloc(mtxBufNum * 64);
+        Hu3DGfxBufTbl[i] = HuMemAlloc(gfxBufNum * sizeof(Gfx));
     }
 
     for (i = 0; i < 8; i++) {
@@ -43,22 +124,23 @@ void Hu3DGfxInit(void* (*arg0)(s32), void (*arg1)(void*), u16 arg2, u16 arg3, u1
     Hu3DClipRatioIdx = 1;
 }
 
+// Start a new frame: switch to the next set of vertex, matrix and command buffers.
 void Hu3DFrameBufferSwap(void) {
     HuMemCleanUp();
 
     if (Hu3DInitF != 0) {
-        s32 temp_v0 = Hu3DBufNo;
+        s32 bufNo = Hu3DBufNo;
 
-        Hu3DVtxBuf = Hu3DVtxBufTbl[temp_v0];
-        MTXBuf = Hu3DMtxBufTbl[temp_v0];
-        Hu3DGfxStart = gMainGfxPos = Hu3DGfxBufTbl[temp_v0];
-        Hu3DFrameCur = &Hu3DHiliteBuf[temp_v0];
+        Hu3DVtxBuf = Hu3DVtxBufTbl[bufNo];
+        MTXBuf = Hu3DMtxBufTbl[bufNo];
+        Hu3DGfxStart = gMainGfxPos = Hu3DGfxBufTbl[bufNo];
+        Hu3DFrameCur = &Hu3DHiliteBuf[bufNo];
 
         if (++Hu3DBufNo >= Hu3DBufNum) {
             Hu3DBufNo = 0;
         }
 
-        HmfLightClose(temp_v0);
+        HmfLightClose(bufNo);
 
         Hu3DVtxNum = 0;
         MTXBufNum = 0;
@@ -77,64 +159,63 @@ void Hu3DFrameBufferSwap(void) {
     }
 }
 
+// Empty the draw sort lists.
 void Hu3DSortListInit(void) {
-    HmfSortEntry** temp_v1;
+    HmfSortEntry** list;
     s16 i;
 
     for (i = 0; i < UNK_SIZE; i++) {
         Hu3DSortListNumTbl[i] = 2;
 
-        temp_v1 = &Hu3DSortList[i];
-        (*temp_v1)->next = 1;
-        (*temp_v1 + 1)->prev = 0;
-        (*temp_v1 + 1)->next = 0;
-        (*temp_v1 + 1)->dist = 200000.0f;
+        list = &Hu3DSortList[i];
+        (*list)->next = 1;
+        (*list + 1)->prev = 0;
+        (*list + 1)->next = 0;
+        (*list + 1)->dist = 200000.0f;
     }
 }
 
-const f32 D_800CA8F0 = 0.9f;
-const f32 D_800CA8F4 = 1.5f;
-
-void Hu3DModelBuild(HmfData* arg0) {
-    HmfVtx* temp_v0;
-    HmfVtx* temp_s7;
-    Gfx* temp_fp;
-    Gfx* var_s4;
-    s32 temp_s0;
-    s32 temp_s0_2;
-    s16 temp_s6;
+// Build the display lists and vertex data for every object of a model.
+void Hu3DModelBuild(HmfData* hmf) {
+    HmfVtx* vtx;
+    HmfVtx* vtxBufSave;
+    Gfx* gfxPosSave;
+    Gfx* gfxBuf;
+    s32 attr;
+    s32 size;
+    s16 vtxNumSave;
     s16 i;
 
-    if (arg0->objNum == 0 || arg0->srcVtxNum == 0) {
+    if (hmf->objNum == 0 || hmf->srcVtxNum == 0) {
         return;
     }
 
-    temp_fp = gMainGfxPos;
-    temp_s7 = Hu3DVtxBuf;
-    temp_s6 = Hu3DVtxNum;
+    gfxPosSave = gMainGfxPos;
+    vtxBufSave = Hu3DVtxBuf;
+    vtxNumSave = Hu3DVtxNum;
 
-    arg0->dispList = HuMemAllocTag(arg0->objNum * sizeof(Gfx*), Hu3DMallocTag);
+    hmf->dispList = HuMemAllocTag(hmf->objNum * sizeof(Gfx*), Hu3DMallocTag);
 
     Hu3DVtxBuf = HuMemAlloc(4096 * sizeof(HmfVtx));
     if (Hu3DVtxBuf == NULL) {
-        Hu3DVtxBuf = arg0->vtx = (HmfVtx*) 0 + Hu3DVtxNum;
+        Hu3DVtxBuf = hmf->vtx = (HmfVtx*) 0 + Hu3DVtxNum;
     }
 
-    var_s4 = HuMemAlloc(8192 * sizeof(Gfx));
-    if (var_s4 == NULL) {
-        var_s4 = gMainGfxPos;
+    gfxBuf = HuMemAlloc(8192 * sizeof(Gfx));
+    if (gfxBuf == NULL) {
+        gfxBuf = gMainGfxPos;
     }
 
-    Hu3DFaceGroupAlloc(arg0);
+    Hu3DFaceGroupAlloc(hmf);
 
     Hu3DVtxNum = 0;
     Hu3DPolyInfoNo = 0;
 
     HmfLightReset();
-    Hu3DTexSegmentAssign(arg0);
+    Hu3DTexSegmentAssign(hmf);
 
-    for (i = 0; i < arg0->objNum; i++) {
-        gMainGfxPos = var_s4;
+    for (i = 0; i < hmf->objNum; i++) {
+        gMainGfxPos = gfxBuf;
         Hu3DAmbColB = 0;
         Hu3DAmbColG = 0;
         Hu3DAmbColR = 0;
@@ -150,39 +231,39 @@ void Hu3DModelBuild(HmfData* arg0) {
             Hu3DLightColB = Hu3DLightP->l.col[2];
         }
 
-        temp_s0 = arg0->objs[i].attr;
+        attr = hmf->objs[i].attr;
 
-        arg0->objs[i].vtxStart = Hu3DVtxNum;
-        arg0->objs[i].polyStart = Hu3DPolyInfoNo;
-        arg0->objs[i].attr &= ~0x06000000;
+        hmf->objs[i].vtxStart = Hu3DVtxNum;
+        hmf->objs[i].polyStart = Hu3DPolyInfoNo;
+        hmf->objs[i].attr &= ~0x06000000;
 
-        Hu3DObjBuild(arg0, i);
+        Hu3DObjBuild(hmf, i);
 
-        if (temp_s0 & 0x06000000) {
-            arg0->objs[i].attr |= 0x06000000;
+        if (attr & 0x06000000) {
+            hmf->objs[i].attr |= 0x06000000;
         }
 
-        arg0->objs[i].vtxNum = Hu3DVtxNum - arg0->objs[i].vtxStart;
-        arg0->objs[i].polyNum = Hu3DPolyInfoNo - arg0->objs[i].polyStart;
+        hmf->objs[i].vtxNum = Hu3DVtxNum - hmf->objs[i].vtxStart;
+        hmf->objs[i].polyNum = Hu3DPolyInfoNo - hmf->objs[i].polyStart;
 
         gSPEndDisplayList(gMainGfxPos++);
 
-        temp_s0_2 = (gMainGfxPos - var_s4) * sizeof(Gfx);
-        arg0->dispList[i] = HuMemAllocTag(temp_s0_2, Hu3DMallocTag);
-        HuMemCopy(var_s4, arg0->dispList[i], temp_s0_2);
+        size = (gMainGfxPos - gfxBuf) * sizeof(Gfx);
+        hmf->dispList[i] = HuMemAllocTag(size, Hu3DMallocTag);
+        HuMemCopy(gfxBuf, hmf->dispList[i], size);
     }
 
-    arg0->vtxNum = Hu3DVtxNum;
-    arg0->polyNum = Hu3DPolyInfoNo;
+    hmf->vtxNum = Hu3DVtxNum;
+    hmf->polyNum = Hu3DPolyInfoNo;
 
-    temp_v0 = HuMemAllocTag(Hu3DVtxNum * sizeof(HmfVtx), Hu3DMallocTag);
-    HuMemCopy(Hu3DVtxBuf, temp_v0, Hu3DVtxNum * sizeof(HmfVtx));
-    arg0->vtx = temp_v0;
+    vtx = HuMemAllocTag(Hu3DVtxNum * sizeof(HmfVtx), Hu3DMallocTag);
+    HuMemCopy(Hu3DVtxBuf, vtx, Hu3DVtxNum * sizeof(HmfVtx));
+    hmf->vtx = vtx;
 
-    Hu3DFaceGroupCenterCalc(arg0);
+    Hu3DFaceGroupCenterCalc(hmf);
 
-    for (i = 0; i < ARRAY_COUNT(arg0->vtxBuf); i++) {
-        arg0->vtxBuf[i] = temp_v0;
+    for (i = 0; i < ARRAY_COUNT(hmf->vtxBuf); i++) {
+        hmf->vtxBuf[i] = vtx;
     }
 
     if (Hu3DVtxNum >= 4096) {
@@ -190,180 +271,185 @@ void Hu3DModelBuild(HmfData* arg0) {
     }
 
     HuMemFree(Hu3DVtxBuf);
-    HuMemFree(var_s4);
+    HuMemFree(gfxBuf);
 
-    Hu3DVtxNum = temp_s6;
-    Hu3DVtxBuf = temp_s7;
-    gMainGfxPos = temp_fp;
+    Hu3DVtxNum = vtxNumSave;
+    Hu3DVtxBuf = vtxBufSave;
+    gMainGfxPos = gfxPosSave;
 }
 
-void Hu3DFaceGroupAlloc(HmfData* arg0) {
-    u16 var_a2;
-    s16 var_a3 = 0;
+// Allocate the face group table if any object needs it.
+void Hu3DFaceGroupAlloc(HmfData* hmf) {
+    u16 faceNum;
+    s16 flag = 0;
     s16 i;
 
-    for (i = 0, var_a2 = 0; i < arg0->objNum; i++) {
-        if (arg0->objs[i].attr & 0x20000) {
-            var_a3 = 1;
+    for (i = 0, faceNum = 0; i < hmf->objNum; i++) {
+        if (hmf->objs[i].attr & 0x20000) {
+            flag = 1;
         }
-        var_a2 += arg0->objs[i].faceNum;
+        faceNum += hmf->objs[i].faceNum;
     }
 
-    if (var_a3 && arg0->explodeGroups == NULL) {
-        arg0->explodeGroups = HuMemAllocTag(var_a2 * sizeof(HmfExplodeGroup), Hu3DMallocTag);
+    if (flag && hmf->explodeGroups == NULL) {
+        hmf->explodeGroups = HuMemAllocTag(faceNum * sizeof(HmfExplodeGroup), Hu3DMallocTag);
     }
 }
 
-void Hu3DFaceGroupCenterCalc(HmfData* arg0) {
-    HmfExplodeGroup* var_a3;
-    f32 var_f4;
-    f32 var_f6;
-    f32 var_f8;
-    s16* var_a1;
-    u16 temp_t2;
+// Compute the center of each face group.
+void Hu3DFaceGroupCenterCalc(HmfData* hmf) {
+    HmfExplodeGroup* group;
+    f32 sumZ;
+    f32 sumX;
+    f32 sumY;
+    s16* idx;
+    u16 n;
     s16 i;
     s16 j;
 
-    if (arg0->explodeGroups == NULL) {
+    if (hmf->explodeGroups == NULL) {
         return;
     }
 
-    var_a3 = arg0->explodeGroups;
-    for (i = 0; i < arg0->polyNum; i++, var_a3++) {
-        var_a1 = var_a3->vtxNo;
-        temp_t2 = var_a3->vtxNum;
+    group = hmf->explodeGroups;
+    for (i = 0; i < hmf->polyNum; i++, group++) {
+        idx = group->vtxNo;
+        n = group->vtxNum;
 
-        var_f6 = var_f8 = var_f4 = 0.0f;
-        for (j = 0; j < temp_t2; j++, var_a1++) {
-            var_f6 += arg0->vtx[*var_a1].x;
-            var_f8 += arg0->vtx[*var_a1].y;
-            var_f4 += arg0->vtx[*var_a1].z;
+        sumX = sumY = sumZ = 0.0f;
+        for (j = 0; j < n; j++, idx++) {
+            sumX += hmf->vtx[*idx].x;
+            sumY += hmf->vtx[*idx].y;
+            sumZ += hmf->vtx[*idx].z;
         }
 
-        var_a3->x = var_f6 / temp_t2;
-        var_a3->y = var_f8 / temp_t2;
-        var_a3->z = var_f4 / temp_t2;
+        group->x = sumX / n;
+        group->y = sumY / n;
+        group->z = sumZ / n;
     }
 }
 
-void Hu3DTexSegmentAssign(HmfData* arg0) {
-    s16 var_t1 = 4;
+// Give each animated texture its segment slots. Entries with the same texture share them.
+void Hu3DTexSegmentAssign(HmfData* hmf) {
+    s16 textureIndex = 4;
     s16 i;
     s16 j;
 
-    for (i = 0; i < arg0->texAttrNum; i++) {
-        if (arg0->texAttrs[i].animNo == 255) {
+    for (i = 0; i < hmf->texAttrNum; i++) {
+        if (hmf->texAttrs[i].animNo == 255) {
             continue;
         }
 
         for (j = 0; j < i; j++) {
-            if (arg0->texAttrs[i].tex == arg0->texAttrs[j].tex) {
+            if (hmf->texAttrs[i].tex == hmf->texAttrs[j].tex) {
                 break;
             }
         }
 
         if (j != i) {
-            arg0->texAttrs[i].imgSeg = arg0->texAttrs[j].imgSeg;
-            arg0->texAttrs[i].palSeg = arg0->texAttrs[j].palSeg;
+            hmf->texAttrs[i].imgSeg = hmf->texAttrs[j].imgSeg;
+            hmf->texAttrs[i].palSeg = hmf->texAttrs[j].palSeg;
             continue;
         }
 
-        arg0->texAttrs[i].imgSeg = var_t1++;
-        if (arg0->texAttrs[i].tex->palette != NULL) {
-            arg0->texAttrs[i].palSeg = var_t1++;
+        hmf->texAttrs[i].imgSeg = textureIndex++;
+        if (hmf->texAttrs[i].tex->palette != NULL) {
+            hmf->texAttrs[i].palSeg = textureIndex++;
         }
 
-        if (var_t1 > 16) {
+        if (textureIndex > 16) {
             osSyncPrintf("Texture Anime Over\n");
             return;
         }
     }
 }
 
-void Hu3DModelRebuild(HmfData* arg0) {
+// Free a model's vertices and display lists and build them again. Returns 1 if it had private vertex buffers.
+void Hu3DModelRebuild(HmfData* hmf) {
     s16 i;
 
-    if (arg0->vtx != NULL) {
+    if (hmf->vtx != NULL) {
         for (i = 0; i < 8; i++) {
-            if (arg0->vtx != arg0->vtxBuf[i]) {
-                if (arg0->drawnF != 0) {
-                    HuMemDelayedFree(arg0->vtxBuf[i]);
+            if (hmf->vtx != hmf->vtxBuf[i]) {
+                if (hmf->drawnF != 0) {
+                    HuMemDelayedFree(hmf->vtxBuf[i]);
                 } else {
-                    HuMemFree(arg0->vtxBuf[i]);
+                    HuMemFree(hmf->vtxBuf[i]);
                 }
             }
         }
 
-        if (arg0->drawnF != 0) {
-            HuMemDelayedFree(arg0->vtx);
+        if (hmf->drawnF != 0) {
+            HuMemDelayedFree(hmf->vtx);
         } else {
-            HuMemFree(arg0->vtx);
+            HuMemFree(hmf->vtx);
         }
     }
 
-    if (arg0->dispList != NULL) {
-        for (i = 0; i < arg0->objNum; i++) {
-            if (arg0->drawnF != 0) {
-                HuMemDelayedFree(arg0->dispList[i]);
+    if (hmf->dispList != NULL) {
+        for (i = 0; i < hmf->objNum; i++) {
+            if (hmf->drawnF != 0) {
+                HuMemDelayedFree(hmf->dispList[i]);
             } else {
-                HuMemFree(arg0->dispList[i]);
+                HuMemFree(hmf->dispList[i]);
             }
         }
 
-        if (arg0->drawnF != 0) {
-            HuMemDelayedFree(arg0->dispList);
+        if (hmf->drawnF != 0) {
+            HuMemDelayedFree(hmf->dispList);
         } else {
-            HuMemFree(arg0->dispList);
+            HuMemFree(hmf->dispList);
         }
     }
 
-    Hu3DModelMemTag = arg0->memTag;
-    Hu3DMallocTag = arg0->memTag + 1;
+    Hu3DModelMemTag = hmf->memTag;
+    Hu3DMallocTag = hmf->memTag + 1;
 
-    Hu3DModelBuild(arg0);
+    Hu3DModelBuild(hmf);
 }
 
-void Hu3DModelDraw(HmfData* arg0, Matrix4f arg1, Matrix4f arg2) {
-    Matrix4f sp10;
+// Compute the matrices of one model and queue its objects for drawing.
+void Hu3DModelDraw(HmfData* hmf, Matrix4f viewMtx, Matrix4f scaleMtx) {
+    Matrix4f mtx;
 
-    if (arg0->srcVtxNum != 0) {
-        Hu3DMtxCopy(Hu3DMtxStack[0], arg1);
+    if (hmf->srcVtxNum != 0) {
+        Hu3DMtxCopy(Hu3DMtxStack[0], viewMtx);
         Hu3DMtxStackNo = 1;
         guMtxIdentF(D_800F5500);
         Hu3DScaleMtxStackNo = 0;
-        Hu3DMtxCopy(Hu3DScaleMtxStack[0], arg2);
+        Hu3DMtxCopy(Hu3DScaleMtxStack[0], scaleMtx);
 
-        if (arg0->layer & 4) {
-            if (arg0->objs->attr & 0x70000000) {
-                Hu3DBillboardMtxGet(arg0, 0, arg1, sp10);
-                MtxMult(arg2, sp10, arg1);
+        if (hmf->layer & 4) {
+            if (hmf->objs->attr & 0x70000000) {
+                Hu3DBillboardMtxGet(hmf, 0, viewMtx, mtx);
+                MtxMult(scaleMtx, mtx, viewMtx);
             }
 
-            HuMtxF2L(arg1, MTXBuf + 0x40 * MTXBufNum);
-            Hu3DObjQueue(arg0, 0, MTXBuf + 0x40 * (MTXBufNum++), arg1);
+            HuMtxF2L(viewMtx, MTXBuf + 0x40 * MTXBufNum);
+            Hu3DObjQueue(hmf, 0, MTXBuf + 0x40 * (MTXBufNum++), viewMtx);
 
             return;
         }
 
-        if (arg0->motion != 0) {
-            Hu3DMotionExec(arg0, arg0->motionTime, arg0->motion, 1);
-            if (arg0->nextMotion != 0) {
-                Hu3DMotionBlendExec(arg0, arg0->nextMotionTime, arg0->blendRate);
+        if (hmf->motion != 0) {
+            Hu3DMotionExec(hmf, hmf->motionTime, hmf->motion, 1);
+            if (hmf->nextMotion != 0) {
+                Hu3DMotionBlendExec(hmf, hmf->nextMotionTime, hmf->blendRate);
             }
-            if (arg0->layerMotion != 0) {
-                Hu3DMotionExec(arg0, arg0->layerMotionTime, arg0->layerMotion, 0);
+            if (hmf->layerMotion != 0) {
+                Hu3DMotionExec(hmf, hmf->layerMotionTime, hmf->layerMotion, 0);
             }
         }
 
-        if (arg0->nodes == (HmfNodeData*) -1) {
-            if (arg0->hierNum != 0) {
-                Hu3DHierDraw(arg0, 0);
+        if (hmf->nodes == (HmfNodeData*) -1) {
+            if (hmf->hierNum != 0) {
+                Hu3DHierDraw(hmf, 0);
                 if (Hu3DMtxBufNum <= MTXBufNum) {
                     osSyncPrintf("Mtx Over\n");
                 }
             }
-        } else if (arg0->nodeNum != 0) {
-            Hu3DNodeDraw(arg0, 0);
+        } else if (hmf->nodeNum != 0) {
+            Hu3DNodeDraw(hmf, 0);
             if (Hu3DMtxBufNum <= MTXBufNum) {
                 osSyncPrintf("Mtx Over\n");
             }
@@ -371,253 +457,257 @@ void Hu3DModelDraw(HmfData* arg0, Matrix4f arg1, Matrix4f arg2) {
     }
 }
 
-void Hu3DMtxCopy(Matrix4f arg0, Matrix4f arg1) {
-    arg0[0][0] = arg1[0][0];
-    arg0[0][1] = arg1[0][1];
-    arg0[0][2] = arg1[0][2];
-    arg0[0][3] = arg1[0][3];
-    arg0[1][0] = arg1[1][0];
-    arg0[1][1] = arg1[1][1];
-    arg0[1][2] = arg1[1][2];
-    arg0[1][3] = arg1[1][3];
-    arg0[2][0] = arg1[2][0];
-    arg0[2][1] = arg1[2][1];
-    arg0[2][2] = arg1[2][2];
-    arg0[2][3] = arg1[2][3];
-    arg0[3][0] = arg1[3][0];
-    arg0[3][1] = arg1[3][1];
-    arg0[3][2] = arg1[3][2];
-    arg0[3][3] = arg1[3][3];
+// Copy a 4x4 matrix.
+void Hu3DMtxCopy(Matrix4f dst, Matrix4f src) {
+    dst[0][0] = src[0][0];
+    dst[0][1] = src[0][1];
+    dst[0][2] = src[0][2];
+    dst[0][3] = src[0][3];
+    dst[1][0] = src[1][0];
+    dst[1][1] = src[1][1];
+    dst[1][2] = src[1][2];
+    dst[1][3] = src[1][3];
+    dst[2][0] = src[2][0];
+    dst[2][1] = src[2][1];
+    dst[2][2] = src[2][2];
+    dst[2][3] = src[2][3];
+    dst[3][0] = src[3][0];
+    dst[3][1] = src[3][1];
+    dst[3][2] = src[3][2];
+    dst[3][3] = src[3][3];
 }
 
-void Hu3DHierDraw(HmfData* arg0, s16 arg1) {
-    HmfHierNode* temp_s1;
-    s16 var_s3;
-    s16 var_s5;
-    s16 temp_s4;
-    Matrix4f sp10;
-    Matrix4f sp50;
+// Walk a sibling/child hierarchy, computing matrices and queuing objects.
+void Hu3DHierDraw(HmfData* hmf, s16 idx) {
+    HmfHierNode* joint;
+    s16 pushed;
+    s16 scaled;
+    s16 objNo;
+    Matrix4f mtx;
+    Matrix4f scaleMtx;
 
-    temp_s1 = &arg0->hier[arg1];
-    temp_s4 = temp_s1->objNo;
-    var_s5 = 0;
-    var_s3 = 0;
+    joint = &hmf->hier[idx];
+    objNo = joint->objNo;
+    scaled = 0;
+    pushed = 0;
 
-    if (arg0->motion == 0) {
-        MtxMult(temp_s1->mtx, Hu3DMtxStack[0], sp10);
-        var_s3 = 1;
+    if (hmf->motion == 0) {
+        MtxMult(joint->mtx, Hu3DMtxStack[0], mtx);
+        pushed = 1;
     } else {
-        HuMtxIdentF(sp10);
-        if (temp_s1->pos.x != 0.0f || temp_s1->pos.y != 0.0f || temp_s1->pos.z != 0.0f) {
-            MtxTranslate(sp10, temp_s1->pos.x, temp_s1->pos.y, temp_s1->pos.z);
-            var_s3 = 1;
+        HuMtxIdentF(mtx);
+        if (joint->pos.x != 0.0f || joint->pos.y != 0.0f || joint->pos.z != 0.0f) {
+            MtxTranslate(mtx, joint->pos.x, joint->pos.y, joint->pos.z);
+            pushed = 1;
         }
-        if (temp_s1->rot.x != 0.0f || temp_s1->rot.y != 0.0f || temp_s1->rot.z != 0.0f) {
-            MtxRotate(sp10, temp_s1->rot.x, temp_s1->rot.y, temp_s1->rot.z);
-            var_s3 = 1;
+        if (joint->rot.x != 0.0f || joint->rot.y != 0.0f || joint->rot.z != 0.0f) {
+            MtxRotate(mtx, joint->rot.x, joint->rot.y, joint->rot.z);
+            pushed = 1;
         }
-        if (temp_s1->baseScale.x != 1.0f || temp_s1->baseScale.y != 1.0f || temp_s1->baseScale.z != 1.0f) {
-            MtxScale(sp10, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
-            HuMtxIdentF(sp50);
-            MtxScale(sp50, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
+        if (joint->baseScale.x != 1.0f || joint->baseScale.y != 1.0f || joint->baseScale.z != 1.0f) {
+            MtxScale(mtx, joint->baseScale.x, joint->baseScale.y, joint->baseScale.z);
+            HuMtxIdentF(scaleMtx);
+            MtxScale(scaleMtx, joint->baseScale.x, joint->baseScale.y, joint->baseScale.z);
             Hu3DScaleMtxStackNo++;
-            MtxMult(sp50, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
-            var_s5 = 1;
-            var_s3 = 1;
+            MtxMult(scaleMtx, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
+            scaled = 1;
+            pushed = 1;
         }
-        if (var_s3 != 0) {
+        if (pushed != 0) {
             Hu3DMtxStackNo++;
-            MtxMult(sp10, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
+            MtxMult(mtx, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
         }
-        MtxMult(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], sp10);
+        MtxMult(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], mtx);
     }
 
-    if (temp_s4 >= 0) {
-        if (temp_s1->hmf->objs[temp_s4].attr & 0x70000000) {
-            Hu3DBillboardMtxGet(temp_s1->hmf, temp_s4, sp10, sp50);
-            MtxMult(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], sp50, sp10);
+    if (objNo >= 0) {
+        if (joint->hmf->objs[objNo].attr & 0x70000000) {
+            Hu3DBillboardMtxGet(joint->hmf, objNo, mtx, scaleMtx);
+            MtxMult(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], scaleMtx, mtx);
         }
 
-        Hu3DStatNodeFaceNum += arg0->objs[temp_s4].faceNum;
-        HuMtxF2L(sp10, MTXBuf + 0x40 * MTXBufNum);
-        Hu3DObjQueue(temp_s1->hmf, temp_s4, MTXBuf + 0x40 * MTXBufNum, sp10);
+        Hu3DStatNodeFaceNum += hmf->objs[objNo].faceNum;
+        HuMtxF2L(mtx, MTXBuf + 0x40 * MTXBufNum);
+        Hu3DObjQueue(joint->hmf, objNo, MTXBuf + 0x40 * MTXBufNum, mtx);
         MTXBufNum++;
     }
 
-    if (temp_s1->child != 0) {
-        Hu3DHierDraw(arg0, arg1 + temp_s1->child);
+    if (joint->child != 0) {
+        Hu3DHierDraw(hmf, idx + joint->child);
     }
 
-    if (var_s3 != 0) {
+    if (pushed != 0) {
         Hu3DMtxStackNo--;
     }
 
-    if (var_s5 != 0) {
+    if (scaled != 0) {
         Hu3DScaleMtxStackNo--;
     }
 
-    if (temp_s4 >= 0 && temp_s1->hmf == arg0) {
-        if (arg0->objs[temp_s4].linkHmf != 0) {
-            Hu3DHierDraw(arg0->objs[temp_s4].linkHmf, 0);
+    if (objNo >= 0 && joint->hmf == hmf) {
+        if (hmf->objs[objNo].linkHmf != 0) {
+            Hu3DHierDraw(hmf->objs[objNo].linkHmf, 0);
         }
     }
 
-    if (temp_s1->next != 0) {
-        Hu3DHierDraw(arg0, arg1 + temp_s1->next);
+    if (joint->next != 0) {
+        Hu3DHierDraw(hmf, idx + joint->next);
     }
 }
 
-void Hu3DNodeDraw(HmfData* arg0, s32 arg1) {
-    HmfNodeData* temp_s1;
-    s16 temp_v0;
-    s16 temp_v1;
-    s16 var_s4;
-    s16 var_s7;
-    s16 var_s3;
-    Matrix4f sp10;
-    Matrix4f sp50;
+// Walk a node tree, computing matrices and queuing objects.
+void Hu3DNodeDraw(HmfData* hmf, s32 idx) {
+    HmfNodeData* node;
+    s16 childNum;
+    s16 child;
+    s16 pushed;
+    s16 scaled;
+    s16 mtxNo;
+    Matrix4f mtx;
+    Matrix4f scaleMtx;
     s16 i;
 
-    temp_s1 = &arg0->nodes[arg1 & 0x7FFF];
-    var_s7 = 0;
-    var_s4 = 0;
+    node = &hmf->nodes[idx & 0x7FFF];
+    scaled = 0;
+    pushed = 0;
 
-    if (arg0->motion == 0) {
-        MtxMult(temp_s1->mtx, Hu3DMtxStack[0], sp10);
-        if (temp_s1->baseScale.x != 1.0f || temp_s1->baseScale.y != 1.0f || temp_s1->baseScale.z != 1.0f) {
-            HuMtxScaleF(sp50, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
+    if (hmf->motion == 0) {
+        MtxMult(node->mtx, Hu3DMtxStack[0], mtx);
+        if (node->baseScale.x != 1.0f || node->baseScale.y != 1.0f || node->baseScale.z != 1.0f) {
+            HuMtxScaleF(scaleMtx, node->baseScale.x, node->baseScale.y, node->baseScale.z);
             Hu3DScaleMtxStackNo++;
-            MtxMult(sp50, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
-            var_s7 = 1;
+            MtxMult(scaleMtx, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
+            scaled = 1;
         }
     } else {
-        if (temp_s1->pos.x != 0.0f || temp_s1->pos.y != 0.0f || temp_s1->pos.z != 0.0f) {
-            if (var_s4 != 0) {
-                MtxTranslate(sp10, temp_s1->pos.x, temp_s1->pos.y, temp_s1->pos.z);
+        if (node->pos.x != 0.0f || node->pos.y != 0.0f || node->pos.z != 0.0f) {
+            if (pushed != 0) {
+                MtxTranslate(mtx, node->pos.x, node->pos.y, node->pos.z);
             } else {
-                HuMtxTransF(sp10, temp_s1->pos.x, temp_s1->pos.y, temp_s1->pos.z);
+                HuMtxTransF(mtx, node->pos.x, node->pos.y, node->pos.z);
             }
-            var_s4 = 1;
+            pushed = 1;
         }
-        if (temp_s1->rot.x != 0.0f || temp_s1->rot.y != 0.0f || temp_s1->rot.z != 0.0f) {
-            if (var_s4 != 0) {
-                MtxRotate(sp10, temp_s1->rot.x, temp_s1->rot.y, temp_s1->rot.z);
+        if (node->rot.x != 0.0f || node->rot.y != 0.0f || node->rot.z != 0.0f) {
+            if (pushed != 0) {
+                MtxRotate(mtx, node->rot.x, node->rot.y, node->rot.z);
             } else {
-                HuMtxRotXYZF(&sp10[0], temp_s1->rot.x, temp_s1->rot.y, temp_s1->rot.z);
+                HuMtxRotXYZF(&mtx[0], node->rot.x, node->rot.y, node->rot.z);
             }
-            var_s4 = 1;
+            pushed = 1;
         }
-        if (temp_s1->scale.x != 1.0f || temp_s1->scale.y != 1.0f || temp_s1->scale.z != 1.0f) {
-            if (var_s4 != 0) {
-                MtxScale(sp10, temp_s1->scale.x, temp_s1->scale.y, temp_s1->scale.z);
+        if (node->scale.x != 1.0f || node->scale.y != 1.0f || node->scale.z != 1.0f) {
+            if (pushed != 0) {
+                MtxScale(mtx, node->scale.x, node->scale.y, node->scale.z);
             } else {
-                HuMtxScaleF(sp10, temp_s1->scale.x, temp_s1->scale.y, temp_s1->scale.z);
+                HuMtxScaleF(mtx, node->scale.x, node->scale.y, node->scale.z);
             }
-            HuMtxScaleF(sp50, temp_s1->scale.x, temp_s1->scale.y, temp_s1->scale.z);
+            HuMtxScaleF(scaleMtx, node->scale.x, node->scale.y, node->scale.z);
             Hu3DScaleMtxStackNo++;
-            MtxMult(sp50, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
-            var_s7 = 1;
-            var_s4 = 1;
+            MtxMult(scaleMtx, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
+            scaled = 1;
+            pushed = 1;
         }
-        if (var_s4 != 0) {
+        if (pushed != 0) {
             Hu3DMtxStackNo++;
-            MtxMult(sp10, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
+            MtxMult(mtx, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
         }
-        MtxMult(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], sp10);
+        MtxMult(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], mtx);
     }
 
-    HuMtxF2L(sp10, MTXBufNum * 0x40 + MTXBuf);
-    var_s3 = MTXBufNum++;
+    HuMtxF2L(mtx, MTXBufNum * 0x40 + MTXBuf);
+    mtxNo = MTXBufNum++;
 
-    temp_v0 = temp_s1->childNum;
-    for (i = 0; i < temp_v0; i++) {
-        temp_v1 = temp_s1->children[i];
-        if (temp_v1 & 0x8000) {
-            if (temp_v1 != -1) {
-                Hu3DNodeDraw(arg0, temp_v1 & 0x7FFF);
+    childNum = node->childNum;
+    for (i = 0; i < childNum; i++) {
+        child = node->children[i];
+        if (child & 0x8000) {
+            if (child != -1) {
+                Hu3DNodeDraw(hmf, child & 0x7FFF);
             }
         } else {
-            if (temp_s1->hmf->objs[temp_v1].attr & 0x70000000) {
-                Hu3DBillboardMtxGet(temp_s1->hmf, temp_v1, sp10, sp50);
-                MtxMult(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], sp50, sp10);
-                HuMtxF2L(sp10, MTXBufNum * 0x40 + MTXBuf);
-                var_s3 = MTXBufNum++;
+            if (node->hmf->objs[child].attr & 0x70000000) {
+                Hu3DBillboardMtxGet(node->hmf, child, mtx, scaleMtx);
+                MtxMult(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], scaleMtx, mtx);
+                HuMtxF2L(mtx, MTXBufNum * 0x40 + MTXBuf);
+                mtxNo = MTXBufNum++;
             }
-            Hu3DStatNodeFaceNum += arg0->objs[temp_v1].faceNum;
-            Hu3DObjQueue(temp_s1->hmf, temp_v1, var_s3 * 0x40 + MTXBuf, sp10);
-            if (arg0->objs[temp_v1].linkHmf != NULL) {
-                if (arg0 == temp_s1->hmf) {
-                    Hu3DNodeDraw(arg0->objs[temp_v1].linkHmf, 0);
+            Hu3DStatNodeFaceNum += hmf->objs[child].faceNum;
+            Hu3DObjQueue(node->hmf, child, mtxNo * 0x40 + MTXBuf, mtx);
+            if (hmf->objs[child].linkHmf != NULL) {
+                if (hmf == node->hmf) {
+                    Hu3DNodeDraw(hmf->objs[child].linkHmf, 0);
                 }
             }
         }
     }
 
-    if (var_s4 != 0) {
+    if (pushed != 0) {
         Hu3DMtxStackNo--;
     }
 
-    if (var_s7 != 0) {
+    if (scaled != 0) {
         Hu3DScaleMtxStackNo--;
     }
 }
 
-void Hu3DObjDraw(HmfData* arg0, s16 arg1) {
-    HmfObjData* temp_s0;
-    s32 temp_v1;
+// Draw one queued object: render state, then its display list. Highlight objects are drawn twice: first plain, then with the highlight on top.
+void Hu3DObjDraw(HmfData* hmf, s16 objNo) {
+    HmfObjData* obj;
+    s32 attr;
 
-    if (arg0->objs[arg1].attr & 0x06000000) {
+    if (hmf->objs[objNo].attr & 0x06000000) {
         if (Hu3DModelAttrCur != 0) {
-            Hu3DObjStateSet(arg0, arg0->objs[arg1].attr & ~0x06000000, arg1);
+            Hu3DObjStateSet(hmf, hmf->objs[objNo].attr & ~0x06000000, objNo);
 
-            gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(arg0->vtxBuf[Hu3DBufNo]));
-            gSPDisplayList(gMainGfxPos++, arg0->dispList[arg1]);
+            gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(hmf->vtxBuf[Hu3DBufNo]));
+            gSPDisplayList(gMainGfxPos++, hmf->dispList[objNo]);
 
-            Hu3DObjStateSet(arg0, arg0->objs[arg1].attr, arg1);
+            Hu3DObjStateSet(hmf, hmf->objs[objNo].attr, objNo);
 
             gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(Hu3DVtxBuf));
 
-            Hu3DObjBuild(arg0, arg1);
+            Hu3DObjBuild(hmf, objNo);
             return;
         }
 
-        temp_v1 = arg0->objs[arg1].attr;
-        arg0->objs[arg1].attr &= ~0x06000000;
+        attr = hmf->objs[objNo].attr;
+        hmf->objs[objNo].attr &= ~0x06000000;
 
         gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(Hu3DVtxBuf));
 
-        Hu3DObjDraw(arg0, arg1);
+        Hu3DObjDraw(hmf, objNo);
 
-        arg0->objs[arg1].attr = temp_v1;
+        hmf->objs[objNo].attr = attr;
     }
 
-    temp_s0 = &arg0->objs[arg1];
+    obj = &hmf->objs[objNo];
 
-    Hu3DObjStateSet(arg0, temp_s0->attr, arg1);
+    Hu3DObjStateSet(hmf, obj->attr, objNo);
 
-    if (temp_s0->attr & 0x40000) {
-        HmfAnimSetSegments(arg0);
+    if (obj->attr & 0x40000) {
+        HmfAnimSetSegments(hmf);
     }
 
-    if (temp_s0->tpLvl != -1 || (arg0->colorMotion != NULL && arg0->materials[temp_s0->matNo].attr & 4)) {
-        HmfMaterial* temp_a0 = &arg0->materials[temp_s0->matNo];
-        gDPSetPrimColor(gMainGfxPos++, 0, 0, temp_a0->ambCol.r, temp_a0->ambCol.g, temp_a0->ambCol.b, temp_s0->tpLvl);
+    if (obj->tpLvl != -1 || (hmf->colorMotion != NULL && hmf->materials[obj->matNo].attr & 4)) {
+        HmfMaterial* mat = &hmf->materials[obj->matNo];
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->ambCol.r, mat->ambCol.g, mat->ambCol.b, obj->tpLvl);
     }
 
     if (Hu3DModelAttrCur & 0x10000) {
-        gDPSetEnvColor(gMainGfxPos++, arg0->envR, arg0->envG, arg0->envB, arg0->envA);
-        gDPSetPrimColor(gMainGfxPos++, 0, 0, arg0->primR, arg0->primG, arg0->primB, arg0->primA);
+        gDPSetEnvColor(gMainGfxPos++, hmf->envR, hmf->envG, hmf->envB, hmf->envA);
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, hmf->primR, hmf->primG, hmf->primB, hmf->primA);
     }
 
     if (Hu3DModelAttrCur & 1) {
-        if (arg0->dispList[arg1] == NULL) {
+        if (hmf->dispList[objNo] == NULL) {
             return;
         }
-        gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(arg0->vtxBuf[Hu3DBufNo]));
-        gSPDisplayList(gMainGfxPos++, arg0->dispList[arg1]);
+        gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(hmf->vtxBuf[Hu3DBufNo]));
+        gSPDisplayList(gMainGfxPos++, hmf->dispList[objNo]);
     } else {
         gSPSegment(gMainGfxPos++, 0x01, osVirtualToPhysical(Hu3DVtxBuf));
-        Hu3DObjBuild(arg0, arg1);
+        Hu3DObjBuild(hmf, objNo);
     }
 
     if (gMainGfxPos >= &Hu3DGfxStart[Hu3DGfxBufNum * 8]) {
@@ -625,135 +715,125 @@ void Hu3DObjDraw(HmfData* arg0, s16 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DObjQueueMtx);
+// Queue an object using a fixed point matrix only.
+void Hu3DObjQueueMtx(HmfData *hmfAddr, s16 objIdx, Mtx *mtx) {
+    f32 mtxCopy[4][4];
 
-// Matches without --vr4300mul-off
-#ifdef NON_MATCHING
-void Hu3DObjQueue(HmfData* arg0, s16 arg1, void* arg2, Matrix4f arg3) {
-    f32 temp_f4;
-    f32 temp_f0;
-    f32 temp_f2;
-    f32 var_f12;
-    u32 temp_v1;
-    s16 temp_v0;
-    s16 var_a2;
-    s16 temp_s4;
-    HmfSortEntry* temp_a0;
-    HmfSortEntry* temp_s0;
+    HuMtxL2F(mtxCopy, mtx);
+    Hu3DObjQueue(hmfAddr, objIdx, mtx, mtxCopy);
+}
 
-    temp_s4 = arg0->unk_28;
-    temp_v0 = Hu3DSortListNumTbl[temp_s4];
+// Add an object to the draw list of its microcode. Flagged objects are sorted by distance.
+void Hu3DObjQueue(HmfData *hmf, s16 objIdx, void *mtx, Matrix4f mf) {
+    s16 ucode;
+    u32 flags;
+    s16 index;
+    s16 cur;
+    f32 depth;
+    f32 x;
+    f32 y;
+    f32 z;
+    HmfSortEntry *entries;
+    HmfSortEntry *entry;
 
-    if (temp_v0 >= Hu3DSortListSizeTbl[temp_s4]) {
-        osSyncPrintf(D_800CA938, temp_s4);
+    ucode = hmf->sortNo;
+    index = Hu3DSortListNumTbl[ucode];
+    if (index >= Hu3DSortListSizeTbl[ucode]) {
+        osSyncPrintf("Model Object Entry Over!! UCODE%d\n", ucode);
         return;
     }
-
-    temp_s0 = Hu3DSortList[temp_s4];
-
-    if (arg0->unk_80[arg1].unk_14 & 0x81210000) {
-        temp_f4 = arg3[3][0];
-        temp_f0 = arg3[3][1];
-        temp_f2 = arg3[3][2];
-
-        var_f12 = SQ(temp_f4) + SQ(temp_f0) + SQ(temp_f2);
-        if (var_f12 != 0.0f) {
-            var_f12 = kmc_sqrtf(var_f12);
+    entries = Hu3DSortList[ucode];
+    if (hmf->objs[objIdx].attr & 0x81210000) {
+        x = mf[3][0];
+        y = mf[3][1];
+        z = mf[3][2];
+        depth = x * x + y * y + z * z;
+        if (depth != 0.0f) {
+            depth = kmc_sqrtf(depth);
         } else {
-            var_f12 = 0.0f;
+            depth = 0.0f;
         }
-
-        temp_v1 = arg0->unk_80[arg1].unk_14;
-        if (temp_v1 & 0x80010000) {
-            var_f12 = 100000.0f - var_f12;
-        } else if (!(temp_v1 & 0x01000000)) {
-            var_f12 = -var_f12;
+        flags = hmf->objs[objIdx].attr;
+        if (flags & 0x80010000) {
+            depth = 100000.0f - depth;
+        } else if (!(flags & 0x01000000)) {
+            depth = -depth;
         }
-
-        for (var_a2 = temp_s0->unk_57; temp_s0[var_a2].unk_57 != 0; var_a2 = temp_s0[var_a2].unk_57) {
-            if (var_f12 < temp_s0[var_a2].unk_40) {
+        for (cur = entries[0].next; entries[cur].next != 0; cur = entries[cur].next) {
+            if (depth < entries[cur].dist) {
                 break;
             }
         }
     } else {
-        var_a2 = temp_s0->unk_57;
-        var_f12 = 0.0f;
+        cur = entries[0].next;
+        depth = 0.0f;
     }
-
-    arg0->unk_80[arg1].unk_12 = temp_v0;
-    var_a2 = temp_s0[var_a2].unk_58;
-
-    temp_a0 = &temp_s0[temp_v0];
-    temp_a0->unk_58 = var_a2;
-    temp_a0->unk_57 = temp_s0[var_a2].unk_57;
-
-    temp_s0[var_a2].unk_57 = temp_v0;
-    temp_s0[temp_a0->unk_57].unk_58 = temp_v0;
-
-    Hu3DSortListNumTbl[temp_s4]++;
-
-    temp_a0->unk_44 = arg2;
-    temp_a0->unk_48 = arg0;
-    temp_a0->unk_54 = arg1;
-    temp_a0->unk_50 = Hu3DModelAttrCur;
-    temp_a0->unk_40 = var_f12;
-    temp_a0->unk_4C = arg0->unk_80[arg1].unk_14;
-
-    Hu3DStatFaceNum += arg0->unk_80[arg1].unk_04;
+    hmf->objs[objIdx].sortNo = index;
+    cur = entries[cur].prev;
+    entry = &entries[index];
+    entry->prev = cur;
+    entry->next = entries[cur].next;
+    entries[cur].next = index;
+    entries[entry->next].prev = index;
+    Hu3DSortListNumTbl[ucode]++;
+    entry->mtx = mtx;
+    entry->hmf = hmf;
+    entry->objNo = objIdx;
+    entry->modelAttr = Hu3DModelAttrCur;
+    entry->dist = depth;
+    entry->objAttr = hmf->objs[objIdx].attr;
+    Hu3DStatFaceNum += hmf->objs[objIdx].faceNum;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DObjQueue);
-#endif
 
-Gfx* Hu3DSortListDraw(s16 arg0, Gfx* arg1, Gfx* arg2) {
-    HmfSortEntry* temp_s0;
-    Gfx* var_s7;
-    s32 var_fp;
-    s32 var_v1;
-    s16 var_a1;
-    s16 sp2E;
-    s16 sp36;
-    u8 sp3F;
-    u8 sp47;
-    u8 sp4F;
+// Draw the sorted lists for one camera. Returns where the last graphics task starts.
+Gfx* Hu3DSortListDraw(s16 cameraNo, Gfx* setup, Gfx* init) {
+    HmfSortEntry* entry;
+    Gfx* start;
+    s32 flush;
+    s16 entryNo;
+    s16 proc;
+    s16 drawn;
+    u8 colR;
+    u8 colG;
+    u8 colB;
     s16 i;
     s16 j;
     s16 k;
 
-    sp2E = HuProfGfxSampleStart(0, 0, 230);
-    var_s7 = gMainGfxPos;
+    proc = HuProfGfxSampleStart(0, 0, 230);
+    start = gMainGfxPos;
 
-    if (arg2 != 0) {
-        gSPDisplayList(gMainGfxPos++, arg2);
+    if (init != 0) {
+        gSPDisplayList(gMainGfxPos++, init);
     }
 
-    var_fp = (Hu3DSortCameraNo != 0);
+    flush = (Hu3DSortCameraNo != 0);
 
-    HmfLightExec(arg0);
+    HmfLightExec(cameraNo);
 
-    sp3F = Hu3DLightP->l.col[0];
-    sp47 = Hu3DLightP->l.col[1];
-    sp4F = Hu3DLightP->l.col[2];
+    colR = Hu3DLightP->l.col[0];
+    colG = Hu3DLightP->l.col[1];
+    colB = Hu3DLightP->l.col[2];
 
-    for (i = 0, sp36 = 0; i < 8; i++) {
+    for (i = 0, drawn = 0; i < 8; i++) {
         if (Hu3DSortListNumTbl[i] == 2) {
             continue;
         }
 
-        if (var_fp != 0) {
+        if (flush != 0) {
             gDPFullSync(gMainGfxPos++);
             gSPEndDisplayList(gMainGfxPos++);
-            HuGfxTaskQueue(var_s7, Hu3DSortCameraNo, 0, NULL, 0);
-            var_s7 = gMainGfxPos;
+            HuGfxTaskQueue(start, Hu3DSortCameraNo, 0, NULL, 0);
+            start = gMainGfxPos;
         }
 
-        Hu3DCamScissorApply(arg0, &gMainGfxPos);
+        Hu3DCamScissorApply(cameraNo, &gMainGfxPos);
 
-        sp36++;
-        var_fp = 1;
+        drawn++;
+        flush = 1;
         Hu3DSortCameraNo = i;
 
-        gSPDisplayList(gMainGfxPos++, arg1);
+        gSPDisplayList(gMainGfxPos++, setup);
 
         Hu3DRenderModeLast = 0xFFFFFFFF;
         Hu3DCombineCur = 0xFFFFFFFF;
@@ -774,35 +854,35 @@ Gfx* Hu3DSortListDraw(s16 arg0, Gfx* arg1, Gfx* arg2) {
 
         Hu3DClipRatioApply();
 
-        var_a1 = Hu3DSortList[i]->next;
+        entryNo = Hu3DSortList[i]->next;
         for (k = 2; k < Hu3DSortListNumTbl[i]; k++) {
-            temp_s0 = &Hu3DSortList[i][var_a1];
+            entry = &Hu3DSortList[i][entryNo];
 
-            Hu3DLightColR = sp3F;
-            Hu3DLightColG = sp47;
-            Hu3DLightColB = sp4F;
+            Hu3DLightColR = colR;
+            Hu3DLightColG = colG;
+            Hu3DLightColB = colB;
             Hu3DAmbColB = 0;
             Hu3DAmbColG = 0;
             Hu3DAmbColR = 0;
 
             Hu3DLightColorApply(&gMainGfxPos, Hu3DLightWork.maxNo + 1, (Hu3DLightColR << 0x18) + (Hu3DLightColG << 0x10) + (Hu3DLightColB << 8));
             Hu3DLightColorApply(&gMainGfxPos, 1, 0);
-            Hu3DFilterShadeSet(temp_s0->objAttr);
+            Hu3DFilterShadeSet(entry->objAttr);
 
-            gSPMatrix(gMainGfxPos++, osVirtualToPhysical(temp_s0->mtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPMatrix(gMainGfxPos++, osVirtualToPhysical(entry->mtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 
-            Hu3DModelAttrCur = temp_s0->modelAttr;
-            Hu3DObjDraw(temp_s0->hmf, temp_s0->objNo);
+            Hu3DModelAttrCur = entry->modelAttr;
+            Hu3DObjDraw(entry->hmf, entry->objNo);
 
-            var_a1 = temp_s0->next;
-            if (Hu3DSortList[i][var_a1].next == 0) {
+            entryNo = entry->next;
+            if (Hu3DSortList[i][entryNo].next == 0) {
                 break;
             }
         }
     }
 
-    if (sp36 == 0) {
-        gSPDisplayList(gMainGfxPos++, arg1);
+    if (drawn == 0) {
+        gSPDisplayList(gMainGfxPos++, setup);
         gSPNumLights(gMainGfxPos++, Hu3DLightWork.maxNo);
 
         for (j = 1; j < Hu3DLightWork.maxNo + 1; j++) {
@@ -812,156 +892,157 @@ Gfx* Hu3DSortListDraw(s16 arg0, Gfx* arg1, Gfx* arg2) {
         gSPLight(gMainGfxPos++, Hu3DLightP, Hu3DLightWork.maxNo + 1);
     }
 
-    HuProfGfxSampleEnd(sp2E);
+    HuProfGfxSampleEnd(proc);
 
-    return var_s7;
+    return start;
 }
 
-void Hu3DObjBuild(HmfData* arg0, s16 arg1) {
-    s16 temp_v0_2;
-    s16 var_s4;
-    s16 var_s6;
-    s16 var_t1;
-    s16 temp_f2;
-    s16 temp_f2_2;
-    s16 var_a1;
-    s16 var_a2;
-    s16 var_a1_2;
-    s32 temp_v0;
-    s16 sp16;
-    HmfMaterial* sp1C;
-    HmfTexAttr* sp24;
-    Color_RGB8* var_a3;
-    HmfFace* temp_s1;
-    HmfTexAttr* var_s0;
-    HmfMaterial* temp_s2;
-    HmfBatchPoly* temp_t2;
-    HmfVtx* var_a0;
-    HmfSrcVtx* temp_t0;
+// Write the display list and vertices of one object from its faces.
+void Hu3DObjBuild(HmfData* hmf, s16 idx) {
+    s16 n;
+    s16 lit;
+    s16 prevLit;
+    s16 j;
+    s16 s;
+    s16 t;
+    s16 tw;
+    s16 th;
+    s16 vi;
+    s32 attr;
+    s16 faceNum;
+    HmfMaterial* prevMat;
+    HmfTexAttr* prevTex;
+    Color_RGB8* color;
+    HmfFace* face;
+    HmfTexAttr* tex;
+    HmfMaterial* mat;
+    HmfBatchPoly* poly;
+    HmfVtx* v;
+    HmfSrcVtx* srcVtx;
     s16 i;
 
-    Hu3DObjAttrCur = &arg0->objs[arg1];
-    sp16 = Hu3DObjAttrCur->faceNum;
+    Hu3DObjAttrCur = &hmf->objs[idx];
+    faceNum = Hu3DObjAttrCur->faceNum;
     Hu3DBatchPolyNum = 0;
     Hu3DVtxStart = Hu3DVtxNum;
-    temp_s1 = Hu3DObjAttrCur->faces;
-    sp1C = &arg0->materials[temp_s1->matNo];
-    temp_v0 = Hu3DObjAttrCur->attr &= ~0x00040000;
+    face = Hu3DObjAttrCur->faces;
+    prevMat = &hmf->materials[face->matNo];
+    attr = Hu3DObjAttrCur->attr &= ~0x00040000;
 
     if ((Hu3DModelAttrCur & 0x2001) == 0x2001) {
-        Hu3DObjBBoxVtxAdd(arg0, arg1);
+        Hu3DObjBBoxVtxAdd(hmf, idx);
     }
 
-    var_s6 = var_s4 = temp_s1->vtxNum & 0x80;
-    if (var_s4 != 0) {
+    prevLit = lit = face->vtxNum & 0x80;
+    if (lit != 0) {
         gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
     } else {
         gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
     }
 
-    if (temp_s1->texNo >= 0) {
-        sp24 = &arg0->texAttrs[temp_s1->texNo];
+    if (face->texNo >= 0) {
+        prevTex = &hmf->texAttrs[face->texNo];
     } else {
-        sp24 = (HmfTexAttr*) -1;
+        prevTex = (HmfTexAttr*) -1;
     }
 
-    for (i = 0; i < sp16; i++) {
-        temp_s1 = &arg0->objs[arg1].faces[i];
-        if (temp_s1->vtxNum >= 3) {
-            temp_s2 = &arg0->materials[temp_s1->matNo];
+    for (i = 0; i < faceNum; i++) {
+        face = &hmf->objs[idx].faces[i];
+        if (face->vtxNum >= 3) {
+            mat = &hmf->materials[face->matNo];
 
-            if (temp_s1->texNo >= 0) {
-                var_s0 = &arg0->texAttrs[temp_s1->texNo];
+            if (face->texNo >= 0) {
+                tex = &hmf->texAttrs[face->texNo];
             } else {
-                var_s0 = (HmfTexAttr*) -1;
+                tex = (HmfTexAttr*) -1;
             }
 
-            var_s4 = temp_s1->vtxNum & 0x80;
+            lit = face->vtxNum & 0x80;
 
-            if (Hu3DVtxNum - Hu3DVtxStart >= 29 || sp1C != temp_s2 || sp24 != var_s0 || Hu3DBatchPolyNum >= 48 || var_s4 != var_s6) {
-                sp1C = temp_s2;
-                sp24 = var_s0;
-                Hu3DMaterialSet(arg0, &Hu3DObjAttrCur->attr);
-                if (var_s4 != var_s6) {
-                    if (var_s4 != 0) {
+            if (Hu3DVtxNum - Hu3DVtxStart >= 29 || prevMat != mat || prevTex != tex || Hu3DBatchPolyNum >= 48 || lit != prevLit) {
+                prevMat = mat;
+                prevTex = tex;
+                Hu3DMaterialSet(hmf, &Hu3DObjAttrCur->attr);
+                if (lit != prevLit) {
+                    if (lit != 0) {
                         gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
                     } else {
                         gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
                     }
-                    var_s6 = var_s4;
+                    prevLit = lit;
                 }
                 Hu3DBatchPolyNum = 0;
             }
 
-            temp_t2 = &Hu3DPolyBatch[Hu3DBatchPolyNum];
-            temp_v0_2 = temp_t2->vtxNum = temp_s1->vtxNum & 0x7F;
+            poly = &Hu3DPolyBatch[Hu3DBatchPolyNum];
+            n = poly->vtxNum = face->vtxNum & 0x7F;
 
-            if (temp_v0_2 == 2) {
+            if (n == 2) {
                 continue;
             }
 
-            temp_t2->mat = temp_s2;
-            temp_t2->tex = var_s0;
+            poly->mat = mat;
+            poly->tex = tex;
 
-            if (var_s0 != (HmfTexAttr*) -1) {
-                var_a1 = var_s0->tex->width << 5;
-                var_a2 = var_s0->tex->height << 5;
+            if (tex != (HmfTexAttr*) -1) {
+                tw = tex->tex->width << 5;
+                th = tex->tex->height << 5;
             } else {
-                var_a1 = var_a2 = 0;
+                tw = th = 0;
             }
 
-            if (temp_v0 & 0x20000) {
-                arg0->explodeGroups[Hu3DPolyInfoNo].vtxNum = temp_v0_2;
+            if (attr & 0x20000) {
+                hmf->explodeGroups[Hu3DPolyInfoNo].vtxNum = n;
             }
 
-            for (var_t1 = 0; var_t1 < temp_v0_2; var_t1++) {
-                temp_t0 = &arg0->srcVtx[temp_s1->vtxNo[var_t1]];
+            for (j = 0; j < n; j++) {
+                srcVtx = &hmf->srcVtx[face->vtxNo[j]];
 
-                if (var_s4 != 0) {
-                    var_a3 = &arg0->materials[temp_s1->vtxMatNo[var_t1]].ambCol;
+                if (lit != 0) {
+                    color = &hmf->materials[face->vtxMatNo[j]].ambCol;
                 } else {
-                    var_a3 = &arg0->srcNrm[temp_s1->vtxNo[var_t1]];
+                    color = &hmf->srcNrm[face->vtxNo[j]];
                 }
 
-                temp_f2 = temp_s1->texS[var_t1] * var_a1;
-                temp_f2_2 = temp_s1->texT[var_t1] * var_a2;
+                s = face->texS[j] * tw;
+                t = face->texT[j] * th;
 
-                var_a0 = &Hu3DVtxBuf[Hu3DVtxNum - 1];
-                if (temp_v0 & 0x20000) {
-                    arg0->explodeGroups[Hu3DPolyInfoNo].vtxNo[var_t1] = Hu3DVtxNum;
-                    var_a1_2 = Hu3DVtxStart;
+                v = &Hu3DVtxBuf[Hu3DVtxNum - 1];
+                if (attr & 0x20000) {
+                    hmf->explodeGroups[Hu3DPolyInfoNo].vtxNo[j] = Hu3DVtxNum;
+                    vi = Hu3DVtxStart;
                 } else {
-                    for (var_a1_2 = Hu3DVtxNum - 1; var_a1_2 >= Hu3DVtxStart; var_a1_2--, var_a0--) {
-                        if (var_a0->x == temp_t0->x && var_a0->y == temp_t0->y && var_a0->z == temp_t0->z
-                            && (s8) var_a0->col.r == (s8) var_a3->r && (s8) var_a0->col.g == (s8) var_a3->g && (s8) var_a0->col.b == (s8) var_a3->b
-                            && var_a0->s == temp_f2 && var_a0->t == temp_f2_2) {
+                    for (vi = Hu3DVtxNum - 1; vi >= Hu3DVtxStart; vi--, v--) {
+                        if (v->x == srcVtx->x && v->y == srcVtx->y && v->z == srcVtx->z
+                            && (s8) v->col.r == (s8) color->r && (s8) v->col.g == (s8) color->g && (s8) v->col.b == (s8) color->b
+                            && v->s == s && v->t == t) {
                             break;
                         }
                     }
                 }
 
-                if (var_a1_2 <= Hu3DVtxStart) {
-                    var_a0 = &Hu3DVtxBuf[Hu3DVtxNum];
-                    var_a0->x = temp_t0->x;
-                    var_a0->y = temp_t0->y;
-                    var_a0->z = temp_t0->z;
-                    var_a0->col.r = var_a3->r;
-                    var_a0->col.g = var_a3->g;
-                    var_a0->col.b = var_a3->b;
-                    var_a0->s = temp_f2;
-                    var_a0->t = temp_f2_2;
-                    var_a0->a = 255;
-                    temp_t2->vtxNo[var_t1] = Hu3DVtxNum - Hu3DVtxStart;
-                    temp_t2->lit = var_s4;
+                if (vi <= Hu3DVtxStart) {
+                    v = &Hu3DVtxBuf[Hu3DVtxNum];
+                    v->x = srcVtx->x;
+                    v->y = srcVtx->y;
+                    v->z = srcVtx->z;
+                    v->col.r = color->r;
+                    v->col.g = color->g;
+                    v->col.b = color->b;
+                    v->s = s;
+                    v->t = t;
+                    v->a = 255;
+                    poly->vtxNo[j] = Hu3DVtxNum - Hu3DVtxStart;
+                    poly->lit = lit;
                     Hu3DVtxNum++;
                     Hu3DStatVtxNum++;
                 } else {
                     Hu3DStatVtxShareNum++;
-                    temp_t2->vtxNo[var_t1] = var_a1_2 - Hu3DVtxStart;
+                    poly->vtxNo[j] = vi - Hu3DVtxStart;
                 }
             }
 
-            if (temp_v0 & 0x20000) {
+            if (attr & 0x20000) {
                 Hu3DPolyInfoNo++;
             }
 
@@ -970,178 +1051,179 @@ void Hu3DObjBuild(HmfData* arg0, s16 arg1) {
     }
 
     if (Hu3DVtxNum != Hu3DVtxStart) {
-        if (var_s4 != var_s6) {
-            if (var_s4 != 0) {
+        if (lit != prevLit) {
+            if (lit != 0) {
                 gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
             } else {
                 gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
             }
         }
 
-        Hu3DMaterialSet(arg0, &Hu3DObjAttrCur->attr);
+        Hu3DMaterialSet(hmf, &Hu3DObjAttrCur->attr);
         gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
     }
 }
 
-void Hu3DMaterialSet(HmfData* arg0, u32* arg1) {
-    HmfBatchPoly* temp_a1;
-    HmfTexEntry* temp_a3;
-    HmfMaterial* temp_s3;
-    HmfTexAttr* temp_s4;
-    u16 var_s0;
-    u16 var_s1;
-    u16 var_s2;
-    u8* var_t0;
-    s32 var_a0;
+// Set up material and texture for the next batch of faces.
+void Hu3DMaterialSet(HmfData* hmf, u32* flags) {
+    HmfBatchPoly* p;
+    HmfTexEntry* tex2;
+    HmfMaterial* mat;
+    HmfTexAttr* tex;
+    u16 b;
+    u16 g;
+    u16 r;
+    u8* img;
+    s32 pal;
     s16 i;
 
     if (Hu3DBatchPolyNum == 0) {
         return;
     }
 
-    temp_s3 = D_800EDA94[0];
-    temp_s4 = D_800EDA94[1];
+    mat = D_800EDA94[0];
+    tex = D_800EDA94[1];
 
-    Hu3DRenderModeSet(temp_s3, temp_s4, *arg1);
+    Hu3DRenderModeSet(mat, tex, *flags);
 
-    if (temp_s4 == (HmfTexAttr*) -1) {
+    if (tex == (HmfTexAttr*) -1) {
         if (Hu3DModelAttrCur & 512) {
-            var_s2 = temp_s3->lightR * Hu3DMatColScale;
-            if (var_s2 > 255) {
-                var_s2 = 255;
+            r = mat->lightR * Hu3DMatColScale;
+            if (r > 255) {
+                r = 255;
             }
-            var_s1 = temp_s3->lightG * Hu3DMatColScale;
-            if (var_s1 > 255) {
-                var_s1 = 255;
+            g = mat->lightG * Hu3DMatColScale;
+            if (g > 255) {
+                g = 255;
             }
-            var_s0 = temp_s3->lightB * Hu3DMatColScale;
-            if (var_s0 > 255) {
-                var_s0 = 255;
+            b = mat->lightB * Hu3DMatColScale;
+            if (b > 255) {
+                b = 255;
             }
 
-            if (Hu3DLightColR != var_s2 || Hu3DLightColG != var_s1 || Hu3DLightColB != var_s0) {
-                Hu3DLightColR = var_s2;
-                Hu3DLightColG = var_s1;
-                Hu3DLightColB = var_s0;
+            if (Hu3DLightColR != r || Hu3DLightColG != g || Hu3DLightColB != b) {
+                Hu3DLightColR = r;
+                Hu3DLightColG = g;
+                Hu3DLightColB = b;
                 Hu3DLightColorApply(&gMainGfxPos, Hu3DLightWork.maxNo + 1, (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
             }
         }
 
-        var_s2 = temp_s3->ambCol.r * Hu3DAmbColScale;
-        if (var_s2 > 255) {
-            var_s2 = 255;
+        r = mat->ambCol.r * Hu3DAmbColScale;
+        if (r > 255) {
+            r = 255;
         }
-        var_s1 = temp_s3->ambCol.g * Hu3DAmbColScale;
-        if (var_s1 > 255) {
-            var_s1 = 255;
+        g = mat->ambCol.g * Hu3DAmbColScale;
+        if (g > 255) {
+            g = 255;
         }
-        var_s0 = temp_s3->ambCol.b * Hu3DAmbColScale;
-        if (var_s0 > 255) {
-            var_s0 = 255;
+        b = mat->ambCol.b * Hu3DAmbColScale;
+        if (b > 255) {
+            b = 255;
         }
 
-        if (Hu3DAmbColR != var_s2 || Hu3DAmbColG != var_s1 || Hu3DAmbColB != var_s0) {
-            Hu3DAmbColR = var_s2;
-            Hu3DAmbColG = var_s1;
-            Hu3DAmbColB = var_s0;
+        if (Hu3DAmbColR != r || Hu3DAmbColG != g || Hu3DAmbColB != b) {
+            Hu3DAmbColR = r;
+            Hu3DAmbColG = g;
+            Hu3DAmbColB = b;
             Hu3DLightColorApply(&gMainGfxPos, 1, (Hu3DAmbColR << 24) + (Hu3DAmbColG << 16) + (Hu3DAmbColB << 8));
         }
     } else {
-        switch (temp_s4->type) {
+        switch (tex->type) {
             case 42:
             case 43:
-                var_s2 = temp_s3->lightR * Hu3DMatColScale;
-                if (var_s2 > 255) {
-                    var_s2 = 255;
+                r = mat->lightR * Hu3DMatColScale;
+                if (r > 255) {
+                    r = 255;
                 }
-                var_s1 = temp_s3->lightG * Hu3DMatColScale;
-                if (var_s1 > 255) {
-                    var_s1 = 255;
+                g = mat->lightG * Hu3DMatColScale;
+                if (g > 255) {
+                    g = 255;
                 }
-                var_s0 = temp_s3->lightB * Hu3DMatColScale;
-                if (var_s0 > 255) {
-                    var_s0 = 255;
+                b = mat->lightB * Hu3DMatColScale;
+                if (b > 255) {
+                    b = 255;
                 }
                 break;
             case 41:
-                var_s2 = Hu3DMatColScale * 255.0f;
-                if (var_s2 > 255) {
-                    var_s2 = 255;
+                r = Hu3DMatColScale * 255.0f;
+                if (r > 255) {
+                    r = 255;
                 }
-                var_s1 = var_s0 = var_s2;
+                g = b = r;
                 break;
         }
 
-        if ((Hu3DModelAttrCur & 0x200) && (Hu3DLightColR != var_s2 || Hu3DLightColG != var_s1 || Hu3DLightColB != var_s0)) {
-            Hu3DLightColR = var_s2;
-            Hu3DLightColG = var_s1;
-            Hu3DLightColB = var_s0;
+        if ((Hu3DModelAttrCur & 0x200) && (Hu3DLightColR != r || Hu3DLightColG != g || Hu3DLightColB != b)) {
+            Hu3DLightColR = r;
+            Hu3DLightColG = g;
+            Hu3DLightColB = b;
             Hu3DLightColorApply(&gMainGfxPos, Hu3DLightWork.maxNo + 1, (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
         }
 
-        switch (temp_s4->type) {
+        switch (tex->type) {
             case 43:
-                var_s2 = temp_s4->colR * Hu3DAmbColScale;
-                if (var_s2 > 255) {
-                    var_s2 = 255;
+                r = tex->colR * Hu3DAmbColScale;
+                if (r > 255) {
+                    r = 255;
                 }
-                var_s1 = temp_s4->colG * Hu3DAmbColScale;
-                if (var_s1 > 255) {
-                    var_s1 = 255;
+                g = tex->colG * Hu3DAmbColScale;
+                if (g > 255) {
+                    g = 255;
                 }
-                var_s0 = temp_s4->colB * Hu3DAmbColScale;
-                if (var_s0 > 255) {
-                    var_s0 = 255;
+                b = tex->colB * Hu3DAmbColScale;
+                if (b > 255) {
+                    b = 255;
                 }
                 break;
             case 41:
-                var_s2 = Hu3DAmbColScale * 255.0f;
-                if (var_s2 > 255) {
-                    var_s2 = 255;
+                r = Hu3DAmbColScale * 255.0f;
+                if (r > 255) {
+                    r = 255;
                 }
-                var_s0 = var_s2;
-                var_s1 = var_s0;
+                b = r;
+                g = b;
                 break;
             default:
-                var_s2 = temp_s3->ambCol.r * Hu3DAmbColScale;
-                if (var_s2 > 255) {
-                    var_s2 = 255;
+                r = mat->ambCol.r * Hu3DAmbColScale;
+                if (r > 255) {
+                    r = 255;
                 }
-                var_s1 = temp_s3->ambCol.g * Hu3DAmbColScale;
-                if (var_s1 > 255) {
-                    var_s1 = 255;
+                g = mat->ambCol.g * Hu3DAmbColScale;
+                if (g > 255) {
+                    g = 255;
                 }
-                var_s0 = temp_s3->ambCol.b * Hu3DAmbColScale;
-                if (var_s0 > 255) {
-                    var_s0 = 255;
+                b = mat->ambCol.b * Hu3DAmbColScale;
+                if (b > 255) {
+                    b = 255;
                 }
                 break;
         }
 
-        if (Hu3DAmbColR != var_s2 || Hu3DAmbColG != var_s1 || Hu3DAmbColB != var_s0) {
-            Hu3DAmbColR = var_s2;
-            Hu3DAmbColG = var_s1;
-            Hu3DAmbColB = var_s0;
+        if (Hu3DAmbColR != r || Hu3DAmbColG != g || Hu3DAmbColB != b) {
+            Hu3DAmbColR = r;
+            Hu3DAmbColG = g;
+            Hu3DAmbColB = b;
             Hu3DLightColorApply(&gMainGfxPos, 1, (Hu3DAmbColR << 24) + (Hu3DAmbColG << 16) + (Hu3DAmbColB << 8));
         }
 
-        if (temp_s4->tex->img != Hu3DTexLast && !(*arg1 & 0x0E000000)) {
+        if (tex->tex->img != Hu3DTexLast && !(*flags & 0x0E000000)) {
             totalMatCnt++;
-            temp_a3 = temp_s4->tex;
-            Hu3DTexLast = temp_a3->img;
+            tex2 = tex->tex;
+            Hu3DTexLast = tex2->img;
 
-            if (temp_s4->imgSeg != -1) {
-                var_t0 = (u8*) (temp_s4->imgSeg << 24);
-                *arg1 |= 0x40000;
+            if (tex->imgSeg != -1) {
+                img = (u8*) (tex->imgSeg << 24);
+                *flags |= 0x40000;
             } else {
-                var_t0 = temp_a3->img;
+                img = tex2->img;
             }
 
-            if (temp_a3->fmt != 2) {
+            if (tex2->fmt != 2) {
                 gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
 
-                if (temp_a3->siz != 0) {
-                    switch (temp_a3->siz) {
+                if (tex2->siz != 0) {
+                    switch (tex2->siz) {
                         case G_IM_SIZ_16b:
                             Hu3DTexLoadSiz = G_IM_SIZ_16b_LOAD_BLOCK;
                             Hu3DTexLoadIncr = G_IM_SIZ_16b_INCR;
@@ -1172,61 +1254,61 @@ void Hu3DMaterialSet(HmfData* arg0, u32* arg1) {
                             break;
                     }
 
-                    gDPSetTextureImage(gMainGfxPos++, temp_a3->fmt, Hu3DTexLoadSiz, 1, var_t0);
-                    gDPSetTile(gMainGfxPos++, temp_a3->fmt, Hu3DTexLoadSiz, 0, 0x0000, G_TX_LOADTILE, 0,
-                        temp_s4->wrapT, INTEGER_LOG2(temp_a3->height), G_TX_NOLOD,
-                        temp_s4->wrapS, INTEGER_LOG2(temp_a3->width), G_TX_NOLOD);
+                    gDPSetTextureImage(gMainGfxPos++, tex2->fmt, Hu3DTexLoadSiz, 1, img);
+                    gDPSetTile(gMainGfxPos++, tex2->fmt, Hu3DTexLoadSiz, 0, 0x0000, G_TX_LOADTILE, 0,
+                        tex->wrapT, INTEGER_LOG2(tex2->height), G_TX_NOLOD,
+                        tex->wrapS, INTEGER_LOG2(tex2->width), G_TX_NOLOD);
                     gDPLoadSync(gMainGfxPos++);
                     gDPLoadBlock(gMainGfxPos++, G_TX_LOADTILE, 0, 0,
-                        ((temp_a3->width * temp_a3->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
-                        CALC_DXT(temp_a3->width, Hu3DTexSizBytes));
+                        ((tex2->width * tex2->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
+                        CALC_DXT(tex2->width, Hu3DTexSizBytes));
                     gDPPipeSync(gMainGfxPos++);
-                    gDPSetTile(gMainGfxPos++, temp_a3->fmt, temp_a3->siz,
-                        (temp_a3->width * Hu3DTexLineBytes + 7) >> 3, 0x0000, G_TX_RENDERTILE, 0,
-                        temp_s4->wrapT, INTEGER_LOG2(temp_a3->height), G_TX_NOLOD,
-                        temp_s4->wrapS, INTEGER_LOG2(temp_a3->width), G_TX_NOLOD);
-                    gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, 0, 0, (temp_a3->width - 1) * 4, (temp_a3->height - 1) * 4);
-                } else if (temp_a3->width < 16) {
-                    gDPLoadTextureTile_4b(gMainGfxPos++, var_t0, temp_a3->fmt, temp_a3->width, temp_a3->unk_1B,
-                        0, 0, temp_a3->width, temp_a3->height, 0, temp_s4->wrapS, temp_s4->wrapT,
-                        INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height), G_TX_NOLOD, G_TX_NOLOD);
+                    gDPSetTile(gMainGfxPos++, tex2->fmt, tex2->siz,
+                        (tex2->width * Hu3DTexLineBytes + 7) >> 3, 0x0000, G_TX_RENDERTILE, 0,
+                        tex->wrapT, INTEGER_LOG2(tex2->height), G_TX_NOLOD,
+                        tex->wrapS, INTEGER_LOG2(tex2->width), G_TX_NOLOD);
+                    gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, 0, 0, (tex2->width - 1) * 4, (tex2->height - 1) * 4);
+                } else if (tex2->width < 16) {
+                    gDPLoadTextureTile_4b(gMainGfxPos++, img, tex2->fmt, tex2->width, tex2->unk_1B,
+                        0, 0, tex2->width, tex2->height, 0, tex->wrapS, tex->wrapT,
+                        INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height), G_TX_NOLOD, G_TX_NOLOD);
                 } else {
-                    gDPLoadTextureBlock_4b(gMainGfxPos++, var_t0, temp_a3->fmt, temp_a3->width, temp_a3->height, 0,
-                        temp_s4->wrapS, temp_s4->wrapT, INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height),
+                    gDPLoadTextureBlock_4b(gMainGfxPos++, img, tex2->fmt, tex2->width, tex2->height, 0,
+                        tex->wrapS, tex->wrapT, INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height),
                         G_TX_NOLOD, G_TX_NOLOD);
                 }
             } else {
                 gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
 
-                if (temp_s4->palSeg != -1) {
-                    var_a0 = temp_s4->palSeg << 24;
-                    *arg1 |= 0x40000;
+                if (tex->palSeg != -1) {
+                    pal = tex->palSeg << 24;
+                    *flags |= 0x40000;
                 } else {
-                    var_a0 = temp_a3->palette->img;
+                    pal = tex2->palette->img;
                 }
 
-                if (temp_a3->palette->numColors < 17) {
-                    gDPLoadTLUT_pal16(gMainGfxPos++, 0, var_a0);
+                if (tex2->palette->numColors < 17) {
+                    gDPLoadTLUT_pal16(gMainGfxPos++, 0, pal);
 
-                    if (temp_a3->width < 16) {
-                        gDPLoadTextureTile_4b(gMainGfxPos++, var_t0, temp_a3->fmt, temp_a3->width, temp_a3->unk_1B,
-                            0, 0, temp_a3->width, temp_a3->height, 0, temp_s4->wrapS, temp_s4->wrapT,
-                            INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height), G_TX_NOLOD, G_TX_NOLOD);
+                    if (tex2->width < 16) {
+                        gDPLoadTextureTile_4b(gMainGfxPos++, img, tex2->fmt, tex2->width, tex2->unk_1B,
+                            0, 0, tex2->width, tex2->height, 0, tex->wrapS, tex->wrapT,
+                            INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height), G_TX_NOLOD, G_TX_NOLOD);
                     } else {
-                        gDPLoadTextureBlock_4b(gMainGfxPos++, var_t0, temp_a3->fmt, temp_a3->width, temp_a3->height, 0,
-                            temp_s4->wrapS, temp_s4->wrapT, INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height),
+                        gDPLoadTextureBlock_4b(gMainGfxPos++, img, tex2->fmt, tex2->width, tex2->height, 0,
+                            tex->wrapS, tex->wrapT, INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height),
                             G_TX_NOLOD, G_TX_NOLOD);
                     }
                 } else {
-                    gDPLoadTLUT_pal256(gMainGfxPos++, var_a0);
+                    gDPLoadTLUT_pal256(gMainGfxPos++, pal);
 
-                    if (temp_a3->width < 8) {
-                        gDPLoadTextureTile(gMainGfxPos++, var_t0, temp_a3->fmt, G_IM_SIZ_8b, temp_a3->width, temp_a3->unk_1B,
-                            0, 0, temp_a3->width, temp_a3->height, 0, temp_s4->wrapS, temp_s4->wrapT,
-                            INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height), G_TX_NOLOD, G_TX_NOLOD);
+                    if (tex2->width < 8) {
+                        gDPLoadTextureTile(gMainGfxPos++, img, tex2->fmt, G_IM_SIZ_8b, tex2->width, tex2->unk_1B,
+                            0, 0, tex2->width, tex2->height, 0, tex->wrapS, tex->wrapT,
+                            INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height), G_TX_NOLOD, G_TX_NOLOD);
                     } else {
-                        gDPLoadTextureBlockYuv(gMainGfxPos++, var_t0, temp_a3->fmt, G_IM_SIZ_8b, temp_a3->width, temp_a3->height, 0,
-                            temp_s4->wrapS, temp_s4->wrapT, INTEGER_LOG2(temp_a3->width), INTEGER_LOG2(temp_a3->height),
+                        gDPLoadTextureBlockYuv(gMainGfxPos++, img, tex2->fmt, G_IM_SIZ_8b, tex2->width, tex2->height, 0,
+                            tex->wrapS, tex->wrapT, INTEGER_LOG2(tex2->width), INTEGER_LOG2(tex2->height),
                             G_TX_NOLOD, G_TX_NOLOD);
                     }
                 }
@@ -1237,64 +1319,64 @@ void Hu3DMaterialSet(HmfData* arg0, u32* arg1) {
     gSPVertex(gMainGfxPos++, Hu3DVtxStart * 16 + 0x01000000, Hu3DVtxNum - Hu3DVtxStart, 0);
 
     for (i = 0; i < Hu3DBatchPolyNum; i++) {
-        temp_a1 = &Hu3DPolyBatch[i];
-        if (temp_a1->vtxNum == 3) {
+        p = &Hu3DPolyBatch[i];
+        if (p->vtxNum == 3) {
             Hu3DStatTriNum++;
-            gSP1Triangle(gMainGfxPos++, temp_a1->vtxNo[0], temp_a1->vtxNo[1], temp_a1->vtxNo[2], 0);
+            gSP1Triangle(gMainGfxPos++, p->vtxNo[0], p->vtxNo[1], p->vtxNo[2], 0);
         } else {
             Hu3DStatTriNum += 2;
-            gSP1Quadrangle(gMainGfxPos++, temp_a1->vtxNo[0], temp_a1->vtxNo[1], temp_a1->vtxNo[2], temp_a1->vtxNo[3], 0);
+            gSP1Quadrangle(gMainGfxPos++, p->vtxNo[0], p->vtxNo[1], p->vtxNo[2], p->vtxNo[3], 0);
         }
     }
 
     Hu3DVtxStart = Hu3DVtxNum;
 }
 
-
-void Hu3DObjBBoxVtxAdd(HmfData* arg0, s16 arg1) {
-    HmfVtx* temp_t2;
+// Add the eight corners of the object's bounding box, used to cull it off screen.
+void Hu3DObjBBoxVtxAdd(HmfData* hmf, s16 objNo) {
+    HmfVtx* vtx;
 
     gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].minX;
-    temp_t2->y = arg0->objs[arg1].minY;
-    temp_t2->z = arg0->objs[arg1].minZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].minX;
+    vtx->y = hmf->objs[objNo].minY;
+    vtx->z = hmf->objs[objNo].minZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].minX;
-    temp_t2->y = arg0->objs[arg1].maxY;
-    temp_t2->z = arg0->objs[arg1].minZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].minX;
+    vtx->y = hmf->objs[objNo].maxY;
+    vtx->z = hmf->objs[objNo].minZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].maxX;
-    temp_t2->y = arg0->objs[arg1].maxY;
-    temp_t2->z = arg0->objs[arg1].minZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].maxX;
+    vtx->y = hmf->objs[objNo].maxY;
+    vtx->z = hmf->objs[objNo].minZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].maxX;
-    temp_t2->y = arg0->objs[arg1].minY;
-    temp_t2->z = arg0->objs[arg1].minZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].maxX;
+    vtx->y = hmf->objs[objNo].minY;
+    vtx->z = hmf->objs[objNo].minZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].minX;
-    temp_t2->y = arg0->objs[arg1].minY;
-    temp_t2->z = arg0->objs[arg1].maxZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].minX;
+    vtx->y = hmf->objs[objNo].minY;
+    vtx->z = hmf->objs[objNo].maxZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].minX;
-    temp_t2->y = arg0->objs[arg1].maxY;
-    temp_t2->z = arg0->objs[arg1].maxZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].minX;
+    vtx->y = hmf->objs[objNo].maxY;
+    vtx->z = hmf->objs[objNo].maxZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].maxX;
-    temp_t2->y = arg0->objs[arg1].maxY;
-    temp_t2->z = arg0->objs[arg1].maxZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].maxX;
+    vtx->y = hmf->objs[objNo].maxY;
+    vtx->z = hmf->objs[objNo].maxZ;
 
-    temp_t2 = &Hu3DVtxBuf[Hu3DVtxNum++];
-    temp_t2->x = arg0->objs[arg1].maxX;
-    temp_t2->y = arg0->objs[arg1].minY;
-    temp_t2->z = arg0->objs[arg1].maxZ;
+    vtx = &Hu3DVtxBuf[Hu3DVtxNum++];
+    vtx->x = hmf->objs[objNo].maxX;
+    vtx->y = hmf->objs[objNo].minY;
+    vtx->z = hmf->objs[objNo].maxZ;
 
     gSPVertex(gMainGfxPos++, Hu3DVtxStart * 16 + 0x01000000, Hu3DVtxNum - Hu3DVtxStart, 0);
 
@@ -1303,15 +1385,232 @@ void Hu3DObjBBoxVtxAdd(HmfData* arg0, s16 arg1) {
     gSPCullDisplayList(gMainGfxPos++, 0, 7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DRenderModeSet);
+// Set the render mode for a material.
+void Hu3DRenderModeSet(HmfMaterial *mat, HmfTexAttr *tex, u32 flags) {
+    u8 mflags;
+    s16 zbuf;
+    u64 cc;
+    u64 om;
+    s16 cvg;
+    s32 aa;
+    Gfx *g;
 
-void Hu3DFilterShadeSet(u16 arg0) {
-    u8 temp_v1;
+    mflags = mat->attr;
+    if ((Hu3DModelAttrCur & HU3D_ATTR_ZBUF_MASK) == 0x100) {
+        zbuf = 0;
+    } else {
+        zbuf = Hu3DModelAttrCur & HU3D_ATTR_ZBUF_MASK;
+    }
+    if (flags & 0x6080000) {
+        return;
+    }
+    if (Hu3DModelAttrCur & HU3D_ATTR_BLANK) {
+        SET_COMBINE(0, 0, 0, 0, 0, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0);
+    } else if (Hu3DModelAttrCur & HU3D_ATTR_COLOR) {
+        SET_COMBINE(TEXEL0, ENVIRONMENT, SHADE, PRIMITIVE, 0, 0, 0, TEXEL0,
+                    TEXEL0, ENVIRONMENT, SHADE, PRIMITIVE, 0, 0, 0, TEXEL0);
+    } else if (flags & HMF_OBJATTR_VTXCOLOR) {
+        SET_COMBINE(0, 0, 0, SHADE, 0, 0, 0, SHADE,
+                    0, 0, 0, SHADE, 0, 0, 0, SHADE);
+    } else if (tex == (HmfTexAttr *)-1) {
+        if (mat->attr & 1) {
+            SET_COMBINE(0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE,
+                        0, 0, 0, SHADE, 0, 0, 0, PRIMITIVE);
+        } else if (!Hu3DFogF) {
+            SET_COMBINE(0, 0, 0, SHADE, 0, 0, 0, SHADE,
+                        0, 0, 0, SHADE, 0, 0, 0, SHADE);
+        } else {
+            SET_COMBINE(0, 0, 0, SHADE, 0, 0, 0, 1,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+    } else if (tex->tex->fmt == G_IM_FMT_IA) {
+        if (!Hu3DFogF) {
+            SET_COMBINE(TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                        TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0);
+        } else {
+            SET_COMBINE(TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+        mflags |= 1;
+    } else if (tex->tex->fmt == G_IM_FMT_I) {
+        if (!Hu3DFogF) {
+            SET_COMBINE(0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0,
+                        0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+        } else {
+            SET_COMBINE(0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+        mflags |= 1;
+    } else if (tex->tex->siz == G_IM_SIZ_32b) {
+        if (!Hu3DFogF) {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                        TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0);
+        } else {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+        mflags |= 1;
+    } else if (mflags & 1) {
+        if (!Hu3DFogF) {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, 0, TEXEL0, PRIMITIVE, TEXEL0,
+                        TEXEL0, 0, SHADE, 0, 0, TEXEL0, PRIMITIVE, TEXEL0);
+        } else {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, 0, TEXEL0, PRIMITIVE, TEXEL0,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+    } else {
+        if (!Hu3DFogF) {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL0,
+                        TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL0);
+        } else {
+            SET_COMBINE(TEXEL0, 0, SHADE, 0, 0, 0, 0, TEXEL0,
+                        0, 0, 0, COMBINED, 0, 0, 0, COMBINED);
+        }
+    }
+    // Only send what changed since the last material.
+    if (Hu3DCombineCur != cc) {
+        gDPPipeSync(gMainGfxPos++);
+        Hu3DCombineCur = cc;
+        g = gMainGfxPos++;
+        g->words.w0 = cc >> 32;
+        g->words.w1 = cc;
+    }
+    // The level of antialiasing.
+    aa = Hu3DModelAttrCur & HU3D_ATTR_AA_MASK;
+    if (aa == HU3D_ATTR_AA_FULL) {
+        cvg = IM_RD | AA_EN;
+    } else if (aa == HU3D_ATTR_AA_EDGE) {
+        cvg = AA_EN;
+    } else {
+        cvg = 0;
+    }
+    if (Hu3DModelAttrCur & HU3D_ATTR_BLANK) {
+        om = RM_OPA(FORCE_BL | CVG_X_ALPHA | CVG_DST_SAVE | CLR_ON_CVG | IM_RD | Z_UPD | Z_CMP, 0);
+    } else if (flags & HMF_OBJATTR_CUTOUT) {
+        gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 1);
+        gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
+        if (!(mflags & 4)) {
+            gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->ambCol.r, mat->ambCol.g, mat->ambCol.b, mat->tpLvl);
+        }
+        om = tex == (HmfTexAttr *)-1 ? RM_XLU(IM_RD | Z_UPD | Z_CMP | AA_EN, G_AC_DITHER)
+                                     : RM_XLU(ALPHA_CVG_SEL | CVG_X_ALPHA | IM_RD | Z_UPD | Z_CMP | AA_EN, G_AC_DITHER);
+        Hu3DRenderModeLast = 0;
+    } else if (flags & HMF_OBJATTR_VTXCOLOR) {
+        om = RM_XLU(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_XLU | IM_RD | Z_CMP | AA_EN, 0);
+    } else if ((s32)flags < 0) {
+        if (mflags & 1) {
+            gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 1);
+            gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
+            if (!(mflags & 4)) {
+                gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->ambCol.r, mat->ambCol.g, mat->ambCol.b, mat->tpLvl);
+            }
+            if (!Hu3DFogF) {
+                om = RM_XLU(FORCE_BL | ZMODE_DEC | CVG_DST_WRAP | CLR_ON_CVG | IM_RD | Z_CMP | AA_EN, 0);
+            } else {
+                om = RM_FOG_XLU(FORCE_BL | ZMODE_DEC | CVG_DST_WRAP | CLR_ON_CVG | IM_RD | Z_CMP | AA_EN, 0);
+            }
+        } else {
+            gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
+            if (!Hu3DFogF) {
+                om = RM_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_DEC | CVG_DST_WRAP | Z_CMP, cvg);
+            } else {
+                om = RM_FOG_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_DEC | CVG_DST_WRAP | Z_CMP, cvg);
+            }
+        }
+        Hu3DObjAttrCur->matNo = (u8)mat->no;
+    } else if (mflags & 1) {
+        gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 1);
+        gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
+        if (!(mflags & 4)) {
+            gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->ambCol.r, mat->ambCol.g, mat->ambCol.b, mat->tpLvl);
+        }
+        if (cvg != 0) {
+            cvg |= CVG_DST_WRAP | CLR_ON_CVG;
+        } else {
+            cvg |= CVG_DST_FULL;
+        }
+        if (zbuf) {
+            if (!Hu3DFogF) {
+                om = RM_XLU(FORCE_BL | ZMODE_XLU | IM_RD | Z_CMP, cvg);
+            } else {
+                om = RM_FOG_XLU(FORCE_BL | ZMODE_XLU | IM_RD | Z_CMP, cvg);
+            }
+        } else {
+            if (!Hu3DFogF) {
+                om = RM_XLU(FORCE_BL | IM_RD, cvg);
+            } else {
+                om = RM_FOG_XLU(FORCE_BL | IM_RD, cvg);
+            }
+        }
+        Hu3DObjAttrCur->matNo = (u8)mat->no;
+    } else {
+        gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
+        if (tex == (HmfTexAttr *)-1) {
+            if (cvg == 0) {
+                cvg |= CVG_DST_FULL;
+            }
+            if (zbuf) {
+                if (!Hu3DFogF) {
+                    om = RM_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
+                } else {
+                    om = RM_FOG_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
+                }
+            } else {
+                if (!Hu3DFogF) {
+                    om = RM_OPA(ALPHA_CVG_SEL, cvg);
+                } else {
+                    om = RM_FOG_OPA(ALPHA_CVG_SEL, cvg);
+                }
+            }
+        } else if (Hu3DModelAttrCur & HU3D_ATTR_TEX_OPAQUE) {
+            if (cvg == 0) {
+                cvg |= CVG_DST_FULL;
+            }
+            if (zbuf) {
+                if (!Hu3DFogF) {
+                    om = RM_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
+                } else {
+                    om = RM_FOG_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
+                }
+            } else {
+                if (!Hu3DFogF) {
+                    om = RM_OPA(ALPHA_CVG_SEL, cvg);
+                } else {
+                    om = RM_FOG_OPA(ALPHA_CVG_SEL, cvg);
+                }
+            }
+        } else {
+            if (zbuf) {
+                if (!Hu3DFogF) {
+                    om = RM_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | Z_UPD | Z_CMP | AA_EN, cvg);
+                } else {
+                    om = RM_FOG_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | Z_UPD | Z_CMP | AA_EN, cvg);
+                }
+            } else {
+                if (!Hu3DFogF) {
+                    om = RM_PASS(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | AA_EN, cvg);
+                } else {
+                    om = RM_FOG_PASS(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | AA_EN, cvg);
+                }
+            }
+        }
+    }
+    if (Hu3DRenderModeLast != om) {
+        gDPPipeSync(gMainGfxPos++);
+        gSPSetOtherMode(gMainGfxPos++, G_SETOTHERMODE_L, G_MDSFT_RENDERMODE, 29, om);
+        Hu3DRenderModeLast = om;
+    }
+}
 
-    temp_v1 = (arg0 >> 7) & 3;
-    if (temp_v1 != Hu3DFilterModeLast) {
-        Hu3DFilterModeLast = temp_v1;
-        gDPSetTextureFilter(gMainGfxPos++, G_TF_POINT | Hu3DFilterModeTbl[temp_v1]);
+// Set texture filter and shading when they change.
+void Hu3DFilterShadeSet(u16 flags) {
+    u8 mode;
+
+    mode = (flags >> 7) & 3;
+    if (mode != Hu3DFilterModeLast) {
+        Hu3DFilterModeLast = mode;
+        gDPSetTextureFilter(gMainGfxPos++, G_TF_POINT | Hu3DFilterModeTbl[mode]);
     }
 
     if (Hu3DShadeModeCur != Hu3DShadeModeLast) {
@@ -1323,10 +1622,10 @@ void Hu3DFilterShadeSet(u16 arg0) {
         }
     }
 
-    temp_v1 = (arg0 >> 9) & 3;
-    if (temp_v1 != Hu3DObjDitherModeLast) {
-        Hu3DObjDitherModeLast = temp_v1;
-        switch (temp_v1) {
+    mode = (flags >> 9) & 3;
+    if (mode != Hu3DObjDitherModeLast) {
+        Hu3DObjDitherModeLast = mode;
+        switch (mode) {
             case 0:
                 gDPSetColorDither(gMainGfxPos++, G_CD_DISABLE);
                 break;
@@ -1348,6 +1647,7 @@ void Hu3DFilterShadeSet(u16 arg0) {
     }
 }
 
+// Set the clip ratio.
 void Hu3DClipRatioApply(void) {
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNX, *(Hu3DClipRatioIdx * 2 + &Hu3DClipRatioTbl[0]));
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNY, *(Hu3DClipRatioIdx * 2 + &Hu3DClipRatioTbl[0]));
@@ -1355,13 +1655,14 @@ void Hu3DClipRatioApply(void) {
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPY, *(Hu3DClipRatioIdx * 2 + &Hu3DClipRatioTbl[1]));
 }
 
-void Hu3DObjStateSet(HmfData* arg0, s32 arg1, s16 arg2) {
-    if (Hu3DObjFlagsLast != arg1 || arg1 & 0x0E000000) {
-        Hu3DObjFlagsLast = arg1;
+// Set the render state for an object's flags, if they changed.
+void Hu3DObjStateSet(HmfData* hmfAddr, s32 flags, s16 objIdx) {
+    if (Hu3DObjFlagsLast != flags || flags & 0x0E000000) {
+        Hu3DObjFlagsLast = flags;
 
         gSPDisplayList(gMainGfxPos++, Hu3DObjStateDL);
 
-        if (arg1 & 0x2000) {
+        if (flags & 0x2000) {
             gSPSetGeometryMode(gMainGfxPos++, G_CULL_BACK);
         }
 
@@ -1370,43 +1671,45 @@ void Hu3DObjStateSet(HmfData* arg0, s32 arg1, s16 arg2) {
             gSPSetGeometryMode(gMainGfxPos++, G_FOG);
         }
 
-        if (arg1 & 0x06000000) {
-            Hu3DHiliteSet(arg0, arg2);
-        } else if (arg1 & 0x08000000) {
-            Hu3DReflectSet(arg0, arg2);
+        if (flags & 0x06000000) {
+            Hu3DHiliteSet(hmfAddr, objIdx);
+        } else if (flags & 0x08000000) {
+            Hu3DReflectSet(hmfAddr, objIdx);
         }
     }
 }
 
-void Hu3DReflectSet(HmfData* arg0, s16 arg1) {
-    Mtx sp30;
-    HmfTexEntry* var_a0;
+// Set up reflection mapping with the object's or model's texture.
+void Hu3DReflectSet(HmfData* hmf, s16 index) {
+    Mtx mtx;
+    HmfTexEntry* tex;
 
-    if (arg0->objs[arg1].texNo != 255) {
+    if (hmf->objs[index].texNo != 255) {
         gDPPipeSync(gMainGfxPos++);
 
-        guLookAtReflect(&sp30, &Hu3DFrameCur->lookat, 0, 40.0f, 200.0f, 0, 0, 0, 0, -1.0f, 0);
+        guLookAtReflect(&mtx, &Hu3DFrameCur->lookat, 0, 40.0f, 200.0f, 0, 0, 0, 0, -1.0f, 0);
 
         gSPLookAt(gMainGfxPos++, &Hu3DFrameCur->lookat);
         gSPTexture(gMainGfxPos++, 1984, 1984, 0, G_TX_RENDERTILE, G_ON);
 
-        if (arg0->reflectTex == 0) {
-            var_a0 = arg0->texAttrs[arg0->objs[arg1].texNo].tex;
+        if (hmf->reflectTex == 0) {
+            tex = hmf->texAttrs[hmf->objs[index].texNo].tex;
         } else {
-            var_a0 = arg0->reflectTex;
+            tex = hmf->reflectTex;
         }
 
-        Hu3DTexLoad(var_a0, 0, 0);
+        Hu3DTexLoad(tex, 0, 0);
 
         gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING | G_TEXTURE_GEN);
     }
 }
 
-void Hu3DTexLoad(HmfTexEntry* arg0, s32 arg1, s32 arg2) {
-    if (arg0->fmt != 2) {
+// Load a texture and its palette.
+void Hu3DTexLoad(HmfTexEntry* tex, s32 cms, s32 cmt) {
+    if (tex->fmt != 2) {
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
 
-        switch (arg0->siz) {
+        switch (tex->siz) {
             case G_IM_SIZ_16b:
                 Hu3DTexLoadSiz = G_IM_SIZ_16b_LOAD_BLOCK;
                 Hu3DTexLoadIncr = G_IM_SIZ_16b_INCR;
@@ -1437,56 +1740,56 @@ void Hu3DTexLoad(HmfTexEntry* arg0, s32 arg1, s32 arg2) {
                 break;
         }
 
-        gDPSetTextureImage(gMainGfxPos++, arg0->fmt, Hu3DTexLoadSiz, 1, arg0->img);
-        gDPSetTile(gMainGfxPos++, arg0->fmt, Hu3DTexLoadSiz, 0, 0x0000, G_TX_LOADTILE, 0,
-            arg2, INTEGER_LOG2(arg0->height), G_TX_NOLOD, arg1, INTEGER_LOG2(arg0->width), G_TX_NOLOD);
+        gDPSetTextureImage(gMainGfxPos++, tex->fmt, Hu3DTexLoadSiz, 1, tex->img);
+        gDPSetTile(gMainGfxPos++, tex->fmt, Hu3DTexLoadSiz, 0, 0x0000, G_TX_LOADTILE, 0,
+            cmt, INTEGER_LOG2(tex->height), G_TX_NOLOD, cms, INTEGER_LOG2(tex->width), G_TX_NOLOD);
         gDPLoadSync(gMainGfxPos++);
         gDPLoadBlock(gMainGfxPos++, G_TX_LOADTILE, 0, 0,
-            ((arg0->width * arg0->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
-            CALC_DXT(arg0->width, Hu3DTexSizBytes));
+            ((tex->width * tex->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
+            CALC_DXT(tex->width, Hu3DTexSizBytes));
         gDPPipeSync(gMainGfxPos++);
-        gDPSetTile(gMainGfxPos++, arg0->fmt, arg0->siz, (arg0->width * Hu3DTexLineBytes + 7) >> 3, 0x0000, G_TX_RENDERTILE, 0,
-            arg2, INTEGER_LOG2(arg0->height), G_TX_NOLOD, arg1, INTEGER_LOG2(arg0->width), G_TX_NOLOD);
-        gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, 0, 0, (arg0->width - 1) * 4, (arg0->height - 1) * 4);
+        gDPSetTile(gMainGfxPos++, tex->fmt, tex->siz, (tex->width * Hu3DTexLineBytes + 7) >> 3, 0x0000, G_TX_RENDERTILE, 0,
+            cmt, INTEGER_LOG2(tex->height), G_TX_NOLOD, cms, INTEGER_LOG2(tex->width), G_TX_NOLOD);
+        gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, 0, 0, (tex->width - 1) * 4, (tex->height - 1) * 4);
     } else {
         gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
 
-        if (arg0->palette->numColors < 17) {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, arg0->palette->img);
-            gDPLoadTextureBlock_4b(gMainGfxPos++, arg0->img, arg0->fmt, arg0->width, arg0->height, 0,
-                arg1, arg2, INTEGER_LOG2(arg0->width), INTEGER_LOG2(arg0->height), 0, 0);
+        if (tex->palette->numColors < 17) {
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, tex->palette->img);
+            gDPLoadTextureBlock_4b(gMainGfxPos++, tex->img, tex->fmt, tex->width, tex->height, 0,
+                cms, cmt, INTEGER_LOG2(tex->width), INTEGER_LOG2(tex->height), 0, 0);
         } else {
-            gDPLoadTLUT_pal256(gMainGfxPos++, arg0->palette->img);
-            gDPLoadTextureBlockYuv(gMainGfxPos++, arg0->img, arg0->fmt, G_IM_SIZ_8b, arg0->width, arg0->height, 0,
-                arg1, arg2, INTEGER_LOG2(arg0->width), INTEGER_LOG2(arg0->height), 0, 0);
+            gDPLoadTLUT_pal256(gMainGfxPos++, tex->palette->img);
+            gDPLoadTextureBlockYuv(gMainGfxPos++, tex->img, tex->fmt, G_IM_SIZ_8b, tex->width, tex->height, 0,
+                cms, cmt, INTEGER_LOG2(tex->width), INTEGER_LOG2(tex->height), 0, 0);
         }
     }
 }
-void guLookAtHilite (Mtx*, LookAt*, Hilite*, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-void Hu3DHiliteSet(HmfData* arg0, s16 arg1) {
-    HmfMaterial* temp_a0;
+// Set up a highlight from the current light and camera.
+void Hu3DHiliteSet(HmfData* hmf, s16 index) {
+    HmfMaterial* mat;
     s32 timg;
-    Mtx sp50;
+    Mtx mtx;
 
     gDPPipeSync(gMainGfxPos++);
-    guLookAtHilite(&sp50, &Hu3DFrameCur->lookat, &Hu3DFrameCur->hilite,
+    guLookAtHilite(&mtx, &Hu3DFrameCur->lookat, &Hu3DFrameCur->hilite,
         Hu3DCameraCur->pos.x, Hu3DCameraCur->pos.y, Hu3DCameraCur->pos.z,
         Hu3DCameraCur->at.x, Hu3DCameraCur->at.y, Hu3DCameraCur->at.z,
         Hu3DCameraCur->up.x, Hu3DCameraCur->up.y, Hu3DCameraCur->up.z, 0, 0, 115.0f, 0, 0, 115.0f, 32, 32);
     gSPLookAt(gMainGfxPos++, &Hu3DFrameCur->lookat);
 
-    temp_a0 =  &arg0->materials[arg0->objs[arg1].faces->matNo];
-    gDPSetPrimColor(gMainGfxPos++, 0, 0, temp_a0->hiliteR, temp_a0->hiliteG, temp_a0->hiliteB, 255);
+    mat =  &hmf->materials[hmf->objs[index].faces->matNo];
+    gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->hiliteR, mat->hiliteG, mat->hiliteB, 255);
     gDPSetEnvColor(gMainGfxPos++, 64, 64, 64, 128);
     gSPDisplayList(gMainGfxPos++, Hu3DHiliteDL);
 
-    timg = D_800C4174[(arg0->objs[arg1].attr >> 25) % 4];
+    timg = (s32) Hu3DHiliteTexTbl[(hmf->objs[index].attr >> 25) % 4 - 1];
     gDPLoadTextureBlock(gMainGfxPos++, timg, G_IM_FMT_IA, G_IM_SIZ_8b, 32, 32, 0,
         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, Hu3DFrameCur->hilite.h.x1, Hu3DFrameCur->hilite.h.y1,
         Hu3DFrameCur->hilite.h.x1 + 124, Hu3DFrameCur->hilite.h.y1 + 124);
 
-    if (arg0->objs[arg1].attr & 0x10000) {
+    if (hmf->objs[index].attr & 0x10000) {
         gDPSetRenderMode(gMainGfxPos++, G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2);
     } else {
         gDPSetRenderMode(gMainGfxPos++, G_RM_ZB_OVL_SURF, G_RM_ZB_OVL_SURF2);
@@ -1497,200 +1800,341 @@ void Hu3DHiliteSet(HmfData* arg0, s16 arg1) {
     Hu3DCombineCur = 0xFFFFFFFF;
 }
 
-s32 Hu3DBillboardMtxGet(HmfData* arg0, s16 arg1, Matrix4f arg2, Matrix4f arg3) {
-    if (!(arg0->objs[arg1].attr & 0x70000000)) {
+// For a billboard object, give the matrix that keeps only the translation. Returns 0 for other objects.
+s32 Hu3DBillboardMtxGet(HmfData* hmf, s16 objIdx, Matrix4f mtx, Matrix4f out) {
+    if (!(hmf->objs[objIdx].attr & 0x70000000)) {
         return 0;
     }
 
-    MtxReset(arg2, arg3);
+    MtxReset(mtx, out);
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DObjCullCheck);
+int abs(int value);
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DHierMtxGet);
+// 1 if the ball around an object is inside the view of the camera. Unused in the game.
+s32 Hu3DObjCullCheck(HmfData *hmf, s16 objNo, Matrix4f mtx) {
+    s32 size;
+    f32 distance;
+    s16 *min;
+    s16 *max;
+    f32 sizeX;
+    f32 sizeY;
+    f32 sizeZ;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 radius;
+    f32 height;
+    f32 slope;
+    f32 width;
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DHierMtxSearch);
+    min = (s16 *) ((u8 *) &hmf->objs[objNo] + 0x4A);
+    max = (s16 *) ((u8 *) &hmf->objs[objNo] + 0x50);
+    size = abs(min[0]);
+    sizeX = ABS_LESS(size, max[0]) ? max[0] : min[0];
+    size = abs(min[1]);
+    sizeY = ABS_LESS(size, max[1]) ? max[1] : min[1];
+    size = abs(min[2]);
+    sizeZ = ABS_LESS(size, max[2]) ? max[2] : min[2];
+    radius = kmc_sqrtf(sizeX * sizeX + sizeY * sizeY + sizeZ * sizeZ);
+    x = mtx[3][0];
+    y = mtx[3][1];
+    z = -mtx[3][2];
+    if (z + radius < Hu3DCameraCur->near || z - radius > Hu3DCameraCur->far) {
+        return 0;
+    }
+    slope = sindf(Hu3DCameraCur->fov / 2.0f) / cosdf(Hu3DCameraCur->fov / 2.0f);
+    height = slope * z;
+    width = height * 1.3333334f;
+    if (x < 0.0f) {
+        x += radius;
+    } else {
+        x -= radius;
+    }
+    if (y < 0.0f) {
+        y += radius;
+    } else {
+        y -= radius;
+    }
+    distance = x;
+    if (distance < 0.0f) {
+        distance = -distance;
+    }
+    if ((width < 0.0f) ? (distance < -width) : (distance < width)) {
+        distance = y;
+        if (distance < 0.0f) {
+            distance = -distance;
+        }
+        if ((height < 0.0f) ? (distance < -height) : (distance < height)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
-s16 Hu3DObjIndexGet(HmfData* arg0, char* arg1) {
-    s16 temp_a1;
+// Matrix of one entry in a sibling/child hierarchy.
+void Hu3DHierMtxGet(HmfData *hmf, s16 target, f32 (*out)[4]) {
+    Hu3DMtxStackNo = 0;
+    guMtxIdentF(Hu3DMtxStack[0]);
+    if (hmf->nodes == (HmfNodeData *)-1 && hmf->hierNum != 0) {
+        Hu3DHierMtxSearch(hmf, 0, target);
+        Hu3DMtxCopy(out, Hu3DMtxStack[Hu3DMtxStackNo]);
+    }
+}
+
+// Search for Hu3DHierMtxGet. Returns 0 when the target was reached.
+s32 Hu3DHierMtxSearch(HmfData *hmf, s16 idx, s16 target) {
+    f32 mtx[4][4];
+    HmfHierNode *joint = &hmf->hier[idx];
+    s8 pushed = 0;
+
+    guMtxIdentF(mtx);
+    if (joint->basePos.x != 0.0f || joint->basePos.y != 0.0f || joint->basePos.z != 0.0f) {
+        MtxTranslate(mtx, joint->basePos.x, joint->basePos.y, joint->basePos.z);
+        pushed = 1;
+    }
+    if (joint->baseRot.x != 0.0f || joint->baseRot.y != 0.0f || joint->baseRot.z != 0.0f) {
+        MtxRotate(mtx, joint->baseRot.x, joint->baseRot.y, joint->baseRot.z);
+        pushed = 1;
+    }
+    if (joint->baseScale.x != 1.0f || joint->baseScale.y != 1.0f || joint->baseScale.z != 1.0f) {
+        MtxScale(mtx, joint->baseScale.x, joint->baseScale.y, joint->baseScale.z);
+        pushed = 1;
+    }
+    if (pushed) {
+        Hu3DMtxStackNo++;
+        MtxMult(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
+    }
+    if (target == idx) {
+        return 0;
+    }
+    if (joint->child != 0 && Hu3DHierMtxSearch(hmf, idx + joint->child, target) == 0) {
+        return 0;
+    }
+    if (pushed) {
+        Hu3DMtxStackNo--;
+    }
+    if (joint->next != 0 && Hu3DHierMtxSearch(hmf, idx + joint->next, target) == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+// Index of the object with this name, or -1.
+s16 Hu3DObjIndexGet(HmfData* hmf, char* name) {
+    s16 id;
     s16 i;
 
-    temp_a1 = HmfStringHash(arg1);
-    for (i = 0; i < arg0->objNum; i++) {
-        if (arg0->objs[i].nameHash == temp_a1) {
+    id = HmfStringHash(name);
+    for (i = 0; i < hmf->objNum; i++) {
+        if (hmf->objs[i].nameHash == id) {
             break;
         }
     }
 
-    if (i == arg0->objNum) {
-        osSyncPrintf("Can't find ObjName %s\n", arg1);
+    if (i == hmf->objNum) {
+        osSyncPrintf("Can't find ObjName %s\n", name);
         return -1;
     }
 
     return i;
 }
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DObjReplaceByName);
+void Hu3DObjReplace(HmfData *hmf, s16 objNo, HmfData *other);
 
-INCLUDE_ASM("asm/nonmatchings/2C0C0", Hu3DObjReplace);
+// Hu3DObjReplace with the object given by name.
+void Hu3DObjReplaceByName(HmfData *hmf, const char *name, HmfData *other) {
+    s16 index = Hu3DObjIndexGet(hmf, name);
 
-void Hu3DModelMtxUpdate(HmfData* arg0) {
-    if (arg0->srcVtxNum != 0) {
+    if (index != -1) {
+        Hu3DObjReplace(hmf, index, other);
+    }
+}
+
+// Point the hierarchy at the object of the same name in another model's data.
+void Hu3DObjReplace(HmfData *hmf, s16 objNo, HmfData *other) {
+    s16 i;
+    s16 nameHash = hmf->objs[objNo].nameHash;
+
+    for (i = 0; i < other->objNum; i++) {
+        if (other->objs[i].nameHash == nameHash) {
+            break;
+        }
+    }
+    if (i != other->objNum) {
+        s16 j;
+
+        for (j = 0; j < hmf->hierNum; j++) {
+            HmfHierNode *node = &hmf->hier[j];
+
+            if (node->objNo == objNo) {
+                node->hmf = other;
+                node->objNo = i;
+            }
+        }
+    }
+}
+
+// Update the node matrices without drawing.
+void Hu3DModelMtxUpdate(HmfData* hmf) {
+    if (hmf->srcVtxNum != 0) {
         Hu3DScaleMtxStackNo = 0;
         Hu3DMtxStackNo = 0;
 
         HuMtxIdentF(Hu3DMtxStack[0]);
         HuMtxIdentF(Hu3DScaleMtxStack[0]);
 
-        if (arg0->nodes == (HmfNodeData*)-1) {
-            if (arg0->hierNum != 0) {
-                Hu3DHierMtxUpdate(arg0, 0);
+        if (hmf->nodes == (HmfNodeData*)-1) {
+            if (hmf->hierNum != 0) {
+                Hu3DHierMtxUpdate(hmf, 0);
             }
-        } else if (arg0->nodeNum != 0) {
-            Hu3DNodeMtxUpdate(arg0, 0);
+        } else if (hmf->nodeNum != 0) {
+            Hu3DNodeMtxUpdate(hmf, 0);
         }
     }
 }
 
-void Hu3DHierMtxUpdate(HmfData* arg0, s16 arg1) {
-    HmfHierNode* temp_s1 = &arg0->hier[arg1];
-    s16 var_s3 = 0;
-    s16 var_s0 = 0;
-    Matrix4f sp10;
-    Matrix4f sp50;
+// Matrix walk of a sibling/child hierarchy, without drawing.
+void Hu3DHierMtxUpdate(HmfData* hmf, s16 idx) {
+    HmfHierNode* joint = &hmf->hier[idx];
+    s16 scaled = 0;
+    s16 pushed = 0;
+    Matrix4f mtx;
+    Matrix4f scaleMtx;
 
-    HuMtxIdentF(sp10);
+    HuMtxIdentF(mtx);
 
-    if (arg0->motion == 0) {
-        if (temp_s1->basePos.x != 0.0f || temp_s1->basePos.y != 0.0f || temp_s1->basePos.z != 0.0f) {
-            MtxTranslate(sp10, temp_s1->basePos.x, temp_s1->basePos.y, temp_s1->basePos.z);
-            var_s0 = 1;
+    if (hmf->motion == 0) {
+        if (joint->basePos.x != 0.0f || joint->basePos.y != 0.0f || joint->basePos.z != 0.0f) {
+            MtxTranslate(mtx, joint->basePos.x, joint->basePos.y, joint->basePos.z);
+            pushed = 1;
         }
 
-        if (temp_s1->baseRot.x != 0.0f || temp_s1->baseRot.y != 0.0f || temp_s1->baseRot.z != 0.0f) {
-            MtxRotate(sp10, temp_s1->baseRot.x, temp_s1->baseRot.y, temp_s1->baseRot.z);
-            var_s0 = 1;
+        if (joint->baseRot.x != 0.0f || joint->baseRot.y != 0.0f || joint->baseRot.z != 0.0f) {
+            MtxRotate(mtx, joint->baseRot.x, joint->baseRot.y, joint->baseRot.z);
+            pushed = 1;
         }
     }
 
-    if (temp_s1->baseScale.x != 1.0f || temp_s1->baseScale.y != 1.0f || temp_s1->baseScale.z != 1.0f) {
-        MtxScale(sp10, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
-        HuMtxIdentF(sp50);
-        MtxScale(sp50, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
+    if (joint->baseScale.x != 1.0f || joint->baseScale.y != 1.0f || joint->baseScale.z != 1.0f) {
+        MtxScale(mtx, joint->baseScale.x, joint->baseScale.y, joint->baseScale.z);
+        HuMtxIdentF(scaleMtx);
+        MtxScale(scaleMtx, joint->baseScale.x, joint->baseScale.y, joint->baseScale.z);
 
         Hu3DScaleMtxStackNo++;
-        MtxMult(sp50, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
+        MtxMult(scaleMtx, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
 
-        var_s3 = 1;
-        var_s0 = 1;
+        scaled = 1;
+        pushed = 1;
     }
 
-    if (var_s0 != 0) {
+    if (pushed != 0) {
         Hu3DMtxStackNo++;
-        MtxMult(sp10, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
+        MtxMult(mtx, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
     }
 
-    Hu3DMtxCopy(temp_s1->mtx, Hu3DMtxStack[Hu3DMtxStackNo]);
+    Hu3DMtxCopy(joint->mtx, Hu3DMtxStack[Hu3DMtxStackNo]);
 
-    if (temp_s1->child != 0) {
-        Hu3DHierMtxUpdate(arg0, arg1 + temp_s1->child);
+    if (joint->child != 0) {
+        Hu3DHierMtxUpdate(hmf, idx + joint->child);
     }
 
-    if (var_s0) {
+    if (pushed) {
         Hu3DMtxStackNo--;
     }
 
-    if (var_s3) {
+    if (scaled) {
         Hu3DScaleMtxStackNo--;
     }
 
-    if (temp_s1->next != 0) {
-        Hu3DHierMtxUpdate(arg0, arg1 + temp_s1->next);
+    if (joint->next != 0) {
+        Hu3DHierMtxUpdate(hmf, idx + joint->next);
     }
 }
 
-
-void Hu3DNodeMtxUpdate(HmfData* arg0, s16 arg1) {
-    HmfNodeData* temp_s1 = &arg0->nodes[arg1];
-    s16 var_s5 = 0;
-    s16 var_s2 = 0;
+// Matrix walk of a node tree, without drawing.
+void Hu3DNodeMtxUpdate(HmfData* hmf, s16 idx) {
+    HmfNodeData* node = &hmf->nodes[idx];
+    s16 scaled = 0;
+    s16 pushed = 0;
     s16 i;
-    Matrix4f sp10;
-    Matrix4f sp50;
+    Matrix4f mtx;
+    Matrix4f scaleMtx;
 
-    HuMtxIdentF(sp10);
+    HuMtxIdentF(mtx);
 
-    if (temp_s1->basePos.x != 0.0f || temp_s1->basePos.y != 0.0f || temp_s1->basePos.z != 0.0f) {
-        MtxTranslate(sp10, temp_s1->basePos.x, temp_s1->basePos.y, temp_s1->basePos.z);
-        var_s2 = 1;
+    if (node->basePos.x != 0.0f || node->basePos.y != 0.0f || node->basePos.z != 0.0f) {
+        MtxTranslate(mtx, node->basePos.x, node->basePos.y, node->basePos.z);
+        pushed = 1;
     }
 
-    if (temp_s1->baseRot.x != 0.0f || temp_s1->baseRot.y != 0.0f || temp_s1->baseRot.z != 0.0f) {
-        MtxRotate(sp10, temp_s1->baseRot.x, temp_s1->baseRot.y, temp_s1->baseRot.z);
-        var_s2 = 1;
+    if (node->baseRot.x != 0.0f || node->baseRot.y != 0.0f || node->baseRot.z != 0.0f) {
+        MtxRotate(mtx, node->baseRot.x, node->baseRot.y, node->baseRot.z);
+        pushed = 1;
     }
 
-    if (temp_s1->baseScale.x != 1.0f || temp_s1->baseScale.y != 1.0f || temp_s1->baseScale.z != 1.0f) {
-        MtxScale(sp10, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
-        HuMtxIdentF(sp50);
-        MtxScale(sp50, temp_s1->baseScale.x, temp_s1->baseScale.y, temp_s1->baseScale.z);
+    if (node->baseScale.x != 1.0f || node->baseScale.y != 1.0f || node->baseScale.z != 1.0f) {
+        MtxScale(mtx, node->baseScale.x, node->baseScale.y, node->baseScale.z);
+        HuMtxIdentF(scaleMtx);
+        MtxScale(scaleMtx, node->baseScale.x, node->baseScale.y, node->baseScale.z);
 
         Hu3DScaleMtxStackNo++;
-        MtxMult(sp50, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
+        MtxMult(scaleMtx, D_800F3FE0[Hu3DScaleMtxStackNo], D_800F3FE0[Hu3DScaleMtxStackNo + 1]);
 
-        var_s5 = 1;
-        var_s2 = 1;
+        scaled = 1;
+        pushed = 1;
     }
 
-    if (var_s2) {
+    if (pushed) {
         Hu3DMtxStackNo++;
-        MtxMult(sp10, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
+        MtxMult(mtx, D_800F5480[Hu3DMtxStackNo], D_800F5480[Hu3DMtxStackNo + 1]);
     }
 
-    Hu3DMtxCopy(temp_s1->mtx, Hu3DMtxStack[Hu3DMtxStackNo]);
+    Hu3DMtxCopy(node->mtx, Hu3DMtxStack[Hu3DMtxStackNo]);
 
-    for (i = 0; i < temp_s1->childNum; i++) {
-        if ((temp_s1->children[i] & 0x8000) && (temp_s1->children[i] != -1)) {
-            Hu3DNodeMtxUpdate(arg0, temp_s1->children[i] & ~0x8000);
+    for (i = 0; i < node->childNum; i++) {
+        if ((node->children[i] & 0x8000) && (node->children[i] != -1)) {
+            Hu3DNodeMtxUpdate(hmf, node->children[i] & ~0x8000);
         }
     }
 
-    if (var_s2) {
+    if (pushed) {
         Hu3DMtxStackNo--;
     }
 
-    if (var_s5) {
+    if (scaled) {
         Hu3DScaleMtxStackNo--;
     }
 }
 
-void Hu3DLightColorApply(Gfx** arg0, s16 arg1, s32 arg2) {
-    switch (arg1) {
+// Set the color of light n.
+void Hu3DLightColorApply(Gfx** gfx, s16 n, s32 col) {
+    switch (n) {
         case 0:
         case 1:
-            gSPLightColor((*arg0)++, LIGHT_1, arg2);
+            gSPLightColor((*gfx)++, LIGHT_1, col);
             break;
         case 2:
-            gSPLightColor((*arg0)++, LIGHT_2, arg2);
+            gSPLightColor((*gfx)++, LIGHT_2, col);
             break;
         case 3:
-            gSPLightColor((*arg0)++, LIGHT_3, arg2);
+            gSPLightColor((*gfx)++, LIGHT_3, col);
             break;
         case 4:
-            gSPLightColor((*arg0)++, LIGHT_4, arg2);
+            gSPLightColor((*gfx)++, LIGHT_4, col);
             break;
         case 5:
-            gSPLightColor((*arg0)++, LIGHT_5, arg2);
+            gSPLightColor((*gfx)++, LIGHT_5, col);
             break;
         case 6:
-            gSPLightColor((*arg0)++, LIGHT_6, arg2);
+            gSPLightColor((*gfx)++, LIGHT_6, col);
             break;
         case 7:
-            gSPLightColor((*arg0)++, LIGHT_7, arg2);
+            gSPLightColor((*gfx)++, LIGHT_7, col);
             break;
         default:
-            gSPLightColor((*arg0)++, LIGHT_8, arg2);
+            gSPLightColor((*gfx)++, LIGHT_8, col);
             break;
     }
 }
