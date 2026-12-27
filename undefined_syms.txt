@@ -1,3 +1,9 @@
+D_800ED5DC = 0x800ED5DC;
+D_800ED5DE = 0x800ED5DE;
+D_800ED5E3 = 0x800ED5E3;
+D_800F37BA = 0x800F37BA;
+D_800F37BB = 0x800F37BB;
+D_800F37C4 = 0x800F37C4;
 D_800FD98C = 0x800FD98C;
 D_800FDC1C = 0x800FDC1C;
 
@@ -156,6 +162,7 @@ D_800CA8C4 = 0x800CA8C4;
 nnEventStack = 0x800E2640;
 nnAudioStack = 0x800E2BF0;
 nnGfxStack = 0x800E31A0;
+D_800F37B7 = 0x800F37B7;
 
 piThreadStack = 0x800EA480;
 viThreadStack = 0x800EB660;
@@ -163,9 +170,12 @@ viThreadStack = 0x800EB660;
 __divdi3 = 0x8009BCA0;
 __umoddi3 = 0x8009BE30;
 __fixdfdi = 0x8009BE70;
+D_800F37C5 = 0x800F37C5;
+D_800F37C6 = 0x800F37C6;
 D_800F820C_FlyGuyWarioBoard = 0x800F820C;
 D_800F95A0_UnknownBooStealScene = 0x800F95A0;
 D_800FC354_ResultsScene = 0x800FC354;
+D_800F37B8 = 0x800F37B8;
 D_800F9320_UnusedMinigame1 = 0x800F9320;
 D_800F932C_UnusedMinigame1 = 0x800F932C;
 /* part of HuSndSettings that HuSndFxdLoad reads through its own symbol */
