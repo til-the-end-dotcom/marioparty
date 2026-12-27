@@ -306,6 +306,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_23_CraneGame/1B3E00.c.o \
     $(BUILD_DIR)/src/overlays/ovl_23_CraneGame/1B9050.c.o \
     $(BUILD_DIR)/src/overlays/ovl_23_CraneGame/1BAA60.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_24_FlowerShower/1BD640.c.o \
     $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C1EB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C77B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CCCF0.c.o \
