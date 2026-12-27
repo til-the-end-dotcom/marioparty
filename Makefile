@@ -270,6 +270,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_13_BalloonBurst/149E80.c.o \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/14E940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/150E30.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_15_CoinBlockBash/152BE0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_15_CoinBlockBash/15AC50.c.o \
     $(BUILD_DIR)/src/overlays/ovl_16_SkateBoardSkamper/15EAF0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166220.c.o \
     $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166D50.c.o \
