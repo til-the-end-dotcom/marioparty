@@ -2386,7 +2386,7 @@ segments:
     bss_size: 0x20
     subsegments:
       - [0x2D6FC0, c]
-      - [0x2D92A0, data, 2D6FC0]
+      - [0x2D92A0, .data, 2D6FC0]
       - [0x2D9520, .rodata, 2D6FC0]
       - {0x2D9570, type: bss, vram: 0x800F8B90, name: ovl_6D_bss}
   - type: code
