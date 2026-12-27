@@ -163,6 +163,7 @@ nnEventStack = 0x800E2640;
 nnAudioStack = 0x800E2BF0;
 nnGfxStack = 0x800E31A0;
 D_800F37B7 = 0x800F37B7;
+D_800CB0EC = 0x800CB0EC;
 
 piThreadStack = 0x800EA480;
 viThreadStack = 0x800EB660;
@@ -170,14 +171,20 @@ viThreadStack = 0x800EB660;
 __divdi3 = 0x8009BCA0;
 __umoddi3 = 0x8009BE30;
 __fixdfdi = 0x8009BE70;
+D_800FF2AB_BobsledRun = 0x800FF2AB;
 D_800F37C5 = 0x800F37C5;
 D_800F37C6 = 0x800F37C6;
+D_800F820C_FlyGuyWarioBoard = 0x800F820C;
 D_800F95A0_UnknownBooStealScene = 0x800F95A0;
+D_800CBA70 = 0x800CBA70;
+D_800FC354_ResultsScene = 0x800FC354;
 D_800F37B8 = 0x800F37B8;
 D_800F2AFC = 0x800F2AFC;
 D_800F3FB4 = 0x800F3FB4;
 D_800F2B00 = 0x800F2B00;
 D_800F64F2 = 0x800F64F2;
+D_800F9320_UnusedMinigame1 = 0x800F9320;
+D_800F932C_UnusedMinigame1 = 0x800F932C;
 D_801007B0_BombsAway = 0x801007B0;
 /* part of HuSndSettings that HuSndFxdLoad reads through its own symbol */
 HuSndSettingsFxd = HuSndSettings + 0x24;
@@ -206,6 +213,3 @@ handcarHavoc_RecordTimer = 0x800FF5CE;
 whackAPlant_VoiceNo = 0x800FB696;
 bumperBallMaze_FadeWait = 0x800FADEE;
 paddleBattle_PlayerPower = 0x800FFFB4;
-
-/* Addresses inside tables of finished files, still read by the assembly of files that are not finished. */
-D_800C596C = 0x800C596C;

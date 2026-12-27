@@ -50,15 +50,18 @@ segments:
   - name: header
     type: header
     start: 0x0
+
   - name: boot
     type: bin
     start: 0x40
+
   - name: entry
     type: code
     start: 0x1000
     vram: 0x80000400
     subsegments:
       - [0x1000, hasm, entrypoint]
+
   - name: main
     type: code
     start: 0x1060
@@ -506,6 +509,7 @@ segments:
       - [0xC3EB0, .data, 24740]
       - [0xC40B0, .data, 2C0C0]
       - [0xC4D90, .data, 34D80]
+      #- [0xC4D90, data, 34D80]
       - [0xC4DB0, .data, 388E0]
       - [0xC4E00, .data, 3AC60]
       - [0xC4E50, .data, 3BF30]
@@ -528,6 +532,14 @@ segments:
       - [0xC6300, .data, 59710]
       - [0xC6320, .data, 59E80]
       - [0xC6420, .data, 5C460]
+      #- [0xC60D0, data, 54120]
+      #- [0xC62D0, data, 57330]
+      #- [0xC6300, data, 59710]
+      # - [0xC6330, data, 59E80]
+      # - [0xC6420, data, 5C460]
+      # - [0xC6210, data, 54120]
+      # - [0xC62D0, data, 57330]
+      # - [0xC6300, data, 59710]
       - [0xC64C0, .data, 5CDB0]
       - [0xC64E0, .data, objmain]
       - [0xC6670, .data, 62140]
@@ -591,6 +603,7 @@ segments:
       - [0xCB3E0, .rodata, engine/graphics]
       - [0xCB3F8, .rodata, 1EA70]
       - [0xCB410, .rodata, 24740]
+      #- [0xCB580, .rodata, 34D80]
       - [0xCB538, .rodata, 2C0C0]
       - [0xCB598, .rodata, 34D80]
       - [0xCB630, .rodata, 388E0]
@@ -666,6 +679,7 @@ segments:
       - {type: bss, vram: 0x800CD9C0, name: globalBSS2}
       - {type: .bss, vram: 0x800EA180, name: lib/2.0I/io/sptask}
       - {type: bss, vram: 0x800EA1C0, name: globalBSS3}
+
   - type: code
     start: 0xCDA50
     vram: 0x800F65E0
@@ -2718,7 +2732,7 @@ segments:
     bss_size: 0x1E0
     subsegments:
       - [0x317980, c]
-      - [0x31AC50, data, 317980]
+      - [0x31AC50, .data, 317980]
       - [0x31B860, .rodata, 317980]
       - {0x31BFE0, type: bss, vram: 0x800FAC40, name: ovl_83_bss}
   - [0x31BFE0, bin]
@@ -2742,6 +2756,7 @@ segments:
   - {type: bin, start: 0x1778c70, name: "assets/audio/soundbank2.bnk"} # Instrument meta files
   - {type: bin, start: 0x1782660, name: "assets/audio/wavetable2.tbl"} # raw/vadpcm audio wave data
   - {type: bin, start: 0x1820d60, name: "assets/audio/sequencebnk2.tbl"} # sbk file containing seq files below
+
   - type: bin
     start: 0x1832AE0
   - [0x1CED490, bin, romPadding]

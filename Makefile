@@ -144,8 +144,6 @@ build/src/lib/%.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUI
 build/src/lib/2.0I/audio/synsetpan.c.o: OPTFLAGS = -O0
 build/src/lib/2.0I/audio/synstartvoiceparam.c.o: OPTFLAGS = -O0
 
-build/src/89EA0.c.o: OPTFLAGS = -O0
-
 # mul nops included in the following *.c (Maybe only one func uses --vr4300mul-off)
 build/src/3AC60.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 build/src/48D90.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
@@ -183,6 +181,7 @@ build/src/B1DC0.c.o: OPTFLAGS = -O0
 build/src/B1FD0.c.o: OPTFLAGS = -O0
 build/src/B22E0.c.o: OPTFLAGS = -O0
 build/src/B2310.c.o: OPTFLAGS = -O0
+build/src/89EA0.c.o: OPTFLAGS = -O0
 build/src/A2080.c.o: OPTFLAGS = -O0
 build/src/A21C0.c.o: OPTFLAGS = -O0
 build/src/A3370.c.o: OPTFLAGS = -O0
@@ -413,7 +412,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_80_MinigameStadiumResults/312850.c.o \
     $(BUILD_DIR)/src/overlays/ovl_81_PressStartScreen/314950.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_82_MiniGameStadiumStartCopy/316440.c.o
+    $(BUILD_DIR)/src/overlays/ovl_82_MiniGameStadiumStartCopy/316440.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_83_DebugMinigameMenu/317980.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
