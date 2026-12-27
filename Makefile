@@ -271,6 +271,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
     $(BUILD_DIR)/src/overlays/ovl_21_TipsyTourney/1A4EB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AA2A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AF980.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1B02A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
