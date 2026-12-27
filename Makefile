@@ -360,6 +360,12 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3F_Last5Turns/2592A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_40_ResultsScene/259EB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/25FC70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2603D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/262590.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/266C80.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/26BA10.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/275330.c.o \
     $(BUILD_DIR)/src/overlays/ovl_42_UnknownEndGameBonuses0/278ED0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_43_UnknownEndGameBonuses1/27CB30.c.o \
     $(BUILD_DIR)/src/overlays/ovl_44_UnknownStarPurchaseScene0/280C80.c.o \
@@ -371,6 +377,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_61_OpeningScene/29B410.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2721F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A2500.c.o \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A5E50.c.o \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A6500.c.o \
@@ -395,6 +402,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_7B_MinigameStadiumMinigameResultsScreen/303E70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7C_UnknownResultsScreen/308A50.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7D_MinigameIslandMISS/30C540.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/26E620.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2643A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_80_MinigameStadiumResults/312850.c.o \

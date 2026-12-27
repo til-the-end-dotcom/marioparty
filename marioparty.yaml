@@ -1768,7 +1768,16 @@ segments:
       - [0x26E620, c]
       - [0x2721F0, c]
       - [0x275330, c]
-      - [0x277320, data, 25FC70] #TODO: fill in
+      - [0x277320, .data, 25FC70] #TODO: fill in
+      - [0x278500, .rodata, 25FC70]
+      - [0x278520, .rodata, 2603D0]
+      - [0x278580, .rodata, 262590]
+      - [0x2785E0, .rodata, 2643A0]
+      - [0x278750, .rodata, 266C80]
+      - [0x278950, .rodata, 26BA10]
+      - [0x278A30, .rodata, 26E620]
+      - [0x278C40, .rodata, 2721F0]
+      - [0x278E00, .rodata, 275330]
       - {0x278ED0, type: bss, vram: 0x8010F840, name: ovl_41_bss}
   - type: code
     start: 0x278ED0
