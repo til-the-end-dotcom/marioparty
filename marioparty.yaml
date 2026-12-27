@@ -2523,7 +2523,7 @@ segments:
       - [0x2FA8A0, c]
       - [0x2FA8D0, c]
       - [0x2FAC80, .data, 2FA8A0]
-      - [0x2FACA0, data, 2FA8D0]
+      - [0x2FACA0, .data, 2FA8D0]
   - type: code
     start: 0x2FADB0
     vram: 0x800F65E0
