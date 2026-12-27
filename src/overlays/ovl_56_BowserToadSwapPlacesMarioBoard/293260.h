@@ -1,21 +1,21 @@
 #include "common.h"
 
-void func_800F6CB0_BowserToadSwapPlacesMarioBoard(void);
-void func_800F6D88_BowserToadSwapPlacesMarioBoard(void);
-void func_800F66AC_BowserToadSwapPlacesMarioBoard(f32);
-void func_800F6A84_BowserToadSwapPlacesMarioBoard(void);
-void func_800F692C_BowserToadSwapPlacesMarioBoard(void);
-void func_800F6B1C_BowserToadSwapPlacesMarioBoard(void);
-void func_800F6CE8_BowserToadSwapPlacesMarioBoard(void);
-void func_800F6AC8_BowserToadSwapPlacesMarioBoard(omObjData*);
+void bowserToadSwapPlacesMarioBoard_ModelKill(void);
+void bowserToadSwapPlacesMarioBoard_BackKill(void);
+void bowserToadSwapPlacesMarioBoard_PlatformAngleSet(f32);
+void bowserToadSwapPlacesMarioBoard_ExitWait(void);
+void bowserToadSwapPlacesMarioBoard_Main(void);
+void bowserToadSwapPlacesMarioBoard_ModelInit(void);
+void bowserToadSwapPlacesMarioBoard_BackInit(void);
+void bowserToadSwapPlacesMarioBoard_ExitCheck(omObjData*);
 
 extern GW_SYSTEM D_800ED154;
-extern Vec3f D_800F6DB0_BowserToadSwapPlacesMarioBoard;
-extern Vec3f D_800F6DBC_BowserToadSwapPlacesMarioBoard;
-extern s32 D_800F6DC8_BowserToadSwapPlacesMarioBoard[];
-extern s32 D_800F6DD0_BowserToadSwapPlacesMarioBoard[];
-extern u8 D_800F6DF0_BowserToadSwapPlacesMarioBoard;
-extern Object* D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-extern Object* D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-extern Object* D_800F6DFC_BowserToadSwapPlacesMarioBoard;
+extern Vec3f bowserToadSwapPlacesMarioBoard_PlatformPos;
+extern Vec3f bowserToadSwapPlacesMarioBoard_CenterPos;
+extern s32 bowserToadSwapPlacesMarioBoard_BowserMotions[];
+extern s32 bowserToadSwapPlacesMarioBoard_ToadMotions[];
+extern u8 bowserToadSwapPlacesMarioBoard_PlayerNo; // the player of this scene
+extern Object* bowserToadSwapPlacesMarioBoard_BowserModel;
+extern Object* bowserToadSwapPlacesMarioBoard_ToadModel;
+extern Object* bowserToadSwapPlacesMarioBoard_PlatformModel;
 
