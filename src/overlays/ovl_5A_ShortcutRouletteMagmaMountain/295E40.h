@@ -1,17 +1,17 @@
 #include "common.h"
 
-void sMBWinInputExec(s32, u8);
+void sMBWinInputExec(s32 winId, s32 playerNo);
 
-void func_800F6898_ShortcutRouletteMagmaMountain(void);
-void func_800F6F5C_ShortcutRouletteMagmaMountain(void);
-void func_800F711C_ShortcutRouletteMagmaMountain(void);
-void func_800F6EFC_ShortcutRouletteMagmaMountain(omObjData*);
-void func_800F70E8_ShortcutRouletteMagmaMountain(void);
-void func_800F71D4_ShortcutRouletteMagmaMountain(void);
-void func_800F6E6C_ShortcutRouletteMagmaMountain(void);
-s32 func_800F66D8_ShortcutRouletteMagmaMountain(s32);
+void shortcutRouletteMagmaMountain_Main(void);
+void shortcutRouletteMagmaMountain_ModelInit(void);
+void shortcutRouletteMagmaMountain_BackInit(void);
+void shortcutRouletteMagmaMountain_ExitCheck(omObjData*);
+void shortcutRouletteMagmaMountain_ModelKill(void);
+void shortcutRouletteMagmaMountain_BackKill(void);
+void shortcutRouletteMagmaMountain_ExitWait(void);
+s32 shortcutRouletteMagmaMountain_ChoiceGet(s32);
 
 extern GW_SYSTEM D_800ED154;
-extern u8 D_800F7310_ShortcutRouletteMagmaMountain;
-extern Object* D_800F7314_ShortcutRouletteMagmaMountain;
-extern s32 D_800F7318_ShortcutRouletteMagmaMountain;
+extern u8 shortcutRouletteMagmaMountain_PlayerNo; // the player of this scene
+extern Object* shortcutRouletteMagmaMountain_PlayerModel;
+extern s32 shortcutRouletteMagmaMountain_StepEffNo; // effect at the feet of the player
