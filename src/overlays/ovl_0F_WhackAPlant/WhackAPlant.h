@@ -1,42 +1,46 @@
 #include "common.h"
 
-void func_800F6D54_WhackAPlant(void);
-void func_800FA078_WhackAPlant(void);
-void func_800FA1E0_WhackAPlant(void);
-void func_800F7714_WhackAPlant(void);
-void func_800F9E44_WhackAPlant(omObjData* arg0);
-void func_800FB4C0_WhackAPlant(s32);
+void whackAPlant_GameMain(void);
+void whackAPlant_StartMain(void);
+void whackAPlant_ResultMain(void);
+void whackAPlant_PlayerMain(omObjData *);
+void whackAPlant_CounterMain(omObjData* arg0);
+void whackAPlant_OvlReturn(s32);
 
-extern s16 D_800FB69A_WhackAPlant;
-extern u16 D_800FB6BA_WhackAPlant;
-extern u16 D_800FB6BC_WhackAPlant;
-extern s16 D_800FB6C0_WhackAPlant[];
-extern s16 D_800FB6D8_WhackAPlant[];
-extern s8 D_800FB6EA_WhackAPlant[];
-extern s16 D_800FB6F4_WhackAPlant;
+extern u16 whackAPlant_WaveNo;
+extern u16 whackAPlant_CoinAnim;
+extern u16 whackAPlant_FlashAnim;
+extern s16 whackAPlant_CoinSprite[];
+extern s16 whackAPlant_FlashSprite[];
+extern s8 whackAPlant_CoinUseF[];
+// Plants of this wave that are still out and not hit.
+extern u16 whackAPlant_PlantNum;
 extern f32 omOutViewDataSingle[];
-extern Vec3f D_800FB734_WhackAPlant;
-extern u16 D_800FB608_WhackAPlant;
-extern s16 D_800FB69C_WhackAPlant;
-extern u16 D_800FB69E_WhackAPlant;
-extern u16 D_800FB6A0_WhackAPlant;
-extern s16 D_800FB6A2_WhackAPlant;
-extern u16 D_800FB6A4_WhackAPlant;
+extern Vec3f whackAPlant_CameraUp;
+extern u16 whackAPlant_EndF;
+extern s16 whackAPlant_DigitSprite;
+extern u16 whackAPlant_TensSprite;
+extern u16 whackAPlant_OnesSprite;
+extern s16 whackAPlant_CoinIcon;
+extern u16 whackAPlant_CoinIconSprite;
 extern omObjData* MgFloorObjs[];
-extern u16 D_800FB740_WhackAPlant;
+// 0 = start, 1 = game, 2 = result.
+extern u16 whackAPlant_GameState;
 extern s16 gNumOfControllers;
-extern u16 D_800FB60A_WhackAPlant;
-extern f32 D_800FB60C_WhackAPlant;
-extern f32 D_800FB610_WhackAPlant;
-extern f32 D_800FB614_WhackAPlant;
-extern f32 D_800FB618_WhackAPlant;
-extern omObjData* D_800FB6F8_WhackAPlant;
-extern s16 D_800FB710_WhackAPlant[2];
-extern f32 D_800FB718_WhackAPlant;
-extern Vec3f D_800FB724_WhackAPlant;
-//extern s32 HmfModelData;
-extern u16 D_800FB61C_WhackAPlant;
-extern s16 D_800FB698_WhackAPlant;
-extern s16 D_800FB730_WhackAPlant;
-extern u16 D_800FB61E_WhackAPlant;
-extern u16 D_800FB620_WhackAPlant;
+extern u16 whackAPlant_OpeningTime;
+extern f32 whackAPlant_OpeningAngle;
+extern f32 whackAPlant_OpeningDist;
+extern f32 whackAPlant_OpeningPosY;
+extern f32 whackAPlant_OpeningTargetY;
+extern omObjData* whackAPlant_StageObj;
+// The second entry is HitNum.
+extern s16 whackAPlant_StartState[2];
+// y of CameraTarget.
+extern f32 whackAPlant_CameraTargetY;
+extern Vec3f whackAPlant_CameraPos;
+extern u16 whackAPlant_TurnTime;
+// Played for Minigame Island.
+extern s16 whackAPlant_IslandF;
+extern s16 whackAPlant_ResultState;
+extern u16 whackAPlant_ExitTime;
+extern u16 whackAPlant_PipeSeWait;

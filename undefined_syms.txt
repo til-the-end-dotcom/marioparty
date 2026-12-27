@@ -201,6 +201,7 @@ bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
 memoryMatch_PanelsLeft = 0x800FE30E;
 chanceTime_MiddleItem = 0x80101ABE;
+whackAPlant_VoiceNo = 0x800FB696;
 D_800C59AC = 0x800C59AC;
 
 /* Addresses inside tables of finished files, still read by the assembly of files that are not finished. */
