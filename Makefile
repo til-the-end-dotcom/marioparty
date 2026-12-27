@@ -367,6 +367,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_61_OpeningScene/29B410.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A2500.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A5E50.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A6500.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A76E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_66_LogosSequence/2BA4F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_67_LogosSequenceCopy/2BAA10.c.o \
