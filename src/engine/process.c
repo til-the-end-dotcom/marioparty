@@ -1,10 +1,17 @@
+// Processes: functions that run a part each frame and wait in between.
+// Mario Party 2: process.c.
+
 #include "engine/process.h"
 
+// Empty the process list.
+// Mario Party 3: HuPrcSysInit
 void HuPrcInit(void) {
     processcnt = 0; //processcnt
     processtop = NULL;
 }
 
+// Insert into the run list after the processes of the same or higher priority.
+// Mario Party 3: LinkProcess
 void HuLinkProcess(Process** root, Process* process) {
     Process* src_process = *root;
 
@@ -32,6 +39,8 @@ void HuLinkProcess(Process** root, Process* process) {
     }
 }
 
+// Take out of the run list.
+// Mario Party 3: UnlinkProcess
 void HuUnlinkPrc(Process **root, Process *process) {
     if (process->next) {
         process->next->youngest_child = process->youngest_child;
@@ -46,6 +55,7 @@ void HuUnlinkPrc(Process **root, Process *process) {
     }
 }
 
+// Make a process that starts at func. Its heap holds the struct, stack and extra data.
 Process* HuPrcCreate(process_func func, u16 priority, s32 stack_size, s32 extra_data_size) {
     HeapNode* process_heap;
     Process* process;
@@ -86,6 +96,7 @@ Process* HuPrcCreate(process_func func, u16 priority, s32 stack_size, s32 extra_
     return process;
 }
 
+// Make child a child of process.
 void HuPrcChildLink(Process* process, Process* child) {
     HuPrcChildUnlink(child);
 
@@ -99,6 +110,7 @@ void HuPrcChildLink(Process* process, Process* child) {
     child->relative = process;
 }
 
+// Detach a process from its parent.
 void HuPrcChildUnlink(Process* process) {
     if (process->relative) {
         if (process->parent_oldest_child) {
@@ -115,12 +127,16 @@ void HuPrcChildUnlink(Process* process) {
     }
 }
 
+// Make a process and attach it to a parent.
+// Mario Party 3: HuPrcCreateChild
 Process* HuPrcChildCreate(process_func func, u16 priority, s32 stack_size, s32 extra_data_size, Process* parent) {
     Process* child = HuPrcCreate(func, priority, stack_size, extra_data_size);
     HuPrcChildLink(parent, child);
     return child;
 }
 
+// Sleep until the current process has no children.
+// Mario Party 3: HuPrcChildWait
 void HuPrcChildWatch(void) {
     Process* process = HuPrcCurrentGet();
     if (process->oldest_child) {
@@ -132,20 +148,24 @@ void HuPrcChildWatch(void) {
     }
 }
 
+// The running process.
 Process* HuPrcCurrentGet(void) {
     return processcur;
 }
 
+// Original mistake: the loop runs past the last child, so the result is always NULL.
 Process* GetChildProcess(Process* process) {
-    Process* curr_child = process->oldest_child;
+    Process* child = process->oldest_child;
 
-    while(curr_child) {
-        curr_child = curr_child->parent_oldest_child;
+    while(child) {
+        child = child->parent_oldest_child;
     }
 
-    return curr_child;
+    return child;
 }
 
+// Mark for death: it exits when next run. Returns -1 if already marked.
+// Mario Party 3: HuPrcStatKill
 s32 SetKillStatusProcess(Process* process) {
     if (process->exec_mode != EXEC_PROCESS_DEAD) {
         HuPrcWakeup(process);
@@ -156,12 +176,14 @@ s32 SetKillStatusProcess(Process* process) {
     }
 }
 
+// Kill a process and its descendants.
 s32 HuPrcKill(Process* process) {
     HuPrcChildKill(process);
     HuPrcChildUnlink(process);
     return SetKillStatusProcess(process);
 }
 
+// Kill all descendants.
 void HuPrcChildKill(Process* process) {
     Process* curr_child = process->oldest_child;
 
@@ -178,6 +200,7 @@ void HuPrcChildKill(Process* process) {
     process->oldest_child = NULL;
 }
 
+// Run the destructor and leave the run list. HuPrcCall then frees the process.
 void HuPrcTerminate(Process* process) {
     if (process->destructor) {
         process->destructor();
@@ -188,6 +211,8 @@ void HuPrcTerminate(Process* process) {
     longjmp(&process_jmp_buf, 2);
 }
 
+// End the current process and its descendants.
+// Mario Party 3: HuPrcExit
 void HuPrcEnd(void) {
     Process* process = HuPrcCurrentGet();
     HuPrcChildKill(process);
@@ -195,6 +220,7 @@ void HuPrcEnd(void) {
     HuPrcTerminate(process);
 }
 
+// Give up the CPU, for at least this many frames if time is not 0.
 void HuPrcSleep(s32 time) {
     Process* process = HuPrcCurrentGet();
     if (time != 0 && process->exec_mode != EXEC_PROCESS_DEAD) {
@@ -207,23 +233,31 @@ void HuPrcSleep(s32 time) {
     }
 }
 
+// Wait for the next frame.
 void HuPrcVSleep(void) {
     HuPrcSleep(0);
 }
 
+// Clear the remaining sleep time.
+// Mario Party 3: HuPrcAwake
 void HuPrcWakeup(Process* process) {
     process->sleep_time = 0;
 }
 
+// Set the function to run when the process ends.
+// Mario Party 3: HuPrcDtor
 void HuPrcDestructorSet2(Process* process, process_func destructor) {
     process->destructor = destructor;
 }
 
+// Set the destructor of the current process.
+// Mario Party 3: HuPrcCurrentDtor
 void HuPrcDestructorSet(process_func destructor) {
     Process* process = HuPrcCurrentGet();
     HuPrcDestructorSet2(process, destructor);
 }
 
+// Run every process once. time is the number of frames that passed. Paused processes are skipped unless they are dying.
 void HuPrcCall(s32 time) {
     Process* cur_proc_local;
     s32 ret;
@@ -284,11 +318,14 @@ void HuPrcCall(s32 time) {
     }
 }
 
+// Allocate from the current process's heap.
+// Mario Party 3: HuPrcAllocMem
 void* HuPrcMemAlloc(s32 size) {
     Process* process = HuPrcCurrentGet();
     return (void*)HuMemMemoryAlloc((HeapNode*)process->heap, size);
 }
 
+// Frees memory of a process.
 void HuPrcMemFree(void* ptr) {
     HuMemMemoryFree(ptr);
 }

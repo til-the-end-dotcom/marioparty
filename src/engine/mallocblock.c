@@ -1,97 +1,109 @@
+// Memory with tags: all blocks with the same tag can be freed at once.
+
 #include "common.h"
 #include "engine/mallocblock.h"
 
-void HuMemInit(void* (*arg0)(s32), void (*arg1)(void*)) {
-    HuMallocHeader* temp_v0;
+s16 gHuMemIsDirty = 0;
 
-    gMallocFunc = arg0;
-    gFreeFunc = arg1;
+// Set the low level malloc and free functions and create the sentinel of the block list, freeing the old blocks first if the heap is marked dirty.
+void HuMemInit(void* (*malloc)(s32), void (*free)(void*)) {
+    HuMallocHeader* newBlock;
+
+    gMallocFunc = malloc;
+    gFreeFunc = free;
 
     if (gHuMemIsDirty != 0) {
         HuMemFreeAll();
     }
 
-    temp_v0 = (HuMallocHeader*) gMallocFunc(sizeof(HuMallocHeader));
-    gLastMallocBlock = temp_v0;
-    gFirstMallocBlock = temp_v0;
+    newBlock = (HuMallocHeader*) gMallocFunc(sizeof(HuMallocHeader));
+    gLastMallocBlock = newBlock;
+    gFirstMallocBlock = newBlock;
 
-    temp_v0->data = NULL;
-    temp_v0->tag = -1;
-    temp_v0->prev = temp_v0;
-    temp_v0->next = temp_v0;
+    newBlock->data = NULL;
+    newBlock->tag = -1;
+    newBlock->prev = newBlock;
+    newBlock->next = newBlock;
 
     HuMemDelayedFreeNum = 0;
 }
 
+// Allocate a block with tag 0.
 void* HuMemAlloc(s32 size) {
     return HuMemAllocTagExec(size, 0);
 }
 
-void* HuMemAllocTag(s32 size, s16 arg1) {
-    return HuMemAllocTagExec(size, arg1);
+// Allocates a block with a tag.
+void* HuMemAllocTag(s32 size, s16 tag) {
+    return HuMemAllocTagExec(size, tag);
 }
 
-void* HuMemAllocTagExec(s32 size, s16 arg1) {
-    void* temp_v0;
-    HuMallocHeader* temp_v1;
+// Allocate a block with a tag and link it into the block list. The block header sits after the data.
+// Mario Party 2: HuMemAllocTag
+void* HuMemAllocTagExec(s32 size, s16 tag) {
+    void* data;
+    HuMallocHeader* header;
 
     size = (size + 7) & ~7;
 
-    temp_v0 = gMallocFunc(size + sizeof(HuMallocHeader));
-    temp_v1 = (HuMallocHeader*) (temp_v0 + size);
+    data = gMallocFunc(size + sizeof(HuMallocHeader));
+    header = (HuMallocHeader*) (data + size);
 
-    temp_v1->prev = gFirstMallocBlock;
-    temp_v1->next = gFirstMallocBlock->next;
+    header->prev = gFirstMallocBlock;
+    header->next = gFirstMallocBlock->next;
 
-    gFirstMallocBlock->next->prev = temp_v1;
-    gFirstMallocBlock->next = temp_v1;
+    gFirstMallocBlock->next->prev = header;
+    gFirstMallocBlock->next = header;
 
-    temp_v1->tag = arg1;
-    temp_v1->size = size;
-    temp_v1->data = temp_v0;
-    temp_v1->creationFrame = Hu3DFrameCnt;
+    header->tag = tag;
+    header->size = size;
+    header->data = data;
+    header->creationFrame = Hu3DFrameCnt;
 
-    return temp_v1->data;
+    return header->data;
 }
 
-void HuMemFree(void* arg0) {
-    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
+// Free the block that holds this data pointer.
+void HuMemFree(void* data) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
 
-    while (arg0 != var_a0->data) {
-        var_a0 = var_a0->next;
+    while (data != block->data) {
+        block = block->next;
 
-        if (var_a0 == gLastMallocBlock) {
+        if (block == gLastMallocBlock) {
             return;
         }
     }
 
-    HuMemBlockFree(var_a0);
+    HuMemBlockFree(block);
 }
 
-void HuMemBlockFree(HuMallocHeader* arg0) {
-    arg0->next->prev = arg0->prev;
-    arg0->prev->next = arg0->next;
+// Unlink a block header from the list and free its memory.
+void HuMemBlockFree(HuMallocHeader* block) {
+    block->next->prev = block->prev;
+    block->prev->next = block->next;
 
-    gFreeFunc(arg0->data);
+    gFreeFunc(block->data);
 }
 
-void HuMemFreeAllWithTag(s16 arg0) {
-    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
-    HuMallocHeader* temp_s0;
+// Free every block with this tag. Delayed-free blocks are counted down instead and freed when their frame count reaches zero.
+void HuMemFreeAllWithTag(s16 tag) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
+    HuMallocHeader* prevBlk;
 
-    while (var_a0 != gLastMallocBlock) {
-        if (var_a0->tag == arg0) {
-            if (var_a0->tag != -1) {
-                temp_s0 = var_a0->prev;
-                HuMemBlockFree(var_a0);
-                var_a0 = temp_s0;
+    while (block != gLastMallocBlock) {
+        if (block->tag == tag) {
+            if (block->tag != -1) {
+                prevBlk = block->prev;
+                HuMemBlockFree(block);
+                block = prevBlk;
             } else {
-                var_a0->framesLeft--;
+                block->framesLeft--;
 
-                if (!(var_a0->framesLeft & 0xFF)) {
-                    temp_s0 = var_a0->prev;
-                    HuMemBlockFree(var_a0);
-                    var_a0 = temp_s0;
+                if (!(block->framesLeft & 0xFF)) {
+                    prevBlk = block->prev;
+                    HuMemBlockFree(block);
+                    block = prevBlk;
 
                     HuMemDelayedFreeNum--;
                     if (HuMemDelayedFreeNum <= 0) {
@@ -101,51 +113,55 @@ void HuMemFreeAllWithTag(s16 arg0) {
             }
         }
 
-        var_a0 = var_a0->next;
+        block = block->next;
     }
 }
 
-void HuMemDelayedFree(void* arg0) {
-    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
+// Free a block once the frames being drawn no longer use it.
+void HuMemDelayedFree(void* data) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
 
-    while (arg0 != var_v1->data) {
-        var_v1 = var_v1->next;
+    while (data != block->data) {
+        block = block->next;
 
-        if (var_v1 == gLastMallocBlock) {
+        if (block == gLastMallocBlock) {
             return;
         }
     }
 
-    var_v1->tag = -1;
-    var_v1->framesLeft = Hu3DBufNum + 1;
+    block->tag = -1;
+    block->framesLeft = Hu3DBufNum + 1;
     HuMemDelayedFreeNum++;
 }
 
-void HuMemDelayedFreeAllWithTag(s16 arg0) {
-    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
+// Delayed free of every block with this tag.
+void HuMemDelayedFreeAllWithTag(s16 tag) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
 
-    while (var_v1 != gLastMallocBlock) {
-        if (var_v1->tag == arg0) {
-            var_v1->tag = -1;
-            var_v1->framesLeft = Hu3DBufNum + 1;
+    while (block != gLastMallocBlock) {
+        if (block->tag == tag) {
+            block->tag = -1;
+            block->framesLeft = Hu3DBufNum + 1;
             HuMemDelayedFreeNum++;
         }
 
-        var_v1 = var_v1->next;
+        block = block->next;
     }
 }
 
+// Mark the heap so that the next HuMemInit or HuMemCleanUp frees everything.
 void HuMemSetDirty(void) {
     gHuMemIsDirty = 1;
 }
 
+// Free every block and the sentinel.
 void HuMemFreeAll(void) {
-    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
+    HuMallocHeader* block = gFirstMallocBlock->next;
 
-    while (var_a0 != gLastMallocBlock) {
-        HuMallocHeader* temp_s0 = var_a0->prev;
-        HuMemBlockFree(var_a0);
-        var_a0 = temp_s0->next;
+    while (block != gLastMallocBlock) {
+        HuMallocHeader* prevBlk = block->prev;
+        HuMemBlockFree(block);
+        block = prevBlk->next;
     }
 
     gFreeFunc(gLastMallocBlock);
@@ -154,6 +170,7 @@ void HuMemFreeAll(void) {
     gHuMemIsDirty = 0;
 }
 
+// Free everything if the heap is marked dirty, otherwise process the delayed-free blocks.
 void HuMemCleanUp(void) {
     if (gHuMemIsDirty != 0) {
         HuMemFreeAll();
@@ -162,51 +179,55 @@ void HuMemCleanUp(void) {
     }
 }
 
-void HuMemCopy(void* arg0, void* arg1, s32 arg2) {
-    for (; arg2 != 0; arg2--) {
-        *((u8*) arg1) = *((u8*) arg0);
-        arg0++;
-        arg1++;
+// Copies bytes. The source comes first.
+void HuMemCopy(void* src, void* dst, s32 size) {
+    for (; size != 0; size--) {
+        *((u8*) dst) = *((u8*) src);
+        src++;
+        dst++;
     }
 }
 
-s32 HuMemGetSizeTag(s16 arg0) {
-    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
-    s32 var_a1 = 0;
+// Return the total size of the blocks with this tag.
+s32 HuMemGetSizeTag(s16 tag) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
+    s32 size = 0;
 
-    while (var_v1 != gLastMallocBlock) {
-        if (var_v1->tag == arg0) {
-            var_a1 += var_v1->size;
+    while (block != gLastMallocBlock) {
+        if (block->tag == tag) {
+            size += block->size;
         }
 
-        var_v1 = var_v1->next;
+        block = block->next;
     }
 
-    return var_a1;
+    return size;
 }
 
+// Return the total size of all blocks.
 s32 HuMemGetSize(void) {
-    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
-    s32 var_a0 = 0;
+    HuMallocHeader* block = gFirstMallocBlock->next;
+    s32 size = 0;
 
-    while (var_v1 != gLastMallocBlock) {
-        var_a0 += var_v1->size;
-        var_v1 = var_v1->next;
+    while (block != gLastMallocBlock) {
+        size += block->size;
+        block = block->next;
     }
 
-    return var_a0;
+    return size;
 }
 
-void HuMemSetTag(void* arg0, s16 arg1) {
-    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
+// Change the tag of the block that holds this data pointer.
+void HuMemSetTag(void* data, s16 tag) {
+    HuMallocHeader* block = gFirstMallocBlock->next;
 
-    while (arg0 != var_v1->data) {
-        var_v1 = var_v1->next;
+    while (data != block->data) {
+        block = block->next;
 
-        if (var_v1 == gLastMallocBlock) {
+        if (block == gLastMallocBlock) {
             return;
         }
     }
 
-    var_v1->tag = arg1;
+    block->tag = tag;
 }

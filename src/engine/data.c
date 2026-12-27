@@ -1,43 +1,24 @@
+// Buttons with the stick as directions, and reading of files from the data archive.
+// Mario Party 2: data.c.
+
 #include "engine/data.h"
 
 
-extern u16 ContDStkTrg[4];
 extern u16 ContBtn[4];
 
 extern u16 ContBtnRep[4];
-extern u16 HuPadRepeatTimerTbl[4];
+extern s16 HuPadRepeatTimerTbl[];
 extern u16 ContDStkPrev[4];
-extern u8 *ContStkY;
+extern s8 ContStkY[];
 extern u16 ContDStk[4];
-
-typedef struct mainfsTableHeader {
-    s32 dir;
-    s32 offsets[3];
-} mainfsTableHeader;
-typedef struct mainfsEntryInfo {
-    u8 *file_bytes;
-    s32 size;
-    s32 compression_type;
-} mainfsEntryInfo;
-
-// typedef struct unkMallocPermStruct {
-//     u16 unk0;
-//     u16 unk2;
-//     s32 unk4;
-//     void* unk8;
-//     s16 unkC;
-//     s16 unkE;
-//     u8* unk10;
-//     u8* unk14;
-// } unkMallocPermStruct;
 
 // deprecated!!
 typedef struct HuFileInfoD {
     s16 compType;
     u32 size;
     u8* block;
-    s16 unkC;
-    s16 unkE;
+    s16 reloadF;
+    s16 pos;
     void* bytes;
     void* bytesCopy;
 } HuFileInfoD;
@@ -48,31 +29,92 @@ typedef enum
     ARCHIVE_DIRECT,
 } EArchiveType;
 
+#define STICK_MIN 30 // the stick counts as pressed from here
+
+#define REPEAT_DELAY 15 // frames until a held button repeats
+
+#define REPEAT_INTERVAL 5
+
+void ContDataUpdate(void);
+
+s32 LeoDriveExistBool = 0;
+
+// Clears the button state of every controller.
 void ContDataInit(void) {
     s16 i;
 
-    u16 *ContDStk_ptr;
-    u16 *D_800F32A4_ptr;
-    u16 *D_800F2CF0_ptr;
-    u16 *ContDStkTrg_ptr;
-    u16 *D_800F3396_ptr;
+    u16 *stk;
+    u16 *timer;
+    u16 *rep;
+    u16 *trg;
+    u16 *prev;
 
     for (i = 0; i < 4; i++) {
-        ContDStk_ptr = (ContDStk + i);
-        D_800F3396_ptr = (ContDStkPrev + i);
-        ContDStkTrg_ptr = (ContDStkTrg + i);
-        D_800F2CF0_ptr = (ContBtnRep + i);
-        D_800F32A4_ptr = (HuPadRepeatTimerTbl + i);
+        stk = ContDStk + i;
+        prev = ContDStkPrev + i;
+        trg = ContDStkTrg + i;
+        rep = ContBtnRep + i;
+        timer = HuPadRepeatTimerTbl + i;
 
-        *(D_800F32A4_ptr) = 0;
-        *(D_800F2CF0_ptr) = 0;
-        *(ContDStkTrg_ptr) = 0;
-        *(D_800F3396_ptr) = 0;
-        *(ContDStk_ptr) = 0;
+        *(timer) = 0;
+        *(rep) = 0;
+        *(trg) = 0;
+        *(prev) = 0;
+        *(stk) = 0;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/engine/data", ContDataUpdate);
+// Reads each controller, treats the stick as d-pad presses, and works out new presses and the auto-repeat presses.
+void ContDataUpdate(void) {
+    s16 i;
+    s32 signX;
+    s32 signY;
+    u16 buttons;
+    s8 stickX;
+    s8 stickY;
+
+    for (i = 0; i < MAXCONTROLLERS; ++i) {
+        ContDStkPrev[i] = ContDStk[i];
+        buttons = ContBtn[i];
+        stickX = ContStkX[i];
+        signX = (stickX >> 7) | 1;
+
+        if (((stickX * signX) - STICK_MIN) > 0) {
+            if (signX > 0) {
+                buttons = (buttons & ~L_JPAD) | R_JPAD;
+            } else {
+                buttons = (buttons & ~R_JPAD) | L_JPAD;
+            }
+        }
+
+        stickY = ContStkY[i];
+        signY = (stickY >> 7) | 1;
+
+        if (((stickY * signY) - STICK_MIN) > 0) {
+            if (signY > 0) {
+                buttons = (buttons & ~D_JPAD) | U_JPAD;
+            } else {
+                buttons = (buttons & ~U_JPAD) | D_JPAD;
+            }
+        }
+
+        ContDStk[i] = buttons;
+        ContDStkTrg[i] = buttons & (buttons ^ ContDStkPrev[i]);
+
+        if ((buttons & 0xFFFF) != ContDStkPrev[i]) {
+            HuPadRepeatTimerTbl[i] = REPEAT_DELAY;
+            ContBtnRep[i] = ContDStkTrg[i];
+        } else {
+            if (HuPadRepeatTimerTbl[i] > 0) {
+                HuPadRepeatTimerTbl[i] = HuPadRepeatTimerTbl[i] - 1;
+                ContBtnRep[i] = ContDStkTrg[i];
+            } else {
+                HuPadRepeatTimerTbl[i] = REPEAT_INTERVAL;
+                ContBtnRep[i] = buttons;
+            }
+        }
+    }
+}
 
 extern void *DataRomAddr; // FS ROM location
 extern u32 DataDirMax; // Directory count
@@ -99,13 +141,14 @@ void DataInit(void* fs_rom_loc) {
     dmaRead(fs_rom_loc, archiveHeader, 16); // ExecRomCopy
     DataDirMax = archiveHeader->dir;
     dir_table_size = archiveHeader->dir * 4;
-    DataDirTbl = (s32 *)HuMemDirectMalloc(dir_table_size);
+    DataDirTbl = HuMemDirectMalloc(dir_table_size);
     dmaRead(fs_rom_loc + 4, DataDirTbl, dir_table_size);
     DataFileRomAddr = DataRomAddr;
     DataFileMax = DataDirMax;
     DataFileTbl = DataDirTbl;
 }
 
+// Read a file's header: ROM address of the data, decoded size and compression type.
 void DataInfoRead(s32 type, s32 index, HuFileInfo* info) {
     HuArchive* archiveHeader;
 
@@ -130,6 +173,7 @@ void DataInfoRead(s32 type, s32 index, HuFileInfo* info) {
  * Reads a file from the main filesystem and decodes it.
  * File is in the permanent heap.
 */
+// Loads and unpacks a file into the permanent heap. Upper 16 bits: directory, lower 16 bits: file. NULL if there is no such file.
 void* DataRead(s32 dirAndFile) {
     u32 dir;
     u32 file;
@@ -152,6 +196,7 @@ void* DataRead(s32 dirAndFile) {
  * Reads a file from the main filesystem and decodes it.
  * Files is in the temporary heap.
 */
+// As DataRead, but in the temporary heap.
 void* DataReadTemp(s32 dirAndFile) {
     u32 dir;
     u32 file;
@@ -173,6 +218,7 @@ void* DataReadTemp(s32 dirAndFile) {
 /*
  * Read file, allocate space in perm heap, decode it.
 */
+// Loads and unpacks a file of the open directory into the permanent heap.
 void *DataDecode(s32 type, s32 index) {
     HuFileInfo info;
     void* ret;
@@ -188,6 +234,7 @@ void *DataDecode(s32 type, s32 index) {
 /*
  * Read file, allocate space in temp heap, decode it.
 */
+// Loads and unpacks a file of the open directory into the temporary heap.
 void* DataDecodeTemp(s32 type, s32 index) {
     HuFileInfo info;
     void* ret;
@@ -204,6 +251,7 @@ void* DataDecodeTemp(s32 type, s32 index) {
  * HuMemMemoryFree file previously obtained through DataRead.
  * 80014730
 */
+// Free a file read with DataRead.
 void DataClose(void *file) {
     if (file != NULL) {
         HuMemDirectFree(file);
@@ -213,34 +261,36 @@ void DataClose(void *file) {
 /*
  * HuMemMemoryFree file previously obtained through DataReadTemp.
 */
+// Free a file read with DataReadTemp.
 void DataCloseTemp(void *file) {
     if (file != NULL) {
         HuMemDirectFree(file); //! Should be FreeTemp, but not functionally problematic.
     }
 }
 
-void DataDirInit(u32 arg0, u32 arg1) {
+// Cache the file table of a directory, unless it is cached already.
+void DataDirInit(u32 type, u32 arg1) {
     HuArchive* test;
-    HuFileInfo sp10; //rom addr point to directory
+    HuFileInfo info; //rom addr point to directory
     s32 tableSize;
     s32 dir;
     
-    sp10.bytes = DataRomAddr + DataDirTbl[arg1];
-    if (DataFileRomAddr != sp10.bytes) {
+    info.bytes = DataRomAddr + DataDirTbl[arg1];
+    if (DataFileRomAddr != info.bytes) {
         if (DataFileRomAddr != DataRomAddr) {
             HuMemDirectFree(DataFileTbl);
         }
         
-        DataFileRomAddr = sp10.bytes;
+        DataFileRomAddr = info.bytes;
         test = &gArchive;
         
-        dmaRead(sp10.bytes, test, 0x10);
+        dmaRead(info.bytes, test, 0x10);
         dir = test->dir;
         
         DataFileMax = dir;
         tableSize = dir * 4;
         DataFileTbl = HuMemDirectMalloc(tableSize);
-        dmaRead(sp10.bytes + 4, DataFileTbl, tableSize);
+        dmaRead(info.bytes + 4, DataFileTbl, tableSize);
     }
 }
 
@@ -250,6 +300,7 @@ void DataDirInit(u32 arg0, u32 arg1) {
 
 // -----------------------------------------------------------------
 
+// Opens a file for reading byte by byte.
 HuFileInfoD *FileCreate(EArchiveType type, s32 index) {
     HuFileInfo info;
     HuFileInfoD *dataInfo; // ! - deprecated
@@ -263,87 +314,91 @@ HuFileInfoD *FileCreate(EArchiveType type, s32 index) {
     dataInfo->size = info.size;
     dataInfo->compType = info.compType;
     dataInfo->block = HuMemDirectMalloc(0x400);
-    dataInfo->unkC = 1;
-    dataInfo->unkE = 0;
+    dataInfo->reloadF = 1;
+    dataInfo->pos = 0;
     dataInfo->bytes =
         dataInfo->bytesCopy = info.bytes;
 
     return dataInfo;
 }
 
+// Closes a file opened with FileCreate.
 void FileClose(HuFileInfoD *info) {
     HuMemDirectFree(info->block);
     HuMemDirectFree(info);
 }
 
+// The next byte of an open file, or -1 at its end.
 s32 FileRead(HuFileInfoD *info) {
-    if (((info->bytesCopy - info->bytes) + info->unkE) >= info->size) {
+    if (((info->bytesCopy - info->bytes) + info->pos) >= info->size) {
         return -1;
     }
 
-    if (info->unkE >= 0x400) {
-        info->unkC = 1;
-        info->bytesCopy = (void *)(info->unkE + info->bytesCopy);
-        info->unkE = 0;
+    if (info->pos >= 0x400) {
+        info->reloadF = 1;
+        info->bytesCopy = (void *)(info->pos + info->bytesCopy);
+        info->pos = 0;
     }
 
-    if (info->unkC != 0) {
-        info->unkC = 0;
+    if (info->reloadF != 0) {
+        info->reloadF = 0;
         dmaRead(info->bytesCopy, info->block, 0x400);
     }
 
-    return info->block[info->unkE++];
+    return info->block[info->pos++];
 }
 
-s32 FileReadBuf(s8 *arg0, s32 arg1, s32 arg2, HuFileInfoD *arg3) {
-    s32 temp_v0;
-    s8 *var_s1;
+// Reads count items of size bytes from an open file.
+s32 FileReadBuf(s8 *dst, s32 size, s32 count, HuFileInfoD *info) {
+    s32 byte;
+    s8 *p;
 
     s32 i = 0;
-    s32 b = arg1 * arg2;
-    var_s1 = arg0;
+    s32 b = size * count;
+    p = dst;
 
     while (TRUE) {
-        temp_v0 = FileRead(arg3);
+        byte = FileRead(info);
 
-        if (temp_v0 == -1) {
+        if (byte == -1) {
             break;
         }
 
-        *var_s1 = temp_v0;
+        *p = byte;
         ++i;
 
         if (i >= b) {
             break;
         }
 
-        var_s1++;
+        p++;
     }
     return i;
 }
 
-void FileSeek(HuFileInfoD *info, s32 arg1, s32 arg2) {
-    switch (arg2) {
+// Moves the read position. whence: 0 from the start, 1 from here, 2 from the end.
+void FileSeek(HuFileInfoD *info, s32 offset, s32 whence) {
+    switch (whence) {
         case 0:
-            arg2 = (u32)(info->bytes + arg1);
+            whence = (u32)(info->bytes + offset);
             break;
         case 1:
-            arg2 = (u32)(info->bytesCopy + info->unkE + arg1);
+            whence = (u32)(info->bytesCopy + info->pos + offset);
             break;
         case 2:
-            arg2 = (u32)(info->bytes + info->size + arg1);
+            whence = (u32)(info->bytes + info->size + offset);
             break;
         default:
             return;
     }
-    arg2 = ((u32)arg2 < (u32)info->bytes) ? (u32)info->bytes : (u32)arg2;
-    arg2 = ((u32)arg2 >= (u32)(info->bytes + info->size)) ? (u32)(info->bytes + info->size - 1) : (u32)arg2;
+    whence = (whence < (u32)info->bytes) ? (u32)info->bytes : whence;
+    whence = ((u32)whence >= (u32)(info->bytes + info->size)) ? (u32)(info->bytes + info->size - 1) : (u32)whence;
 
-    if (((u32)arg2 < (u32)info->bytesCopy) || ((u32)arg2 >= (u32)(info->bytesCopy + 0x400))) {
-        info->unkC = 1;
-        info->unkE = arg2 & 1;
-        info->bytesCopy = (u8 *)(arg2 - info->unkE);
+    if (((u32)whence < (u32)info->bytesCopy) || ((u32)whence >= (u32)(info->bytesCopy + 0x400))) {
+        info->reloadF = 1;
+        info->pos = whence & 1;
+        info->bytesCopy = (u8 *)(whence - info->pos);
     } else {
-        info->unkE = arg2 - (u32)info->bytesCopy;
+        info->pos = whence - (u32)info->bytesCopy;
     }
 }
