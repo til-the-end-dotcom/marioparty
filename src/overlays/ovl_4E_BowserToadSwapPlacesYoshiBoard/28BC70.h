@@ -1,54 +1,49 @@
 #include "common.h"
 
-void func_800F66B4_BowserToadSwapPlacesYoshiBoard(omObjData*);
-void func_800F6708_BowserToadSwapPlacesYoshiBoard(omObjData* arg0);
-void func_800F67BC_BowserToadSwapPlacesYoshiBoard(void);
-void func_800F73C0_BowserToadSwapPlacesYoshiBoard(void);
-void func_800F7764_BowserToadSwapPlacesYoshiBoard(void);
-void func_800F737C_BowserToadSwapPlacesYoshiBoard(omObjData*);
-void func_800F7680_BowserToadSwapPlacesYoshiBoard(void);
-void func_800F7818_BowserToadSwapPlacesYoshiBoard(void);
-void func_800F7330_BowserToadSwapPlacesYoshiBoard(void);
-extern Object* D_800F7840_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7844_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7848_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F784C_BowserToadSwapPlacesYoshiBoard;
-extern s32 D_800F7850_BowserToadSwapPlacesYoshiBoard;
-extern omObjData* D_800F7854_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7858_BowserToadSwapPlacesYoshiBoard;
-extern omObjData* D_800F785C_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F7860_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F7878_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F78C0_BowserToadSwapPlacesYoshiBoard;
+void bowserToadSwapPlacesYoshiBoard_FishShapeMain(omObjData*);
+void bowserToadSwapPlacesYoshiBoard_SpinMain(omObjData* obj);
+void bowserToadSwapPlacesYoshiBoard_Main(void);
+void bowserToadSwapPlacesYoshiBoard_ModelInit(void);
+void bowserToadSwapPlacesYoshiBoard_BackInit(void);
+void bowserToadSwapPlacesYoshiBoard_ExitCheck(omObjData*);
+void bowserToadSwapPlacesYoshiBoard_ModelKill(void);
+void bowserToadSwapPlacesYoshiBoard_BackKill(void);
+void bowserToadSwapPlacesYoshiBoard_ExitWait(void);
+extern Object* bowserToadSwapPlacesYoshiBoard_ToadModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_BowserModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_FishModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_BowserRideModel;
+extern s32 bowserToadSwapPlacesYoshiBoard_FishShapeModel;
+extern omObjData* bowserToadSwapPlacesYoshiBoard_FishShapeObj;
+extern Object* bowserToadSwapPlacesYoshiBoard_SpinModel;
+extern omObjData* bowserToadSwapPlacesYoshiBoard_SpinObj;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_ToadPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_FishPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_BowserPos;
 
-extern Object* D_800F7848_BowserToadSwapPlacesYoshiBoard;
-extern u8 D_800F7960_BowserToadSwapPlacesYoshiBoard;
-extern s32 D_800F7910_BowserToadSwapPlacesYoshiBoard;
-extern s32 D_800F7920_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7840_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7844_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7848_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F784C_BowserToadSwapPlacesYoshiBoard;
-extern s32 D_800F7850_BowserToadSwapPlacesYoshiBoard;
-extern omObjData* D_800F7854_BowserToadSwapPlacesYoshiBoard;
-extern Object* D_800F7858_BowserToadSwapPlacesYoshiBoard;
-extern omObjData* D_800F785C_BowserToadSwapPlacesYoshiBoard;
-
+extern Object* bowserToadSwapPlacesYoshiBoard_FishModel;
+extern u8 bowserToadSwapPlacesYoshiBoard_PlayerNo; // the player of this scene
+extern Object* bowserToadSwapPlacesYoshiBoard_ToadModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_BowserModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_FishModel;
+extern Object* bowserToadSwapPlacesYoshiBoard_BowserRideModel;
+extern s32 bowserToadSwapPlacesYoshiBoard_FishShapeModel;
+extern omObjData* bowserToadSwapPlacesYoshiBoard_FishShapeObj;
+extern Object* bowserToadSwapPlacesYoshiBoard_SpinModel;
+extern omObjData* bowserToadSwapPlacesYoshiBoard_SpinObj;
 
 typedef struct ovl4EUnkStruct {
 s16 unk_00;
 s16 unk_02;
 } ovl_4E_UnkStruct;
 
-void sMBWinInputExec(s32, u8);
+void sMBWinInputExec(s32 winId, s32 playerNo);
 
 extern ovl_4E_UnkStruct D_800ED15C;
-extern Vec3f D_800F7884_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F7890_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F789C_BowserToadSwapPlacesYoshiBoard[];
-extern Vec3f D_800F78B4_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F78CC_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F78D8_BowserToadSwapPlacesYoshiBoard;
-extern Vec3f D_800F78E4_BowserToadSwapPlacesYoshiBoard;
-extern Vec3s D_800F7938_BowserToadSwapPlacesYoshiBoard;
-extern Vec3s D_800F7944_BowserToadSwapPlacesYoshiBoard;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_FishJumpPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_FishAwayPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_FishArrivePos[];
+extern Vec3f bowserToadSwapPlacesYoshiBoard_FishLeavePos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_BowserJumpPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_BowserEndPos;
+extern Vec3f bowserToadSwapPlacesYoshiBoard_BowserRideEndPos;
