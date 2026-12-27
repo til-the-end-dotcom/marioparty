@@ -382,6 +382,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A5E50.c.o \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A6500.c.o \
     $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A76E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_63_StaffScene/2A9CA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_63_StaffScene/2AD300.c.o \
     $(BUILD_DIR)/src/overlays/ovl_64_ResultsEternalStar2/2B1670.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_66_LogosSequence/2BA4F0.c.o \
