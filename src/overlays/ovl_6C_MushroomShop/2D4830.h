@@ -1,42 +1,41 @@
 #include "common.h"
 
-typedef struct yetAnotherUnkStruct {
-/* 0x00 */ s32 unk_00;
-/* 0x04 */ s16 unk_04;
-/* 0x06 */ s16 unk_06;
-/* 0x08 */ s32 unk_08;
-/* 0x0C */ Vec4f unk_0C;
-/* 0x1C */ s32 unk_1C;
-/* 0x20 */ s32 unk_20;
-/* 0x24 */ s32 unk_24;
-/* 0x28 */ void* (*unk_28)();
-} yetAnotherUnkStruct;
+// One item for sale. pos.w is the angle. hideCheck returns TRUE while the item is not for sale yet.
+typedef struct ShopItem {
+/* 0x00 */ s32 ownFlag;
+/* 0x04 */ s32 modelFile;
+/* 0x08 */ s32 animFile;
+/* 0x0C */ Vec4f pos;
+/* 0x1C */ s32 explainMes;
+/* 0x20 */ s32 nameMes;
+/* 0x24 */ s32 price;
+/* 0x28 */ void* (*hideCheck)();
+} ShopItem;
 
-extern yetAnotherUnkStruct D_800F8A50_MushroomShop[];
+extern ShopItem mushroomShop_ItemTbl[];
 
-extern s32 D_800F8A30_MushroomShop[];
-void func_800F67B0_MushroomShop(void);
-void func_800F688C_MushroomShop(void);
-void func_800F6C58_MushroomShop(void);
-void func_800F73C8_MushroomShop(void);
-void func_800F6B68_MushroomShop(omObjData*);
-void func_800F6778_MushroomShop(s32);
-extern omObjData* D_800F8DE8_MushroomShop;
-void func_800F6C00_MushroomShop(omObjData*);
+extern s32 mushroomShop_BoardClearFlagTbl[];
+void mushroomShop_CoinNumMain(void);
+void mushroomShop_MenuMain(void);
+void mushroomShop_RoomInit(void);
+void mushroomShop_ObjInit(void);
+void mushroomShop_ExitWatch(omObjData*);
+void mushroomShop_CameraSet(s32);
+extern omObjData* mushroomShop_RoomObj;
+void mushroomShop_RoomObjInit(omObjData*);
 extern s16 townCameraPad;
 extern char D_800F8D10_MushroomShop[];
 extern char D_800F8D18_MushroomShop[];
-extern s16 D_800F8D70_MushroomShop;
-extern Process* D_800F8D74_MushroomShop;
-extern GAMEMES D_800F8D78_MushroomShop[];
-extern s16 D_800F8D8C_MushroomShop[];
-extern s16 D_800F8DE0_MushroomShop;
-extern s16 D_800F8DE2_MushroomShop;
-extern u16 D_800F8DE4_MushroomShop;
+extern s16 mushroomShop_MesWin;
+extern Process* mushroomShop_MainProcess;
+extern GAMEMES mushroomShop_CoinGMes[];
+extern s16 mushroomShop_CoinSprGrp[];
+extern s16 mushroomShop_CoinLineNo;
+extern s16 mushroomShop_CoinAnim;
+extern u16 mushroomShop_CoinSprite;
 extern Vec3f* townCameraPos;
 extern Vec3f* townCameraRot;
-extern Vec3f D_800F89A0_MushroomShop[];
-extern Vec3f D_800F89C4_MushroomShop[];
+extern Vec3f mushroomShop_CameraPosTbl[];
+extern Vec3f mushroomShop_CameraRotTbl[];
 extern s16 D_800F3B74;
-void func_800F6BC4_MushroomShop(void);
-
+void mushroomShop_ExitMain(void);
