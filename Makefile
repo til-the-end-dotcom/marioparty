@@ -256,6 +256,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CD10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CF70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_08_UnusedMinigame1/110F90.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_08_UnusedMinigame1/111890.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_08_UnusedMinigame1/1127C0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_08_UnusedMinigame1/113730.c.o \
     $(BUILD_DIR)/src/overlays/ovl_09_PipeMaze/113DC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0A_GhostGuess/117210.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0A_GhostGuess/11BFE0.c.o \

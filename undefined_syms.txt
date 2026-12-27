@@ -179,8 +179,6 @@ D_800F2AFC = 0x800F2AFC;
 D_800F3FB4 = 0x800F3FB4;
 D_800F2B00 = 0x800F2B00;
 D_800F64F2 = 0x800F64F2;
-D_800F9320_UnusedMinigame1 = 0x800F9320;
-D_800F932C_UnusedMinigame1 = 0x800F932C;
 D_801007B0_BombsAway = 0x801007B0;
 /* part of HuSndSettings that HuSndFxdLoad reads through its own symbol */
 HuSndSettingsFxd = HuSndSettings + 0x24;
