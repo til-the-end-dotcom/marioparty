@@ -353,7 +353,7 @@ $(BUILD_DIR)/src/%.c.o: src/%.c
 # libleo and driverom: IDO 5.3 with -mips2 (branch-likely instructions), as in Mario Party 2
 # The compiler goes to tools/ido_recomp/linux/5.3 (static recompilation, https://github.com/decompals/ido-static-recomp).
 IDO_CC := tools/ido_recomp/linux/5.3/cc
-LEO_OBJECTS := $(patsubst %,build/src/%.c.o,)
+LEO_OBJECTS := $(patsubst %,$(BUILD_DIR)/src/%.c.o,80770 80BE0 815D0 81F20 821F0 82440 82590 82680 828C0 82AF0 83260 833C0 83490 83960 84A60 850F0 85250 85340 853E0 85570 85730 857D0 85B70 85CA0)
 $(LEO_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
 	@mkdir -p $(dir $@)
@@ -381,6 +381,7 @@ $(BUILD_DIR)/$(TARGET).elf: $(OBJECTS)
 $(ROM): $(BUILD_DIR)/$(TARGET).elf
 	@$(PRINT)$(GREEN)Creating z64: $(ENDGREEN)$(BLUE)$@$(ENDBLUE)$(ENDLINE)
 	$(V)$(OBJCOPY) $< $@ -O binary
+	$(V)$(PYTHON) tools/leo_boot.py $@
 	$(V)$(N64CKSUM) $@
 ifeq ($(COMPARE),1)
 	@$(DIFF) $(BASEROM) $(ROM) && printf "OK\n" || (echo 'The build succeeded, but did not match the base ROM. This is expected if you are making changes to the game. To skip this check, use "make COMPARE=0".' && false)
