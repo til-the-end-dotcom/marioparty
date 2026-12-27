@@ -1,304 +1,530 @@
+// Debug screen, not reached in the normal game: plays random minigames one after another. A starts the minigame that
+// is shown, B picks another one, L and R together leave the screen.
+
 #include "common.h"
 #include "engine/ovlman.h"
+#include "3014C0.h"
 
-typedef struct unkStruct2 {
-    u32 unk_00;
-    void* ramAddr;
-    u16 unk_08;
-    u16 unk_0A;
-    s32 unk_0C;
-} unkStruct2;
+extern Process* debugRandomPlay_MesProcess;
+extern u8 debugRandomPlay_MesBuf[];
+extern u16 debugRandomPlay_ExitF;
 
-extern u8 D_800F8FB8_DebugRandomPlay;  //random minigame id
-extern unkStruct2 D_800F7DB0_DebugRandomPlay[];
-extern s16 D_800F8FBA_DebugRandomPlay;
-extern Process* D_800F91C8_DebugRandomPlay;
-extern u8 D_800F8FC0_DebugRandomPlay[];
-extern s16 D_800F8FBC_DebugRandomPlay;
-extern unkStruct2 D_800F7DB8_DebugRandomPlay[];
-extern char D_800F8F78_DebugRandomPlay[];
-extern u16 D_800F8920_DebugRandomPlay;
+void debugRandomPlay_PanelInit(omObjData *arg0, u16 arg1);
+void debugRandomPlay_PanelCoinCreate(u16 arg0);
+void debugRandomPlay_PanelGroupSet(u16 arg0);
+void debugRandomPlay_PanelMain(void);
+void debugRandomPlay_MesMain(void);
+void debugRandomPlay_GroupSet(u16 arg0);
+void debugRandomPlay_Exit(s32);
+void debugRandomPlay_WaterInit(void);
+void debugRandomPlay_MenuMain(void);
+void debugRandomPlay_WaterMain(void);
+void espAnimTypeSet(u16, u16);
+s32 Hu3DDisplayListModelCreate(s32 attr, void *dl, s32 mode);
+void HuVecFaceNormal(s16 *, s16 *, s16 *, Vec *);
+void debugRandomPlay_Panel1Init(omObjData* arg0);
+void debugRandomPlay_Panel2Init(omObjData* arg0);
+void debugRandomPlay_Panel3Init(omObjData* arg0);
+void debugRandomPlay_Panel4Init(omObjData* arg0);
+void debugRandomPlay_MenuInit(omObjData *arg0);
+void debugRandomPlay_ExitWatch(void);
+void debugRandomPlay_TitleMain(void);
+void debugRandomPlay_PadMain(void);
+void debugRandomPlay_CameraSet(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 
-void func_800F69FC_DebugRandomPlay(omObjData* arg0, u16 arg1);
-void func_800F6BC4_DebugRandomPlay(s32);
-void func_800F6DA0_DebugRandomPlay(s32);
-void func_800F6BBC_DebugRandomPlay(void);
-void func_800F750C_DebugRandomPlay(void);
-void func_800F7360_DebugRandomPlay(u8);
-void func_800F7D88_DebugRandomPlay(s32);
+// Sets up the screen.
+void debugRandomPlay_OvlEntry(void) {
+    s32 i;
+    u16 comNum = 0;
 
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F65E0_DebugRandomPlay);
-
-void func_800F698C_DebugRandomPlay(omObjData* arg0) {
-    func_800F69FC_DebugRandomPlay(arg0, 0);
+    omInitObjMan(36, 15);
+    for (i = 0; i < 4; i++) {
+        debugRandomPlay_CoinBonus[i] = GwPlayer[i].coins_mg;
+    }
+    omSysObjInit();
+    HmfSprInit(30);
+    Hu3DAnimInit(3);
+    HuWinInit();
+    debugRandomPlay_CameraSet(45.0f, 1100.0f, 90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
+    for (i = 0; i < 4; i++) {
+        if (GwPlayer[i].flags & 1) {
+            comNum++;
+        }
+    }
+    if (comNum == 4) {
+        debugRandomPlay_Light.allComF = 1;
+    }
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0, 0, 0, 0);
+    HmfLightColorSet(1, 0, 0, 0);
+    HmfLightDirSet(1, 0.0f, 100.0f, 0.0f);
+    HmfLightColorSet(2, debugRandomPlay_Light.r1, debugRandomPlay_Light.g1, debugRandomPlay_Light.b1);
+    HmfLightDirSet(2, -88.0f, -65.0f, 47.0f);
+    HmfLightColorSet(3, debugRandomPlay_Light.r2, debugRandomPlay_Light.g2, debugRandomPlay_Light.b2);
+    HmfLightDirSet(3, -64.0f, -50.0f, 87.0f);
+    omMakeGroup(0, 4);
+    debugRandomPlay_MesProcess = omAddPrcObj(debugRandomPlay_TitleMain, 0x3FFF, 0, 0);
+    omSetStatBit(omAddObj(100, 0, 0, -1, debugRandomPlay_PadMain), 0xA0);
+    omAddObj(10, 0, 0, 0, debugRandomPlay_Panel1Init);
+    omAddObj(10, 0, 0, 0, debugRandomPlay_Panel2Init);
+    omAddObj(10, 0, 0, 0, debugRandomPlay_Panel3Init);
+    omAddObj(10, 0, 0, 0, debugRandomPlay_Panel4Init);
+    omAddObj(0, 0, 0, -1, debugRandomPlay_MenuInit);
+    omAddObj(10000, 0, 0, -1, debugRandomPlay_ExitWatch);
+    InitSprite(0x8000E);
+    debugRandomPlay_IconAnim = InitSprite(0x21);
+    debugRandomPlay_DigitAnim = InitSprite(0x7C);
+    debugRandomPlay_LetterAnim = InitSprite(0x7B);
+    SetFadeInTypeAndTime(255, 16);
 }
 
-void func_800F69A8_DebugRandomPlay(omObjData* arg0) {
-    func_800F69FC_DebugRandomPlay(arg0, 1);
+void debugRandomPlay_Panel1Init(omObjData* obj) {
+    debugRandomPlay_PanelInit(obj, 0);
 }
 
-void func_800F69C4_DebugRandomPlay(omObjData* arg0) {
-    func_800F69FC_DebugRandomPlay(arg0, 2);
+void debugRandomPlay_Panel2Init(omObjData* obj) {
+    debugRandomPlay_PanelInit(obj, 1);
 }
 
-void func_800F69E0_DebugRandomPlay(omObjData* arg0) {
-    func_800F69FC_DebugRandomPlay(arg0, 3);
+void debugRandomPlay_Panel3Init(omObjData* obj) {
+    debugRandomPlay_PanelInit(obj, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F69FC_DebugRandomPlay);
-
-void func_800F6BBC_DebugRandomPlay(void) {
+void debugRandomPlay_Panel4Init(omObjData* obj) {
+    debugRandomPlay_PanelInit(obj, 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F6BC4_DebugRandomPlay);
+// Panel of a player: face, coins and group.
+void debugRandomPlay_PanelInit(omObjData *obj, u16 playerNo) {
+    u16 face;
+    u16 icon;
+    u16 i;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F6DA0_DebugRandomPlay);
+    face = InitEspriteSlot(debugRandomPlay_FaceAnim, GwPlayer[playerNo].character, 1);
+    ShowBasicSprite(face);
+    espTPLvlSet(face, 0xFF);
+    SetBasicSpritePos(face, (debugRandomPlay_PanelPosX + playerNo)->y, (debugRandomPlay_PanelPosY + playerNo)->y);
+    icon = InitEspriteSlot(debugRandomPlay_IconAnim, 0, 1);
+    ShowBasicSprite(icon);
+    espTPLvlSet(icon, 0xFF);
+    SetBasicSpritePos(icon, (debugRandomPlay_PanelPosX + playerNo)->y + 0x40, (debugRandomPlay_PanelPosY + playerNo)->y + 0x30);
+    for (i = 0; i < 4; i++) {
+        debugRandomPlay_LetterSprite[playerNo][i] = InitEspriteSlot(debugRandomPlay_LetterAnim, 0, 1);
+    }
+    debugRandomPlay_PanelCoinCreate(playerNo);
+    debugRandomPlay_PanelGroupSet(playerNo);
+    HuWinCreate((debugRandomPlay_PanelPosX + playerNo)->y + 0x4B, (debugRandomPlay_PanelPosY + playerNo)->y + 0x1B, 0x3A, 0xC, 0, 0);
+    obj->func_ptr = debugRandomPlay_PanelMain;
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F6FA0_DebugRandomPlay);
+// Does nothing.
+void debugRandomPlay_PanelMain(void) {
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F70BC_DebugRandomPlay);
+// Creates the sprites for the coins of a player.
+void debugRandomPlay_PanelCoinCreate(u16 playerNo) {
+    s16 coins = GwPlayer[playerNo].coins;
+    u16 digit1;
+    u16 digit2;
+    u16 digit3;
 
-void func_800F72D4_DebugRandomPlay(void) {
+    digit1 = InitEspriteSlot(debugRandomPlay_DigitAnim, 0, 1);
+    espAnimFrameSet(digit1, coins / 100, 0);
+    SetBasicSpritePos(digit1, (debugRandomPlay_PanelPosX + playerNo)->y + 0x58, (debugRandomPlay_PanelPosY + playerNo)->y + 0x20);
+    coins %= 100;
+    digit2 = InitEspriteSlot(debugRandomPlay_DigitAnim, 0, 1);
+    espAnimFrameSet(digit2, coins / 10, 0);
+    SetBasicSpritePos(digit2, (debugRandomPlay_PanelPosX + playerNo)->y + 0x68, (debugRandomPlay_PanelPosY + playerNo)->y + 0x20);
+    coins %= 10;
+    digit3 = InitEspriteSlot(debugRandomPlay_DigitAnim, 0, 1);
+    espAnimFrameSet(digit3, coins, 0);
+    SetBasicSpritePos(digit3, (debugRandomPlay_PanelPosX + playerNo)->y + 0x78, (debugRandomPlay_PanelPosY + playerNo)->y + 0x20);
+}
+
+MgData debugRandomPlay_MgTbl[] = {
+    { 0, 1, 11, 0, 805, "01:SHINKEI SUIJYAKU" },
+    { 0, 2, 11, 1, 806, "02:ICHIKA BACHIKA" },
+    { 0, 3, 11, 2, 807, "03:SLOT MACHINE" },
+    { 0, 4, 11, 3, 808, "04:ANAHORI MARIO" },
+    { 0, 5, 11, 4, 809, "05:SUMOGRI MARIO" },
+    { 0, 6, 12, 5, 810, "06:NOKONOKO TAMATEBAKO" },
+    { 1, 0, 11, 1000, 100, "07:" },
+    { 1, 7, 11, 6, 811, "08:SAME GAME" },
+    { 1, 0, 11, 1000, 100, "09:PAKKUNFLOWER WO SUKUE" },
+    { 0, 8, 11, 7, 812, "10:BOMHEI WATASHI" },
+    { 1, 9, 12, 8, 813, "11:YOSI NO SHITAAWASE" },
+    { 0, 10, 12, 9, 814, "12:AMIDAKUJI" },
+    { 0, 11, 12, 10, 815, "13:LEADER WA DAREDA" },
+    { 0, 12, 12, 11, 816, "14:ISUTORI GAME" },
+    { 0, 13, 12, 12, 817, "15:MARIO NO JIKAHATSUDEN" },
+    { 0, 14, 12, 13, 818, "16:DIGITAL KATANUKI" },
+    { 0, 15, 12, 14, 819, "17:MARIO HYAKUMENSOU" },
+    { 0, 16, 12, 15, 820, "18:PAKKUNFLOWER TATAKI" },
+    { 1, 0, 11, 1000, 100, "19:HONOO NO KURIBO BOKUJYO" },
+    { 1, 0, 11, 1000, 100, "20:" },
+    { 0, 17, 12, 16, 821, "21:KOOPA NO KIMOCHI" },
+    { 0, 18, 12, 17, 822, "22:BOWLING GOGO" },
+    { 0, 19, 11, 18, 823, "23:HIPDROP" },
+    { 0, 20, 12, 19, 824, "24:KOOPA FUUSEN" },
+    { 0, 21, 12, 20, 825, "25:TEN COUNT COIN" },
+    { 0, 22, 12, 21, 826, "26:HAMMER COIN" },
+    { 0, 23, 12, 22, 827, "27:KUZURERU YUKA WO KAKENUKERO" },
+    { 1, 0, 11, 1000, 100, "28:BOUTAKATOBI DE JUMP" },
+    { 0, 24, 12, 23, 828, "29:BLOCKYAMANO OTAKARA SAGASHI" },
+    { 0, 25, 12, 24, 829, "30:PLATE WATARI" },
+    { 0, 26, 12, 25, 830, "31:BOUWATARI" },
+    { 0, 27, 12, 26, 831, "32:IROIRO KINOKO" },
+    { 1, 0, 11, 1000, 100, "33:" },
+    { 1, 28, 11, 1000, 832, "34:YOUGAN TANIZOKO OKKOTI" },
+    { 0, 56, 12, 27, 860, "35:HAMMERBROS ITEM NO TOU" },
+    { 0, 29, 12, 28, 833, "36:KOSODORO GAME" },
+    { 0, 30, 11, 29, 834, "37:SLIDER RACE" },
+    { 0, 31, 12, 30, 835, "38:NOKKARE BALL" },
+    { 0, 32, 12, 31, 836, "39:TSUNAWATARI DE DANGEROUS" },
+    { 0, 33, 12, 32, 837, "40:NOKONOKO POLE" },
+    { 0, 34, 12, 33, 838, "41:NOKONOKO KOROKORO" },
+    { 0, 35, 11, 34, 839, "42:PUKAPUKA ISLAND" },
+    { 0, 36, 12, 35, 840, "43:CRANE GAME" },
+    { 1, 0, 11, 1000, 861, "44:BUMGEE JUMP" },
+    { 1, 0, 11, 1000, 100, "45:" },
+    { 1, 37, 11, 1000, 841, "46:CHIE NO HIMO" },
+    { 0, 55, 11, 36, 859, "47:HAPPY FLOWER" },
+    { 1, 0, 11, 1000, 100, "48:OTAKARA KIBAKO" },
+    { 1, 0, 11, 1000, 100, "49:HUWAHUWA BALOON" },
+    { 0, 38, 12, 37, 842, "50:THROTTLE RACING" },
+    { 0, 39, 12, 38, 843, "51:MARIO ORCHESTRA" },
+    { 0, 40, 12, 39, 844, "52:MUKADE GOGO" },
+    { 0, 41, 12, 40, 845, "53:SENCHOUSAN NO MEIREIDESU" },
+    { 1, 0, 11, 1000, 100, "54:PK SOCCER" },
+    { 0, 42, 12, 41, 846, "55:LIMBO DANCE" },
+    { 0, 43, 12, 42, 847, "56:BOMHEI BASKET" },
+    { 0, 44, 12, 43, 848, "57:ITEM FISHING" },
+    { 0, 45, 12, 44, 849, "58:MINI SOCCER" },
+    { 0, 46, 12, 45, 850, "59:OTAKARA TOUCHDOWN" },
+    { 0, 47, 12, 46, 851, "60:NAWANAWA PYONPYON" },
+    { 0, 28, 11, 52, 832, "61:HASHIRE! NOKKARE BALL" },
+    { 0, 37, 11, 52, 841, "62:ISOGE! NOKKARE BALL" },
+    { 1, 0, 11, 1000, 100, "63:BOMBER MARIO" },
+    { 0, 48, 12, 47, 852, "64:TRUCK RACE" },
+    { 1, 49, 11, 1000, 853, "65:TOUR DE MARIO" },
+    { 0, 50, 12, 48, 854, "66:MARIO BLUE" },
+    { 0, 51, 12, 49, 855, "67:JURASIC PAKKUN" },
+    { 0, 52, 12, 50, 856, "68:TSUNAHIKI DE DANGEROUS" },
+    { 0, 53, 12, 51, 857, "69:MARIO BOAT" },
+    { 0, 54, 11, 52, 858, "70:SUSUME! NOKKARE BALL" },
+    { 0, 0, 12, 105, 100, "71:KINOKO DANI" },
+    { 0, 0, 12, 54, 100, "72:MB01" },
+    { 0, 0, 12, 55, 100, "73:MB02" },
+    { 0, 0, 12, 56, 100, "74:MB03" },
+    { 0, 0, 12, 57, 100, "75:MB04" },
+    { 0, 0, 12, 58, 100, "76:MB05" },
+    { 0, 0, 12, 59, 100, "77:MB06" },
+    { 0, 0, 12, 60, 100, "78:MB07" },
+    { 0, 0, 12, 61, 100, "79:MB08" },
+    { 0, 0, 12, 99, 100, "80:STAFFROLL" },
+    { 0, 0, 12, 112, 100, "81@MOTION CHECK" },
+    { 0, 0, 12, 98, 100, "82:MB OPENING" },
+    { 0, 0, 12, 65, 100, "83:MB ENDING" },
+    { 0, 0, 12, 111, 100, "84:INST" },
+    { 0, 0, 11, 123, 100, "85:RESULT" },
+    { 0, 0, 11, 127, 100, "86:TRIAL MODE" },
+    { 0, 0, 11, 120, 100, "87:MQOPEN" },
+    { 0, 0, 11, 113, 100, "88:MQ00" },
+    { 1, 0, 11, 1000, 100, "89:" },
+    { 0, 0, 12, 122, 100, "90*RANDOM PLAY" }
+};
+
+MgGroup debugRandomPlay_GroupTbl[] = {
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 2, 3, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 1, 1, 1, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } },
+    { 0, 0, 0, 0, { 1, 1, 1, 1, 0, 5, 0, 5, 0, 5, 0, 5 } }
+};
+
+// The x position of each panel is in the y field.
+Vec2s_DebugRandomPlay debugRandomPlay_PanelPosX[] = { { 0, 24 }, { 0, 162 }, { 0, 24 }, { 0, 162 } };
+Vec2s_DebugRandomPlay debugRandomPlay_PanelPosY[] = { { 0, 44 }, { 0, 44 }, { 0, 104 }, { 0, 104 } };
+LightWork debugRandomPlay_Light = { 9, 160, 12, 0, 0, 200, 0 };
+// The fade is done.
+u16 debugRandomPlay_ReadyF = 0;
+u16 debugRandomPlay_StartF = 0;
+s32 debugRandomPlay_Unused = 0;
+u16 debugRandomPlay_ExitF = 0;
+
+// Shows the group of a player as "MAIN" or "SUB" in letter sprites. When everybody plays alone nothing is shown.
+void debugRandomPlay_PanelGroupSet(u16 playerNo) {
+    u16 total = 0;
+    u8 mainStr[4] = { 0xC, 0, 8, 0xD };
+    u8 subStr[4] = { 0x12, 0x14, 1, 0x19 };
+    u8 *str;
+    s32 i;
+    s32 y;
+
+    for (i = 0; i < 4; i++) {
+        total += GwPlayer[i].group;
+    }
+    if (total == 6) {
+        for (i = 0; i < 4; i++) {
+            espDispOff(debugRandomPlay_LetterSprite[playerNo][i]);
+        }
+        return;
+    }
+    if (GwPlayer[playerNo].group == 0) {
+        str = mainStr;
+    } else {
+        str = subStr;
+    }
+    for (i = 0; i < 4; i++) {
+        ShowBasicSprite(debugRandomPlay_LetterSprite[playerNo][i]);
+        espAnimFrameSet(debugRandomPlay_LetterSprite[playerNo][i], *str++, 0);
+        espAnimTypeSet(debugRandomPlay_LetterSprite[playerNo][i], 1);
+        y = i * 16 + 0x48;
+        SetBasicSpritePos(debugRandomPlay_LetterSprite[playerNo][i], (debugRandomPlay_PanelPosX + playerNo)->y + y, (debugRandomPlay_PanelPosY + playerNo)->y + 8);
+    }
+    if (GwPlayer[playerNo].group == 1) {
+        espDispOff(debugRandomPlay_LetterSprite[playerNo][3]);
+    }
+}
+
+void debugRandomPlay_MgPick(void);
+
+// Chooses the minigames and opens the window.
+void debugRandomPlay_MenuInit(omObjData *obj) {
+    s32 i;
+
+    debugRandomPlay_MgPick();
+    debugRandomPlay_TitleWin = HuWinCreate(0x60, 0x12, 0x80, 0x14, 0, 0);
+    debugRandomPlay_MesWin = HuWinCreate(0x20, 0xA0, 0x100, 0x38, 0, 0);
+    for (i = 0; i < 4; i++) {
+        GwPlayer[i].coins += debugRandomPlay_CoinBonus[i];
+        if (GwPlayer[i].coins > 999) {
+            GwPlayer[i].coins = 999;
+        }
+        if (GwPlayer[i].coins < 0) {
+            GwPlayer[i].coins = 0;
+        }
+    }
+    debugRandomPlay_WaterInit();
+    PlayMusic(0x15);
+    obj->func_ptr = debugRandomPlay_MenuMain;
+}
+
+// Chooses a minigame and starts it.
+void debugRandomPlay_MenuMain(void) {
+    s32 i;
+    s32 j;
+
+    rand8();
+    debugRandomPlay_WaterMain();
+    if (debugRandomPlay_ReadyF == 0) {
+        if (WipeStatGet() != 0) {
+            return;
+        }
+        debugRandomPlay_ReadyF = 1;
+        if (debugRandomPlay_StartF == 1) {
+            GwSystem.mgNo = debugRandomPlay_MgTbl[debugRandomPlay_MgIndex].mgNo - 1;
+            if (D_800F370E == 0) {
+                omOvlCallEx(debugRandomPlay_MgTbl[debugRandomPlay_MgIndex].ovl, 0, 0x94);
+            } else {
+                omOvlCallEx(0x6F, 0, 0x84);
+            }
+            return;
+        }
+        for (i = 0; i < gNumOfControllers; i++) {
+            if ((ContBtn[i] & 0x20) && (ContBtn[i] & 0x10)) {
+                debugRandomPlay_ExitF = 1;
+                return;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if ((ContBtnTrg[i] & 0x8000) || debugRandomPlay_Light.allComF == 1) {
+            HuAudSeqFadeOut(40);
+            HuWinAllKill();
+            InitFadeOut(2, 20);
+            debugRandomPlay_StartF = 1;
+            debugRandomPlay_ReadyF = 0;
+            return;
+        }
+        if (ContBtnTrg[i] & 0x4000) {
+            debugRandomPlay_MgPick();
+            EndProcess(debugRandomPlay_MesProcess);
+            debugRandomPlay_MesProcess = omAddPrcObj(debugRandomPlay_MesMain, 0x3FFF, 0, 0);
+            for (j = 0; j < 4; j++) {
+                debugRandomPlay_PanelGroupSet(j);
+            }
+        }
+    }
+}
+
+// Picks a random minigame.
+void debugRandomPlay_MgPick(void) {
 
     do {
-        D_800F8FB8_DebugRandomPlay = rand8() % 0x46;
-    } while ((D_800F7DB0_DebugRandomPlay[D_800F8FB8_DebugRandomPlay].unk_00) >> 24 != 0);
+        debugRandomPlay_MgIndex = rand8() % 0x46;
+    } while (debugRandomPlay_MgTbl[debugRandomPlay_MgIndex].state != 0);
     
-    func_800F7360_DebugRandomPlay(D_800F8FB8_DebugRandomPlay);
+    debugRandomPlay_GroupSet(debugRandomPlay_MgIndex);
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F7360_DebugRandomPlay);
+// Gives the groups of the minigame to the players in random order.
+void debugRandomPlay_GroupSet(u16 mgIndex) {
+    u8 groups[4];
+    MgGroup *entry = &debugRandomPlay_GroupTbl[mgIndex];
+    s32 i;
 
-void func_800F741C_DebugRandomPlay(void) {
-    if ((D_800F8920_DebugRandomPlay != 0) || (omSysExitReq != 0)) {
-        func_800F7D88_DebugRandomPlay(0x83);
+    groups[0] = entry->group1;
+    groups[1] = entry->group2;
+    groups[2] = entry->group3;
+    groups[3] = entry->group4;
+    i = 0;
+    do {
+        s32 no = rand8() & 3;
+
+        if (groups[no] != 0xFF) {
+            GwPlayer[i].group = groups[no];
+            groups[no] = 0xFF;
+            i++;
+        }
+    } while (i != 4);
+}
+
+void debugRandomPlay_ExitWatch(void) {
+    if ((debugRandomPlay_ExitF != 0) || (omSysExitReq != 0)) {
+        debugRandomPlay_Exit(0x83);
         HuAudSeqFadeOut(0x28);
         HuWinAllKill();
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8930_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8940_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8944_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F894C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8958_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8968_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8974_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F897C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F898C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F899C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89AC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89BC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89C4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89CC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89D4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89DC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89E4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89EC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89F4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F89FC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A0C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A24_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A34_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A50_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A64_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A74_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A88_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8A98_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8AA8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8AC0_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8ADC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8AF4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B0C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B1C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B2C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B40_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B50_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B60_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B7C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8B8C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BA0_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BB4_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BC8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BDC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BEC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8BFC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C00_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C10_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C20_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C34_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C4C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C60_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C7C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C8C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8C9C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8CB0_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8CCC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8CE8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8CEC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D00_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D10_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D20_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D40_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D58_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D78_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D88_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8D9C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DAC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DB8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DC8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DDC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DE0_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8DFC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E14_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E2C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E40_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E5C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E6C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E80_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8E90_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8EA8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8EBC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8ED8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8EE8_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8EEC_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F04_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F18_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F2C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F3C_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F50_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F64_DebugRandomPlay);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F68_DebugRandomPlay);
-
-void func_800F7468_DebugRandomPlay(void) {
-    HuWinMesSpeedSet(D_800F8FBA_DebugRandomPlay, 0);
-    LoadStringIntoWindow(D_800F8FBA_DebugRandomPlay, "RANDOM PLAY", -1, -1);
+// Shows the title text, then starts the messages.
+void debugRandomPlay_TitleMain(void) {
+    HuWinMesSpeedSet(debugRandomPlay_TitleWin, 0);
+    LoadStringIntoWindow(debugRandomPlay_TitleWin, "RANDOM PLAY", -1, -1);
     while (1) {
-        if ((HuWinStatGet(D_800F8FBA_DebugRandomPlay)) != 0) {
+        if ((HuWinStatGet(debugRandomPlay_TitleWin)) != 0) {
             HuPrcVSleep();
         } else {
             break;
         }        
     }
 
-    EndProcess(D_800F91C8_DebugRandomPlay);
-    D_800F91C8_DebugRandomPlay = omAddPrcObj(func_800F750C_DebugRandomPlay, 0x3FFF, 0, 0);
+    EndProcess(debugRandomPlay_MesProcess);
+    debugRandomPlay_MesProcess = omAddPrcObj(debugRandomPlay_MesMain, 0x3FFF, 0, 0);
     
     while (1) {
         HuPrcVSleep(); 
     }
 }
 
-void func_800F750C_DebugRandomPlay(void) { //TODO: fix call to HuWinInsertMesSet
-    char buffer[0x200];
+// Writes the name of the minigame.
+void debugRandomPlay_MesMain(void) { //TODO: fix call to HuWinInsertMesSet
+    char str[0x200];
 
-    HuWinMesClear(D_800F8FBC_DebugRandomPlay);
+    HuWinMesClear(debugRandomPlay_MesWin);
     HuWinSizeIgnoreBreaks();
-    HuWinInsertMesSet(D_800F8FBC_DebugRandomPlay, (void*)((D_800F7DB8_DebugRandomPlay[D_800F8FB8_DebugRandomPlay].unk_00) >> 16), 0);
-    sprintf(buffer, D_800F8F78_DebugRandomPlay);
-    HuWinStrConvert(D_800F8FC0_DebugRandomPlay, (u8*) buffer);
-    LoadStringIntoWindow(D_800F8FBC_DebugRandomPlay, D_800F8FC0_DebugRandomPlay, -1, -1);
+    HuWinInsertMesSet(debugRandomPlay_MesWin, (void *) debugRandomPlay_MgTbl[debugRandomPlay_MgIndex].nameMes, 0);
+    sprintf(str, "\x82\xC2\x82\xAB\x81\x4A\x82\xCD\x81\x75\x87\x40\x81\x76"); // "つき゛は「①」"
+    HuWinStrConvert(debugRandomPlay_MesBuf, (u8*) str);
+    LoadStringIntoWindow(debugRandomPlay_MesWin, debugRandomPlay_MesBuf, -1, -1);
     while (1) {
-        if (HuWinStatGet(D_800F8FBC_DebugRandomPlay) != 0) {
+        if (HuWinStatGet(debugRandomPlay_MesWin) != 0) {
             HuPrcVSleep();
         } else {
             break;
         }
     }
 
-    EndProcess(D_800F91C8_DebugRandomPlay);
+    EndProcess(debugRandomPlay_MesProcess);
     
     while (1) {
         HuPrcVSleep();
@@ -306,31 +532,135 @@ void func_800F750C_DebugRandomPlay(void) { //TODO: fix call to HuWinInsertMesSet
     
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F75DC_DebugRandomPlay);
+void debugRandomPlay_WaterDLCreate(void);
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F783C_DebugRandomPlay);
+// Creates the water in the background, a grid of 15 x 15 points.
+void debugRandomPlay_WaterInit(void) {
+    Vtx *verts;
+    Vtx *vtx;
+    Vtx *src;
+    u16 i;
+    u16 j;
+    s32 x;
+    s32 z;
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", D_800F8F78_DebugRandomPlay);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_7A_DebugRandomPlay/3014C0", func_800F7A50_DebugRandomPlay);
-
-void func_800F7CA0_DebugRandomPlay(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    omCameraInit(1);
-    CZoom = arg1;
-    CRot.x = arg2;
-    CRot.y = arg3;
-    CRot.z = arg4;
-    Center.x = arg5;
-    Center.y = arg6;
-    Center.z = arg7;
-    gCameraList->fov = arg0;
+    debugRandomPlay_WaveLength = 2.5f;
+    debugRandomPlay_WavePeriod = 2.0f;
+    debugRandomPlay_WaveHeight = 50.0f;
+    debugRandomPlay_WaveTime = 0.0f;
+    for (i = 0; i < Hu3DBufNum; i++) {
+        debugRandomPlay_WaterVtx[i] = HuMemAllocTag(0xE10, 0x7918);
+        debugRandomPlay_WaterDL[i] = HuMemAllocTag(0x4000, 0x7918);
+    }
+    verts = debugRandomPlay_WaterVtx[Hu3DBufNo];
+    for (z = 0; z < 15; z++) {
+        for (x = 0; x < 15; x++) {
+            vtx = &verts[x + z * 15];
+            vtx->v.ob[0] = x * 200.0f - 1400.0f;
+            vtx->v.ob[1] = 0;
+            vtx->v.ob[2] = z * 200.0f - 1400.0f;
+            vtx->v.cn[0] = 0x20;
+            vtx->v.cn[1] = 0x40;
+            vtx->v.cn[2] = 0x20;
+            vtx->v.cn[3] = 0x80;
+        }
+    }
+    for (i = 0; i < Hu3DBufNum; i++) {
+        if (i != Hu3DBufNo) {
+            src = verts;
+            vtx = debugRandomPlay_WaterVtx[i];
+            for (j = 0; j < 225; j++) {
+                *vtx++ = *src++;
+            }
+        }
+    }
+    debugRandomPlay_WaterDLCreate();
+    debugRandomPlay_WaterModel = Hu3DDisplayListModelCreate(0xA81, debugRandomPlay_WaterDL[Hu3DBufNo], 4);
 }
 
-void func_800F7D50_DebugRandomPlay(void) {
+// Makes the display list of the water.
+void debugRandomPlay_WaterDLCreate(void) {
+    Gfx *dl;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < Hu3DBufNum; i++) {
+        dl = debugRandomPlay_WaterDL[i];
+        gDPPipeSync(dl++);
+        gDPSetRenderMode(dl++, G_RM_ZB_OPA_SURF, G_RM_ZB_OPA_SURF2);
+        gSPSetGeometryMode(dl++, G_LIGHTING);
+        gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+        gDPSetColorDither(dl++, G_CD_BAYER);
+        gDPSetPrimColor(dl++, 0, 0, 0x1E, 0x5E, 0xBC, 0xB0);
+        gDPSetCombineMode(dl++, G_CC_SHADE, G_CC_SHADE);
+        gDPSetTextureLUT(dl++, G_TT_NONE);
+        for (j = 0; j < 14; j++) {
+            gSPVertex(dl++, &debugRandomPlay_WaterVtx[i][j * 15], 30, 0);
+            for (k = 0; k < 14; k++) {
+                gSP2Triangles(dl++, k, k + 1, k + 15, 0, k + 1, k + 16, k + 15, 0);
+            }
+        }
+        gDPPipeSync(dl++);
+        gSPEndDisplayList(dl++);
+    }
+}
+
+// Moves the points of the water in a round wave and calculates their normals.
+void debugRandomPlay_WaterMain(void) {
+    f32 normal[3];
+    Vtx *verts;
+    Vtx *vtx;
+    f32 x;
+    f32 z;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 row;
+    s32 right;
+    s32 below;
+
+    *(Gfx **) HmfModelData[debugRandomPlay_WaterModel].hmf->dispList = debugRandomPlay_WaterDL[Hu3DBufNo];
+    verts = debugRandomPlay_WaterVtx[Hu3DBufNo];
+    for (i = 0; i < 14; i++) {
+        for (j = 0; j < 14; j++) {
+            vtx = &verts[j + i * 15];
+            x = vtx->v.ob[0];
+            z = vtx->v.ob[2];
+            vtx->v.ob[1] = sindf((debugRandomPlay_WaveTime / debugRandomPlay_WavePeriod - kmc_sqrtf(x * x + z * z) / debugRandomPlay_WaveLength) * 6.283185307179586) * debugRandomPlay_WaveHeight;
+        }
+    }
+    debugRandomPlay_WaveTime += 1.0f;
+    for (i = 0; i < 14; i++) {
+        for (j = 0, row = i * 15, right = row + 1, below = (i + 1) * 15; j < 14; j++) {
+            vtx = &verts[j + row];
+            HuVecFaceNormal(vtx->v.ob, verts[j + right].v.ob, verts[j + below].v.ob, (Vec *) normal);
+            for (k = 0; k < 3; k++) {
+                vtx->v.cn[k] = (s32) (normal[k] * 127.0f);
+            }
+        }
+    }
+}
+
+void debugRandomPlay_CameraSet(f32 fov, f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 centerX, f32 centerY, f32 centerZ) {
+    omCameraInit(1);
+    CZoom = zoom;
+    CRot.x = rotX;
+    CRot.y = rotY;
+    CRot.z = rotZ;
+    Center.x = centerX;
+    Center.y = centerY;
+    Center.z = centerZ;
+    gCameraList->fov = fov;
+}
+
+// Does nothing.
+void debugRandomPlay_PadMain(void) {
     s32 i;
     for (i = 0; i < gNumOfControllers; i++) {}
 }
 
-void func_800F7D88_DebugRandomPlay(s32 arg0) {
+// ovl is not used.
+void debugRandomPlay_Exit(s32 ovl) {
     omOvlReturnEx(1);
 }
