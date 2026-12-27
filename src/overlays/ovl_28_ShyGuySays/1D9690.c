@@ -1,8 +1,31 @@
+// Shy Guy Says, a minigame for four players: a Shy Guy captain raises a white or a red flag, and the players have to raise the same one, A for white
+// and B for red.
+// Now and then the captain raises both and lowers one. A wrong flag or none in time: the rope of the raft is shot through. The last player gets 10
+// coins.
+// Mario Party 2 has it as ovl_31_ShyGuySays.
 #include "common.h"
 #include "ShyGuySays.h"
 
-void func_800F65E0_ShyGuySays(void) {
-    u8 temp_s0;
+u32 shyGuySays_RandomSeed = 0x19971204;
+u16 shyGuySays_StartStep = 0;
+s16 shyGuySays_EndStep = 0;
+s16 shyGuySays_EndTimer = 0;
+s16 shyGuySays_IsCameraMoving = 0; // never set
+s16 shyGuySays_CameraTime = 0;
+s16 shyGuySays_IslandEndStep = 0;
+f32 shyGuySays_WaveAngle = 0.0f;
+f32 shyGuySays_WaterScrollX = 0.0f;
+f32 shyGuySays_WaterScrollY = 0.0f;
+u16 shyGuySays_BirdAngles[] = { 0, 180 };
+u32 shyGuySays_CaptainAngle = 180; // the captain floats up and down
+u32 shyGuySays_FlagAngle = 0;
+s16 shyGuySays_Answer = 0; // the right flag of this turn. 1: red (B), 2: white (A)
+u16 shyGuySays_HitPlayerNo = 0;
+f32 shyGuySays_TurnWait = 60.0f; // frames before the next turn, gets shorter
+
+// Sets up the camera and the light and starts the minigame.
+void shyGuySays_OvlEntry(void) {
+    u8 view;
 
     Hu3DAnimInit(50);
     omInitObjMan(50, 0);
@@ -13,130 +36,222 @@ void func_800F65E0_ShyGuySays(void) {
     HmfLightColorSet(1U, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -96.0f, 100.0f, 26.0f);
     omCameraInit(1);
-    temp_s0 = omCameraViewAdd();
-    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    view = omCameraViewAdd();
+    ScissorSet(view, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(view, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
-    func_800F6FC0_ShyGuySays();
-    func_800F747C_ShyGuySays((rand8() << 8) | rand8());
+    shyGuySays_CameraInit();
+    shyGuySays_RandomSeedSet((rand8() << 8) | rand8());
     MgPlayerNum = 0;
     MgFloorObjNum = 0;
     MgObjNum = 0;
-    D_800FD9A4_ShyGuySays = 0;
-    D_800FD9A6_ShyGuySays = 0;
-    D_800FD9A8_ShyGuySays = 0;
-    D_800FD99C_ShyGuySays = 0;
-    D_800FD9A0_ShyGuySays = 0;
-    D_800FDC1A_ShyGuySays = 0;
-    D_800FDC1C_ShyGuySays = 0;
-    D_800FDC1E_ShyGuySays = 0;
-    D_800FDD10_ShyGuySays = 1;
-    D_800FDC20_ShyGuySays = NULL;
-    D_800FD998_ShyGuySays = omAddObj(0x20, 0, 0, -1, &func_800F67F8_ShyGuySays);
+    shyGuySays_AliveNum = 0;
+    shyGuySays_RankNum = 0;
+    shyGuySays_TurnNum = 0;
+    shyGuySays_StepTime = 0;
+    shyGuySays_GameStep = 0;
+    shyGuySays_IsWinnerMotion = 0;
+    shyGuySays_IsIsland = 0;
+    shyGuySays_HumanNo = 0;
+    shyGuySays_MusicTempo = 1;
+    shyGuySays_CaptainObj = NULL;
+    shyGuySays_GameObj = omAddObj(0x20, 0, 0, -1, &shyGuySays_GameInit);
     GMesPreload("\x82\x72\x82\x73\x82\x60\x82\x71\x82\x73\x00", 1);
     PlaySound(0x1A5);
 }
 
-void func_800F67F8_ShyGuySays(omObjData* arg0) {
-    arg0->func_ptr = &func_800F6930_ShyGuySays;
-    func_800F736C_ShyGuySays();
-    func_800F8068_ShyGuySays();
-    D_800FDC20_ShyGuySays = omAddObj(1, 7, 0, -1, &func_800FBAE4_ShyGuySays);
-    omSetStatBit(D_800FDC20_ShyGuySays, 0xA0);
-    func_800F81A4_ShyGuySays();
-    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &func_800FA77C_ShyGuySays);
+// Makes the objects of the game.
+void shyGuySays_GameInit(omObjData* obj) {
+    obj->func_ptr = &shyGuySays_GameMain;
+    shyGuySays_InverseTableCreate();
+    shyGuySays_RaftLoad();
+    shyGuySays_CaptainObj = omAddObj(1, 7, 0, -1, &shyGuySays_CaptainInit);
+    omSetStatBit(shyGuySays_CaptainObj, 0xA0);
+    shyGuySays_PlayerCreate();
+    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &shyGuySays_StageInit);
     MgFloorObjNum++;
-    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &func_800FB6E0_ShyGuySays);
+    MgFloorObjs[MgFloorObjNum] = omAddObj(0, 0, 0, -1, &shyGuySays_BirdInit);
     MgFloorObjNum++;
-    func_800FB30C_ShyGuySays();
-    func_800F71F4_ShyGuySays();
-    D_800FD9A0_ShyGuySays = 1;
+    shyGuySays_SparkCreate();
+    shyGuySays_SoundClear();
+    shyGuySays_GameStep = 1;
     PlayMusic(0x19);
-    if (_CheckFlag(MINIGAME_ISLAND_ENDING) != 0) {
-        D_800FDC1C_ShyGuySays = 1;
+    if (_CheckFlag(FLAG_ISLAND) != 0) {
+        shyGuySays_IsIsland = 1;
     }
 }
 
-void func_800F6930_ShyGuySays(omObjData* arg0) {
-    func_800F6F98_ShyGuySays(arg0);
-    func_800F72A4_ShyGuySays();
-    switch (D_800FD5C4_ShyGuySays) {
+// Runs the start of the game and the sparks.
+void shyGuySays_GameMain(omObjData* obj) {
+    shyGuySays_StopCheck(obj);
+    shyGuySays_SoundMain();
+    switch (shyGuySays_StartStep) {
     case 0:
         if (WipeStatGet() == 0) {
-            D_800FDD10_ShyGuySays = HuAudSeqTempoGet();
+            shyGuySays_MusicTempo = HuAudSeqTempoGet();
             GMesCreate(0);
-            D_800FD5C4_ShyGuySays = 1;
+            shyGuySays_StartStep = 1;
             return;
         }
         return;
     case 1:
         if (GMesStatAllGet() == 0) {
-            D_800FD9A0_ShyGuySays = 2;
-            D_800FD5C4_ShyGuySays = 2;
+            shyGuySays_GameStep = 2;
+            shyGuySays_StartStep = 2;
             return;
         }
         break;
     case 2:
-        func_800FB424_ShyGuySays();
+        shyGuySays_SparkMain();
         break;
     }
 }
 
-void func_800F69F8_ShyGuySays(void) {
-    func_800F73EC_ShyGuySays();
-    func_800FA8D4_ShyGuySays();
+// Frees the memory and leaves the overlay.
+void shyGuySays_GameExit(void) {
+    shyGuySays_InverseTableKill();
+    shyGuySays_WaterKill();
     HuAudSeqStop();
-    HuAudSeqTempoSet(D_800FDD10_ShyGuySays);
+    HuAudSeqTempoSet(shyGuySays_MusicTempo);
     omOvlReturnEx(1);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD5FC_ShyGuySays);
+// The end of the game: message, name of the winner, 10 coins.
+void shyGuySays_EndMain(omObjData *obj) {
+    s16 voices[6] = { 0x451, 0x452, 0x453, 0x454, 0x455, 0x456 };
+    s16 ranks[4];
+    f32 rate;
+    s16 done;
+    s16 i;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F6A38_ShyGuySays);
+    shyGuySays_StopCheck(obj);
+    shyGuySays_SoundMain();
+    if (shyGuySays_IsCameraMoving != 0) {
+        if (shyGuySays_AliveNum == 1) {
+            rate = (f32) shyGuySays_CameraTime / 30.0;
+            if (rate > 1.0) {
+                rate = 1.0f;
+                shyGuySays_IsCameraMoving = 0;
+            }
+            shyGuySays_RankGet(ranks);
+            for (i = 0; i < 4; i++) {
+                if (ranks[i] == 1) {
+                    break;
+                }
+            }
+            shyGuySays_CameraWinnerMove(MgPlayerObjs[i], rate);
+        }
+        shyGuySays_CameraTime++;
+    }
+    switch (shyGuySays_EndStep) {
+    case 0:
+        if (++shyGuySays_EndTimer >= 0) {
+            GMesCreate((shyGuySays_AliveNum == 0) ? 0x11 : 2);
+            shyGuySays_EndTimer = 0;
+            shyGuySays_EndStep = 1;
+        }
+        break;
+    case 1:
+        if ((++shyGuySays_EndTimer >= 0) && (GMesStatAllGet() == 2)) {
+            PlayMusic((shyGuySays_AliveNum == 0) ? 0x34 : 0x32);
+            shyGuySays_EndTimer = 0;
+            shyGuySays_EndStep = 2;
+        }
+        break;
+    case 2:
+        if (++shyGuySays_EndTimer >= 0) {
+            shyGuySays_IsWinnerMotion = 1;
+            shyGuySays_EndTimer = 0;
+            shyGuySays_EndStep = 3;
+        }
+        break;
+    case 3:
+        shyGuySays_EndTimer++;
+        if (shyGuySays_AliveNum != 0) {
+            if (shyGuySays_EndTimer < 0x15) {
+                break;
+            }
+            shyGuySays_RankGet(ranks);
+            for (i = 0; i < 4; i++) {
+                if (ranks[i] == 1) {
+                    break;
+                }
+            }
+            GMesCreate(4, shyGuySays_Characters[i]);
+            PlaySound(voices[shyGuySays_Characters[i]]);
+            GwPlayer[i].coins_mg += 0xA;
+        }
+        shyGuySays_EndTimer = 0;
+        shyGuySays_EndStep = 4;
+        break;
+    case 4:
+        shyGuySays_EndTimer++;
+        if (shyGuySays_AliveNum != 0) {
+            done = shyGuySays_EndTimer > 0x53;
+        } else {
+            done = shyGuySays_EndTimer >= 0x5A;
+        }
+        if (done && (GMesWait() == 0)) {
+            InitFadeOut(0, 0x14);
+            HuAudSeqFadeOut(0x28);
+            shyGuySays_EndTimer = 0;
+            shyGuySays_EndStep = 5;
+        }
+        break;
+    case 5:
+        if (WipeStatGet() == 0) {
+            obj->func_ptr = shyGuySays_GameExit;
+        }
+        break;
+    }
+}
 
-void func_800F6E50_ShyGuySays(omObjData* arg0) {
-    unkStruct_ShyGuySays_01* temp_v1_2;
+// The end of a game in the Minigame Island.
+void shyGuySays_IslandEndMain(omObjData* obj) {
+    ShyPlayerData* player;
 
-    func_800F6F98_ShyGuySays(arg0);
-    func_800F72A4_ShyGuySays();
-    switch (D_800FD5CE_ShyGuySays) {
+    shyGuySays_StopCheck(obj);
+    shyGuySays_SoundMain();
+    switch (shyGuySays_IslandEndStep) {
     case 0:
         GMesCreate(2);
-        temp_v1_2 = &D_800FD9C0_ShyGuySays[D_800FDC1E_ShyGuySays];
-        if ((temp_v1_2->unk_00 != 0) && (temp_v1_2->unk_04 != 0x200)) {
-            GwPlayer[D_800FDC1E_ShyGuySays].coins_mg += 10;
+        player = &shyGuySays_Players[shyGuySays_HumanNo];
+        if ((player->inGame != 0) && (player->answer != 0x200)) {
+            GwPlayer[shyGuySays_HumanNo].coins_mg += 10;
         }
-        D_800FD5CE_ShyGuySays++;
+        shyGuySays_IslandEndStep++;
         return;
     case 1:
         if (GMesStatAllGet() != 2) {
             return;
         }
-        D_800FD5CE_ShyGuySays++;
+        shyGuySays_IslandEndStep++;
         return;
     case 2:
         if (GMesWait() == 0) {
             InitFadeOut(0, 20);
             HuAudFXAllFadeOut(40);
-            D_800FD5CE_ShyGuySays++;
+            shyGuySays_IslandEndStep++;
             return;
         }
         return;
     default:
         if (WipeStatGet() == 0) {
-            arg0->func_ptr = &func_800F69F8_ShyGuySays;
+            obj->func_ptr = &shyGuySays_GameExit;
         }
         break;
     }
 }
 
-void func_800F6F98_ShyGuySays(omObjData* arg0) {
+// Leaves when the game is stopped.
+void shyGuySays_StopCheck(omObjData* obj) {
     if (omSysExitReq == 1) {
-        arg0->func_ptr = &func_800F69F8_ShyGuySays;
+        obj->func_ptr = &shyGuySays_GameExit;
     }
 }
 
-void func_800F6FC0_ShyGuySays(void) {
+// Places the camera.
+void shyGuySays_CameraInit(void) {
     CRot.x = -14.5f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
@@ -146,543 +261,916 @@ void func_800F6FC0_ShyGuySays(void) {
     CZoom = 1069.0f;
 }
 
-void func_800F702C_ShyGuySays(omObjData* arg0, f32 arg1) {
-    s16 temp_s0 = (MgFloorObjs[0]->work[0] << 8) | MgFloorObjs[0]->work[1];
+// Moves the camera to the winner; rate goes from 0 to 1. The game never turns it on.
+void shyGuySays_CameraWinnerMove(omObjData* obj, f32 rate) {
+    s16 group = (MgFloorObjs[0]->work[0] << 8) | MgFloorObjs[0]->work[1];
 
-    if (arg1 == 0.0) {
-        D_800FD980_ShyGuySays.x = arg0->trans.x;
-        D_800FD980_ShyGuySays.y = 100.0f;
-        D_800FD980_ShyGuySays.z = arg0->trans.z;
-        D_800FD98C_ShyGuySays.x = Center.x;
-        D_800FD98C_ShyGuySays.y = Center.y;
-        D_800FD98C_ShyGuySays.z = Center.z;
+    if (rate == 0.0) {
+        shyGuySays_CameraGoal.x = obj->trans.x;
+        shyGuySays_CameraGoal.y = 100.0f;
+        shyGuySays_CameraGoal.z = obj->trans.z;
+        shyGuySays_CameraStart.x = Center.x;
+        shyGuySays_CameraStart.y = Center.y;
+        shyGuySays_CameraStart.z = Center.z;
         return;
     }
 
-    Center.x = D_800FD98C_ShyGuySays.x + (arg1 * (D_800FD980_ShyGuySays.x - D_800FD98C_ShyGuySays.x));
-    Center.y = D_800FD98C_ShyGuySays.y + (arg1 * (D_800FD980_ShyGuySays.y - D_800FD98C_ShyGuySays.y));
-    Center.z = D_800FD98C_ShyGuySays.z + (arg1 * (D_800FD980_ShyGuySays.z - D_800FD98C_ShyGuySays.z));
-    CZoom = (1069.0 - (arg1 * 400.0));
-    SprPosSet(temp_s0, 0, (D_800FDC64_ShyGuySays->unk_00[2] * 320.0f), (60.0 - (arg1 * 4.0) + 2.0 * sindf(arg1 * 180.0)));
+    Center.x = shyGuySays_CameraStart.x + (rate * (shyGuySays_CameraGoal.x - shyGuySays_CameraStart.x));
+    Center.y = shyGuySays_CameraStart.y + (rate * (shyGuySays_CameraGoal.y - shyGuySays_CameraStart.y));
+    Center.z = shyGuySays_CameraStart.z + (rate * (shyGuySays_CameraGoal.z - shyGuySays_CameraStart.z));
+    CZoom = 1069.0 - (rate * 400.0);
+    SprPosSet(group, 0, shyGuySays_InverseTbl->rate[2] * 320.0f, 60.0 - (rate * 4.0) + 2.0 * sindf(rate * 180.0));
 }
 
-void func_800F71F4_ShyGuySays(void) {
+// Clears the list of delayed sounds.
+void shyGuySays_SoundClear(void) {
     s16 i;
 
     for (i = 0; i < 10; i++) {
-        D_800FDCE8_ShyGuySays[i].unk_00 = D_800FDCE8_ShyGuySays[i].unk_02 = -1;
+        shyGuySays_Sounds[i].no = shyGuySays_Sounds[i].time = -1;
     }
 }
 
-void func_800F7244_ShyGuySays(s16 arg0, s16 arg1) {
+// Plays a sound after a delay.
+void shyGuySays_SoundAdd(s16 sound, s16 delay) {
     s16 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_800FDCE8_ShyGuySays[i].unk_00 == -1) {
-            D_800FDCE8_ShyGuySays[i].unk_00 = arg0;  
-            D_800FDCE8_ShyGuySays[i].unk_02 = arg1;
+        if (shyGuySays_Sounds[i].no == -1) {
+            shyGuySays_Sounds[i].no = sound;
+            shyGuySays_Sounds[i].time = delay;
             return;
         }
     }
 }
 
-void func_800F72A4_ShyGuySays(void) {
+// Plays the delayed sounds.
+void shyGuySays_SoundMain(void) {
     s16 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_800FDCE8_ShyGuySays[i].unk_00 != -1) {
-            D_800FDCE8_ShyGuySays[i].unk_02 = D_800FDCE8_ShyGuySays[i].unk_02 - 1;
-            if (D_800FDCE8_ShyGuySays[i].unk_02 <= 0) {         
-                PlaySound(D_800FDCE8_ShyGuySays[i].unk_00);
-                D_800FDCE8_ShyGuySays[i].unk_00 = D_800FDCE8_ShyGuySays[i].unk_02 = -1;
+        if (shyGuySays_Sounds[i].no != -1) {
+            shyGuySays_Sounds[i].time -= 1;
+            if (shyGuySays_Sounds[i].time <= 0) {
+                PlaySound(shyGuySays_Sounds[i].no);
+                shyGuySays_Sounds[i].no = shyGuySays_Sounds[i].time = -1;
             }
         }
     }
 }
 
-void func_800F736C_ShyGuySays(void) {
+// Makes a table of 1 / i.
+void shyGuySays_InverseTableCreate(void) {
     u16 i;
 
-    D_800FDC64_ShyGuySays = HuMemDirectMalloc(sizeof(unkStruct_ShyGuySays_04));
-    D_800FDC64_ShyGuySays->unk_00[0] = 1.0f;
-    
+    shyGuySays_InverseTbl = HuMemDirectMalloc(sizeof(InverseTableMem));
+    shyGuySays_InverseTbl->rate[0] = 1.0f;
+
     for (i = 1; i < 100; i++) {
-        D_800FDC64_ShyGuySays->unk_00[i] = 1.0 / (f32) i;
+        shyGuySays_InverseTbl->rate[i] = 1.0 / (f32) i;
     }
 }
 
-void func_800F73EC_ShyGuySays(void) {
-    HuMemDirectFree(D_800FDC64_ShyGuySays);
+// Frees the table of 1 / i.
+void shyGuySays_InverseTableKill(void) {
+    HuMemDirectFree(shyGuySays_InverseTbl);
 }
 
-u16 func_800F740C_ShyGuySays(u16 arg0) { //shared overlay function
-    D_800FD5C0_ShyGuySays = D_800FD5C0_ShyGuySays * 0x19971204;
-    D_800FD5C0_ShyGuySays = (D_800FD5C0_ShyGuySays + 0x19760831) >> 0x10;
-    if (arg0 == 0) {
-        return D_800FD5C0_ShyGuySays;
+// Returns a random number below max, or any number for 0.
+u16 shyGuySays_Random(u16 max) {
+    shyGuySays_RandomSeed *= 0x19971204;
+    shyGuySays_RandomSeed = (shyGuySays_RandomSeed + 0x19760831) >> 0x10;
+    if (max == 0) {
+        return shyGuySays_RandomSeed;
     } else {
-        return (D_800FD5C0_ShyGuySays % arg0);
+        return (shyGuySays_RandomSeed % max);
     }
 }
 
-void func_800F747C_ShyGuySays(u16 arg0) { //shared overlay function
-    D_800FD5C0_ShyGuySays = arg0 + (arg0 * D_800FD5C0_ShyGuySays);
+// Changes the seed of the random numbers.
+void shyGuySays_RandomSeedSet(u16 seed) {
+    shyGuySays_RandomSeed = seed + (seed * shyGuySays_RandomSeed);
 }
 
-f32 func_800F74A0_ShyGuySays(f32 arg0, f32 arg1, f32 arg2) {
-    f32 temp_f4;
-    f32 var_f12;
-    f32 var_f14;
+// Returns the step from one angle to another, at most speed degrees.
+f32 shyGuySays_AngleStep(f32 target, f32 current, f32 speed) {
+    f32 diff;
+    f32 to;
+    f32 from;
 
-    var_f12 = arg0;
-    var_f14 = arg1;
+    to = target;
+    from = current;
 
-    if (var_f12 >= 360.0) {
-        var_f12 -= 360.0;
-    } else if (var_f12 < 0.0) {
-        var_f12 += 360.0;
+    if (to >= 360.0) {
+        to -= 360.0;
+    } else if (to < 0.0) {
+        to += 360.0;
     }
 
-    if (var_f14 >= 360.0) {
-        var_f14 -= 360.0;
-    } else if (var_f14 < 0.0) {
-        var_f14 += 360.0;
+    if (from >= 360.0) {
+        from -= 360.0;
+    } else if (from < 0.0) {
+        from += 360.0;
     }
 
-    temp_f4 = fmod(var_f12 - var_f14 + 360.0, 360.0);
-    if (temp_f4 < 180.0) {
-        if (temp_f4 <= arg2) {
-            return temp_f4;
+    diff = fmod(to - from + 360.0, 360.0);
+    if (diff < 180.0) {
+        if (diff <= speed) {
+            return diff;
         } else {
-            return arg2;
+            return speed;
         }
     } else {
-        if (360.0 - temp_f4 <= arg2) {
-            return -(360.0 - temp_f4);
+        if (360.0 - diff <= speed) {
+            return -(360.0 - diff);
         } else {
-            return -arg2;
+            return -speed;
         }
     }
 }
 
-f32 func_800F7608_ShyGuySays(f32 arg0, f32 arg1) {
-    f32 var_f4 = atan2df(arg0, arg1);
+// Returns a direction in degrees.
+f32 shyGuySays_AngleGet(f32 x, f32 z) {
+    f32 angle = atan2df(x, z);
 
-    if (var_f4 > 360.0) {
-        var_f4 -= 360.0;
-    } else if (var_f4 < 0.0) {
-        var_f4 += 360.0;
+    if (angle > 360.0) {
+        angle -= 360.0;
+    } else if (angle < 0.0) {
+        angle += 360.0;
     }
 
-    return var_f4;
+    return angle;
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7680_ShyGuySays);
+// Sorts a list, smallest number first.
+void shyGuySays_ListSort(s16 *list, u16 num) {
+    u16 i;
+    u16 j;
+    s16 temp;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7720_ShyGuySays);
-//TODO: NOP problem
-// f32 func_800F7720_ShyGuySays(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-//     f32 temp_f2 = 1.0 - arg0;
-//     return temp_f2 * temp_f2 * arg1 + temp_f2 * arg0 * arg2 * 2.0 + arg0 * arg0 * arg3;
-// }
+    for (i = 0; i < num - 1; i++) {
+        for (j = i + 1; j < num; j++) {
+            if (list[i] > list[j]) {
+                temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+        }
+    }
+}
 
-void func_800F7780_ShyGuySays(f32 arg0, Vec3f* arg1, Vec3f* arg2, Vec3f* arg3, Vec3f* arg4) {
-    f32* var_s4 = &arg1->x;
-    f32* var_s3 = &arg2->x;
-    f32* var_s2 = &arg3->x;
-    f32* var_s1 = &arg4->x;
+// Returns a point of a curve through three points, for one axis.
+f32 shyGuySays_CurveGet(f32 t, f32 a, f32 b, f32 c) {
+    f32 inv = 1.0 - t;
+
+    return inv * inv * a + 2.0 * (inv * t * b) + t * t * c;
+}
+
+// Returns a point of a curve through three points.
+void shyGuySays_CurvePosGet(f32 t, Vec3f* a, Vec3f* b, Vec3f* c, Vec3f* out) {
+    f32* pa = &a->x;
+    f32* pb = &b->x;
+    f32* pc = &c->x;
+    f32* pout = &out->x;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        *(var_s1++) = func_800F7720_ShyGuySays(arg0, *(var_s4++), *(var_s3++), *(var_s2++));
+        *(pout++) = shyGuySays_CurveGet(t, *(pa++), *(pb++), *(pc++));
     }
 }
 
-f32 func_800F781C_ShyGuySays(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return ((arg0 - 1.0) * arg1 + (1.0 - arg0 * 2.0) * arg2 + arg0 * arg3) * 2.0;
+// Returns the slope of the curve, for one axis.
+f32 shyGuySays_CurveSlopeGet(f32 t, f32 a, f32 b, f32 c) {
+    return ((t - 1.0) * a + (1.0 - t * 2.0) * b + t * c) * 2.0;
 }
 
-void func_800F7874_ShyGuySays(f32 arg0, Vec3f* arg1, Vec3f* arg2, Vec3f* arg3, Vec3f* arg4) {
-    f32* var_s4 = &arg1->x;
-    f32* var_s3 = &arg2->x;
-    f32* var_s2 = &arg3->x;
-    f32* var_s1 = &arg4->x;
-    f32 var_f2;
-    f32 sp10[3];
+// Returns the direction of the curve as a vector of length 1.
+void shyGuySays_CurveDirGet(f32 t, Vec3f* a, Vec3f* b, Vec3f* c, Vec3f* out) {
+    f32* pa = &a->x;
+    f32* pb = &b->x;
+    f32* pc = &c->x;
+    f32* pout = &out->x;
+    f32 length;
+    f32 dir[3];
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        sp10[i] = func_800F781C_ShyGuySays(arg0, *(var_s4++), *(var_s3++), *(var_s2++));
+        dir[i] = shyGuySays_CurveSlopeGet(t, *(pa++), *(pb++), *(pc++));
     }
 
-    var_f2 = sqrtf(SQ(sp10[0]) + SQ(sp10[1]) + SQ(sp10[2]));
+    length = sqrtf(SQ(dir[0]) + SQ(dir[1]) + SQ(dir[2]));
 
-    if (var_f2 != 0.0f) {
-        var_f2 = 1.0 / var_f2;
+    if (length != 0.0f) {
+        length = 1.0 / length;
         for (i = 0; i < 3; i++) {
-            *(var_s1++) = var_f2 * sp10[i];
+            *(pout++) = length * dir[i];
         }
     } else {
-        *(var_s1++) = 0.0f;
-        *(var_s1++) = 0.0f;
-        *(var_s1++) = 1.0f;
+        *(pout++) = 0.0f;
+        *(pout++) = 0.0f;
+        *(pout++) = 1.0f;
     }
 }
 
-void func_800F79E4_ShyGuySays(s16 arg0, unkStructShyGuySays_03* arg1, s16 arg2) {
-    HmfModelData[arg0].motionNo = arg1->unk_00;
-    HmfModelData[arg0].motionSpeed = 1.0f;
+// Starts a motion: forward, or backward if direction is below 0.
+void shyGuySays_MotionStart(s16 modelId, ShyMotionTime* motion, s16 direction) {
+    HmfModelData[modelId].motionNo = motion->no;
+    HmfModelData[modelId].motionSpeed = 1.0f;
 
-    if (arg2 >= 0) {
-        HmfModelData[arg0].motionAttr = 0;
-        HmfModelData[arg0].motionTime = 0;
-        HmfModelData[arg0].motionStart = arg1->unk_02;
+    if (direction >= 0) {
+        HmfModelData[modelId].motionAttr = 0;
+        HmfModelData[modelId].motionTime = 0;
+        HmfModelData[modelId].motionStart = motion->time;
     } else {
-        HmfModelData[arg0].motionAttr = 4;
-        HmfModelData[arg0].motionTime = arg1->unk_02;
-        HmfModelData[arg0].motionStart = 0;        
+        HmfModelData[modelId].motionAttr = 4;
+        HmfModelData[modelId].motionTime = motion->time;
+        HmfModelData[modelId].motionStart = 0;
     }
 }
 
-void func_800F7A8C_ShyGuySays(s16 arg0, omObjData* arg1) {
-    Hu3DModelPosSet(arg0, arg1->trans.x, arg1->trans.y, arg1->trans.z);
-    Hu3DModelRotSet(arg0, arg1->rot.x, arg1->rot.y, arg1->rot.z);
-    Hu3DModelScaleSet(arg0, arg1->scale.x, arg1->scale.y, arg1->scale.z);
+// Places a model at its object.
+void shyGuySays_ModelPosSet(s16 modelId, omObjData* obj) {
+    Hu3DModelPosSet(modelId, obj->trans.x, obj->trans.y, obj->trans.z);
+    Hu3DModelRotSet(modelId, obj->rot.x, obj->rot.y, obj->rot.z);
+    Hu3DModelScaleSet(modelId, obj->scale.x, obj->scale.y, obj->scale.z);
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7AF8_ShyGuySays);
+// Returns the step from a value to its goal, at most step.
+f32 shyGuySays_ValueStep(f32 goal, f32 value, f32 step) {
+    if (value < goal) {
+        if (fabs(goal - value) > step) {
+            return step;
+        }
+        return fabsf(goal - value);
+    }
+    if (fabs(value - goal) > step) {
+        return -step;
+    }
+    return -fabs(value - goal);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7B74_ShyGuySays);
+// Loads a motion of a player.
+void shyGuySays_PlayerMotionLoad(omObjData *obj, ShyPlayer *player, u16 no, s32 file) {
+    obj->motion[no] = MotionModelRead(file);
+    player->motion[no].motion = Hu3DModelMotionGet(obj->motion[no]);
+    player->motion[no].length = Hu3DModelMotionMaxTimeGet(obj->motion[no]);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F7C0C_ShyGuySays);
+// Puts a part of a model in the place of the same part of another model.
+void shyGuySays_ModelPartSet(s16 modelId, s16 *dstModel, u16 partNo) {
+    HmfData *src;
+    HmfData *dst;
+    HmfHierNode *hier;
+    HmfNodeData *node;
+    u16 i;
+    u16 j;
 
-void func_800F7D88_ShyGuySays(s16 arg0, s16 arg1, u16 arg2, f32 arg3) {
-    HmfData* temp_a3;
-    HmfData* temp_t0;
-    HmfVtx* var_a2;
-    HmfVtx* var_a3;
-    HmfVtx* var_t0;
-    s16 temp_a2 = arg2;
-    s16 temp_v0;
+    src = HmfModelData[modelId].hmf;
+    dst = HmfModelData[(s16) dstModel].hmf;
+    if (partNo < src->objNum && partNo < dst->objNum) {
+        if (dst->nodes == (HmfNodeData *) -1) {
+            for (j = 0; j < src->hierNum; j++) {
+                hier = &dst->hier[j];
+                if (hier->objNo == partNo) {
+                    hier->hmf = dst;
+                    hier->objNo = partNo;
+                    return;
+                }
+            }
+        } else {
+            for (i = 0; i < dst->nodeNum; i++) {
+                node = &dst->nodes[i];
+                for (j = 0; j < node->childNum; j++) {
+                    if (node->children[j] == partNo) {
+                        node->hmf = src;
+                        node->children[j] = partNo;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Mixes the shape of a part of two models. The flags of the players wave with it.
+void shyGuySays_ModelPartBlend(s16 modelId, s16 modelId2, u16 part, f32 rate) {
+    HmfData* hmf2;
+    HmfData* hmf;
+    HmfVtx* src;
+    HmfVtx* src2;
+    HmfVtx* dst;
+    s16 partNo = part;
+    s16 num;
     s16 i;
 
-    temp_t0 = HmfModelData[arg0].hmf;
-    temp_a3 = HmfModelData[arg1].hmf;
+    hmf = HmfModelData[modelId].hmf;
+    hmf2 = HmfModelData[modelId2].hmf;
 
-    if (~temp_a2 == 0) {
+    if (~partNo == 0) {
         return;
     }
 
-    var_a2 = &temp_t0->vtx[temp_t0->objs[temp_a2].vtxStart];
-    var_a3 = &temp_a3->vtx[temp_a3->objs[temp_a2].vtxStart];
-    var_t0 = &temp_t0->vtxBuf[Hu3DBufNo][temp_t0->objs[temp_a2].vtxStart];
+    src = &hmf->vtx[hmf->objs[partNo].vtxStart];
+    src2 = &hmf2->vtx[hmf2->objs[partNo].vtxStart];
+    dst = &hmf->vtxBuf[Hu3DBufNo][hmf->objs[partNo].vtxStart];
 
-    temp_v0 = temp_t0->objs[temp_a2].vtxNum;
-    for (i = 0; i < temp_v0; i++) {
-        *var_t0 = *var_a2;
-        if (var_a2->x != var_a3->x || var_a2->y != var_a3->y || var_a2->z != var_a3->z) {
-            var_t0->x = var_a2->x * arg3 + var_a3->x * (1.0f - arg3);
-            var_t0->y = var_a2->y * arg3 + var_a3->y * (1.0f - arg3);
-            var_t0->z = var_a2->z * arg3 + var_a3->z * (1.0f - arg3);
-            var_t0->col.r = (s32) ((s8) var_a2->col.r * arg3 + (s8) var_a3->col.r * (1.0f - arg3));
-            var_t0->col.g = (s32) ((s8) var_a2->col.g * arg3 + (s8) var_a3->col.g * (1.0f - arg3));
-            var_t0->col.b = (s32) ((s8) var_a2->col.b * arg3 + (s8) var_a3->col.b * (1.0f - arg3));
+    num = hmf->objs[partNo].vtxNum;
+    for (i = 0; i < num; i++) {
+        *dst = *src;
+        if (src->x != src2->x || src->y != src2->y || src->z != src2->z) {
+            dst->x = src->x * rate + src2->x * (1.0f - rate);
+            dst->y = src->y * rate + src2->y * (1.0f - rate);
+            dst->z = src->z * rate + src2->z * (1.0f - rate);
+            dst->col.r = (s32) ((s8) src->col.r * rate + (s8) src2->col.r * (1.0f - rate));
+            dst->col.g = (s32) ((s8) src->col.g * rate + (s8) src2->col.g * (1.0f - rate));
+            dst->col.b = (s32) ((s8) src->col.b * rate + (s8) src2->col.b * (1.0f - rate));
         }
-        var_a2++;
-        var_a3++;
-        var_t0++;
+        src++;
+        src2++;
+        dst++;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F8068_ShyGuySays);
+// Loads the models of the raft and the rope.
+void shyGuySays_RaftLoad(void) {
+    shyGuySays_RaftModels.rope = ModelRead(0x3C0004, 0x99);
+    shyGuySays_RaftModels.raft = ModelRead(0x3C0005, 0x99);
+    shyGuySays_RaftModels.ropeEnd = ModelRead(0x3C0004, 0x499);
+    Hu3DModelAttrChange(shyGuySays_RaftModels.rope, 4, 4);
+    Hu3DModelAttrChange(shyGuySays_RaftModels.raft, 4, 4);
+    Hu3DModelAttrChange(shyGuySays_RaftModels.ropeEnd, 4, 4);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F80F8_ShyGuySays);
+// Makes one more model of the raft or the rope. 2: rope, 3: raft, 4: rope near the captain.
+s32 shyGuySays_RaftLink(s16 kind) {
+    s16 id;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F81A4_ShyGuySays);
+    switch (kind) {
+    case 2:
+        id = Hu3DModelLink(shyGuySays_RaftModels.rope);
+        break;
+    case 3:
+        id = Hu3DModelLink(shyGuySays_RaftModels.raft);
+        break;
+    case 4:
+        id = Hu3DModelLink(shyGuySays_RaftModels.ropeEnd);
+        break;
+    default:
+        return -1;
+    }
+    Hu3DModelAttrChange(id, 4, 0);
+    return id;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD6C8_ShyGuySays);
+// Makes the players.
+void shyGuySays_PlayerCreate(void) {
+    u16 i;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F82B0_ShyGuySays);
+    for (i = 0; i < 5; i++) {
+        shyGuySays_Characters[i] = 0;
+    }
+    for (i = 0; i < SHY_PLAYER_MAX; i++) {
+        omObjData *obj;
 
-void func_800F8818_ShyGuySays(omObjData* arg0) {
-    struct { u16 unk_00; u16 unk_02; } sp10[5];
-    unkStruct_ShyGuySays_01* temp_s2;
-    s32 temp_s0;
-    u16 var_s0;
+        MgPlayerObjs[MgPlayerNum] = obj = omAddObj(3, 16, 4, -1, shyGuySays_PlayerInit);
+        obj->work[0] = i;
+        omSetStatBit(MgPlayerObjs[MgPlayerNum], OM_STAT_NO_PAUSE | OM_STAT_NO_ALL_PAUSE);
+        MgPlayerNum++;
+        shyGuySays_AliveNum++;
+        shyGuySays_RankNum++;
+    }
+}
 
-    *((UnknownBlock24*) sp10) = D_800FD6C8_ShyGuySays;
-    temp_s2 = &D_800FD9C0_ShyGuySays[arg0->work[0]];
+// Sets up a player with the hands and flags, the raft and the rope.
+void shyGuySays_PlayerInit(omObjData *obj) {
+    s16 handParts[6][2] = { { 9, 12 }, { 9, 12 }, { 5, 8 }, { 4, 7 }, { 9, 11 }, { 5, 8 } };
+    ShyPlayerData *player;
+    s32 no;
+    s32 dir;
+    s32 model;
+    s32 flagFile;
+    s32 flagFile2;
+    s32 i;
+    s32 character;
+
+    flagFile = 0;
+    flagFile2 = 0;
+    obj->func_ptr = shyGuySays_PlayerMain;
+    no = 0;
+    switch (obj->work[0]) {
+    case 0:
+        no = 0;
+        break;
+    case 1:
+        no = 1;
+        break;
+    case 2:
+        no = 2;
+        break;
+    case 3:
+        no = 3;
+        break;
+    }
+    shyGuySays_Characters[obj->work[0]] = character = GwPlayer[no].character;
+    dir = CharFileNoTbl[character].motionDir;
+    model = CharFileNoTbl[character].model[0];
+    switch (character) {
+    case 0:
+        flagFile = 0x3C000B;
+        flagFile2 = 0x3C0011;
+        break;
+    case 1:
+        flagFile = 0x3C000C;
+        flagFile2 = 0x3C0012;
+        break;
+    case 2:
+        flagFile = 0x3C000D;
+        flagFile2 = 0x3C0013;
+        break;
+    case 3:
+        flagFile = 0x3C000E;
+        flagFile2 = 0x3C0014;
+        break;
+    case 4:
+        flagFile = 0x3C000F;
+        flagFile2 = 0x3C0015;
+        break;
+    case 5:
+        flagFile = 0x3C0010;
+        flagFile2 = 0x3C0016;
+        break;
+    }
+    obj->model[0] = LoadFormFile(dir | model, 0xA99);
+    if (character == 4) {
+        obj->model[1] = LoadFormFile(flagFile, 0xA8D);
+        obj->model[2] = LoadFormFile(flagFile2, 0xA8D);
+        HmfModelObjAttrSet(obj->model[1], 0x20000, 0x20000);
+        HmfModelObjAttrSet(obj->model[2], 0x20000, 0x20000);
+        Hu3DModelRemakeStatic(obj->model[1]);
+        Hu3DModelRemakeStatic(obj->model[2]);
+        Hu3DModelDynamicFree(obj->model[1]);
+        Hu3DModelDynamicFree(obj->model[2]);
+        Hu3DModelAttrChange(obj->model[1], 0x10, 0x10);
+        Hu3DModelAttrChange(obj->model[2], 0x10, 0x10);
+    } else {
+        obj->model[1] = LoadFormFile(flagFile, 0xA9D);
+        obj->model[2] = LoadFormFile(flagFile2, 0xA9D);
+    }
+    obj->model[3] = shyGuySays_RaftLink(3);
+    Hu3DModelVtxBufferCopy(obj->model[1]);
+    for (i = 0; i < 8; i++) {
+        obj->model[i + 4] = shyGuySays_RaftLink(2);
+    }
+    for (i = 0; i < 4; i++) {
+        obj->model[i + 12] = shyGuySays_RaftLink(4);
+    }
+    player = &shyGuySays_Players[obj->work[0]];
+    shyGuySays_PlayerClear((ShyPlayerStart *) player, obj->work[0]);
+    switch (GwPlayer[no].cpu_difficulty) {
+    case 0:
+        player->mistakes = 4;
+        break;
+    case 3:
+        player->mistakes = 1;
+        break;
+    case 2:
+        player->mistakes = 2;
+        break;
+    case 1:
+    default:
+        player->mistakes = 3;
+        break;
+    }
+    player->port = GwPlayer[no].port;
+    if (GwPlayer[no].flags & 1) {
+        player->port = -1;
+    } else {
+        shyGuySays_HumanNo = no;
+    }
+    shyGuySays_ModelPartSet(obj->model[1], (s16 *) (s32) obj->model[0], handParts[character][0]);
+    shyGuySays_ModelPartSet(obj->model[1], (s16 *) (s32) obj->model[0], handParts[character][1]);
+    shyGuySays_PlayerMotionLoad(obj, (ShyPlayer *) player, 0, dir | 0x5C);
+    shyGuySays_PlayerMotionLoad(obj, (ShyPlayer *) player, 1, dir | 0x5D);
+    shyGuySays_PlayerMotionLoad(obj, (ShyPlayer *) player, 2, dir | 0x94);
+    shyGuySays_PlayerMotionLoad(obj, (ShyPlayer *) player, 3, dir | 0x80);
+    shyGuySays_MotionStart(obj->model[0], &player->motionB, -1);
+    HmfModelData[obj->model[0]].motionTime = 0.0f;
+    obj->work[1] = 1;
+    obj->trans.x = player->baseX = (obj->work[0] * 300.0) + -450.0;
+    obj->trans.y = 0.0f;
+    obj->trans.z = -1000.0f;
+    obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
+    obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+}
+
+// Runs a player every frame: reads the buttons, lets the flags wave and the raft float. A player who is out drifts away.
+void shyGuySays_PlayerMain(omObjData* obj) {
+    s16 handParts[6][2] = { { 9, 12 }, { 9, 12 }, { 5, 8 }, { 4, 7 }, { 9, 11 }, { 5, 8 } };
+    ShyPlayerData* player;
+    s32 down;
+    u16 i;
+
+    player = &shyGuySays_Players[obj->work[0]];
 
     if (omPauseChk() + omAllPauseF == 0) {
-        temp_s2->unk_90 += 10;
-        if (temp_s2->unk_90 >= 180) {
-            temp_s2->unk_90 -= 180;
+        player->flagAngle += 10;
+        if (player->flagAngle >= 180) {
+            player->flagAngle -= 180;
         }
     }
 
-    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_00, sindf(temp_s2->unk_90));
-    func_800F7D88_ShyGuySays(arg0->model[1], arg0->model[2], sp10[D_800FDC10_ShyGuySays[arg0->work[0]]].unk_02, sindf(temp_s2->unk_90));
+    shyGuySays_ModelPartBlend(obj->model[1], obj->model[2], handParts[shyGuySays_Characters[obj->work[0]]][0], sindf(player->flagAngle));
+    shyGuySays_ModelPartBlend(obj->model[1], obj->model[2], handParts[shyGuySays_Characters[obj->work[0]]][1], sindf(player->flagAngle));
 
-    if (omPauseChk() + omAllPauseF != 0 || temp_s2->unk_00 == 0) {
+    if (omPauseChk() + omAllPauseF != 0 || player->inGame == 0) {
         return;
     }
 
-    if (temp_s2->unk_04 != 0x200 && (D_800FDC4C_ShyGuySays > 0 && D_800FDC4C_ShyGuySays < 5) && temp_s2->unk_10 == 1 && temp_s2->unk_14 == 1) {
-        temp_s0 = temp_s2->unk_14;
-        temp_s2->unk_04 = 0;
-        if (temp_s2->unk_08 != -1) {
-            if (ContBtnTrg[temp_s2->unk_08] & B_BUTTON) {
-                func_800F9118_ShyGuySays(arg0, 1);
-                temp_s2->unk_04 = temp_s0;
-            } else if (ContBtnTrg[temp_s2->unk_08] & A_BUTTON) {
-                func_800F9118_ShyGuySays(arg0, 2);
-                temp_s2->unk_04 = 2;
+    if (player->answer != 0x200 && (shyGuySays_TurnStep > 0 && shyGuySays_TurnStep < 5) && player->flagB == 1 && player->flagA == 1) {
+        down = player->flagA;
+        player->answer = 0;
+        if (player->port != -1) {
+            if (ContBtnTrg[player->port] & B_BUTTON) {
+                shyGuySays_PlayerActionStart(obj, 1);
+                player->answer = down;
+            } else if (ContBtnTrg[player->port] & A_BUTTON) {
+                shyGuySays_PlayerActionStart(obj, 2);
+                player->answer = 2;
             }
         } else {
-            func_800F8D58_ShyGuySays(arg0);
+            shyGuySays_ComMain(obj);
         }
-    } else if (D_800FDC4C_ShyGuySays == 6) {
-        func_800F9118_ShyGuySays(arg0, 6);
+    } else if (shyGuySays_TurnStep == 6) {
+        shyGuySays_PlayerActionStart(obj, 6);
     }
 
-    if ((temp_s2->unk_04 & 0x200) && temp_s2->unk_18 != 0) {
-        func_800F9118_ShyGuySays(arg0, 11);
-        arg0->scale.x -= 0.025 / 3;
-        arg0->scale.y -= 0.025 / 3;
-        arg0->scale.z -= 0.025 / 3;
-        arg0->trans.z -= 20.0f;
-        temp_s2->unk_2C.x += func_800F7AF8_ShyGuySays(arg0->trans.x, temp_s2->unk_2C.x, 6.0f);
-        temp_s2->unk_2C.y -= func_800F7AF8_ShyGuySays(-40.0f, temp_s2->unk_2C.y, 6.0f);
-        temp_s2->unk_2C.z -= 20.0f;
-        temp_s2->unk_18--;
-        if (temp_s2->unk_18 == 0) {
-            for (var_s0 = 0; var_s0 < 12; var_s0++) {
-                Hu3DModelAttrChange(arg0->model[var_s0], 4, 4);
+    if ((player->answer & 0x200) && player->time != 0) {
+        shyGuySays_PlayerActionStart(obj, 11);
+        obj->scale.x -= 0.025 / 3;
+        obj->scale.y -= 0.025 / 3;
+        obj->scale.z -= 0.025 / 3;
+        obj->trans.z -= 20.0f;
+        player->ropePos.x += shyGuySays_ValueStep(obj->trans.x, player->ropePos.x, 6.0f);
+        player->ropePos.y -= shyGuySays_ValueStep(-40.0f, player->ropePos.y, 6.0f);
+        player->ropePos.z -= 20.0f;
+        player->time--;
+        if (player->time == 0) {
+            for (i = 0; i < 12; i++) {
+                Hu3DModelAttrChange(obj->model[i], 4, 4);
             }
-            temp_s2->unk_00 = 0;
+            player->inGame = 0;
         }
-    } else if (D_800FD9A0_ShyGuySays == 3 && D_800FDC1A_ShyGuySays == 1) {
-        func_800F9118_ShyGuySays(arg0, 10);
+    } else if (shyGuySays_GameStep == 3 && shyGuySays_IsWinnerMotion == 1) {
+        shyGuySays_PlayerActionStart(obj, 10);
     }
 
-    func_800F9F60_ShyGuySays(arg0, &arg0->model[4], 8);
-    func_800FA308_ShyGuySays(arg0, &arg0->model[12], 4);
+    shyGuySays_RopeMain(obj, &obj->model[4], 8);
+    shyGuySays_RopeEndMain(obj, &obj->model[12], 4);
 
-    arg0->trans.y -= 20.0f;
-    arg0->trans.y = func_800F7AF8_ShyGuySays(func_800FB190_ShyGuySays(arg0->trans.x, arg0->trans.z), arg0->trans.y, 2.0f) + arg0->trans.y + 20.0f;
+    obj->trans.y -= 20.0f;
+    obj->trans.y = shyGuySays_ValueStep(shyGuySays_WaterHeightGet(obj->trans.x, obj->trans.z), obj->trans.y, 2.0f) + obj->trans.y + 20.0f;
 
-    temp_s2->unk_88 += func_800F740C_ShyGuySays(0) & 7;
-    if (temp_s2->unk_88 >= 360) {
-        temp_s2->unk_88 -= 360;
+    player->swayAngle += shyGuySays_Random(0) & 7;
+    if (player->swayAngle >= 360) {
+        player->swayAngle -= 360;
     }
 
-    arg0->trans.x = sindf(temp_s2->unk_88) * 20.0f + temp_s2->unk_84;
-    arg0->trans.y -= 20.0f;
+    obj->trans.x = sindf(player->swayAngle) * 20.0f + player->baseX;
+    obj->trans.y -= 20.0f;
 
-    if (D_800FDC10_ShyGuySays[arg0->work[0]] == 4) {
-        arg0->trans.z += 20.0f;
+    if (shyGuySays_Characters[obj->work[0]] == 4) {
+        obj->trans.z += 20.0f;
     }
 
-    func_800F7A8C_ShyGuySays(arg0->model[3], arg0);
+    shyGuySays_ModelPosSet(obj->model[3], obj);
 
-    arg0->trans.y += 20.0f;
-    if (D_800FDC10_ShyGuySays[arg0->work[0]] == 4) {
-        arg0->trans.z -= 20.0f;
+    obj->trans.y += 20.0f;
+    if (shyGuySays_Characters[obj->work[0]] == 4) {
+        obj->trans.z -= 20.0f;
     }
 }
 
-void func_800F8D58_ShyGuySays(omObjData* arg0) { //matches but needs rodata support
-    unkStruct_ShyGuySays_01* temp_s1;
-    s32 phi_a0;
-    s16 phi_s0;
+// A computer player watches the captain and picks a flag. After some turns it makes more mistakes.
+void shyGuySays_ComMain(omObjData* obj) {
+    ShyPlayerData* player;
+    s32 limit;
+    s16 chance;
 
-    temp_s1 = &D_800FD9C0_ShyGuySays[arg0->work[0]];
-    if (temp_s1->unk_8C == 0) {
-        temp_s1->unk_8C = 1;
-        temp_s1->unk_8A = 0;
-        phi_a0 = MIN(20, D_800FDC54_ShyGuySays);
-        temp_s1->unk_18 = temp_s1->unk_0A + func_800F740C_ShyGuySays(phi_a0 + 5);
+    player = &shyGuySays_Players[obj->work[0]];
+    if (player->deciding == 0) {
+        player->deciding = 1;
+        player->waited = 0;
+        limit = MIN(20, shyGuySays_AnswerTime);
+        player->time = player->delay + shyGuySays_Random(limit + 5);
     }
-    
-    switch ( func_800FD200_ShyGuySays() ) {
+
+    switch ( shyGuySays_CaptainFlagGet() ) {
     case 0:
         break;
     case 1:
-        if (D_800FDC4C_ShyGuySays < 3) {
+        if (shyGuySays_TurnStep < 3) {
             return;
         }
-        if (D_800FDC4C_ShyGuySays == 3 && func_800FD1D0_ShyGuySays() < 20.0) {
+        if (shyGuySays_TurnStep == 3 && shyGuySays_CaptainFrameGet() < 20.0) {
             return;
         }
-        temp_s1->unk_8A++;
-        if (temp_s1->unk_8A < temp_s1->unk_18) {
+        player->waited++;
+        if (player->waited < player->time) {
             return;
         }
-        phi_s0 = 100 - (temp_s1->unk_0C * (D_800FD9A8_ShyGuySays - 4));
-        phi_s0 &= (~phi_s0 >> 0x1F);
-        if (D_800FD9A8_ShyGuySays < 5) {
-            phi_s0 = 100;
+        chance = 100 - (player->mistakes * (shyGuySays_TurnNum - 4));
+        chance &= ~chance >> 0x1F;
+        if (shyGuySays_TurnNum < 5) {
+            chance = 100;
         }
-        if (func_800F740C_ShyGuySays(100) >= phi_s0) {
-            func_800F9118_ShyGuySays(arg0, 1);
-            temp_s1->unk_04 = 1;
-            temp_s1->unk_8C = 0;
-        } else {                
-            func_800F9118_ShyGuySays(arg0, 2);
-            temp_s1->unk_04 = 2;
-            temp_s1->unk_8C = 0;
+        if (shyGuySays_Random(100) >= chance) {
+            shyGuySays_PlayerActionStart(obj, 1);
+            player->answer = 1;
+            player->deciding = 0;
+        } else {
+            shyGuySays_PlayerActionStart(obj, 2);
+            player->answer = 2;
+            player->deciding = 0;
         }
         break;
     case 2:
-        if (D_800FDC4C_ShyGuySays < 3) {
+        if (shyGuySays_TurnStep < 3) {
             return;
         }
-        if (D_800FDC4C_ShyGuySays == 3 && func_800FD1D0_ShyGuySays() < 20.0) {
+        if (shyGuySays_TurnStep == 3 && shyGuySays_CaptainFrameGet() < 20.0) {
             return;
         }
-        temp_s1->unk_8A++;
-        if (temp_s1->unk_8A < temp_s1->unk_18) {
+        player->waited++;
+        if (player->waited < player->time) {
             return;
         }
-        phi_s0 = 100 - (temp_s1->unk_0C * (D_800FD9A8_ShyGuySays - 4));
-        phi_s0 &= (~phi_s0 >> 0x1F);
-        if ((s32) D_800FD9A8_ShyGuySays < 5) {
-            phi_s0 = 100;
+        chance = 100 - (player->mistakes * (shyGuySays_TurnNum - 4));
+        chance &= ~chance >> 0x1F;
+        if (shyGuySays_TurnNum < 5) {
+            chance = 100;
         }
-        if (func_800F740C_ShyGuySays(100) < phi_s0) {
-            func_800F9118_ShyGuySays(arg0, 1);
-            temp_s1->unk_04 = 1;
-            temp_s1->unk_8C = 0;
-        } else {                
-            func_800F9118_ShyGuySays(arg0, 2);
-            temp_s1->unk_04 = 2;
-            temp_s1->unk_8C = 0;
+        if (shyGuySays_Random(100) < chance) {
+            shyGuySays_PlayerActionStart(obj, 1);
+            player->answer = 1;
+            player->deciding = 0;
+        } else {
+            shyGuySays_PlayerActionStart(obj, 2);
+            player->answer = 2;
+            player->deciding = 0;
         }
         break;
     case 3:
-        if (D_800FDC4C_ShyGuySays <= 0 || D_800FD99C_ShyGuySays < 0xA) {
+        if (shyGuySays_TurnStep <= 0 || shyGuySays_StepTime < 0xA) {
             return;
         }
-        if ((temp_s1->unk_0A >= 4) && (func_800F740C_ShyGuySays(0) & 3)) {
-            if ((func_800F740C_ShyGuySays(0) & 1) != 0) {
-                func_800F9118_ShyGuySays(arg0, 1);
-                temp_s1->unk_04 = 1;
-                temp_s1->unk_8C = 0;
+        if ((player->delay >= 4) && (shyGuySays_Random(0) & 3)) {
+            if ((shyGuySays_Random(0) & 1) != 0) {
+                shyGuySays_PlayerActionStart(obj, 1);
+                player->answer = 1;
+                player->deciding = 0;
             } else {
-                func_800F9118_ShyGuySays(arg0, 2);
-                temp_s1->unk_04 = 2;
-                temp_s1->unk_8C = 0;
+                shyGuySays_PlayerActionStart(obj, 2);
+                player->answer = 2;
+                player->deciding = 0;
             }
         }
         break;
     }
 
-    if (temp_s1->unk_18 >= D_800FDC54_ShyGuySays + 4.0f) {
-        temp_s1->unk_18 = D_800FDC54_ShyGuySays + 4.0f;
+    if (player->time >= shyGuySays_AnswerTime + 4.0f) {
+        player->time = shyGuySays_AnswerTime + 4.0f;
     }
 }
 
-void func_800F9118_ShyGuySays(omObjData* arg0, s16 arg1) {
-    HmfModel* temp_s1;
-    unkStruct_ShyGuySays_01* temp_s0;
-    s16 temp_v0;
-    s16 var_s3;
+// Starts an action of a player. 1: red flag up, 2: white flag up, 6: flag down, 10: winner, 11: out.
+void shyGuySays_PlayerActionStart(omObjData* obj, s16 action) {
+    HmfModel* model;
+    ShyPlayerData* player;
+    s16 sound;
+    s16 pan;
 
-    temp_s1 = &HmfModelData[arg0->model[0]];
-    temp_s0 = &D_800FD9C0_ShyGuySays[arg0->work[0]];
+    model = &HmfModelData[obj->model[0]];
+    player = &shyGuySays_Players[obj->work[0]];
 
-    switch (arg0->work[0]) {
+    switch (obj->work[0]) {
         case 0:
-            var_s3 = 0x20;
+            pan = 0x20;
             break;
         case 1:
-            var_s3 = 0x30;
+            pan = 0x30;
             break;
         case 2:
-            var_s3 = 0x50;
+            pan = 0x50;
             break;
         default:
-            var_s3 = 0x60;
+            pan = 0x60;
             break;
     }
 
-    if (temp_s1->motionTime < temp_s1->motionStart && (arg1 != 10 || arg1 != 11)) {
+    if (model->motionTime < model->motionStart && (action != 10 || action != 11)) {
         return;
     }
 
-    switch (arg1) {
+    switch (action) {
         case 1:
-            if (temp_s0->unk_10 == 1 && temp_s0->unk_14 == 1) {
-                temp_v0 = HuAudFXPlayPlayerChecked(0x2F9, arg0->work[0]);
-                if (temp_v0 != -1) {
-                    HuAudFXPanSet(temp_v0, var_s3);
+            if (player->flagB == 1 && player->flagA == 1) {
+                sound = HuAudFXPlayPlayerChecked(0x2F9, obj->work[0]);
+                if (sound != -1) {
+                    HuAudFXPanSet(sound, pan);
                 }
-                temp_s0->unk_10 = 2;
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_1C, 1);
+                player->flagB = 2;
+                shyGuySays_MotionStart(obj->model[0], &player->motionB, 1);
             }
             break;
         case 2:
-            if (temp_s0->unk_10 == 1 && temp_s0->unk_14 == 1) {
-                temp_v0 = HuAudFXPlayPlayerChecked(0x2FA, arg0->work[0]);
-                if (temp_v0 != -1) {
-                    HuAudFXPanSet(temp_v0, var_s3);
+            if (player->flagB == 1 && player->flagA == 1) {
+                sound = HuAudFXPlayPlayerChecked(0x2FA, obj->work[0]);
+                if (sound != -1) {
+                    HuAudFXPanSet(sound, pan);
                 }
-                temp_s0->unk_14 = 2;
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, 1);
+                player->flagA = 2;
+                shyGuySays_MotionStart(obj->model[0], &player->motionA, 1);
             }
             break;
         case 6:
-            if (temp_s0->unk_10 == 2 && temp_s0->unk_14 == 1) {
-                temp_s0->unk_10 = 1;
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_1C, -1);
-            } else if (temp_s0->unk_10 == 1 && temp_s0->unk_14 == 2) {
-                temp_s0->unk_14 = 1;
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, -1);
+            if (player->flagB == 2 && player->flagA == 1) {
+                player->flagB = 1;
+                shyGuySays_MotionStart(obj->model[0], &player->motionB, -1);
+            } else if (player->flagB == 1 && player->flagA == 2) {
+                player->flagA = 1;
+                shyGuySays_MotionStart(obj->model[0], &player->motionA, -1);
             }
             break;
         case 10:
-            if (temp_s0->unk_92 == 0 && temp_s1->motionTime >= temp_s1->motionStart) {
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_24, 1);
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, -1);
-                temp_s1->motionTime = 0.0f;
-                Hu3DMotionShiftSet(arg0->model[0], temp_s0->unk_24.unk_00, 0, 0xA, 0);
-                temp_s0->unk_92++;
-            } else if (temp_s1->nextMotionNo == -1 && temp_s1->motionTime >= temp_s1->motionStart) {
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_24, 1);
+            if (player->isResultMotion == 0 && model->motionTime >= model->motionStart) {
+                shyGuySays_MotionStart(obj->model[0], &player->winMotion, 1);
+                shyGuySays_MotionStart(obj->model[0], &player->motionA, -1);
+                model->motionTime = 0.0f;
+                Hu3DMotionShiftSet(obj->model[0], player->winMotion.no, 0, 0xA, 0);
+                player->isResultMotion++;
+            } else if (model->nextMotionNo == -1 && model->motionTime >= model->motionStart) {
+                shyGuySays_MotionStart(obj->model[0], &player->winMotion, 1);
             }
             break;
         case 11:
-            if (temp_s0->unk_92 == 0 && temp_s1->motionTime >= temp_s1->motionStart) {
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_28, 1);
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_20, -1);
-                temp_s1->motionTime = 0.0f;
-                Hu3DMotionShiftSet(arg0->model[0], temp_s0->unk_28.unk_00, 0, 0xA, 0);
-                temp_s0->unk_92++;
-            } else if (temp_s1->nextMotionNo == -1 && temp_s1->motionTime >= temp_s1->motionStart) {
-                func_800F79E4_ShyGuySays(arg0->model[0], &temp_s0->unk_28, 1);
+            if (player->isResultMotion == 0 && model->motionTime >= model->motionStart) {
+                shyGuySays_MotionStart(obj->model[0], &player->loseMotion, 1);
+                shyGuySays_MotionStart(obj->model[0], &player->motionA, -1);
+                model->motionTime = 0.0f;
+                Hu3DMotionShiftSet(obj->model[0], player->loseMotion.no, 0, 0xA, 0);
+                player->isResultMotion++;
+            } else if (model->nextMotionNo == -1 && model->motionTime >= model->motionStart) {
+                shyGuySays_MotionStart(obj->model[0], &player->loseMotion, 1);
             }
             break;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F94A8_ShyGuySays);
+// The computer players that have not picked a flag yet pick one by chance.
+void shyGuySays_ComAnswer(void) {
+    omObjData *obj;
+    s32 flagB;
+    s32 flagA;
+    s32 i;
+    ShyPlayerData *player;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F95BC_ShyGuySays);
+    player = shyGuySays_Players;
+    i = 0;
+    do {
+        obj = MgPlayerObjs[i & 0xFFFF];
+        if ((player->inGame != 0) && (player->answer != 0x200) && (player->port == -1)) {
+            flagA = player->flagB;
+            if (flagA == 1) {
+                flagB = player->flagA;
+                if (flagB == flagA) {
+                    if (shyGuySays_Random(0) & 1) {
+                        shyGuySays_PlayerActionStart(obj, 1);
+                        player->answer = flagB;
+                    } else {
+                        shyGuySays_PlayerActionStart(obj, 2);
+                        player->answer = 2;
+                    }
+                    player->deciding = 0;
+                }
+            }
+        }
+        i++;
+        player++;
+    } while ((u32) (i & 0xFFFF) < 4);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F96D4_ShyGuySays);
+// The persons that have not picked a flag yet get one by chance.
+void shyGuySays_PlayerLateAnswer(void) {
+    omObjData *obj;
+    s32 flagB;
+    s32 flagA;
+    s32 i;
+    ShyPlayerData *player;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F97A8_ShyGuySays);
+    player = shyGuySays_Players;
+    i = 0;
+    do {
+        obj = MgPlayerObjs[i & 0xFFFF];
+        if ((player->inGame != 0) && (player->answer != 0x200) && (player->port != -1)) {
+            flagA = player->flagB;
+            if (flagA == 1) {
+                flagB = player->flagA;
+                if (flagB == flagA) {
+                    if (shyGuySays_Random(0) & 1) {
+                        shyGuySays_PlayerActionStart(obj, 1);
+                        player->answer = flagB;
+                    } else {
+                        shyGuySays_PlayerActionStart(obj, 2);
+                        player->answer = 2;
+                    }
+                    player->answered = 1;
+                    player->deciding = 0;
+                }
+            }
+        }
+        i++;
+        player++;
+    } while ((u32) (i & 0xFFFF) < 4);
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F9828_ShyGuySays);
+// Stops the flags that came too late.
+void shyGuySays_PlayerStop(void) {
+    s16 i;
+    s32 no;
+    ShyPlayerData *player;
+    HmfModel *model;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F98EC_ShyGuySays);
+    for (i = 0; i < 4; i++) {
+        no = i;
+        model = &HmfModelData[*MgPlayerObjs[no]->model];
+        player = &shyGuySays_Players[no];
+        if (shyGuySays_Players[no].inGame != 0) {
+            if (shyGuySays_Players[no].answer != 0x200) {
+                if (player->answered != 0) {
+                    model->motionSpeed = 0.0f;
+                    model->motionStart = model->motionTime;
+                    player->answer = 0;
+                    player->flagB = 1;
+                    player->flagA = 1;
+                }
+            }
+        }
+    }
+}
 
-s16 func_800F99C0_ShyGuySays(void) {
+// Have all players lowered their flags?
+s16 shyGuySays_FlagsDownCheck(void) {
+    ShyPlayerData *player = shyGuySays_Players;
+    u16 i;
+
+    for (i = 0; i < SHY_PLAYER_MAX; i++, player++) {
+        if (player->inGame && shyGuySays_Players[i].answer != SHY_ANSWER_OUT) {
+            if (player->flagB != SHY_FLAG_DOWN || player->flagA != SHY_FLAG_DOWN) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// Have all players finished their motions?
+s16 shyGuySays_PlayerMotionCheck(void) {
+    HmfModel *model;
     s16 i;
 
     for (i = 0; i < 4; i++) {
-        if (D_800FD9C0_ShyGuySays[i].unk_00 != 0 && D_800FD9C0_ShyGuySays[i].unk_04 == 512) {
-            if (D_800FD9C0_ShyGuySays[i].unk_18 > 60.0) {
+        model = &HmfModelData[*MgPlayerObjs[i]->model];
+        if (shyGuySays_Players[i].inGame != 0 && shyGuySays_Players[i].answer != 0x200 && model->motionTime != model->motionStart) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Lets the players that were stopped go back.
+void shyGuySays_PlayerRestart(void) {
+    HmfModel *model;
+    s16 i;
+
+    for (i = 0; i < 4; i++) {
+        model = &HmfModelData[*MgPlayerObjs[i]->model];
+        if (shyGuySays_Players[i].inGame != 0 && shyGuySays_Players[i].answer != 0x200) {
+            if (model->motionSpeed == 0.0f) {
+                model->motionAttr = 4;
+                model->motionSpeed = 1.0f;
+                model->motionStart = 0.0f;
+            }
+        }
+    }
+}
+
+// Are the players that are out nearly gone?
+s16 shyGuySays_PlayerOutCheck(void) {
+    s16 i;
+
+    for (i = 0; i < 4; i++) {
+        if (shyGuySays_Players[i].inGame != 0 && shyGuySays_Players[i].answer == 512) {
+            if (shyGuySays_Players[i].time > 60.0) {
                 return 0;
             }
         }
@@ -691,539 +1179,1103 @@ s16 func_800F99C0_ShyGuySays(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F9A7C_ShyGuySays);
+// Is the player out, or holding up the right flag?
+s16 shyGuySays_PlayerAnswerCheck(u16 playerNo, s16 answer) {
+    s32 no;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F9AFC_ShyGuySays);
+    no = playerNo;
+    if ((shyGuySays_Players[no].inGame == 0) || (shyGuySays_Players[no].answer == 0x200)) {
+        return 1;
+    }
+    return shyGuySays_Players[playerNo].answer == answer;
+}
 
-void func_800F9C50_ShyGuySays(u16 arg0[]) {
+// A player is out: spark, sound, vibration and a cry.
+void shyGuySays_PlayerHit(u16 playerNo) {
+    s16 voices[6] = { 0x45F, 0x460, 0x461, 0x462, 0x463, 0x464 };
+    s16 sparkNo;
+    ShyPlayerData *player;
+    player = &shyGuySays_Players[playerNo];
+    player->time = 0x78;
+    player->answer = 0x200;
+    sparkNo = shyGuySays_SparkAdd(player->ropePos.x, player->ropePos.y, player->ropePos.z, 2, 3);
+    HuSprAnmSpeedSet(shyGuySays_Sparks[sparkNo].group, 0, 1.0f);
+    shyGuySays_Sparks[sparkNo].time = 4;
+    PlaySound(0x2FB);
+    if (player->port != -1) {
+        omVibrate(playerNo, 0x14, 0, 0x14);
+    }
+    shyGuySays_SoundAdd(voices[shyGuySays_Characters[playerNo]], 0xA);
+}
+
+// Works out the ranks.
+void shyGuySays_RankGet(u16 ranks[]) {
     u16 i;
-    
-    if (--D_800FD9A6_ShyGuySays > 0) {
+
+    if (--shyGuySays_RankNum > 0) {
         for (i = 0; i < 4; i++) {
-            D_800FD9CE_ShyGuySays[i].unk_00 -= D_800FD9A6_ShyGuySays;
+            shyGuySays_PlayerRank[i].inGame -= shyGuySays_RankNum;
         }
     }
 
     for (i = 0; i < 4; i++) {
-        arg0[i] = D_800FD9CE_ShyGuySays[i].unk_00;
+        ranks[i] = shyGuySays_PlayerRank[i].inGame;
     }
 
 }
 
-void func_800F9D14_ShyGuySays(s16 arg0) {   
+// Sets the rank of the players that are still in the game.
+void shyGuySays_RankSet(s16 rank) {
     u16 i;
 
     for (i = 0; i < 4; i++) {
-        if ((D_800FD9C0_ShyGuySays[i].unk_00 != 0) && (D_800FD9C0_ShyGuySays[i].unk_04 != 0x200)) {
-            D_800FD9CE_ShyGuySays[i].unk_00 = arg0;
+        if ((shyGuySays_Players[i].inGame != 0) && (shyGuySays_Players[i].answer != 0x200)) {
+            shyGuySays_PlayerRank[i].inGame = rank;
         }
     }
 }
 
-void func_800F9D80_ShyGuySays(unkShyGuySaysStruct* arg0, u16 playerIndex) {
-    memset((unkGlobalStruct_00* ) arg0, 0, 0x94);
-    arg0->unk0 = 1;
-    arg0->unk4 = 0;
-    arg0->unk8 = -1;
-    arg0->unkA = -1;
-    arg0->unkC = 0;
-    arg0->unkE = 4;
-    arg0->unk10 = 1;
-    arg0->unk14 = 1;
-    arg0->unkA = (s16) (func_800F740C_ShyGuySays(5U) + 1);
-    arg0->unk18 = (s32) (arg0->unkA + (func_800F740C_ShyGuySays(0x19U) & 0xFFFF));
+// Clears the data of a player and places the ends of the rope.
+void shyGuySays_PlayerClear(ShyPlayerStart* player, u16 playerIndex) {
+    memset((unkGlobalStruct_00* ) player, 0, 0x94);
+    player->inGame = 1;
+    player->answer = 0;
+    player->port = -1;
+    player->delay = -1;
+    player->mistakes = 0;
+    player->rank = 4;
+    player->flagB = 1;
+    player->flagA = 1;
+    player->delay = shyGuySays_Random(5U) + 1;
+    player->time = player->delay + (shyGuySays_Random(0x19U));
     switch (playerIndex) {
     case 0:
-        arg0->unk2C = -110.0f;
-        arg0->unk34 = 220.0f;
-        arg0->unk44 = -110.0f;
-        arg0->unk4C = 250.0f;
+        player->ropeX = -110.0f;
+        player->ropeZ = 220.0f;
+        player->startX = -110.0f;
+        player->startZ = 250.0f;
         break;
     case 1:
-        arg0->unk2C = -70.0f;
-        arg0->unk34 = 150.0f;
-        arg0->unk44 = -70.0f;
-        arg0->unk4C = 170.0f;
+        player->ropeX = -70.0f;
+        player->ropeZ = 150.0f;
+        player->startX = -70.0f;
+        player->startZ = 170.0f;
         break;
     case 2:
-        arg0->unk2C = 70.0f;
-        arg0->unk34 = 150.0f;
-        arg0->unk44 = 70.0f;
-        arg0->unk4C = 170.0f;
+        player->ropeX = 70.0f;
+        player->ropeZ = 150.0f;
+        player->startX = 70.0f;
+        player->startZ = 170.0f;
         break;
     case 3:
-        arg0->unk2C = 110.0f;
-        arg0->unk34 = 220.0f;
-        arg0->unk44 = 110.0f;
-        arg0->unk4C = 250.0f;
+        player->ropeX = 110.0f;
+        player->ropeZ = 220.0f;
+        player->startX = 110.0f;
+        player->startZ = 250.0f;
     }
-    arg0->unk30 = 90.0f;
-    arg0->unk48 = 50.0f;
-    arg0->unk80 = (s32) (func_800F740C_ShyGuySays(0x168U) & 0xFFFF);
-    arg0->unk84 = 0;
-    arg0->unk88 = func_800F740C_ShyGuySays(0x168U);
-    arg0->unk8A = 0;
-    arg0->unk8C = 0;
-    arg0->unk8E = 0;
-    arg0->unk90 = 0;
-    arg0->unk92 = 0;
+    player->ropeY = 90.0f;
+    player->startY = 50.0f;
+    player->ropeAngle = shyGuySays_Random(0x168U);
+    player->baseX = 0;
+    player->swayAngle = shyGuySays_Random(0x168U);
+    player->waited = 0;
+    player->deciding = 0;
+    player->answered = 0;
+    player->flagAngle = 0;
+    player->isResultMotion = 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD768_ShyGuySays);
-
-#ifdef NON_MATCHING // needs rodata; missing nops
-void func_800F9F60_ShyGuySays(unkObjectStruct* arg0, s16* arg1, u16 arg2) {
-    unkStruct_ShyGuySays_01* temp_s2;
-    f32 sp18[3];
-    f32 temp_f20;
-    f32 var_f2;
+// Places the pieces of the rope between the raft and its joint.
+void shyGuySays_RopeMain(omObjData *obj, s16 *models, u16 num) {
+    f32 rot[3];
+    ShyPlayerData *player;
+    f32 y;
+    f32 t;
     u16 i;
 
-    temp_s2 = &D_800FD9C0_ShyGuySays[arg0->unk_4C[0]];
-
-    if (D_800FDC20_ShyGuySays == NULL) {
-        var_f2 = 0.0f;
+    player = &shyGuySays_Players[obj->work[0]];
+    if (shyGuySays_CaptainObj == NULL) {
+        y = 0.0f;
     } else {
-        var_f2 = D_800FDC20_ShyGuySays->unk_1C;
+        y = shyGuySays_CaptainObj->trans.y;
     }
-
-    if (arg0->unk_1C == 1.0f || arg0->unk_1C == 2.0f) {
-        temp_s2->unk_2C.y = var_f2 - 0.0;
+    if (obj->trans.y == 1.0f || obj->trans.y == 2.0f) {
+        player->ropePos.y = y - 0.0;
     } else {
-        temp_s2->unk_2C.y = var_f2 - 4.0;
+        player->ropePos.y = y - 4.0;
     }
-
-    sp18[0] = func_800F7608_ShyGuySays(arg0->unk_1C - temp_s2->unk_2C.y, arg0->unk_20 - temp_s2->unk_2C.z);
-    sp18[1] = func_800F7608_ShyGuySays(arg0->unk_18 - temp_s2->unk_2C.x, arg0->unk_20 - temp_s2->unk_2C.z);
-    sp18[2] = 0.0f;
-
-    temp_s2->unk_80 += func_800F740C_ShyGuySays(0) & 7;
-    if (temp_s2->unk_80 > 360) {
-        temp_s2->unk_80 -= 360;
+    rot[0] = shyGuySays_AngleGet(obj->trans.y - player->ropePos.y, obj->trans.z - player->ropePos.z);
+    rot[1] = shyGuySays_AngleGet(obj->trans.x - player->ropePos.x, obj->trans.z - player->ropePos.z);
+    rot[2] = 0.0f;
+    player->ropeAngle = (shyGuySays_Random(0) & 7) + player->ropeAngle;
+    if (player->ropeAngle > 360) {
+        player->ropeAngle -= 360;
     }
-
-    temp_s2->unk_5C.x = arg0->unk_18;
-    temp_s2->unk_5C.y = arg0->unk_1C;
-    temp_s2->unk_5C.z = arg0->unk_20;
-
-    temp_s2->unk_50.x = temp_s2->unk_2C.x + sindf(sp18[1]) * 20.0f * 20.0f + sindf(temp_s2->unk_80) * 20.0f * 2.0f;
-    temp_s2->unk_50.y = arg0->unk_1C - 40.0f;
-    temp_s2->unk_50.z = temp_s2->unk_2C.z + cosdf(sp18[1]) * 20.0f * 20.0f;
-
-    for (i = 1; i < arg2 + 1; i++) {
-        temp_f20 = i * D_800FDC64_ShyGuySays->unk_00[arg2];
-        func_800F7780_ShyGuySays(temp_f20, &temp_s2->unk_2C, &temp_s2->unk_50, &temp_s2->unk_5C, &temp_s2->unk_68);
-        func_800F7874_ShyGuySays(temp_f20, &temp_s2->unk_2C, &temp_s2->unk_50, &temp_s2->unk_5C, &temp_s2->unk_74);
-
-        Hu3DModelPosSet(arg1[i], temp_s2->unk_68.x, temp_s2->unk_68.y, temp_s2->unk_68.z);
-
-        sp18[0] = func_800F7608_ShyGuySays(temp_s2->unk_74.y, -temp_s2->unk_74.z);
-        sp18[1] = func_800F7608_ShyGuySays(-temp_s2->unk_74.x, -temp_s2->unk_74.z);
-        sp18[2] = 0.0f;
-
-        Hu3DModelRotSet(arg1[i], sp18[0], sp18[1], sp18[2]);
-        Hu3DModelScaleSet(arg1[i], 1.0f, 1.0f, 1.9f);
-
+    player->curveEnd.x = obj->trans.x;
+    player->curveEnd.y = obj->trans.y;
+    player->curveEnd.z = obj->trans.z;
+    player->curveMid.x = sindf(rot[1]) * 20.0f * 20.0f + player->ropePos.x + sindf(player->ropeAngle) * 20.0f * 2.0f;
+    player->curveMid.y = obj->trans.y - 40.0f;
+    player->curveMid.z = cosdf(rot[1]) * 20.0f * 20.0f + player->ropePos.z;
+    for (i = 1; i < num + 1; i++) {
+        t = i * shyGuySays_InverseTbl->rate[num];
+        shyGuySays_CurvePosGet(t, &player->ropePos, &player->curveMid, &player->curveEnd, &player->curvePos);
+        shyGuySays_CurveDirGet(t, &player->ropePos, &player->curveMid, &player->curveEnd, &player->curveDir);
+        Hu3DModelPosSet(models[i], player->curvePos.x, player->curvePos.y, player->curvePos.z);
+        rot[0] = shyGuySays_AngleGet(player->curveDir.y, -player->curveDir.z);
+        rot[1] = shyGuySays_AngleGet(-player->curveDir.x, -player->curveDir.z);
+        rot[2] = 0.0f;
+        Hu3DModelRotSet(models[i], rot[0], rot[1], rot[2]);
+        Hu3DModelScaleSet(models[i], 1.0f, 1.0f, 1.9f);
         if (i == 1) {
-            temp_s2->unk_38.x = temp_s2->unk_68.x;
-            temp_s2->unk_38.y = temp_s2->unk_68.y + 8.0;
-            temp_s2->unk_38.z = temp_s2->unk_68.z + 20.0f;
+            player->ropeJoint.x = player->curvePos.x;
+            player->ropeJoint.y = player->curvePos.y + 8.0;
+            player->ropeJoint.z = player->curvePos.z + 20.0f;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800F9F60_ShyGuySays);
-#endif
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FA308_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FA77C_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FA8D4_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FA8F4_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FA960_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FAA80_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FAED8_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB190_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB2C8_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB30C_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB424_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB520_ShyGuySays);
-
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FB6E0_ShyGuySays);
-
-void func_800FB840_ShyGuySays(omObjData* arg0) {
-    u16 phi_v0;
-    s32 phi_s3, phi_s4;
-    f32 temp_f20;
-    s16 sp10[2];
+// Places the pieces of the rope between the joint and the captain. They vanish when the player is out.
+void shyGuySays_RopeEndMain(omObjData *obj, s16 *models, u16 num) {
+    ShyPlayerData *player;
+    f32 sway;
+    Vec3f rot;
     u16 i;
-    u16* temp_a0;
-    
-    sp10[0] = (arg0->work[0] << 8) | arg0->work[1];
-    sp10[1] = (arg0->work[2] << 8) | arg0->work[3];
-    
-    for (i = 0; i < ARRAY_COUNT(D_800FD5DC_ShyGuySays); i++) {
-        phi_v0 = func_800F740C_ShyGuySays(0);
-        temp_a0 = &D_800FD5DC_ShyGuySays[i];
-        phi_v0 = (*temp_a0) + (phi_v0 & 0x3);
-        *temp_a0 = phi_v0;
-        
-        if (phi_v0 >= 0x169) {
-            *temp_a0 = phi_v0 - 0x168;
+
+    sway = 0.0f;
+    player = &shyGuySays_Players[obj->work[0]];
+    if (shyGuySays_CaptainObj == NULL) {
+        player->ropeStart.y = -90.0f;
+    } else {
+        player->ropeStart.y = shyGuySays_CaptainObj->trans.y - 90.0;
+    }
+    if (player->answer & 0x200) {
+        for (i = 0; i < num; i++) {
+            Hu3DModelAttrChange(models[i], 4, 4);
         }
-        
+    }
+    switch (obj->work[0]) {
+    case 0:
+        sway = sindf(player->ropeAngle) * 20.0f * 0.5;
+        if (sway > 0.0f) {
+            sway = 0.0f;
+        }
+        break;
+    case 1:
+    case 2:
+        sway = sindf(player->ropeAngle) * 20.0f * 0.5;
+        break;
+    case 3:
+        sway = sindf(player->ropeAngle) * 20.0f * 0.5;
+        if (sway < 0.0f) {
+            sway = 0.0f;
+        }
+        break;
+    }
+    player->curveMid.x = player->ropeStart.x + (player->ropePos.x - player->ropeStart.x) * 0.5 - sway;
+    switch (obj->work[0]) {
+    case 0:
+    case 3:
+        player->curveMid.y = player->ropePos.y + 40.0;
+        player->ropeJoint.y *= 0.8;
+        player->ropeJoint.x *= 0.9;
+        break;
+    case 1:
+    case 2:
+        player->curveMid.y = player->ropePos.y + 28.0;
+        break;
+    }
+    player->curveMid.z = player->ropeStart.z + 15.0;
+    for (i = 0; i < num; i++) {
+        sway = i * *(num + shyGuySays_InverseTbl->rate);
+        shyGuySays_CurvePosGet(sway, &player->ropeStart, &player->curveMid, &player->ropeJoint, &player->curvePos);
+        shyGuySays_CurveDirGet(sway, &player->ropeStart, &player->curveMid, &player->ropeJoint, &player->curveDir);
+        Hu3DModelPosSet(models[i], player->curvePos.x, player->curvePos.y, player->curvePos.z);
+        rot.x = shyGuySays_AngleGet(player->curveDir.y, -player->curveDir.z);
+        rot.y = shyGuySays_AngleGet(-player->curveDir.x, -player->curveDir.z);
+        rot.z = 0.0f;
+        Hu3DModelRotSet(models[i], rot.x, rot.y, rot.z);
+        Hu3DModelScaleSet(models[i], 1.0f, 1.0f, 0.5f);
+    }
+}
+
+// Makes the water and the picture of the sky.
+void shyGuySays_StageInit(StageWork *obj) {
+    s16 sprite;
+
+    obj->func = 0;
+    shyGuySays_WaterObj = omAddObj(1, 1, 0, -1, shyGuySays_WaterInit);
+    omSetStatBit(shyGuySays_WaterObj, 0xA0);
+    shyGuySays_Anims[0] = shyGuySays_AnimLoad(0x350013);
+    sprite = SprCreate(1, 0);
+    SprAnimSet(sprite, 0, shyGuySays_Anims[0], 0);
+    SprAttrSet(sprite, 0, 0x4000);
+    SprPosSet(sprite, 0, shyGuySays_InverseTbl->rate[2] * 320.0f, 0x3C);
+    SprScaleSet(sprite, 0, 2.0f, 2.0f);
+    SprAttrSet(sprite, 0, 0x503C);
+    SprPrioSet(sprite, 0, 0xFFFF);
+    obj->groupHigh = sprite >> 8;
+    obj->groupLow = sprite;
+    SetFadeInTypeAndTime(0, 0x10);
+}
+
+// Frees the memory of the water.
+void shyGuySays_WaterKill(void)
+{
+    HuMemDirectFree(shyGuySays_WaterPoints);
+}
+
+// Makes the water surface.
+void shyGuySays_WaterInit(omObjData *obj) {
+    obj->func_ptr = shyGuySays_WaterMain;
+    obj->model[0] = ModelRead(0x350001, 0x99);
+    shyGuySays_WaterModel = obj->model[0];
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    shyGuySays_WaterGridInit(obj->model[0]);
+}
+
+// Moves the water.
+void shyGuySays_WaterMain(omObjData *obj) {
+    f64 angle;
+
+    if (((omPauseChk()) + omAllPauseF) == 0) {
+        shyGuySays_WaterScrollY -= 1.0;
+    }
+    Hu3DModelTexScrollSet(obj->model[0], shyGuySays_WaterScrollX, shyGuySays_WaterScrollY, 0x20, 0x20);
+    if (((omPauseChk()) + omAllPauseF) == 0) {
+        shyGuySays_WaveAngle += 1.5;
+    }
+    angle = shyGuySays_WaveAngle;
+    if (angle > 360.0) {
+        shyGuySays_WaveAngle = angle - 360.0;
+    }
+    shyGuySays_WaterWave(obj->model[0], shyGuySays_WaveAngle);
+}
+
+// Finds the column and row of every vertex of the water surface.
+void shyGuySays_WaterGridInit(s16 model) {
+    s16 xs[32];
+    s16 zs[32];
+    HmfData *hmf = HmfModelData[model].hmf;
+    Vtx *vtx = hmf->vtx;
+    s16 rows = 0;
+    s16 columns = 0;
+    s16 count = hmf->vtxNum;
+    s16 i;
+    s16 j;
+
+    for (i = 0; i < count; i++, vtx++) {
+        for (j = 0; j < columns; j++) {
+            if (xs[j] == vtx->v.ob[0]) {
+                break;
+            }
+        }
+        if (j >= columns) {
+            xs[columns] = vtx->v.ob[0];
+            columns++;
+        }
+        for (j = 0; j < rows; j++) {
+            if (zs[j] == vtx->v.ob[2]) {
+                break;
+            }
+        }
+        if (j >= rows) {
+            zs[rows] = vtx->v.ob[2];
+            rows++;
+        }
+    }
+    shyGuySays_ListSort(xs, columns);
+    shyGuySays_ListSort(zs, rows);
+    shyGuySays_WaterPoints = HuMemDirectMalloc(count * sizeof(WavePoint));
+    for (i = 0; i < count; i++) {
+        shyGuySays_WaterPoints[i].isMoving = TRUE;
+    }
+    vtx = hmf->vtx;
+    for (i = 0; i < count; i++, vtx++) {
+        for (j = 0; j < columns; j++) {
+            if (xs[j] == vtx->v.ob[0]) {
+                break;
+            }
+        }
+        if (j >= columns) {
+            j = columns - 1;
+        }
+        shyGuySays_WaterPoints[i].column = j;
+        if (j == 0 || j == columns - 1) {
+            shyGuySays_WaterPoints[i].isMoving = FALSE;
+        }
+    }
+    vtx = hmf->vtx;
+    for (i = 0; i < count; i++, vtx++) {
+        for (j = 0; j < rows; j++) {
+            if (zs[j] == vtx->v.ob[2]) {
+                break;
+            }
+        }
+        if (j >= rows) {
+            j = rows - 1;
+        }
+        shyGuySays_WaterPoints[i].row = j;
+        if (j == 0 || j == rows - 1) {
+            shyGuySays_WaterPoints[i].isMoving = FALSE;
+        }
+    }
+    shyGuySays_WaterStep.width = abs(xs[0] - xs[1]);
+    shyGuySays_WaterStep.depth = abs(zs[0] - zs[1]);
+}
+
+// Moves the vertices of the water up and down and sideways. The ones at the edge stay.
+void shyGuySays_WaterWave(s16 modelId, s32 angle) {
+    HmfData *hmf;
+    HmfVtx *src;
+    HmfVtx *dst;
+    WavePoint *point;
+    f32 sin;
+    f32 sin2;
+    f32 ampX;
+    f32 ampY;
+    s16 isStart;
+    u16 num;
+    u16 i;
+
+    hmf = HmfModelData[modelId].hmf;
+    point = shyGuySays_WaterPoints;
+    src = hmf->vtx;
+    dst = hmf->vtxBuf[Hu3DBufNo];
+    num = hmf->vtxNum;
+    isStart = 0;
+    sin = sindf(angle);
+    sin2 = sindf(angle * 2);
+    ampX = shyGuySays_WaterStep.width * shyGuySays_InverseTbl->rate[6] * HmfModelData[modelId].scaleX;
+    ampY = shyGuySays_WaterStep.width * shyGuySays_InverseTbl->rate[9] * HmfModelData[modelId].scaleY;
+    if (angle == 0) {
+        isStart++;
+    }
+    for (i = 0; i < num; src++, dst++, i++, point++) {
+        if (point->isMoving != 0) {
+            if (point->row & 1) {
+                dst->x = src->x + (sin * ampX);
+            } else {
+                dst->x = src->x - (sin * ampX);
+            }
+            if (isStart != 0) {
+                if ((point->column & 1) && (point->row & 1)) {
+                    dst->y = src->y + (sin2 * ampY);
+                } else if ((point->column + point->row) & 1) {
+                    dst->y = src->y - (sin2 * ampY);
+                } else {
+                    dst->y = src->y;
+                }
+            } else {
+                if (!(point->column & 1) && !(point->row & 1)) {
+                    dst->y = src->y + (sin2 * ampY);
+                } else if ((point->column & 1) && (point->row & 1)) {
+                    dst->y = src->y - (sin2 * ampY);
+                } else {
+                    dst->y = src->y;
+                }
+            }
+        } else {
+            dst->x = src->x;
+            dst->y = src->y;
+            dst->z = src->z;
+        }
+    }
+}
+
+// Returns the height of the water at a place.
+f32 shyGuySays_WaterHeightGet(f32 x, f32 z) {
+    HmfData *hmf;
+    HmfVtx *vtx;
+    f64 sum;
+    f32 dx;
+    f32 dz;
+    u16 i;
+    u16 num;
+    u16 max;
+
+    hmf = HmfModelData[shyGuySays_WaterModel].hmf;
+    vtx = hmf->vtxBuf[Hu3DBufNo];
+    max = hmf->vtxNum;
+    num = 0;
+    sum = 0.0;
+    for (i = 0; i < max; i++, vtx++) {
+            dx = fabsf(vtx->x - x);
+            dz = fabsf(vtx->z - z);
+            if ((dx < shyGuySays_WaterStep.width * 1.5) && (dz < shyGuySays_WaterStep.width * 1.5)) {
+                sum += vtx->y;
+                num++;
+                if (num >= 0xA) {
+                    break;
+                }
+            }
+        }
+    return -(sum * ((f32 *) *(void **) &shyGuySays_InverseTbl)[num]);
+}
+
+// Loads a sprite animation.
+s32 shyGuySays_AnimLoad(s32 file) {
+    s16 anim;
+    void *data;
+
+    data = DataRead(file);
+    anim = SprAnimRead(data);
+    DataClose(data);
+    return anim & 0xFFFF;
+}
+
+// Makes the sparks.
+void shyGuySays_SparkCreate(void) {
+    ShySpark *spark;
+    u16 i;
+
+    shyGuySays_Anims[2] = shyGuySays_AnimLoad(0x3C0017);
+    spark = shyGuySays_Sparks;
+    for (i = 0; i < 6; i++, spark++) {
+        spark->inUse = 0;
+        spark->group = SprCreate(1, 0);
+        SprAnimSet(spark->group, 0, shyGuySays_Anims[2], 0);
+        SprAttrSet(spark->group, 0, HUSPR_ATTR_XLU | HUSPR_ATTR_DISPOFF);
+        SprPosSet(spark->group, 0, 0, 0);
+        SprScaleSet(spark->group, 0, 1.0f, 1.0f);
+        SprPrioSet(spark->group, 0, i - 16);
+        HuSprAnmModeSet(spark->group, 0, HUSPR_ANM_STOP);
+        spark->time = 0;
+        spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
+        spark->flags = 0;
+    }
+}
+
+// Moves the sparks.
+void shyGuySays_SparkMain(void) {
+    ShySpark *spark = shyGuySays_Sparks;
+    u16 i;
+
+    for (i = 0; i < 6; i++, spark++) {
+        if (spark->inUse) {
+            if (spark->flags & 1) {
+                SprPos3DSet(spark->group, 0, 0, spark->pos.x, spark->pos.y, spark->pos.z);
+            } else {
+                SprPosSet(spark->group, 0, spark->pos.x, spark->pos.y);
+            }
+            if (spark->time > 0) {
+                spark->time--;
+                if (spark->time <= 0) {
+                    SprAttrSet(spark->group, 0, HUSPR_ATTR_DISPOFF);
+                    spark->flags = 0;
+                    spark->time = 0;
+                    spark->inUse = 0;
+                }
+            }
+        }
+    }
+}
+
+// Shows a spark. Returns its number or -1.
+s16 shyGuySays_SparkAdd(f32 x, f32 y, f32 z, s16 anim, u16 flags) {
+    ShySpark *spark = shyGuySays_Sparks;
+    u16 i;
+
+    for (i = 0; i < 6; i++, spark++) {
+        if (spark->inUse == 0) {
+            spark->inUse = 1;
+            spark->pos.x = x;
+            spark->pos.y = y;
+            spark->pos.z = z;
+            spark->time = 0;
+            spark->flags = flags;
+            SprAnimSet(spark->group, 0, shyGuySays_Anims[anim], 0);
+            SprBankSet(spark->group, 0, 0);
+            SprAttrReset(spark->group, 0, HUSPR_ATTR_DISPOFF);
+            if (flags & 1) {
+                SprPos3DSet(spark->group, 0, 0, x, y, z);
+            } else {
+                SprPosSet(spark->group, 0, x, y);
+            }
+            if (flags & 2) {
+                HuSprAnmModeSet(spark->group, 0, 2);
+            } else if (flags & 4) {
+                HuSprAnmModeSet(spark->group, 0, 3);
+            } else if (flags & 8) {
+                HuSprAnmModeSet(spark->group, 0, 1);
+            } else {
+                HuSprAnmModeSet(spark->group, 0, 0);
+            }
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Makes two small sprites that fly in the sky, probably gulls.
+void shyGuySays_BirdInit(omObjData *obj) {
+    s16 groups[2];
+    u16 i;
+
+    obj->func_ptr = shyGuySays_BirdMain;
+    shyGuySays_BirdAnim = shyGuySays_AnimLoad(0x350011);
+    for (i = 0; i < 2; i++) {
+        groups[i] = SprCreate(1, 0);
+        SprAnimSet(groups[i], 0, shyGuySays_BirdAnim, 0);
+        SprAttrSet(groups[i], 0, 0x4000);
+        SprPosSet(groups[i], 0, (i * 0x32) + 0x87, 0x1E);
+        SprScaleSet(groups[i], 0, 1.0f, 1.0f);
+        SprAttrSet(groups[i], 0, 0x503C);
+        SprPrioSet(groups[i], 0, 0xFFF0);
+    }
+    obj->work[0] = groups[0] >> 8;
+    obj->work[1] = ((u8 *) groups)[1];
+    obj->work[2] = groups[1] >> 8;
+    obj->work[3] = ((u8 *) groups)[3];
+}
+
+// Moves them on a path like an eight.
+void shyGuySays_BirdMain(omObjData* obj) {
+    u16 angle;
+    s32 sin, cos;
+    f32 sin2;
+    s16 groups[2];
+    u16 i;
+    u16* angleP;
+
+    groups[0] = (obj->work[0] << 8) | obj->work[1];
+    groups[1] = (obj->work[2] << 8) | obj->work[3];
+
+    for (i = 0; i < ARRAY_COUNT(shyGuySays_BirdAngles); i++) {
+        angle = shyGuySays_Random(0);
+        angleP = &shyGuySays_BirdAngles[i];
+        angle = (*angleP) + (angle & 0x3);
+        *angleP = angle;
+
+        if (angle >= 0x169) {
+            *angleP = angle - 0x168;
+        }
+
         if (i == 0) {
-            phi_s3 = sindf(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 120.0f;
-            phi_s4 = cosdf(D_800FD5DC_ShyGuySays[i]) * 6.0f + 15.0f;
+            sin = sindf(shyGuySays_BirdAngles[i] * 2) * 10.0f + 120.0f;
+            cos = cosdf(shyGuySays_BirdAngles[i]) * 6.0f + 15.0f;
         } else {
-            phi_s3 = sindf(D_800FD5DC_ShyGuySays[i] * 2) * 10.0f + 160.0f;
-            phi_s4 = cosdf(D_800FD5DC_ShyGuySays[i]) * 6.0f + 30.0f;
+            sin = sindf(shyGuySays_BirdAngles[i] * 2) * 10.0f + 160.0f;
+            cos = cosdf(shyGuySays_BirdAngles[i]) * 6.0f + 30.0f;
         }
-        
-        if (D_800FD5DC_ShyGuySays[i] < 0xB4) {
-            HuSprAnmModeSet(sp10[i], 0, 3);
+
+        if (shyGuySays_BirdAngles[i] < 0xB4) {
+            HuSprAnmModeSet(groups[i], 0, 3);
         } else {
-            HuSprAnmModeSet(sp10[i], 0, 0);
-            SprBankSet(sp10[i], 0, 3);
+            HuSprAnmModeSet(groups[i], 0, 0);
+            SprBankSet(groups[i], 0, 3);
         }
-        
-        temp_f20 = sindf(D_800FD5DC_ShyGuySays[i]) * 0.2 + 0.5;
-        SprPosSet(sp10[i], 0, phi_s3, phi_s4);
-        SprScaleSet(sp10[i], 0, temp_f20, temp_f20);
+
+        sin2 = sindf(shyGuySays_BirdAngles[i]) * 0.2 + 0.5;
+        SprPosSet(groups[i], 0, sin, cos);
+        SprScaleSet(groups[i], 0, sin2, sin2);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FBAE4_ShyGuySays);
+// Sets up the captain.
+void shyGuySays_CaptainInit(omObjData *obj) {
+    u16 i;
+    HmfData *hmf;
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD850_ShyGuySays);
+    obj->func_ptr = shyGuySays_CaptainMain;
+    obj->model[0] = ModelRead(0x3C0006, 0x499);
+    obj->model[1] = ModelRead(0x3C0007, 0x499);
+    obj->model[2] = ModelRead(0x3C0008, 0x499);
+    obj->model[3] = ModelRead(0x3C0009, 0x499);
+    obj->model[4] = ModelRead(0x3C000A, 0x499);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
+    Hu3DModelAttrChange(obj->model[4], 4, 4);
+    obj->model[5] = ModelRead(6, 0x499);
+    obj->model[6] = ModelRead(0x3C0001, 0x499);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    for (i = 0; i < 5; i++) {
+        HmfModelData[obj->model[i]].motionSpeed = 0.0f;
+        shyGuySays_CaptainMotions[i].motion = Hu3DModelMotionGet(obj->model[i]);
+        shyGuySays_CaptainMotions[i].length = Hu3DModelMotionMaxTimeGet(obj->model[i]);
+    }
+    HmfModelData[obj->model[3]].motionTime = shyGuySays_ShotMotion.length;
+    HmfModelData[obj->model[3]].motionStart = shyGuySays_ShotMotion.length;
+    HmfModelData[obj->model[4]].motionTime = (&shyGuySays_ShotMotion)[1].length;
+    HmfModelData[obj->model[4]].motionStart = (&shyGuySays_ShotMotion)[1].length;
+    shyGuySays_CaptainPose.flagA = 1;
+    shyGuySays_CaptainPose.flagB = 1;
+    shyGuySays_CaptainPose.mode = 1;
+    shyGuySays_CaptainPose.swapTime = 0;
+    obj->trans.x = 0.0f;
+    obj->trans.y = 100.0f;
+    obj->trans.z = 100.0f;
+    obj->scale.x = obj->scale.y = obj->scale.z = 0.8f;
+    obj->rot.y = 180.0f;
+    shyGuySays_TurnStep = 0;
+    shyGuySays_AnswerTime = 30.0f;
+    obj->work[0] = 3;
+    obj->work[1] = 4;
+    obj->work[2] = 5;
+    obj->work[3] = 6;
+    hmf = HmfModelData[obj->model[0]].hmf;
+    shyGuySays_FlagParts[0] = Hu3DObjIndexGet(hmf, "sentyo_r2-hata_r");
+    shyGuySays_FlagParts[1] = Hu3DObjIndexGet(hmf, "sentyo_r2-hata_w");
+}
 
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD858_ShyGuySays);
-
-INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", D_800FD860_ShyGuySays);
-
-void func_800FBE60_ShyGuySays(omObjData* arg0) {
-    UnknownBlock8 sp18;
-    UnknownBlockCombo48 sp1C;
-    f64 var_f12;
-    f32 var_f12_2;
-    u16 var_s3;
-    u32 temp_a0;
-    u32 temp_a1;
+// Runs the captain every frame: the turns, the flags, and the shot at everybody who was wrong.
+void shyGuySays_CaptainMain(omObjData* obj) {
+    u16 vtxA[] = { 9, 10, 16, 19 };
+    u16 vtxB[] = { 8, 11, 17, 18 };
+    u16 tempos[] = { 136, 140, 144, 148, 152, 156, 160, 164, 168, 172, 176, 180, 184, 187, 187, 187, 187, 187 };
+    f64 angle;
+    f32 goalRot;
+    u16 action;
+    u32 turn2;
+    u32 turn3;
     u16 i;
 
-    sp18 = D_800FD850_ShyGuySays;
-    sp1C.unk_00 = D_800FD858_ShyGuySays;
-    sp1C.unk_08 = D_800FD860_ShyGuySays;
-    var_s3 = 0;
+    action = 0;
 
     if (omPauseChk() + omAllPauseF == 0) {
-        D_800FD5E4_ShyGuySays += 15 + (func_800F740C_ShyGuySays(0) & 0xF);
-        if (D_800FD5E4_ShyGuySays < 0 || D_800FD5E4_ShyGuySays >= 360) {
-            D_800FD5E4_ShyGuySays -= 360;
+        shyGuySays_FlagAngle += 15 + (shyGuySays_Random(0) & 0xF);
+        if (shyGuySays_FlagAngle < 0 || shyGuySays_FlagAngle >= 360) {
+            shyGuySays_FlagAngle -= 360;
         }
     }
 
-    var_f12 = D_800FD5E4_ShyGuySays;
-    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC50_ShyGuySays, sindf(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
+    angle = shyGuySays_FlagAngle;
+    shyGuySays_CaptainFlagWave(obj->model[0], shyGuySays_FlagParts[0], sindf(angle), vtxA, vtxB);
 
-    var_f12 = D_800FD5E4_ShyGuySays;
-    func_800FD274_ShyGuySays(arg0->model[0], D_800FDC52_ShyGuySays, cosdf(var_f12), sp18.unk_00, sp1C.unk_00.unk_00);
+    angle = shyGuySays_FlagAngle;
+    shyGuySays_CaptainFlagWave(obj->model[0], shyGuySays_FlagPart2, cosdf(angle), vtxA, vtxB);
 
     if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
 
-    if (D_800FD9A0_ShyGuySays == 2) {
-        switch (D_800FDC4C_ShyGuySays) {
+    if (shyGuySays_GameStep == 2) {
+        switch (shyGuySays_TurnStep) {
             case 0:
-                if (D_800FD99C_ShyGuySays <= D_800FD5EC_ShyGuySays && func_800F99C0_ShyGuySays() == 1) {
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FD9A8_ShyGuySays++;
-                    var_s3 = func_800F740C_ShyGuySays(2);
-                    arg0->work[D_800FD9A8_ShyGuySays % 4] = var_s3;
-                    temp_a0 = arg0->work[2];
-                    temp_a1 = arg0->work[3];
-                    if (arg0->work[0] == arg0->work[1] ? (temp_a0 == 1 ? temp_a1 == 1 : temp_a1 == 0)
-                                                           : (temp_a0 == 0 ? temp_a1 == 1 : temp_a1 == 0)) {
-                        if (var_s3 == 0) {
-                            arg0->work[D_800FD9A8_ShyGuySays % 4] = 1;
-                            var_s3 = 1;
+                if (shyGuySays_StepTime <= shyGuySays_TurnWait && shyGuySays_PlayerOutCheck() == 1) {
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnNum++;
+                    action = shyGuySays_Random(2);
+                    obj->work[shyGuySays_TurnNum % 4] = action;
+                    turn2 = obj->work[2];
+                    turn3 = obj->work[3];
+                    if (obj->work[0] == obj->work[1] ? (turn2 == 1 ? turn3 == 1 : turn3 == 0)
+                                                           : (turn2 == 0 ? turn3 == 1 : turn3 == 0)) {
+                        if (action == 0) {
+                            obj->work[shyGuySays_TurnNum % 4] = 1;
+                            action = 1;
                         } else {
-                            arg0->work[D_800FD9A8_ShyGuySays % 4] = 0;
-                            var_s3 = 0;
+                            obj->work[shyGuySays_TurnNum % 4] = 0;
+                            action = 0;
                         }
                     }
-                    if (D_800FD9A8_ShyGuySays < 3) {
-                        D_800FD5EC_ShyGuySays -= 2.5;
+                    if (shyGuySays_TurnNum < 3) {
+                        shyGuySays_TurnWait -= 2.5;
                     } else {
-                        D_800FD5EC_ShyGuySays -= 5.0;
-                        if (D_800FD5EC_ShyGuySays < 27.5) {
-                            D_800FD5EC_ShyGuySays = 27.5f;
-                            if (6.0 < D_800FDC54_ShyGuySays) {
-                                D_800FDC54_ShyGuySays -= 3.0;
+                        shyGuySays_TurnWait -= 5.0;
+                        if (shyGuySays_TurnWait < 27.5) {
+                            shyGuySays_TurnWait = 27.5f;
+                            if (6.0 < shyGuySays_AnswerTime) {
+                                shyGuySays_AnswerTime -= 3.0;
                             }
                         }
-                        if (!func_800F740C_ShyGuySays(4)) {
-                            var_s3 = 2;
+                        if (!shyGuySays_Random(4)) {
+                            action = 2;
                         }
                     }
-                    if (D_800FD9A8_ShyGuySays < 16) {
-                        HuAudSeqTempoSet(sp18.unk_00[D_800FD9A8_ShyGuySays + 7]);
+                    if (shyGuySays_TurnNum < 16) {
+                        HuAudSeqTempoSet(tempos[shyGuySays_TurnNum - 1]);
                     }
                     PlaySound(0x2FC);
-                    switch (var_s3) {
+                    switch (action) {
                         case 0:
-                            var_s3 = 1;
-                            D_800FDC4C_ShyGuySays = 3;
+                            action = 1;
+                            shyGuySays_TurnStep = 3;
                             break;
                         case 1:
-                            var_s3 = 2;
-                            D_800FDC4C_ShyGuySays = 3;
+                            action = 2;
+                            shyGuySays_TurnStep = 3;
                             break;
                         default:
-                            var_s3 = 3;
-                            D_800FDC4C_ShyGuySays = 1;
+                            action = 3;
+                            shyGuySays_TurnStep = 1;
                             break;
                     }
-                    D_800FD5E8_ShyGuySays = var_s3;
+                    shyGuySays_Answer = action;
                 }
                 break;
             case 1:
-                if (func_800FD124_ShyGuySays(arg0) == 1) {
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 2;
+                if (shyGuySays_CaptainMotionCheck(obj) == 1) {
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 2;
                 }
                 break;
             case 2:
-                if (D_800FD99C_ShyGuySays > 0) {
-                    if (arg0->work[D_800FD9A8_ShyGuySays % 4] == 0) {
-                        var_s3 = 4;
-                        D_800FD5E8_ShyGuySays = 2;
-                        arg0->work[D_800FD9A8_ShyGuySays % 4] = 1;
+                if (shyGuySays_StepTime > 0) {
+                    if (obj->work[shyGuySays_TurnNum % 4] == 0) {
+                        action = 4;
+                        shyGuySays_Answer = 2;
+                        obj->work[shyGuySays_TurnNum % 4] = 1;
                     } else {
-                        var_s3 = 5;
-                        D_800FD5E8_ShyGuySays = 1;
-                        arg0->work[D_800FD9A8_ShyGuySays % 4] = 0;
+                        action = 5;
+                        shyGuySays_Answer = 1;
+                        obj->work[shyGuySays_TurnNum % 4] = 0;
                     }
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 3;
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 3;
                 }
                 break;
             case 3:
-                if (func_800FD124_ShyGuySays(arg0) == 1) {
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 4;
+                if (shyGuySays_CaptainMotionCheck(obj) == 1) {
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 4;
                 }
                 break;
             case 4:
-                if (D_800FDC54_ShyGuySays <= D_800FD99C_ShyGuySays) {
-                    func_800F94A8_ShyGuySays();
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 5;
+                if (shyGuySays_AnswerTime <= shyGuySays_StepTime) {
+                    shyGuySays_ComAnswer();
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 5;
                 }
                 break;
             case 5:
-                if (D_800FD99C_ShyGuySays >= 8) {
-                    func_800F96D4_ShyGuySays();
-                    func_800F98EC_ShyGuySays();
+                if (shyGuySays_StepTime >= 8) {
+                    shyGuySays_PlayerStop();
+                    shyGuySays_PlayerRestart();
                     for (i = 0; i < 4; i++) {
-                        if (func_800F9A7C_ShyGuySays(i, D_800FD5E8_ShyGuySays) == 0) {
+                        if (shyGuySays_PlayerAnswerCheck(i, shyGuySays_Answer) == 0) {
                             break;
                         }
                     }
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 6;
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 6;
                 } else {
-                    func_800F95BC_ShyGuySays();
-                    var_s3 = 6;
+                    shyGuySays_PlayerLateAnswer();
+                    action = 6;
                 }
                 break;
             case 6:
-                if (func_800FD124_ShyGuySays(arg0) != 0 && func_800F97A8_ShyGuySays() != 0 && func_800F9828_ShyGuySays() != 0) {
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 7;
+                if (shyGuySays_CaptainMotionCheck(obj) != 0 && shyGuySays_FlagsDownCheck() != 0 && shyGuySays_PlayerMotionCheck() != 0) {
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 7;
                 }
                 break;
             case 7:
                 for (i = 0; i < 4; i++) {
-                    if (func_800F9A7C_ShyGuySays(i, D_800FD5E8_ShyGuySays) != 0) {
+                    if (shyGuySays_PlayerAnswerCheck(i, shyGuySays_Answer) != 0) {
                         continue;
                     }
-                    if (D_800FDC30_ShyGuySays == 2) {
+                    if (shyGuySays_CaptainMode == 2) {
                         if (i == 0) {
-                            var_f12_2 = 325.0f;
+                            goalRot = 325.0f;
                         } else if (i == 1) {
-                            var_f12_2 = 340.0f;
+                            goalRot = 340.0f;
                         } else if (i == 2) {
-                            var_f12_2 = 20.0f;
+                            goalRot = 20.0f;
                         } else {
-                            var_f12_2 = 45.0f;
+                            goalRot = 45.0f;
                         }
-                        if (arg0->rot.y == var_f12_2) {
-                            D_800FDC4C_ShyGuySays = 9;
-                            D_800FD99C_ShyGuySays = 0;
-                            D_800FD5EA_ShyGuySays = i;
-                            var_s3 = 8;
+                        if (obj->rot.y == goalRot) {
+                            shyGuySays_TurnStep = 9;
+                            shyGuySays_StepTime = 0;
+                            shyGuySays_HitPlayerNo = i;
+                            action = 8;
                         } else {
-                            arg0->rot.y += func_800F74A0_ShyGuySays(var_f12_2, arg0->rot.y, 20.0f);
-                            if (360.0 < arg0->rot.y) {
-                                arg0->rot.y -= 360.0;
-                            } else if (arg0->rot.y < 0.0) {
-                                arg0->rot.y += 360.0;
+                            obj->rot.y += shyGuySays_AngleStep(goalRot, obj->rot.y, 20.0f);
+                            if (360.0 < obj->rot.y) {
+                                obj->rot.y -= 360.0;
+                            } else if (obj->rot.y < 0.0) {
+                                obj->rot.y += 360.0;
                             }
-                            D_800FD99C_ShyGuySays = 0;
+                            shyGuySays_StepTime = 0;
                         }
                     } else {
-                        var_s3 = 7;
-                        D_800FDC4C_ShyGuySays = 8;
-                        D_800FD99C_ShyGuySays = 0;
+                        action = 7;
+                        shyGuySays_TurnStep = 8;
+                        shyGuySays_StepTime = 0;
                     }
                     i = 5;
                 }
                 if (i == 4) {
-                    if (D_800FDC30_ShyGuySays == 1) {
-                        D_800FD99C_ShyGuySays = 0;
-                        D_800FDC4C_ShyGuySays = 0;
-                    } else if (arg0->rot.y == 180.0) {
-                        if (D_800FD9A4_ShyGuySays != 0) {
-                            D_800FD9A6_ShyGuySays = D_800FD9A4_ShyGuySays;
+                    if (shyGuySays_CaptainMode == 1) {
+                        shyGuySays_StepTime = 0;
+                        shyGuySays_TurnStep = 0;
+                    } else if (obj->rot.y == 180.0) {
+                        if (shyGuySays_AliveNum != 0) {
+                            shyGuySays_RankNum = shyGuySays_AliveNum;
                         }
-                        func_800F9D14_ShyGuySays(D_800FD9A6_ShyGuySays);
-                        if (D_800FDC1C_ShyGuySays == 0) {
-                            if (D_800FD9A4_ShyGuySays < 2) {
-                                D_800FD9A0_ShyGuySays = 3;
-                                D_800FD998_ShyGuySays->func_ptr = &func_800F6A38_ShyGuySays;
+                        shyGuySays_RankSet(shyGuySays_RankNum);
+                        if (shyGuySays_IsIsland == 0) {
+                            if (shyGuySays_AliveNum < 2) {
+                                shyGuySays_GameStep = 3;
+                                shyGuySays_GameObj->func_ptr = &shyGuySays_EndMain;
                                 HuAudSeqFadeOut(40);
                             }
                         } else {
-                            if (D_800FD9C0_ShyGuySays[D_800FDC1E_ShyGuySays].unk_00 != 0 && D_800FD9C0_ShyGuySays[D_800FDC1E_ShyGuySays].unk_04 != 512) {
-                                if (D_800FD9A4_ShyGuySays < 2) {
-                                    D_800FD9A0_ShyGuySays = 3;
-                                    D_800FD998_ShyGuySays->func_ptr = &func_800F6E50_ShyGuySays;
+                            if (shyGuySays_Players[shyGuySays_HumanNo].inGame != 0 && shyGuySays_Players[shyGuySays_HumanNo].answer != 512) {
+                                if (shyGuySays_AliveNum < 2) {
+                                    shyGuySays_GameStep = 3;
+                                    shyGuySays_GameObj->func_ptr = &shyGuySays_IslandEndMain;
                                     HuAudSeqFadeOut(40);
                                 }
                             } else {
-                                D_800FD9A0_ShyGuySays = 3;
-                                D_800FD998_ShyGuySays->func_ptr = &func_800F6E50_ShyGuySays;
+                                shyGuySays_GameStep = 3;
+                                shyGuySays_GameObj->func_ptr = &shyGuySays_IslandEndMain;
                                 HuAudSeqFadeOut(40);
                             }
                         }
-                        D_800FD99C_ShyGuySays = 0;
-                        D_800FDC4C_ShyGuySays = 8;
-                        var_s3 = 9;
+                        shyGuySays_StepTime = 0;
+                        shyGuySays_TurnStep = 8;
+                        action = 9;
                     } else {
-                        D_800FD99C_ShyGuySays = 0;
-                        arg0->rot.y += func_800F74A0_ShyGuySays(180.0f, arg0->rot.y, 20.0f);
+                        shyGuySays_StepTime = 0;
+                        obj->rot.y += shyGuySays_AngleStep(180.0f, obj->rot.y, 20.0f);
                     }
                 }
                 break;
             case 8:
-                if (func_800FD124_ShyGuySays(arg0) == 1) {
-                    D_800FD99C_ShyGuySays = 0;
-                    D_800FDC4C_ShyGuySays = 7;
+                if (shyGuySays_CaptainMotionCheck(obj) == 1) {
+                    shyGuySays_StepTime = 0;
+                    shyGuySays_TurnStep = 7;
                 }
                 break;
             case 9:
-                if (D_800FD99C_ShyGuySays != 10) {
-                    if (D_800FD99C_ShyGuySays >= 15) {
-                        D_800FD99C_ShyGuySays = 0;
-                        D_800FDC4C_ShyGuySays = 8;
-                        D_800FD9A4_ShyGuySays--;
-                        func_800F9AFC_ShyGuySays(D_800FD5EA_ShyGuySays);
+                if (shyGuySays_StepTime != 10) {
+                    if (shyGuySays_StepTime >= 15) {
+                        shyGuySays_StepTime = 0;
+                        shyGuySays_TurnStep = 8;
+                        shyGuySays_AliveNum--;
+                        shyGuySays_PlayerHit(shyGuySays_HitPlayerNo);
                     }
                 }
                 break;
         }
-        
-        func_800FCA8C_ShyGuySays(arg0, var_s3);
-        D_800FD99C_ShyGuySays++;
+
+        shyGuySays_CaptainPoseMain(obj, action);
+        shyGuySays_StepTime++;
     } else {
-        func_800FCA8C_ShyGuySays(arg0, 0);
+        shyGuySays_CaptainPoseMain(obj, 0);
     }
 
-    func_800F7A8C_ShyGuySays(arg0->model[3], arg0);
-    func_800F7A8C_ShyGuySays(arg0->model[4], arg0);
-    func_800F7A8C_ShyGuySays(arg0->model[5], arg0);
-    Hu3DModelPosSet(arg0->model[6], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    shyGuySays_ModelPosSet(obj->model[3], obj);
+    shyGuySays_ModelPosSet(obj->model[4], obj);
+    shyGuySays_ModelPosSet(obj->model[5], obj);
+    Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y, obj->trans.z);
 
-    D_800FD5E0_ShyGuySays++;
-    if (D_800FD5EC_ShyGuySays > 360.0f) {
-        D_800FD5E0_ShyGuySays -= 360;
+    shyGuySays_CaptainAngle++;
+    if (shyGuySays_TurnWait > 360.0f) {
+        shyGuySays_CaptainAngle -= 360;
     }
 
-    var_f12 = D_800FD5E0_ShyGuySays;
-    arg0->trans.y = sindf(var_f12) * 24.0 + 100.0;
+    angle = shyGuySays_CaptainAngle;
+    obj->trans.y = sindf(angle) * 24.0 + 100.0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FCA8C_ShyGuySays);
+// Moves the two flags and the cannon of the captain.
+void shyGuySays_CaptainPoseMain(omObjData *obj, u16 action) {
+    HmfModel *model;
+    HmfModel *model2;
+    s16 modelId;
+    s16 turnModel;
+    s16 cannonModel;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FD124_ShyGuySays);
+    modelId = obj->model[0];
+    turnModel = obj->model[3];
+    cannonModel = obj->model[4];
+    if (shyGuySays_CaptainPose.mode == 1) {
+        model = &HmfModelData[modelId];
+        if (shyGuySays_CaptainPose.swapTime != 0) {
+            if (--shyGuySays_CaptainPose.swapTime == 0) {
+                model->motionAttr = 0;
+                model->motionTime = shyGuySays_RedMotion.length;
+                model->motionStart = shyGuySays_RedMotion.length;
+            }
+        } else if (model->motionTime == model->motionStart) {
+            switch (action) {
+            case 2:
+                if (shyGuySays_CaptainPose.flagA & 1) {
+                    shyGuySays_CaptainPose.flagA = 2;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) shyGuySays_CaptainMotions, 1);
+                }
+                break;
+            case 5:
+                if ((shyGuySays_CaptainPose.flagA & 2) && (shyGuySays_CaptainPose.flagB & 2)) {
+                    shyGuySays_CaptainPose.swapTime = shyGuySays_RedMotion.length * 0.5;
+                    shyGuySays_CaptainPose.flagA = 1;
+                    shyGuySays_CaptainPose.flagB = 2;
+                    Hu3DMotionShiftSet(modelId, shyGuySays_RedMotion.motion, shyGuySays_RedMotion.length * 0.5, shyGuySays_RedMotion.length * 0.5, 0);
+                } else if (shyGuySays_CaptainPose.flagA & 2) {
+                    shyGuySays_CaptainPose.flagA = 1;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) shyGuySays_CaptainMotions, -1);
+                }
+                break;
+            case 1:
+                if (shyGuySays_CaptainPose.flagB & 1) {
+                    shyGuySays_CaptainPose.flagB = 2;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) &shyGuySays_RedMotion, 1);
+                }
+                break;
+            case 4:
+                if ((shyGuySays_CaptainPose.flagA & 2) && (shyGuySays_CaptainPose.flagB & 2)) {
+                    shyGuySays_CaptainPose.swapTime = shyGuySays_CaptainMotions[0].length * 0.5;
+                    shyGuySays_CaptainPose.flagB = 1;
+                    shyGuySays_CaptainPose.flagA = 2;
+                    Hu3DMotionShiftSet(modelId, shyGuySays_CaptainMotions[0].motion, shyGuySays_CaptainMotions[0].length * 0.5, shyGuySays_CaptainMotions[0].length * 0.5, 0);
+                } else if (shyGuySays_CaptainPose.flagB & 2) {
+                    shyGuySays_CaptainPose.flagB = 1;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) &shyGuySays_RedMotion, -1);
+                }
+                break;
+            case 3:
+                if ((shyGuySays_CaptainPose.flagA & 1) && (shyGuySays_CaptainPose.flagB & 1)) {
+                    shyGuySays_CaptainPose.flagA = 2;
+                    shyGuySays_CaptainPose.flagB = 2;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) &shyGuySays_BothMotion, 1);
+                }
+                break;
+            case 6:
+                if ((shyGuySays_CaptainPose.flagA & 2) && (shyGuySays_CaptainPose.flagB & 2)) {
+                    shyGuySays_CaptainPose.flagA = 1;
+                    shyGuySays_CaptainPose.flagB = 1;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) &shyGuySays_BothMotion, -1);
+                } else if (shyGuySays_CaptainPose.flagA & 2) {
+                    shyGuySays_CaptainPose.flagA = 1;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) shyGuySays_CaptainMotions, -1);
+                } else if (shyGuySays_CaptainPose.flagB & 2) {
+                    shyGuySays_CaptainPose.flagB = 1;
+                    shyGuySays_MotionStart(modelId, (ShyMotionTime *) &shyGuySays_RedMotion, -1);
+                }
+                break;
+            case 7:
+                if ((shyGuySays_CaptainPose.flagA & 1) && (shyGuySays_CaptainPose.flagB & 1)) {
+                    shyGuySays_CaptainPose.mode = 2;
+                    Hu3DModelAttrChange(modelId, 4, 4);
+                    Hu3DModelAttrChange(cannonModel, 4, 0);
+                    shyGuySays_MotionStart(cannonModel, (ShyMotionTime *) &shyGuySays_CannonMotion, 1);
+                    PlaySound(0x2FD);
+                }
+                break;
+            }
+        }
+    } else {
+        model = &HmfModelData[turnModel];
+        model2 = &HmfModelData[cannonModel];
+        if (shyGuySays_CaptainPose.swapTime != 0) {
+            if (--shyGuySays_CaptainPose.swapTime == 0) {
+                shyGuySays_CaptainPose.mode = 1;
+                Hu3DModelAttrChange(modelId, 4, 0);
+                Hu3DModelAttrChange(cannonModel, 4, 4);
+            }
+        } else if (model->motionTime == model->motionStart && model2->motionTime == model2->motionStart) {
+            switch (action) {
+            case 8:
+                Hu3DModelAttrChange(turnModel, 4, 0);
+                Hu3DModelAttrChange(cannonModel, 4, 4);
+                shyGuySays_MotionStart(turnModel, (ShyMotionTime *) &shyGuySays_ShotMotion, 1);
+                HmfModelData[turnModel].motionSpeed = 2.0f;
+                break;
+            case 9:
+                Hu3DModelAttrChange(turnModel, 4, 4);
+                Hu3DModelAttrChange(cannonModel, 4, 0);
+                shyGuySays_MotionStart(cannonModel, (ShyMotionTime *) &shyGuySays_CannonMotion, -1);
+                shyGuySays_CaptainPose.swapTime = shyGuySays_CannonMotion.length * 0.5;
+                break;
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FD1D0_ShyGuySays);
+// Have the models of the captain finished their motions?
+s16 shyGuySays_CaptainMotionCheck(omObjData *obj) {
+    s16 *models;
+    HmfModel *cannon;
+    HmfModel *turn;
+    HmfModel *model2;
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_28_ShyGuySays/1D9690", func_800FD200_ShyGuySays);
+    models = obj->model;
+    model2 = &HmfModelData[*models];
+    turn = &HmfModelData[models[3]];
+    cannon = &HmfModelData[models[4]];
+    if ((shyGuySays_CaptainPose.swapTime == 0) && (model2->motionTime == model2->motionStart) && (turn->motionTime == turn->motionStart) && (cannon->motionTime == cannon->motionStart)) {
+        return 1;
+    }
+    return 0;
+}
 
-void func_800FD274_ShyGuySays(s16 arg0, s16 arg1, f32 arg2, u16* arg3, u16* arg4) {
-    HmfData* temp_t3;
-    HmfVtx* temp_a3;
-    HmfVtx* var_a0;
-    HmfVtx* var_a2;
-    s16 sp[10][4];
-    s16 temp_v0;
-    s16 var_t1;
+// Returns the frame of the motion of the flags.
+f32 shyGuySays_CaptainFrameGet(void) {
+    HmfModel *model = &HmfModelData[shyGuySays_CaptainObj->model[0]];
+
+    return model->motionTime;
+}
+
+// Returns the flags that the captain has raised. 1: white (A), 2: red (B), 3: both.
+s16 shyGuySays_CaptainFlagGet(void) {
+    if (shyGuySays_CaptainPose.flagA == SHY_FLAG_UP && shyGuySays_CaptainPose.flagB == SHY_FLAG_DOWN) {
+        return 1;
+    }
+    if (shyGuySays_CaptainPose.flagA == SHY_FLAG_DOWN && shyGuySays_CaptainPose.flagB == SHY_FLAG_UP) {
+        return 2;
+    }
+    if (shyGuySays_CaptainPose.flagA == SHY_FLAG_UP && shyGuySays_CaptainPose.flagB == SHY_FLAG_UP) {
+        return 3;
+    }
+    return 0;
+}
+
+// Lets a flag of the captain wave.
+void shyGuySays_CaptainFlagWave(s16 modelId, s16 partNo, f32 wave, u16* vtxA, u16* vtxB) {
+    HmfData* hmf;
+    HmfVtx* dstStart;
+    HmfVtx* dst;
+    HmfVtx* src;
+    s16 points[10][4];
+    s16 num;
+    s16 pointNum;
     s16 i;
     s16 j;
 
-    temp_t3 = HmfModelData[arg0].hmf;
-    var_t1 = 0;
-    var_a2 = &temp_t3->vtx[temp_t3->objs[arg1].vtxStart];
-    var_a0 = &temp_t3->vtxBuf[Hu3DBufNo][temp_t3->objs[arg1].vtxStart];
+    hmf = HmfModelData[modelId].hmf;
+    pointNum = 0;
+    src = &hmf->vtx[hmf->objs[partNo].vtxStart];
+    dst = &hmf->vtxBuf[Hu3DBufNo][hmf->objs[partNo].vtxStart];
 
-    temp_v0 = temp_t3->objs[arg1].vtxNum;
-    for (i = 0; i < temp_v0; var_a2++, var_a0++, i++) {
-        if (i == *arg3) {
-            var_a0->y = var_a2->y + arg2 * 20.0f * 0.2;
-            var_a0->z = var_a2->z - arg2 * 20.0f * 1.2;
-            sp[var_t1][0] = var_a2->x;
-            sp[var_t1][1] = var_a2->y;
-            sp[var_t1][2] = var_a2->z;
-            sp[var_t1][3] = i;
-            arg3++;
-            var_t1++;
-        } else if (i == *arg4) {
-            var_a0->y = var_a2->y - arg2 * 20.0f * 0.2;
-            var_a0->z = var_a2->z + arg2 * 20.0f * 1.2;
-            sp[var_t1][0] = var_a2->x;
-            sp[var_t1][1] = var_a2->y;
-            sp[var_t1][2] = var_a2->z;
-            sp[var_t1][3] = i;
-            arg4++;
-            var_t1++;
+    num = hmf->objs[partNo].vtxNum;
+    for (i = 0; i < num; src++, dst++, i++) {
+        if (i == *vtxA) {
+            dst->y = src->y + wave * 20.0f * 0.2;
+            dst->z = src->z - wave * 20.0f * 1.2;
+            points[pointNum][0] = src->x;
+            points[pointNum][1] = src->y;
+            points[pointNum][2] = src->z;
+            points[pointNum][3] = i;
+            vtxA++;
+            pointNum++;
+        } else if (i == *vtxB) {
+            dst->y = src->y - wave * 20.0f * 0.2;
+            dst->z = src->z + wave * 20.0f * 1.2;
+            points[pointNum][0] = src->x;
+            points[pointNum][1] = src->y;
+            points[pointNum][2] = src->z;
+            points[pointNum][3] = i;
+            vtxB++;
+            pointNum++;
         } else {
-            var_a0->y = var_a2->y;
+            dst->y = src->y;
         }
     }
 
-    for (j = 0; j < var_t1; j++) {
-        var_a2 = &temp_t3->vtx[temp_t3->objs[arg1].vtxStart];
-        var_a0 = &temp_t3->vtxBuf[Hu3DBufNo][temp_t3->objs[arg1].vtxStart];
-        temp_a3 = var_a0;
+    for (j = 0; j < pointNum; j++) {
+        src = &hmf->vtx[hmf->objs[partNo].vtxStart];
+        dst = &hmf->vtxBuf[Hu3DBufNo][hmf->objs[partNo].vtxStart];
+        dstStart = dst;
 
-        for (i = 0; i < temp_v0; var_a2++, var_a0++, i++) {
-            if (sp[j][0] == var_a2->x && sp[j][1] == var_a2->y && sp[j][2] == var_a2->z) {
-                var_a0->x = temp_a3[sp[j][3]].x;
-                var_a0->y = temp_a3[sp[j][3]].y;
-                var_a0->z = temp_a3[sp[j][3]].z;
+        for (i = 0; i < num; src++, dst++, i++) {
+            if (points[j][0] == src->x && points[j][1] == src->y && points[j][2] == src->z) {
+                dst->x = dstStart[points[j][3]].x;
+                dst->y = dstStart[points[j][3]].y;
+                dst->z = dstStart[points[j][3]].z;
             }
         }
     }
