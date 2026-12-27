@@ -368,6 +368,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_66_LogosSequence/2BA4F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_67_LogosSequenceCopy/2BAA10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_69_GameModeOverworld/2BB5F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6B_MinigameHouse/2CAA00.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DB2D0.c.o \
