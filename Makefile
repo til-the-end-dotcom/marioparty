@@ -393,6 +393,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DB2D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DF200.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2E8220.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_70_TestingRoom/2F40C0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F7080.c.o \
     $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F70B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_73_MinigameIslandMap2/2F9040.c.o \
