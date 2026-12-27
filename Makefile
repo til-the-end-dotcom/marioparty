@@ -239,6 +239,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/E8F60.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/EB0E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/EE9A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F2800.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F4420.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
