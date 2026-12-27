@@ -1,29 +1,66 @@
+// Ghost Guess: the camera, which moves in a straight line to a new place.
+
 #include "GhostGuess.h"
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0A_GhostGuess/11BFE0", func_800FB3B0_GhostGuess);
+// Puts the camera at its start.
+void ghostGuess_CameraInit(void) {
+    ghostGuess_CameraTimeLeft = ghostGuess_CameraTimeMax = 0;
+    CZoom = 300.0f;
+    CRot.x = -10.0f;
+    CRot.y = 0.0f;
+    CRot.z = 0.0f;
+    Center.x = 0.0f;
+    Center.y = 100.0f;
+    Center.z = 0.0f;
+    ghostGuess_ZoomStart = 300.0f;
+    ghostGuess_RotStart.x = -10.0f;
+    ghostGuess_RotStart.y = 0.0f;
+    ghostGuess_RotStart.z = 0.0f;
+    ghostGuess_CenterStart.x = ghostGuess_CenterStart.z = CRot.y;
+    ghostGuess_CenterStart.y = 100.0f;
+}
 
-void func_800FB448_GhostGuess(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u16 arg7) {
-    D_800FC324_GhostGuess = arg0;
-    D_800FC2FC_GhostGuess.x = arg1;
-    D_800FC2FC_GhostGuess.y = arg2;
-    D_800FC2FC_GhostGuess.z = arg3;
-    D_800FC314_GhostGuess.x = arg4;
-    D_800FC314_GhostGuess.y = arg5;
-    D_800FC314_GhostGuess.z = arg6;
-    if (D_800FC328_GhostGuess == 0) {
-        D_800FC32A_GhostGuess = arg7;
-        D_800FC328_GhostGuess = arg7;
+// Starts a move of the camera to these values.
+void ghostGuess_CameraMoveStart(f32 zoom, f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, u16 time) {
+    ghostGuess_ZoomEnd = zoom;
+    ghostGuess_CenterEnd.x = x;
+    ghostGuess_CenterEnd.y = y;
+    ghostGuess_CenterEnd.z = z;
+    ghostGuess_RotEnd.x = rotX;
+    ghostGuess_RotEnd.y = rotY;
+    ghostGuess_RotEnd.z = rotZ;
+    if (ghostGuess_CameraTimeLeft == 0) {
+        ghostGuess_CameraTimeMax = time;
+        ghostGuess_CameraTimeLeft = time;
     }
 }
 
-void func_800FB4B0_GhostGuess(void) {
-    D_800FC320_GhostGuess = D_800FC324_GhostGuess;
-    D_800FC308_GhostGuess.x = D_800FC314_GhostGuess.x;
-    D_800FC308_GhostGuess.y = D_800FC314_GhostGuess.y;
-    D_800FC308_GhostGuess.z = D_800FC314_GhostGuess.z;
-    D_800FC2F0_GhostGuess.x = D_800FC2FC_GhostGuess.x;
-    D_800FC2F0_GhostGuess.y = D_800FC2FC_GhostGuess.y;
-    D_800FC2F0_GhostGuess.z = D_800FC2FC_GhostGuess.z;
+// The place that was reached is the start of the next move.
+void ghostGuess_CameraMoveEnd(void) {
+    ghostGuess_ZoomStart = ghostGuess_ZoomEnd;
+    ghostGuess_RotStart.x = ghostGuess_RotEnd.x;
+    ghostGuess_RotStart.y = ghostGuess_RotEnd.y;
+    ghostGuess_RotStart.z = ghostGuess_RotEnd.z;
+    ghostGuess_CenterStart.x = ghostGuess_CenterEnd.x;
+    ghostGuess_CenterStart.y = ghostGuess_CenterEnd.y;
+    ghostGuess_CenterStart.z = ghostGuess_CenterEnd.z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0A_GhostGuess/11BFE0", func_800FB514_GhostGuess);
+// Moves the camera from the old to the new values.
+void ghostGuess_CameraMain(omObjData *obj) {
+    f32 rate;
+
+    if (ghostGuess_CameraTimeLeft != 0) {
+        if (--ghostGuess_CameraTimeLeft == 0) {
+            ghostGuess_CameraMoveEnd();
+        }
+        rate = (f32)(ghostGuess_CameraTimeMax - ghostGuess_CameraTimeLeft) / ghostGuess_CameraTimeMax;
+        CZoom = (ghostGuess_ZoomEnd - ghostGuess_ZoomStart) * rate + ghostGuess_ZoomStart;
+        CRot.x = ghostGuess_RotStart.x + (ghostGuess_RotEnd.x - ghostGuess_RotStart.x) * rate;
+        CRot.y = ghostGuess_RotStart.y + (ghostGuess_RotEnd.y - ghostGuess_RotStart.y) * rate;
+        CRot.z = ghostGuess_RotStart.z + (ghostGuess_RotEnd.z - ghostGuess_RotStart.z) * rate;
+        Center.x = ghostGuess_CenterStart.x + (ghostGuess_CenterEnd.x - ghostGuess_CenterStart.x) * rate;
+        Center.y = ghostGuess_CenterStart.y + (ghostGuess_CenterEnd.y - ghostGuess_CenterStart.y) * rate;
+        Center.z = ghostGuess_CenterStart.z + (ghostGuess_CenterEnd.z - ghostGuess_CenterStart.z) * rate;
+    }
+}
