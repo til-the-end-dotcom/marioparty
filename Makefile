@@ -240,6 +240,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DAF90.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DD760.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E02F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E13F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E5DA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/E8F60.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/EB0E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/EE9A0.c.o \
