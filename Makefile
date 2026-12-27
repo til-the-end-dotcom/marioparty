@@ -359,6 +359,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_3C_BowsersMagmaMountain/251900.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3F_Last5Turns/2592A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_42_UnknownEndGameBonuses0/278ED0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_44_UnknownStarPurchaseScene0/280C80.c.o \
     $(BUILD_DIR)/src/overlays/ovl_45_UnknownBowserScene0/281D40.c.o \
     $(BUILD_DIR)/src/overlays/ovl_4F_BowserVisitYoshiBoard/28CFF0.c.o \
