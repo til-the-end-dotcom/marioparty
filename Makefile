@@ -378,6 +378,7 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_73_MinigameIslandMap2/2F9070.c.o \
     $(BUILD_DIR)/src/overlays/ovl_74_MinigameIslandMap3/2F9710.c.o \
     $(BUILD_DIR)/src/overlays/ovl_77_MinigameIslandFinish/2FADB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_78_MinigameIslandStart/2FD940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
