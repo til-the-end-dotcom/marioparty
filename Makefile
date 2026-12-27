@@ -200,6 +200,8 @@ $(O0_OBJECTS): OPTFLAGS = -O0
 MAIN_MUL_OBJECTS := \
     $(BUILD_DIR)/src/B980.c.o \
     $(BUILD_DIR)/src/156F0.c.o \
+    $(BUILD_DIR)/src/1130.c.o \
+    $(BUILD_DIR)/src/1A2A0.c.o \
     $(BUILD_DIR)/src/1B800.c.o \
     $(BUILD_DIR)/src/23C40.c.o \
     $(BUILD_DIR)/src/24740.c.o \
@@ -210,6 +212,7 @@ MAIN_MUL_OBJECTS := \
     $(BUILD_DIR)/src/6C470.c.o \
     $(BUILD_DIR)/src/6D4E0.c.o \
     $(BUILD_DIR)/src/72D90.c.o \
+    $(BUILD_DIR)/src/99E0.c.o \
     $(BUILD_DIR)/src/engine/math.c.o
 $(MAIN_MUL_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
