@@ -1,3 +1,20 @@
 #include "common.h"
+#include "lib/2.0I/os/osint.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/2.0I/os/seteventmesg", osSetEventMesg);
+u32 __osPreNMI = 0;
+
+void osSetEventMesg(OSEvent event, OSMesgQueue *mq, OSMesg msg) {
+    register u32 saveMask = __osDisableInt();
+    __OSEventState *es;
+
+    es = &__osEventStateTab[event];
+    es->messageQueue = mq;
+    es->message = msg;
+    if (event == OS_EVENT_PRENMI) {
+        if (__osShutdown && !__osPreNMI) {
+            osSendMesg(mq, msg, OS_MESG_NOBLOCK);
+        }
+        __osPreNMI = TRUE;
+    }
+    __osRestoreInt(saveMask);
+}

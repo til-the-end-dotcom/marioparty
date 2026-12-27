@@ -7,7 +7,6 @@ u32 __osPiAccessQueueEnabled = 0;
 // OSMesgQueue __osPiAccessQueue ALIGNED(8);
 // static OSMesg piAccessBuf[PI_Q_BUF_LEN];
 
-extern OSMesgQueue __osPiAccessQueue ALIGNED(8);
 extern OSMesg piAccessBuf[PI_Q_BUF_LEN];
 
 void __osPiCreateAccessQueue(void) {

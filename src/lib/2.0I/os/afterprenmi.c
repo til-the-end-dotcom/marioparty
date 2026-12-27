@@ -1,3 +1,9 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/2.0I/os/afterprenmi", osAfterPreNMI);
+s32 __osSpSetPc(u32 pc);
+void osAfterPreNMI(void);
+
+// Resets the program counter of the RSP.
+void osAfterPreNMI(void) {
+    __osSpSetPc(0);
+}

@@ -1,3 +1,8 @@
-#include "common.h"
+// Nintendo 64 library (libultra): alSynSetPriority.
 
-INCLUDE_ASM("asm/nonmatchings/95BF0", alSynSetPriority);
+#include "common.h"
+#include "PR/libaudio.h"
+
+void alSynSetPriority(ALSynth *synth, ALVoice *voice, s16 priority) {
+    voice->priority = priority;
+}
