@@ -201,6 +201,7 @@ shellGame_CameraGoal = 0x800FF0AC;
 slotCarDerby_EffectAnims = 0x8010247C;
 bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
+bobsledRun_MapGoalSprite1 = 0x800FFAD6;
 memoryMatch_PanelsLeft = 0x800FE30E;
 chanceTime_MiddleItem = 0x80101ABE;
 whackAPlant_VoiceNo = 0x800FB696;
