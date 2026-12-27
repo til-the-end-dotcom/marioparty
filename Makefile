@@ -286,6 +286,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/19FEE0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A2E40.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A42B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_21_TipsyTourney/1A4EB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AA2A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AF980.c.o \
