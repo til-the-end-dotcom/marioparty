@@ -1,13 +1,20 @@
 #include "common.h"
 
 extern s8 HmfPauseF;
-extern f32 D_800F75F4_BowserVisitYoshiBoard;
-extern f32 D_800F75F8_BowserVisitYoshiBoard;
-extern f32 D_800F75FC_BowserVisitYoshiBoard;
-extern Object* D_800F7628_BowserVisitYoshiBoard;
+extern f32 bowserVisitYoshiBoard_ExplodeSwing;
+extern f32 bowserVisitYoshiBoard_ExplodeShrink;
+extern f32 bowserVisitYoshiBoard_ExplodeSpread;
+extern Object* bowserVisitYoshiBoard_TubeModel;
 
-void func_800F67F0_BowserVisitYoshiBoard(void);
-void func_800F7264_BowserVisitYoshiBoard(void);
-void func_800F744C_BowserVisitYoshiBoard(void);
-extern u8 D_800F7620_BowserVisitYoshiBoard;
-void func_800F7218_BowserVisitYoshiBoard(void);
+void bowserVisitYoshiBoard_Main(void);
+void bowserVisitYoshiBoard_ModelInit(void);
+void bowserVisitYoshiBoard_BackInit(void);
+void bowserVisitYoshiBoard_ExitCheck(omObjData *obj);
+
+extern Vec3f bowserVisitYoshiBoard_BowserPos;
+extern Vec3f bowserVisitYoshiBoard_TubePosTbl[3];
+extern Vec3f bowserVisitYoshiBoard_PlayerPos;
+extern u8 bowserVisitYoshiBoard_PlayerNo; // the player of this scene
+extern Object *bowserVisitYoshiBoard_BowserModel;
+extern Object *bowserVisitYoshiBoard_PlayerModel;
+extern omObjData *bowserVisitYoshiBoard_TubeObj;
