@@ -283,6 +283,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_28_ShyGuySays/1D9690.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F0DA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F5700.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1F62C0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1FDF10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
