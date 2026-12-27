@@ -268,6 +268,8 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/1837D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
