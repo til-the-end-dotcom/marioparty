@@ -276,6 +276,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1B02A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C1EB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C77B0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CCCF0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CD680.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CE8D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1D3040.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
