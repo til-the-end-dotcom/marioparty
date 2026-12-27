@@ -1,20 +1,23 @@
+// Bowser's Magma Mountain: start of the overlay.
+
 #include "common.h"
 
-void func_800F6E44_BowsersMagmaMountain(void);
-void func_800F6E80_BowsersMagmaMountain(void);
-void func_800F7070_BowsersMagmaMountain(void);
-void func_800F70E8_BowsersMagmaMountain(void);
-void func_800F8700_BowsersMagmaMountain(void);
+void mb7_StartOvl(void);
+void mb7_SaveInitOvl(void);
+void mb7_MainOvl(void);
+void mb7_ReturnOvl(void);
+void mb7_NextStarOvl(void);
 
-board_overlay_entrypoint D_800F8760_BowsersMagmaMountain[] = {
-{0, func_800F6E44_BowsersMagmaMountain},
-{1, func_800F6E80_BowsersMagmaMountain},
-{2, func_800F7070_BowsersMagmaMountain},
-{3, func_800F70E8_BowsersMagmaMountain},
-{4, func_800F8700_BowsersMagmaMountain},
+board_overlay_entrypoint mb7_OvlEventTbl[] = {
+{0, mb7_StartOvl},
+{1, mb7_SaveInitOvl},
+{2, mb7_MainOvl},
+{3, mb7_ReturnOvl},
+{4, mb7_NextStarOvl},
 {-1, 0}
 };
 
-void func_800F65E0_BowsersMagmaMountain(void) {
-    ExecBoardScene(D_800F8760_BowsersMagmaMountain, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mb7_OvlEntry(void) {
+    ExecBoardScene(mb7_OvlEventTbl, omovlevtno);
 }
