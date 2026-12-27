@@ -254,6 +254,10 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/14E940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/150E30.c.o \
     $(BUILD_DIR)/src/overlays/ovl_16_SkateBoardSkamper/15EAF0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166220.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166D50.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/167F90.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/168CA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
