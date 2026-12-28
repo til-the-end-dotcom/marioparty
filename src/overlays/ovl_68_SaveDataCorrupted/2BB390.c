@@ -1,12 +1,15 @@
+// Entry of the message that is shown after power-on when the saved game was damaged.
+
 #include "common.h"
 
-void func_800F67C0_SaveDataCorrupted(void);
+void saveDataCorrupted_Init(void);
 
-board_overlay_entrypoint D_800F6800_SaveDataCorrupted[] = {
-    {0, &func_800F67C0_SaveDataCorrupted},
+board_overlay_entrypoint saveDataCorrupted_EntryTbl[] = {
+    {0, &saveDataCorrupted_Init},
     {-1, 0},
 };
 
-void func_800F65E0_SaveDataCorrupted(void) {
-    ExecBoardScene(D_800F6800_SaveDataCorrupted, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void saveDataCorrupted_OvlEntry(void) {
+    ExecBoardScene(saveDataCorrupted_EntryTbl, omovlevtno);
 }

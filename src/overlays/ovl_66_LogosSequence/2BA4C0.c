@@ -1,14 +1,17 @@
+// Entry of the logo sequence that runs after power-on. Mario Party 2 has the same code in its boot overlay.
+
 #include "common.h"
 
-void func_800F66C0_LogosSequence(void);
-void func_800F66E0_LogosSequence(void);
+void logosSequence_Start(void);
+void logosSequence_StartSkippable(void);
 
-board_overlay_entrypoint D_800F6AD0_LogosSequence[] = {
-    {0, func_800F66C0_LogosSequence},
-    {1, func_800F66E0_LogosSequence},
+board_overlay_entrypoint logosSequence_EntryTbl[] = {
+    {0, logosSequence_Start},
+    {1, logosSequence_StartSkippable},
     {-1, 0},
 };
 
-void func_800F65E0_LogosSequence(void) {
-    ExecBoardScene(D_800F6AD0_LogosSequence, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void logosSequence_OvlEntry(void) {
+    ExecBoardScene(logosSequence_EntryTbl, omovlevtno);
 }

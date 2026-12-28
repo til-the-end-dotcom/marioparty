@@ -50,15 +50,18 @@ segments:
   - name: header
     type: header
     start: 0x0
+
   - name: boot
     type: bin
     start: 0x40
+
   - name: entry
     type: code
     start: 0x1000
     vram: 0x80000400
     subsegments:
       - [0x1000, hasm, entrypoint]
+
   - name: main
     type: code
     start: 0x1060
@@ -506,6 +509,7 @@ segments:
       - [0xC3EB0, .data, 24740]
       - [0xC40B0, .data, 2C0C0]
       - [0xC4D90, .data, 34D80]
+      #- [0xC4D90, data, 34D80]
       - [0xC4DB0, .data, 388E0]
       - [0xC4E00, .data, 3AC60]
       - [0xC4E50, .data, 3BF30]
@@ -528,6 +532,14 @@ segments:
       - [0xC6300, .data, 59710]
       - [0xC6320, .data, 59E80]
       - [0xC6420, .data, 5C460]
+      #- [0xC60D0, data, 54120]
+      #- [0xC62D0, data, 57330]
+      #- [0xC6300, data, 59710]
+      # - [0xC6330, data, 59E80]
+      # - [0xC6420, data, 5C460]
+      # - [0xC6210, data, 54120]
+      # - [0xC62D0, data, 57330]
+      # - [0xC6300, data, 59710]
       - [0xC64C0, .data, 5CDB0]
       - [0xC64E0, .data, objmain]
       - [0xC6670, .data, 62140]
@@ -591,6 +603,7 @@ segments:
       - [0xCB3E0, .rodata, engine/graphics]
       - [0xCB3F8, .rodata, 1EA70]
       - [0xCB410, .rodata, 24740]
+      #- [0xCB580, .rodata, 34D80]
       - [0xCB538, .rodata, 2C0C0]
       - [0xCB598, .rodata, 34D80]
       - [0xCB630, .rodata, 388E0]
@@ -666,6 +679,7 @@ segments:
       - {type: bss, vram: 0x800CD9C0, name: globalBSS2}
       - {type: .bss, vram: 0x800EA180, name: lib/2.0I/io/sptask}
       - {type: bss, vram: 0x800EA1C0, name: globalBSS3}
+
   - type: code
     start: 0xCDA50
     vram: 0x800F65E0
@@ -1732,8 +1746,8 @@ segments:
     bss_size: 0x10
     subsegments:
       - [0x2592A0, c]
-      - [0x259DD0, data, 2592A0]
-      - [0x259E90, .rodata, 2592A0]
+      - [0x259DD0, .data, 2592A0]
+      - [0x259E60, .rodata, 2592A0]
       - {0x259EB0, type: bss, vram: 0x800F71F0, name: ovl_3F_bss}
   - type: code
     start: 0x259EB0
@@ -1746,7 +1760,7 @@ segments:
     bss_size: 0x800
     subsegments:
       - [0x259EB0, c]
-      - [0x25F920, data, 259EB0] #800FC050
+      - [0x25F920, .data, 259EB0] #800FC050
       - [0x25FBE0, .rodata, 259EB0]
       - {0x25FC70, type: bss, vram: 0x800FC3A0, name: ovl_40_bss}
   - type: code
@@ -1768,7 +1782,16 @@ segments:
       - [0x26E620, c]
       - [0x2721F0, c]
       - [0x275330, c]
-      - [0x277320, data, 25FC70] #TODO: fill in
+      - [0x277320, .data, 25FC70] #TODO: fill in
+      - [0x278500, .rodata, 25FC70]
+      - [0x278520, .rodata, 2603D0]
+      - [0x278580, .rodata, 262590]
+      - [0x2785E0, .rodata, 2643A0]
+      - [0x278750, .rodata, 266C80]
+      - [0x278950, .rodata, 26BA10]
+      - [0x278A30, .rodata, 26E620]
+      - [0x278C40, .rodata, 2721F0]
+      - [0x278E00, .rodata, 275330]
       - {0x278ED0, type: bss, vram: 0x8010F840, name: ovl_41_bss}
   - type: code
     start: 0x278ED0
@@ -1781,7 +1804,7 @@ segments:
     bss_size: 0x40
     subsegments:
       - [0x278ED0, c]
-      - [0x27C7C0, data, 278ED0]
+      - [0x27C7C0, .data, 278ED0]
       - [0x27CA80, .rodata, 278ED0]
       - {0x27CB30, type: bss, vram: 0x800FA240, name: ovl_42_bss}
   - type: code
@@ -1795,7 +1818,7 @@ segments:
     bss_size: 0xB0
     subsegments:
       - [0x27CB30, c]
-      - [0x2809F0, data, 27CB30]
+      - [0x2809F0, .data, 27CB30]
       - [0x280BB0, .rodata, 27CB30]
       - {0x280C80, type: bss, vram: 0x800FA730, name: ovl_43_bss}
   - type: code
@@ -2194,7 +2217,7 @@ segments:
     bss_size: 0xD0
     subsegments:
     - [0x29B410, c]
-    - [0x2A1D30, data, 29B410]
+    - [0x2A1D30, .data, 29B410]
     - [0x2A2300, .rodata, 29B410]
     - {0x2A2500, type: bss, vram: 0x800FD6D0, name: ovl_61_bss}
   - type: code
@@ -2216,14 +2239,14 @@ segments:
       - [0x2A6EA0, c]
       - [0x2A74F0, c]
       - [0x2A76E0, c]
-      - [0x2A8C50, data, 2A2500]
-      - [0x2A9580, data, 2A51E0]
-      - [0x2A95B0, data, 2A5420]
-      - [0x2A95D0, data, 2A5840]
-      - [0x2A9640, data, 2A5E50]
-      - [0x2A9670, data, 2A6500]
-      - [0x2A96F0, data, 2A6EA0]
-      - [0x2A9770, data, 2A76E0]
+      - [0x2A8C50, .data, 2A2500]
+      - [0x2A9580, .data, 2A51E0]
+      - [0x2A95B0, .data, 2A5420]
+      - [0x2A95D0, .data, 2A5840]
+      - [0x2A9640, .data, 2A5E50]
+      - [0x2A9670, .data, 2A6500]
+      - [0x2A96F0, .data, 2A6EA0]
+      - [0x2A9770, .data, 2A76E0]
       - [0x2A98B0, .rodata, 2A2500]
       - [0x2A9920, .rodata, 2A5840]
       - [0x2A9930, .rodata, 2A6EA0]
@@ -2234,6 +2257,7 @@ segments:
     vram: 0x800F65E0
     dir: overlays/ovl_63_StaffScene
     name: StaffScene
+    subalign: 16
     overlay: True
     exclusive_ram_id: minigame
     symbol_name_format: $VRAM_$SEG
@@ -2241,8 +2265,11 @@ segments:
     subsegments:
       - [0x2A9970, c]
       - [0x2A9CA0, c]
-      - [0x2B0670, data, 2A9970]
+      - [0x2AD300, c]
+      - [0x2B0670, .data, 2A9CA0]
+      - [0x2B0CC0, .data, 2AD300]
       - [0x2B1540, .rodata, 2A9CA0]
+      - [0x2B15E0, .rodata, 2AD300]
       - {0x2B1670, type: bss, vram: 0x800FE2E0, name: ovl_63_bss}
   - type: code
     start: 0x2B1670
@@ -2255,7 +2282,7 @@ segments:
     bss_size: 0x800
     subsegments:
       - [0x2B1670, c]
-      - [0x2B7150, data, 2B1670]
+      - [0x2B7150, .data, 2B1670]
       - [0x2B7410, .rodata, 2B1670]
       - {0x2B74A0, type: bss, vram: 0x800FC410, name: ovl_64_bss}
   - type: code
@@ -2436,7 +2463,7 @@ segments:
     bss_size: 0x10
     subsegments:
       - [0x2F40C0, c]
-      - [0x2F6F70, data, 2F40C0]
+      - [0x2F6F70, .data, 2F40C0]
       - [0x2F6F90, .rodata, 2F40C0]
       - {0x2F6FB0, type: bss, vram: 0x800F94D0, name: ovl_70_bss}
   - type: code
@@ -2576,7 +2603,7 @@ segments:
     bss_size: 0x2B0
     subsegments:
       - [0x3014C0, c]
-      - [0x302C90, data, 3014C0]
+      - [0x302C90, .data, 3014C0]
       - [0x303810, .rodata, 3014C0]
       - {0x303E70, type: bss, vram: 0x800F8F90, name: ovl_7A_bss}
   - type: code
@@ -2606,7 +2633,7 @@ segments:
     bss_size: 0x4C0
     subsegments:
       - [0x308A50, c]
-      - [0x30C440, data, 308A50]
+      - [0x30C440, .data, 308A50]
       - [0x30C510, .rodata, 308A50]
       - {0x30C540, type: bss, vram: 0x800FA0D0, name: ovl_7C_bss}
   - type: code
@@ -2634,7 +2661,7 @@ segments:
     bss_size: 0x320
     subsegments:
       - [0x30F1B0, c]
-      - [0x310CA0, data, 30F1B0]
+      - [0x310CA0, .data, 30F1B0]
       - [0x311820, .rodata, 30F1B0]
       - {0x311E90, type: bss, vram: 0x800F92C0, name: ovl_7E_bss}
   - type: code
@@ -2677,7 +2704,7 @@ segments:
     bss_size: 0x110
     subsegments:
       - [0x314950, c]
-      - [0x316350, data, 314950]
+      - [0x316350, .data, 314950]
       - [0x316430, .rodata, 314950]
       - {0x316440, type: bss, vram: 0x800F80D0, name: ovl_81_bss}
   - type: code
@@ -2705,7 +2732,7 @@ segments:
     bss_size: 0x1E0
     subsegments:
       - [0x317980, c]
-      - [0x31AC50, data, 317980]
+      - [0x31AC50, .data, 317980]
       - [0x31B860, .rodata, 317980]
       - {0x31BFE0, type: bss, vram: 0x800FAC40, name: ovl_83_bss}
   - [0x31BFE0, bin]
@@ -2729,6 +2756,7 @@ segments:
   - {type: bin, start: 0x1778c70, name: "assets/audio/soundbank2.bnk"} # Instrument meta files
   - {type: bin, start: 0x1782660, name: "assets/audio/wavetable2.tbl"} # raw/vadpcm audio wave data
   - {type: bin, start: 0x1820d60, name: "assets/audio/sequencebnk2.tbl"} # sbk file containing seq files below
+
   - type: bin
     start: 0x1832AE0
   - [0x1CED490, bin, romPadding]

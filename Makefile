@@ -144,8 +144,6 @@ build/src/lib/%.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUI
 build/src/lib/2.0I/audio/synsetpan.c.o: OPTFLAGS = -O0
 build/src/lib/2.0I/audio/synstartvoiceparam.c.o: OPTFLAGS = -O0
 
-build/src/89EA0.c.o: OPTFLAGS = -O0
-
 # mul nops included in the following *.c (Maybe only one func uses --vr4300mul-off)
 build/src/3AC60.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 build/src/48D90.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
@@ -183,6 +181,7 @@ build/src/B1DC0.c.o: OPTFLAGS = -O0
 build/src/B1FD0.c.o: OPTFLAGS = -O0
 build/src/B22E0.c.o: OPTFLAGS = -O0
 build/src/B2310.c.o: OPTFLAGS = -O0
+build/src/89EA0.c.o: OPTFLAGS = -O0
 build/src/A2080.c.o: OPTFLAGS = -O0
 build/src/A21C0.c.o: OPTFLAGS = -O0
 build/src/A3370.c.o: OPTFLAGS = -O0
@@ -358,6 +357,16 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_3B_MariosRainbowCastle/24FAB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3C_BowsersMagmaMountain/251900.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_3F_Last5Turns/2592A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_40_ResultsScene/259EB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/25FC70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2603D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/262590.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/266C80.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/26BA10.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/275330.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_42_UnknownEndGameBonuses0/278ED0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_43_UnknownEndGameBonuses1/27CB30.c.o \
     $(BUILD_DIR)/src/overlays/ovl_44_UnknownStarPurchaseScene0/280C80.c.o \
     $(BUILD_DIR)/src/overlays/ovl_45_UnknownBowserScene0/281D40.c.o \
     $(BUILD_DIR)/src/overlays/ovl_4F_BowserVisitYoshiBoard/28CFF0.c.o \
@@ -366,12 +375,24 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_54_BowserVisitLuigiBoard/291360.c.o \
     $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_61_OpeningScene/29B410.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2721F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A2500.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A5E50.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A6500.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_62_BoardIntro/2A76E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_63_StaffScene/2A9CA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_63_StaffScene/2AD300.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_64_ResultsEternalStar2/2B1670.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_66_LogosSequence/2BA4F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_67_LogosSequenceCopy/2BAA10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_69_GameModeOverworld/2BB5F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6B_MinigameHouse/2CAA00.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DB2D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DF200.c.o \
     $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2E8220.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_70_TestingRoom/2F40C0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F7080.c.o \
     $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F70B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_73_MinigameIslandMap2/2F9040.c.o \
@@ -381,11 +402,18 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_78_MinigameIslandStart/2FD940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_79_MinigameIslandMenu/3005B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7B_MinigameStadiumMinigameResultsScreen/303E70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7C_UnknownResultsScreen/308A50.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7D_MinigameIslandMISS/30C540.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7A_DebugRandomPlay/3014C0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/26E620.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_41_YoshisTropicalIslandEndingScene/2643A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7E_DebugSequentialPlay/30F1B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_80_MinigameStadiumResults/312850.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_82_MiniGameStadiumStartCopy/316440.c.o
+    $(BUILD_DIR)/src/overlays/ovl_81_PressStartScreen/314950.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_82_MiniGameStadiumStartCopy/316440.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_83_DebugMinigameMenu/317980.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
