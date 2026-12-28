@@ -237,6 +237,56 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DAF90.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DD760.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/E8F60.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/EB0E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/EE9A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F2800.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F4420.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CD10.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CF70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11C810.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11F890.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/1250D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/12AFE0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0E_FaceLift/12BC20.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_13_BalloonBurst/149E80.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/14E940.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/150E30.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_16_SkateBoardSkamper/15EAF0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166220.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/166D50.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/167F90.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_17_BoxMountainMayhem/168CA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16BD20.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16C6A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/170470.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/172490.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/1784E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/17BDC0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1B_HammerDrop/17E710.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/1837D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184450.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_21_TipsyTourney/1A4EB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AA2A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AF980.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1B02A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C1EB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_25_SlotCarDerby/1C77B0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CCCF0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CD680.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CE8D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1D3040.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_28_ShyGuySays/1D9690.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F0DA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F5700.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1F62C0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1FDF10.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2D_RunningOfTheBulb/1FF1E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_2E_HotRopeJump/207040.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
@@ -261,6 +311,10 @@ MINIGAME_OBJECTS := \
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
+$(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16BD20.c.o \
+$(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16C6A0.c.o \
+$(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/1784E0.c.o \
+$(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/17BDC0.c.o: RODATA_PAD = 4
 $(MINIGAME_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
 	@mkdir -p $(shell dirname $@)

@@ -1,21 +1,22 @@
+// Mario Bandstand, shared by its files.
 #include "common.h"
 
-void func_800F6F70_MarioBandstand(void);
-void func_800F97D0_MarioBandstand(void);
-void func_800FB1D0_MarioBandstand(void);
-void func_800FC930_MarioBandstand(f32, f32, f32, f32, f32, f32, f32);
+void marioBandstand_StageCreate(void);
+void marioBandstand_PlayerCreate(void);
+void marioBandstand_ScoreCreate(void);
+void marioBandstand_CameraSet(f32, f32, f32, f32, f32, f32, f32);
 extern u16 omovlstat;
-extern s16 D_800FD282_MarioBandstand;
-extern u16 D_800FD286_MarioBandstand;
-extern s16 D_800FD714_MarioBandstand;
-extern void func_800F6808_MarioBandstand(omObjData*);
-extern void func_800F6F10_MarioBandstand(void);
-extern void func_800FB4D8_MarioBandstand(void);
-extern s16 D_800FD6E0_MarioBandstand[];
-extern void func_800F6828_MarioBandstand(void);
-void func_800F68D4_MarioBandstand(void);
-void func_800F6B04_MarioBandstand(void);
-s32 func_800FC8A8_MarioBandstand(s32);
+extern s16 marioBandstand_StartStep;
+extern u16 marioBandstand_SavedFlags; // omovlstat from before the minigame
+extern s16 marioBandstand_ShadowModel;
+extern void marioBandstand_GameInit(omObjData*);
+extern void marioBandstand_ExitCheck(void);
+extern void marioBandstand_SongMain(void);
+extern s16 marioBandstand_SprModels[];
+extern void marioBandstand_GameMain(void);
+void marioBandstand_StartMain(void);
+void marioBandstand_EndMain(void);
+s32 marioBandstand_SongFlagGet(s32);
 extern u8 omOvlChangeF;
-extern u16 D_800FD280_MarioBandstand;
-extern s16 D_800FD284_MarioBandstand;
+extern u16 marioBandstand_GameStep;
+extern s16 marioBandstand_EndStep;

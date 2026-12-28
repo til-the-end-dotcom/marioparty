@@ -1,97 +1,101 @@
 #include "common.h"
 
-typedef struct unkfloatStruct {
+typedef struct CameraParam {
     f32 unk0;
     f32 unk4;
     f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
+    f32 fov;
+    f32 far;
+    f32 near;
     char unk18[4];
-} unkfloatStruct;
+} CameraParam;
 
-typedef struct heapThing {
-    u16 unk_00;
-    s16 unk_02;
+typedef struct BooLink {
+    u16 flags;
+    s16 timer;
     s32 unk_04;
-    omObjData* unk_08;
-} heapThing;
+    omObjData* targetObj;
+} BooLink;
 
-extern u16 D_800FE39C_RunningOfTheBulb;
-void func_800FA78C_RunningOfTheBulb(void);
-void func_800FAE18_RunningOfTheBulb(void);
-extern omObjData* D_800FE478_RunningOfTheBulb;
+extern u16 runningOfTheBulb_FlashFlip;
+void runningOfTheBulb_BooEndMain(omObjData *arg0);
+void runningOfTheBulb_BigBooEndMain(omObjData *arg0);
+extern omObjData* runningOfTheBulb_BigBooObj;
 
-f32 func_800FCEA0_RunningOfTheBulb(omObjData*, omObjData*, f32, f32, f32, f32);
-void func_800F6E80_RunningOfTheBulb(omObjData*);
-void func_800F8EA0_RunningOfTheBulb(omObjData*);
-void func_800FA2B8_RunningOfTheBulb(omObjData*);
-f32 func_800FDB84_RunningOfTheBulb(f32, f32);
-void func_800FE178_RunningOfTheBulb(s32);
-void func_800F9094_RunningOfTheBulb(omObjData*);
+f32 runningOfTheBulb_ComWayGet(omObjData*, omObjData*, f32, f32, f32, f32);
+void runningOfTheBulb_StageGoalMain(omObjData*);
+void runningOfTheBulb_PlayerGoalMain(omObjData*);
+void runningOfTheBulb_BooGoalMain(omObjData*);
+f32 runningOfTheBulb_AngleDiffGet(f32, f32);
+void runningOfTheBulb_OvlExit(s32);
+void runningOfTheBulb_PlayerThrowMain(omObjData*);
 
 extern s16 ContBtn[];
 extern s8 ContStkY[];;
-extern omObjData* D_800FE478_ovl2D;
-extern omObjData* D_800FE4A0_RunningOfTheBulb;
-extern s16 D_800FE4A4_RunningOfTheBulb;
-extern f32 D_800FE364_RunningOfTheBulb[][2];
-extern u16 D_800FE3A0_RunningOfTheBulb;
-extern unkfloatStruct omOutViewDataSingle;
-extern Vec3f D_800FE484_RunningOfTheBulb;
-extern Vec3f D_800FE4B8_RunningOfTheBulb;
-extern Vec2f D_800FE468_RunningOfTheBulb;
+// Player with the bulb.
+extern omObjData* runningOfTheBulb_CarrierObj;
+extern s16 runningOfTheBulb_ResultState;
+extern f32 runningOfTheBulb_ThrowPosTbl[][2];
+extern u16 runningOfTheBulb_ExitF;
+extern CameraParam omOutViewDataSingle;
+extern Vec3f runningOfTheBulb_CameraPos;
+extern Vec3f runningOfTheBulb_CameraAt;
+extern Vec2f runningOfTheBulb_CameraRot;
 extern s16 gNumOfControllers;
-extern s16 D_800FE458_RunningOfTheBulb;
-extern s16 D_800FE45A_RunningOfTheBulb;
-extern omObjData** D_800FE460_RunningOfTheBulb;
-extern omObjData* D_800FE470_RunningOfTheBulb[];
-extern omObjData* D_800FE47C_RunningOfTheBulb;
-extern omObjData** D_800FE480_RunningOfTheBulb;
-extern omObjData* D_800FE494_RunningOfTheBulb;
-extern omObjData** D_800FE49C_RunningOfTheBulb;
-extern omObjData* D_800FE4A8_RunningOfTheBulb;
-extern omObjData* D_800FE4AC_RunningOfTheBulb;
+// Played for Minigame Island.
+extern s16 runningOfTheBulb_IslandF;
+extern s16 runningOfTheBulb_FlashAnim;
+extern omObjData** runningOfTheBulb_PlayerObj;
+// Only [1] is used.
+extern omObjData* runningOfTheBulb_StageObjs[];
+extern omObjData* runningOfTheBulb_DossunCtrlObj;
+extern omObjData** runningOfTheBulb_DossunObj;
+extern omObjData* runningOfTheBulb_StandObj;
+extern omObjData** runningOfTheBulb_BooObj;
+extern omObjData* runningOfTheBulb_GroundObj;
+extern omObjData* runningOfTheBulb_BulbObj;
 extern omObjData* D_800FE4C0_RunningOfTheBulb;
-extern omObjData* D_800FE4C4_RunningOfTheBulb;
-extern omObjData* D_800FE478_RunningOfTheBulb;
+extern omObjData* runningOfTheBulb_FrontWallObj;
+extern omObjData* runningOfTheBulb_BigBooObj;
 extern s16 MgObjNum;
-extern s16 D_800FE44A_RunningOfTheBulb;
-extern s16 D_800FE44C_RunningOfTheBulb[];
-extern u16 D_800FE4B4_RunningOfTheBulb;
-extern u16 D_800FE464_RunningOfTheBulb;
-extern omObjData* D_800FE490_RunningOfTheBulb;
-extern omObjData* D_800FE498_RunningOfTheBulb;
+extern s16 runningOfTheBulb_ClearF;
+// Set to 0, but never read.
+extern s16 runningOfTheBulb_UnusedWork[];
+extern u16 runningOfTheBulb_OpeningState;
+// 0 = opening, 1 = game, 2 = end.
+extern u16 runningOfTheBulb_GameState;
+extern omObjData* runningOfTheBulb_OpeningObj;
+extern omObjData* runningOfTheBulb_ResultObj;
 extern omObjData* MgFloorObjs[];
-extern char D_800FE3B0_RunningOfTheBulb[];
+extern char runningOfTheBulb_FloorTexName[];
 extern Vec3f D_800F652C;
-extern u16 D_800FE464_RunningOfTheBulb;
-extern omObjData* D_800FE478_RunningOfTheBulb;
+extern u16 runningOfTheBulb_GameState;
+extern omObjData* runningOfTheBulb_BigBooObj;
 extern s16 ContBtn[];
 extern s8 ContStkY[];
-extern u16 D_800FE464_RunningOfTheBulb;
-extern omObjData* D_800FE4A0_RunningOfTheBulb;
-extern omObjData* D_800FE4AC_RunningOfTheBulb;
+extern u16 runningOfTheBulb_GameState;
+extern omObjData* runningOfTheBulb_CarrierObj;
+extern omObjData* runningOfTheBulb_BulbObj;
 
-void func_800F7B5C_RunningOfTheBulb(s32 arg0, s32 arg1);
-void func_800F6FF4_RunningOfTheBulb(omObjData*);
-void func_800F6DF4_RunningOfTheBulb(omObjData*);
-void func_800FBAA4_RunningOfTheBulb(omObjData*);
-void func_800FBB5C_RunningOfTheBulb(void);
-void func_800F6B28_RunningOfTheBulb(void);
-void func_800F6AC0_RunningOfTheBulb(omObjData*);
-void func_800F6BE4_RunningOfTheBulb(omObjData*);
-void func_800F6F04_RunningOfTheBulb(omObjData*);
-void func_800F7034_RunningOfTheBulb(void);
-void func_800F7AEC_RunningOfTheBulb(s32 arg0);
-void func_800F7B08_RunningOfTheBulb(s32 arg0);
-void func_800F7B24_RunningOfTheBulb(s32 arg0);
-void func_800F7B40_RunningOfTheBulb(s32 arg0);
-void func_800F9724_RunningOfTheBulb(void);
-void func_800FAB8C_RunningOfTheBulb(void);
-void func_800FB180_RunningOfTheBulb(void);
-void func_800FB28C_RunningOfTheBulb(void);
-void func_800FBF30_RunningOfTheBulb(void);
-void func_800FE140_RunningOfTheBulb(void);
-void func_800FE090_RunningOfTheBulb(f32, f32, f32, f32, f32, f32, f32, f32);
-void func_800F82F4_RunningOfTheBulb(void);
+void runningOfTheBulb_PlayerCreate(omObjData *arg0, u16 arg1);
+void runningOfTheBulb_FrontWallMain(omObjData*);
+void runningOfTheBulb_StageMain(omObjData*);
+void runningOfTheBulb_OpeningMain(omObjData*);
+void runningOfTheBulb_ResultMain(void);
+void runningOfTheBulb_GameMain(void);
+void runningOfTheBulb_GameInit(omObjData*);
+void runningOfTheBulb_StageInit(omObjData*);
+void runningOfTheBulb_FrontWallInit(omObjData*);
+void runningOfTheBulb_DossunCtrlInit(omObjData *arg0);
+void runningOfTheBulb_Player0Init(omObjData *arg0);
+void runningOfTheBulb_Player1Init(omObjData *arg0);
+void runningOfTheBulb_Player2Init(omObjData *arg0);
+void runningOfTheBulb_Player3Init(omObjData *arg0);
+void runningOfTheBulb_BooInit(omObjData *arg0);
+void runningOfTheBulb_BigBooInit(omObjData *arg0);
+void runningOfTheBulb_StandInit(omObjData *arg0);
+void runningOfTheBulb_BulbInit(omObjData *arg0);
+void runningOfTheBulb_ExitWatch(void);
+void runningOfTheBulb_Dummy2(void);
+void runningOfTheBulb_CameraInit(f32, f32, f32, f32, f32, f32, f32, f32);
+void runningOfTheBulb_PlayerMain(omObjData *arg0);

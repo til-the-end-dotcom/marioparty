@@ -1,80 +1,82 @@
 #include "common.h"
 
-typedef struct unk_ovl3C_struct {
+typedef struct CameraParam {
 /* 0x00 */ f32 unk_00;
 /* 0x04 */ f32 unk_04;
 /* 0x08 */ f32 unk_08;
-/* 0x0C */ f32 unk_0C;
-/* 0x10 */ f32 unk_10;
-/* 0x14 */ f32 unk_14;
-} unk_ovl3C_struct;
+/* 0x0C */ f32 fov;
+/* 0x10 */ f32 far;
+/* 0x14 */ f32 near;
+} CameraParam;
 
-typedef struct unkKeyPaWayStruct {
-    /* 0x00 */ u16 unk_00;
+typedef struct LightWork {
+    /* 0x00 */ u16 wait;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-} unkKeyPaWayStruct; //sizeof 0x10
+    /* 0x04 */ f32 rate;
+    /* 0x08 */ f32 speed;
+    /* 0x0C */ f32 max;
+} LightWork; //sizeof 0x10
 
-extern unk_ovl3C_struct omOutViewDataSingle;
+extern CameraParam omOutViewDataSingle;
 
 extern u8 omAllPauseF;
 extern s16 MgObjNum;
-extern s32 D_800FF3B0_KeyPaWay;
-extern s16 D_800FF526_KeyPaWay;
-extern s16 D_800FF534_KeyPaWay;
-extern s16 D_800FF536_KeyPaWay;
-extern u16 D_800FF538_KeyPaWay;
-extern omObjData* D_800FF53C_KeyPaWay;
-extern omObjData** D_800FF548_KeyPaWay;
-extern omObjData* D_800FF550_KeyPaWay;
-extern omObjData* D_800FF554_KeyPaWay;
-extern omObjData* D_800FF558_KeyPaWay;
-extern omObjData* D_800FF55C_KeyPaWay;
-extern omObjData* D_800FF560_KeyPaWay;
-extern Vec3f D_800FF564_KeyPaWay;
-extern omObjData* D_800FF574_KeyPaWay;
-extern Vec3f D_800FF584_KeyPaWay;
-extern omObjData* D_800FF590_KeyPaWay;
-extern omObjData** D_800FF594_KeyPaWay;
-extern Vec3f D_800FF598_KeyPaWay;
-extern s16 D_800FF5A4_KeyPaWay;
-extern s16 D_800FF514_KeyPaWay;
-extern s16 D_800FF516_KeyPaWay[];
-extern s16 D_800FF532_KeyPaWay;
-extern s32 D_800FF540_KeyPaWay;
-extern s32 D_800FF544_KeyPaWay;
-extern s32 D_800FF54C_KeyPaWay;
-extern s16 D_800FF580_KeyPaWay;
-extern s16 D_800FF530_KeyPaWay;
-extern omObjData* D_800FF55C_KeyPaWay;
-extern u16 D_800FF3A4_KeyPaWay;
+// Played for Minigame Island.
+extern s16 keyPaWay_IslandF;
+extern s16 keyPaWay_FlashAnim;
+extern s16 keyPaWay_EnemyFlashAnim;
+extern u16 keyPaWay_HumanNum;
+extern omObjData* keyPaWay_StageObj;
+extern omObjData** keyPaWay_EnemyObj;
+extern omObjData* keyPaWay_StarObj;
+extern omObjData* keyPaWay_FlashObj;
+extern omObjData* keyPaWay_EnemyCtrlObj;
+extern omObjData* keyPaWay_LightObj;
+extern omObjData* keyPaWay_StandObj;
+extern Vec3f keyPaWay_CameraPos;
+extern omObjData* keyPaWay_CameraObj;
+extern Vec3f keyPaWay_CameraAt;
+extern omObjData* keyPaWay_KeyObj;
+extern omObjData** keyPaWay_PlayerObj;
+extern Vec3f keyPaWay_CameraUp;
+extern s16 keyPaWay_OpeningState;
+extern s16 keyPaWay_ClearF;
+// An enemy already goes to this player.
+extern s16 keyPaWay_PlayerTargetF[];
+extern u16 keyPaWay_Timer;
+extern s32 keyPaWay_OpeningObj;
+extern s32 keyPaWay_ResultObj;
+extern omObjData* keyPaWay_ClearPlayerObj;
+// 0 = opening, 1 = game, 2 = end.
+extern u16 keyPaWay_GameState;
+extern u16 keyPaWay_TimerCount;
+extern omObjData* keyPaWay_LightObj;
+extern u16 keyPaWay_ExitF;
 extern s16 gNumOfControllers;
 
-void func_800FA7F4_KeyPaWay(void);
-void func_800FE320_KeyPaWay(s32);
-u16 func_800FDE64_KeyPaWay(f32 arg0, f32 arg1, f32 arg2, omObjData* arg3[]);
-void func_800F6E6C_KeyPaWay(omObjData*);
-void func_800F6C58_KeyPaWay(void);
-void func_800F6BD8_KeyPaWay(omObjData*);
-void func_800F6D98_KeyPaWay(omObjData*);
-void func_800F747C_KeyPaWay(void);
-void func_800F76C8_KeyPaWay(void);
-void func_800F842C_KeyPaWay(void);
-void func_800F8918_KeyPaWay(void);
-void func_800F8C54_KeyPaWay(void);
-void func_800F8C70_KeyPaWay(void);
-void func_800F8C8C_KeyPaWay(void);
-void func_800F8CA8_KeyPaWay(void);
-void func_800FA3B0_KeyPaWay(void);
-void func_800FA3D0_KeyPaWay(void);
-void func_800FA3F0_KeyPaWay(void);
-void func_800FA410_KeyPaWay(void);
-void func_800FA430_KeyPaWay(void);
-void func_800FA7E0_KeyPaWay(omObjData*);
-void func_800FB9D4_KeyPaWay(void);
-void func_800FCC6C_KeyPaWay(void);
-void func_800FE2E8_KeyPaWay(void);
-void func_800FE33C_KeyPaWay(void);
-void func_800FE710_KeyPaWay(void);
+void keyPaWay_EnemyCtrlMain(void);
+void keyPaWay_OvlExit(s32);
+u16 keyPaWay_EnemyNearGet(f32 arg0, f32 arg1, f32 arg2, omObjData* arg3[]);
+void keyPaWay_LightMain(omObjData*);
+void keyPaWay_GameMain(void);
+void keyPaWay_GameInit(omObjData*);
+void keyPaWay_LightInit(omObjData*);
+void keyPaWay_StageInit(s32 arg0);
+void keyPaWay_KeyInit(s32 arg0);
+void keyPaWay_StarInit(omObjData *arg0);
+void keyPaWay_FlashInit(omObjData *arg0);
+void keyPaWay_Player0Init(s32 winId);
+void keyPaWay_Player1Init(omObjData *obj);
+void keyPaWay_Player2Init(omObjData *obj);
+void keyPaWay_Player3Init(omObjData *obj);
+void keyPaWay_Enemy0Init(omObjData *obj);
+void keyPaWay_Enemy1Init(omObjData *obj);
+void keyPaWay_Enemy2Init(omObjData *obj);
+void keyPaWay_Enemy3Init(omObjData *obj);
+void keyPaWay_Enemy4Init(omObjData *obj);
+void keyPaWay_EnemyCtrlInit(omObjData*);
+void keyPaWay_StandInit(s32 arg0);
+void keyPaWay_ExitWatch(void);
+void keyPaWay_Dummy(void);
+void keyPaWay_CameraMain(void);
+void keyPaWay_CameraObjInit(s32 arg0);
