@@ -9,22 +9,34 @@ typedef struct unkOvl4BStruct {
     s16 unkA;
 } unkOvl4BStruct;
 
-void func_800F6A48_FlowerLotteryPeachBoard(void);
-void func_800F744C_FlowerLotteryPeachBoard(void);
-void func_800F76EC_FlowerLotteryPeachBoard(void);
-void func_800F7320_FlowerLotteryPeachBoard(omObjData*);
-void func_800F7658_FlowerLotteryPeachBoard(void);
-void func_800F7794_FlowerLotteryPeachBoard(void);
-void func_800F72D4_FlowerLotteryPeachBoard(void);
-void func_800F7364_FlowerLotteryPeachBoard(void);
+void flowerLotteryPeachBoard_Main(void);
+void flowerLotteryPeachBoard_ModelInit(void);
+void flowerLotteryPeachBoard_BackInit(void);
+void flowerLotteryPeachBoard_ExitCheck(omObjData*);
+void flowerLotteryPeachBoard_ModelKill(void);
+void flowerLotteryPeachBoard_BackKill(void);
+void flowerLotteryPeachBoard_ExitWait(void);
+void flowerLotteryPeachBoard_SprInit(void);
 
-extern s32 D_800F78EC_FlowerLotteryPeachBoard;
-extern s16 D_800F78EE_FlowerLotteryPeachBoard[];
-extern s32 D_800F78F0_FlowerLotteryPeachBoard;
-extern s16 D_800F78F2_FlowerLotteryPeachBoard;
+extern s32 flowerLotteryPeachBoard_SprGroup;
+extern s16 flowerLotteryPeachBoard_SprGroupNo[]; // the lower half of SprGroup
+extern s32 flowerLotteryPeachBoard_SprAnim;
+extern s16 flowerLotteryPeachBoard_SprAnimNo; // the lower half of SprAnim
 extern unkOvl4BStruct D_800ED178;
-extern u8 D_800F78E0_FlowerLotteryPeachBoard;
-extern void* D_800F77C0_FlowerLotteryPeachBoard;
-extern void* D_800F77C4_FlowerLotteryPeachBoard[];
-extern void* D_800F78E4_FlowerLotteryPeachBoard;
-extern void* D_800F78E8_FlowerLotteryPeachBoard;
+extern Object *flowerLotteryPeachBoard_PlayerModel;
+
+extern Object *flowerLotteryPeachBoard_FlowerModel;
+extern Object *flowerLotteryPeachBoard_SeedModels[];
+extern Vec3f flowerLotteryPeachBoard_SeedPosTbl[4];
+extern Vec3f flowerLotteryPeachBoard_SeedThrowPos;
+extern Vec3f flowerLotteryPeachBoard_FlowerPosTbl[3];
+extern Vec3f flowerLotteryPeachBoard_GoombaPos;
+extern Vec3f flowerLotteryPeachBoard_PlayerPos;
+extern s32 flowerLotteryPeachBoard_PlayerMotions[];
+extern u8 flowerLotteryPeachBoard_SeedWorkNo[];
+extern u8 flowerLotteryPeachBoard_PlayerNo; // the player of this scene
+extern Object *flowerLotteryPeachBoard_GoombaModel;
+extern s32 flowerLotteryPeachBoard_SeedLeftNum; // how many seeds are left to pick
+extern s32 flowerLotteryPeachBoard_SprSlotNo;
+extern s32 flowerLotteryPeachBoard_WinMotions[];
+extern s32 flowerLotteryPeachBoard_LoseMotions[];

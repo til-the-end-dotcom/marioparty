@@ -1,30 +1,34 @@
+// Board scene on Bowser's Magma Mountain: for 10 coins the player may try to take the shortcut. A dice block decides.
 #include "engine/process.h"
 #include "295E40.h"
 
-typedef struct unkStruct_ovl5A_0 {
-    /* 0x00 */ u8 unk_00[4];
-} unkStruct_ovl5A_0;
+typedef struct ShortcutPadBits {
+    /* 0x00 */ u8 bits[4];
+} ShortcutPadBits;
 
-s32 D_800F7200_ShortcutRouletteMagmaMountain = 0;
+s32 shortcutRouletteMagmaMountain_IsMapRequested = 0; // the player wants to see the map first
 
-Vec3f D_800F7204_ShortcutRouletteMagmaMountain = {0.0f, 0.0f, 840.0f};
-Vec3f D_800F7210_ShortcutRouletteMagmaMountain = {80.0f, 0.0f, 1520.0f};
-Vec3f D_800F721C_ShortcutRouletteMagmaMountain = {0.0f, 0.0f, 1250.0f};
+Vec3f shortcutRouletteMagmaMountain_LookPos = {0.0f, 0.0f, 840.0f}; // the player looks at this point
+Vec3f shortcutRouletteMagmaMountain_PlayerPos = {80.0f, 0.0f, 1520.0f};
+Vec3f shortcutRouletteMagmaMountain_DicePos = {0.0f, 0.0f, 1250.0f}; // below the dice block
 
-s32 D_800F7228_ShortcutRouletteMagmaMountain[] =  {0x00000007, 0x00010003, 0x00010000, 0x000A008B, 0x00010018, 0x00010096, 0x00010039, 0x0001003F};
-s32 D_800F7248_ShortcutRouletteMagmaMountain[] = {0x00000007, 0x00020003, 0x00020000, 0x000A008C, 0x00020018, 0x00020096, 0x00020039, 0x0002003F};
-s32 D_800F7268_ShortcutRouletteMagmaMountain[] = {0x00000007, 0x00060003, 0x00060000, 0x000A008D, 0x00060018, 0x00060096, 0x00060039, 0x0006003F};
-s32 D_800F7288_ShortcutRouletteMagmaMountain[] = {0x00000007, 0x00030003, 0x00030000, 0x000A008E, 0x00030018, 0x00030096, 0x00030039, 0x0003003F};
-s32 D_800F72A8_ShortcutRouletteMagmaMountain[] = {0x00000007, 0x00040003, 0x00040000, 0x000A008F, 0x00040018, 0x00040096, 0x00040039, 0x0004003F};
-s32 D_800F72C8_ShortcutRouletteMagmaMountain[] = {0x00000007, 0x00050003, 0x00050000, 0x000A0090, 0x00050018, 0x00050096, 0x00050039, 0x0005003F};
-void* D_800F72E8_ShortcutRouletteMagmaMountain[] = {D_800F7228_ShortcutRouletteMagmaMountain, D_800F7248_ShortcutRouletteMagmaMountain, D_800F7268_ShortcutRouletteMagmaMountain, D_800F7288_ShortcutRouletteMagmaMountain, D_800F72A8_ShortcutRouletteMagmaMountain, D_800F72C8_ShortcutRouletteMagmaMountain};
-unkStruct_ovl5A_0 D_800F7300_ShortcutRouletteMagmaMountain = {{0x01, 0x02, 0x04, 0x08}};
+// motion files: how many, then their numbers
+s32 shortcutRouletteMagmaMountain_MotionsMario[] =  {0x00000007, 0x00010003, 0x00010000, 0x000A008B, 0x00010018, 0x00010096, 0x00010039, 0x0001003F};
+s32 shortcutRouletteMagmaMountain_MotionsLuigi[] = {0x00000007, 0x00020003, 0x00020000, 0x000A008C, 0x00020018, 0x00020096, 0x00020039, 0x0002003F};
+s32 shortcutRouletteMagmaMountain_MotionsPeach[] = {0x00000007, 0x00060003, 0x00060000, 0x000A008D, 0x00060018, 0x00060096, 0x00060039, 0x0006003F};
+s32 shortcutRouletteMagmaMountain_MotionsYoshi[] = {0x00000007, 0x00030003, 0x00030000, 0x000A008E, 0x00030018, 0x00030096, 0x00030039, 0x0003003F};
+s32 shortcutRouletteMagmaMountain_MotionsWario[] = {0x00000007, 0x00040003, 0x00040000, 0x000A008F, 0x00040018, 0x00040096, 0x00040039, 0x0004003F};
+s32 shortcutRouletteMagmaMountain_MotionsDK[] = {0x00000007, 0x00050003, 0x00050000, 0x000A0090, 0x00050018, 0x00050096, 0x00050039, 0x0005003F};
+// the motion files of each character
+void* shortcutRouletteMagmaMountain_PlayerMotions[] = {shortcutRouletteMagmaMountain_MotionsMario, shortcutRouletteMagmaMountain_MotionsLuigi, shortcutRouletteMagmaMountain_MotionsPeach, shortcutRouletteMagmaMountain_MotionsYoshi, shortcutRouletteMagmaMountain_MotionsWario, shortcutRouletteMagmaMountain_MotionsDK};
+ShortcutPadBits shortcutRouletteMagmaMountain_PadBits = {{0x01, 0x02, 0x04, 0x08}}; // the bit of each controller port
 
-void func_800F65E0_ShortcutRouletteMagmaMountain(void) {
-    D_800F7310_ShortcutRouletteMagmaMountain = GwSystem.curPlayerIndex;
+// Overlay entry: sets up the scene.
+void shortcutRouletteMagmaMountain_OvlEntry(void) {
+    shortcutRouletteMagmaMountain_PlayerNo = GwSystem.curPlayerIndex;
     omInitObjMan(50, 10);
-    func_800F711C_ShortcutRouletteMagmaMountain();
-    func_800F6F5C_ShortcutRouletteMagmaMountain();
+    shortcutRouletteMagmaMountain_BackInit();
+    shortcutRouletteMagmaMountain_ModelInit();
     MBStatusInit();
     MBStatusColorSet(0, GwPlayer[0].turn_status);
     MBStatusColorSet(1, GwPlayer[1].turn_status);
@@ -32,8 +36,8 @@ void func_800F65E0_ShortcutRouletteMagmaMountain(void) {
     MBStatusColorSet(3, GwPlayer[3].turn_status);
     HuWinInit();
     MBDiceInit();
-    omAddPrcObj(func_800F6898_ShortcutRouletteMagmaMountain, 0x300, 0, 0);
-    omAddObj(0x1000, 0, 0, -1, &func_800F6EFC_ShortcutRouletteMagmaMountain);
+    omAddPrcObj(shortcutRouletteMagmaMountain_Main, 0x300, 0, 0);
+    omAddObj(0x1000, 0, 0, -1, &shortcutRouletteMagmaMountain_ExitCheck);
     if (omovlevtno != 0) {
         SetFadeInTypeAndTime(6, 8);
     } else {
@@ -41,41 +45,43 @@ void func_800F65E0_ShortcutRouletteMagmaMountain(void) {
     }
 }
 
-s32 func_800F66D8_ShortcutRouletteMagmaMountain(s32 arg0) {
-    s16 sp18[4];
-    s32 var_s3 = 0;
-    unkStruct_ovl5A_0 sp20 = D_800F7300_ShortcutRouletteMagmaMountain;
+// Lets the player choose in the window and returns the number of the choice. For a computer player the key presses are made here.
+s32 shortcutRouletteMagmaMountain_ChoiceGet(s32 winId) {
+    s16 input[4];
+    s32 isCom = 0;
+    ShortcutPadBits padBits = shortcutRouletteMagmaMountain_PadBits;
     s32 i;
     
     for (i = 0; i < 4; i++) {
-        if (i == D_800F7310_ShortcutRouletteMagmaMountain) {
+        if (i == shortcutRouletteMagmaMountain_PlayerNo) {
             if (GwPlayer[i].flags & 1) {
-                var_s3 = 1;
-                sp18[GwPlayer[i].port] = -0x8000;
+                isCom = 1;
+                input[GwPlayer[i].port] = -0x8000;
             } else {
-                HuWinPadMaskSet(arg0, sp20.unk_00[GwPlayer[i].port]);
-                sp18[GwPlayer[i].port] = -1;
+                HuWinPadMaskSet(winId, padBits.bits[GwPlayer[i].port]);
+                input[GwPlayer[i].port] = -1;
             }
         } else {
-            sp18[GwPlayer[i].port] = -0;
+            input[GwPlayer[i].port] = -0;
         }
     }
     
-    if (var_s3 != 0) {
-        HuWinAttrChange(arg0, 2, 2);
-        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], MBWinComWaitGet());
+    if (isCom != 0) {
+        HuWinAttrChange(winId, 2, 2);
+        HuWinComKeyWait(input[0], input[1], input[2], input[3], MBWinComWaitGet());
     } else {
-        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(input[0], input[1], input[2], input[3]);
     }
     
-    return HuWinChoiceWait(arg0, 0, 1);
+    return HuWinChoiceWait(winId, 0, 1);
 }
 
-void func_800F6898_ShortcutRouletteMagmaMountain(void) {
+// The scene itself: the question, then the player hits the dice block. boardWork[1] gets the result, 0: lost.
+void shortcutRouletteMagmaMountain_Main(void) {
     s32 windowID;
-    s32 temp_s0_2;
-    s32 var_s1;
-    s32 temp_s2;
+    s32 choice;
+    s32 state;
+    s32 time;
     
 
     if (omovlevtno != 0) {
@@ -91,60 +97,63 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
     LoadStringIntoWindow(windowID, (void* )0x1F3, -1, -1);
     HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
-    MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 4, 0);
+    MBMotionShiftSetQuick(shortcutRouletteMagmaMountain_PlayerModel, 4, 0);
     
     while (HuWinStatGet(windowID)) {
         HuPrcVSleep();
     }
     
-    temp_s0_2 = func_800F66D8_ShortcutRouletteMagmaMountain(windowID);
+    choice = shortcutRouletteMagmaMountain_ChoiceGet(windowID);
     HideTextWindow(windowID);
     
-    if (temp_s0_2 == 0) {
-        MBCoinTakeCreate(D_800F7310_ShortcutRouletteMagmaMountain, -0xA);
+    // 0: try it, 1: no, 2: see the map
+    if (choice == 0) {
+        MBCoinTakeCreate(shortcutRouletteMagmaMountain_PlayerNo, -0xA);
         HuPrcSleep(0x1E);
-        sMBDiceBlockEventCreate(D_800F7310_ShortcutRouletteMagmaMountain, 1);
+        sMBDiceBlockEventCreate(shortcutRouletteMagmaMountain_PlayerNo, 1);
         HuPrcSleep(0x14);
-        MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 0, 2);
-        MBTweenMoveCreate(0, &D_800F721C_ShortcutRouletteMagmaMountain, 0x14, D_800F7314_ShortcutRouletteMagmaMountain);
+        MBMotionShiftSetQuick(shortcutRouletteMagmaMountain_PlayerModel, 0, 2);
+        MBTweenMoveCreate(0, &shortcutRouletteMagmaMountain_DicePos, 0x14, shortcutRouletteMagmaMountain_PlayerModel);
         HuPrcSleep(0x14);
-        MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 3, 0);
-        MBMotionEndShiftSet(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
-        MBTweenTurnCreate(0, Hu3DCameraCur, 0xA, D_800F7314_ShortcutRouletteMagmaMountain);
+        MBMotionShiftSetQuick(shortcutRouletteMagmaMountain_PlayerModel, 3, 0);
+        MBMotionEndShiftSet(shortcutRouletteMagmaMountain_PlayerModel, 1, 2);
+        MBTweenTurnCreate(0, Hu3DCameraCur, 0xA, shortcutRouletteMagmaMountain_PlayerModel);
         
-        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
+        MBEffSlotStart(shortcutRouletteMagmaMountain_StepEffNo, shortcutRouletteMagmaMountain_PlayerModel->coords.x, shortcutRouletteMagmaMountain_PlayerModel->coords.y - 22.0f, shortcutRouletteMagmaMountain_PlayerModel->coords.z + 50.0f, 1);
         HuPrcSleep(3);
         
-        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, (D_800F7314_ShortcutRouletteMagmaMountain->coords.x + 20.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f), 1);
+        MBEffSlotStart(shortcutRouletteMagmaMountain_StepEffNo, (shortcutRouletteMagmaMountain_PlayerModel->coords.x + 20.0f), (shortcutRouletteMagmaMountain_PlayerModel->coords.y - 22.0f), (shortcutRouletteMagmaMountain_PlayerModel->coords.z + 50.0f), 1);
         HuPrcSleep(3);
-        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x - 20.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
+        MBEffSlotStart(shortcutRouletteMagmaMountain_StepEffNo, shortcutRouletteMagmaMountain_PlayerModel->coords.x - 20.0f, shortcutRouletteMagmaMountain_PlayerModel->coords.y - 22.0f, shortcutRouletteMagmaMountain_PlayerModel->coords.z + 50.0f, 1);
         HuPrcSleep(4);
-        var_s1 = 0;
-        temp_s2 = 0;
+        // 0: wait for A (a computer player waits 15 frames), 1: the player jumps, 2: the block was hit
+        state = 0;
+        time = 0;
+        // The variable now counts the frames of the jump
         windowID = 0;
         
-        while (var_s1 != 2) {
-            switch (var_s1) {
+        while (state != 2) {
+            switch (state) {
             case 0:
-                if (((GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].flags & 1) && (temp_s2 >= 0xF)) || (!(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].flags & 1) && (ContBtnTrg[GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].port] & 0x8000))) {
-                    var_s1 = 1;
-                    MBMotionSet(D_800F7314_ShortcutRouletteMagmaMountain, 2, 0);
-                    MBMotionEndShiftSet(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
+                if (((GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].flags & 1) && (time >= 0xF)) || (!(GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].flags & 1) && (ContBtnTrg[GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].port] & A_BUTTON))) {
+                    state = 1;
+                    MBMotionSet(shortcutRouletteMagmaMountain_PlayerModel, 2, 0);
+                    MBMotionEndShiftSet(shortcutRouletteMagmaMountain_PlayerModel, 1, 2);
                 }
                 break;
             case 1:
                 if (++windowID == 5) {
-                    var_s1 = 2;
-                    MBDiceBlockHit(D_800F7310_ShortcutRouletteMagmaMountain);
+                    state = 2;
+                    MBDiceBlockHit(shortcutRouletteMagmaMountain_PlayerNo);
                 }
                 break;
             }
-            temp_s2++;
+            time++;
             HuPrcVSleep();
         }
 
         HuPrcSleep(0x28);
-        GwCommon.boardWork[1] = MBDiceEventResultGet(D_800F7310_ShortcutRouletteMagmaMountain);
+        GwCommon.boardWork[1] = MBDiceEventResultGet(shortcutRouletteMagmaMountain_PlayerNo);
 
         if (!(GwCommon.boardWork[1])) {
             windowID = CreateTextWindow(0x5A, 0x3C, 0xD, 3);
@@ -152,30 +161,30 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
             HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
             PlaySound(0xE6);
-            MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 6, 0);
-            CharFXPlay(0x44A, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
+            MBMotionShiftSetQuick(shortcutRouletteMagmaMountain_PlayerModel, 6, 0);
+            CharFXPlay(0x44A, GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].character);
         } else {
             windowID = CreateTextWindow(0x60, 0x3C, 0xA, 2);
             LoadStringIntoWindow(windowID, (void* )0x1F4, -1, -1);
             HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
             PlaySound(0xE6);
-            MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 5, 0);
-            CharFXPlay(0x451, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
+            MBMotionShiftSetQuick(shortcutRouletteMagmaMountain_PlayerModel, 5, 0);
+            CharFXPlay(0x451, GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].character);
         }
-        sMBWinInputExec(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
+        sMBWinInputExec(windowID, shortcutRouletteMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
         HuPrcSleep(0x14);
-    } else if (temp_s0_2 == 1) {
+    } else if (choice == 1) {
         windowID = CreateTextWindow(0x50, 0x3C, 0xF, 2);
         LoadStringIntoWindow(windowID, (void* )0x1F6, -1, -1);
         HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(0xE6);
-        sMBWinInputExec(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
+        sMBWinInputExec(windowID, shortcutRouletteMagmaMountain_PlayerNo);
         HideTextWindow(windowID);
     } else {
-        D_800F7200_ShortcutRouletteMagmaMountain = 1;
+        shortcutRouletteMagmaMountain_IsMapRequested = 1;
     }
     
     omSysExitReq = 1;
@@ -185,58 +194,63 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
     }
 }
 
-void func_800F6E6C_ShortcutRouletteMagmaMountain(void) {
+// Closes the scene after the fade out. Returns to the board, or shows the map and starts the scene again.
+void shortcutRouletteMagmaMountain_ExitWait(void) {
     if (WipeStatGet() == 0) {
-        func_800F71D4_ShortcutRouletteMagmaMountain();
-        func_800F70E8_ShortcutRouletteMagmaMountain();
+        shortcutRouletteMagmaMountain_BackKill();
+        shortcutRouletteMagmaMountain_ModelKill();
         MBStatusClose();
         HuWinAllKill();
         MBDiceKillAll();
-        MBDiceNumberKill(D_800F7310_ShortcutRouletteMagmaMountain);
+        MBDiceNumberKill(shortcutRouletteMagmaMountain_PlayerNo);
 
-        if (D_800F7200_ShortcutRouletteMagmaMountain == 0) {
+        if (shortcutRouletteMagmaMountain_IsMapRequested == 0) {
             omOvlReturnEx(1);
             return;
         }
 
         MBEventEnd();
-        MBEventReturnCall(0x5A, D_800F7200_ShortcutRouletteMagmaMountain);
+        MBEventReturnCall(0x5A, shortcutRouletteMagmaMountain_IsMapRequested);
     }
 }
 
-void func_800F6EFC_ShortcutRouletteMagmaMountain(omObjData* arg0) {
+// Starts the fade out when the scene has ended.
+void shortcutRouletteMagmaMountain_ExitCheck(omObjData* obj) {
     if (omSysExitReq != 0) {
-        if (D_800F7200_ShortcutRouletteMagmaMountain != 0) {
+        if (shortcutRouletteMagmaMountain_IsMapRequested != 0) {
             InitFadeOut(6, 8);
         } else {
             InitFadeOut(1, 16);
         }
-        arg0->func_ptr = &func_800F6E6C_ShortcutRouletteMagmaMountain;
+        obj->func_ptr = &shortcutRouletteMagmaMountain_ExitWait;
     }
 }
 
-void func_800F6F5C_ShortcutRouletteMagmaMountain(void) {
+// Creates the models of the scene.
+void shortcutRouletteMagmaMountain_ModelInit(void) {
     MBModelInit();
     MBPlayerModelInit();
     MBMotionEndShiftInit();
     MBEffSlotInit();
-    D_800F7318_ShortcutRouletteMagmaMountain = MBEffSlotCreate(0x26, 0x20);
-    D_800F7314_ShortcutRouletteMagmaMountain = MBModelCreate(MBPlayerModelNoGet(D_800F7310_ShortcutRouletteMagmaMountain), D_800F72E8_ShortcutRouletteMagmaMountain[GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character]);
-    VEC3F_COPY_TO_OBJ(D_800F7314_ShortcutRouletteMagmaMountain, D_800F7210_ShortcutRouletteMagmaMountain);
-    HuCharFaceMotionLoad(*D_800F7314_ShortcutRouletteMagmaMountain->omObj1->model, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character, 0x80);
-    MBVecDirGet(&D_800F7314_ShortcutRouletteMagmaMountain->coords, &D_800F7204_ShortcutRouletteMagmaMountain, &D_800F7314_ShortcutRouletteMagmaMountain->rot);
-    MBPlayerModelDefaultCreate(D_800F7310_ShortcutRouletteMagmaMountain);
-    MBModelDispOff(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].player_obj);
-    VEC3F_COPY_TO_OBJ(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].player_obj, D_800F721C_ShortcutRouletteMagmaMountain);
+    shortcutRouletteMagmaMountain_StepEffNo = MBEffSlotCreate(0x26, 0x20);
+    shortcutRouletteMagmaMountain_PlayerModel = MBModelCreate(MBPlayerModelNoGet(shortcutRouletteMagmaMountain_PlayerNo), shortcutRouletteMagmaMountain_PlayerMotions[GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].character]);
+    VEC3F_COPY_TO_OBJ(shortcutRouletteMagmaMountain_PlayerModel, shortcutRouletteMagmaMountain_PlayerPos);
+    HuCharFaceMotionLoad(*shortcutRouletteMagmaMountain_PlayerModel->omObj1->model, GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].character, 0x80);
+    MBVecDirGet(&shortcutRouletteMagmaMountain_PlayerModel->coords, &shortcutRouletteMagmaMountain_LookPos, &shortcutRouletteMagmaMountain_PlayerModel->rot);
+    MBPlayerModelDefaultCreate(shortcutRouletteMagmaMountain_PlayerNo);
+    MBModelDispOff(GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].player_obj);
+    VEC3F_COPY_TO_OBJ(GwPlayer[shortcutRouletteMagmaMountain_PlayerNo].player_obj, shortcutRouletteMagmaMountain_DicePos);
 }
 
-void func_800F70E8_ShortcutRouletteMagmaMountain(void) {
-    MBModelKill(D_800F7314_ShortcutRouletteMagmaMountain);
-    MBPlayerModelKill(D_800F7310_ShortcutRouletteMagmaMountain);
+// Removes the models of the scene.
+void shortcutRouletteMagmaMountain_ModelKill(void) {
+    MBModelKill(shortcutRouletteMagmaMountain_PlayerModel);
+    MBPlayerModelKill(shortcutRouletteMagmaMountain_PlayerNo);
     MBMotionEndShiftClose();
 }
 
-void func_800F711C_ShortcutRouletteMagmaMountain(void) {
+// Sets up the camera and loads the background picture.
+void shortcutRouletteMagmaMountain_BackInit(void) {
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -248,7 +262,8 @@ void func_800F711C_ShortcutRouletteMagmaMountain(void) {
     }
 }
 
-void func_800F71D4_ShortcutRouletteMagmaMountain(void) {
+// Removes the background picture.
+void shortcutRouletteMagmaMountain_BackKill(void) {
     MBBackKill();
     MBBackClose();
 }

@@ -1,16 +1,18 @@
 #include "common.h"
 
-void func_800F6D1C_WhompTollDKBoard(void);
-void func_800F6E14_WhompTollDKBoard(void);
-void func_800F6924_WhompTollDKBoard(void);
-void func_800F6CBC_WhompTollDKBoard(omObjData* obj);
-void func_800F6DE8_WhompTollDKBoard(void);
-void func_800F6EB4_WhompTollDKBoard(void);
-void func_800F6C40_WhompTollDKBoard(omObjData* obj);
-extern Vec3f D_800F6EE4_WhompTollDKBoard;
-extern Vec3f D_800F6EFC_WhompTollDKBoard;
-extern Vec3f D_800F6F08_WhompTollDKBoard;
-extern Object* D_800F6F24_WhompTollDKBoard;
-extern Object* D_800F6F28_WhompTollDKBoard;
-extern s32 D_800F6EE0_WhompTollDKBoard;
+void whompTollDKBoard_ModelInit(void);
+void whompTollDKBoard_BackInit(void);
+void whompTollDKBoard_Main(void);
+void whompTollDKBoard_ExitCheck(omObjData* obj);
+void whompTollDKBoard_ModelKill(void);
+void whompTollDKBoard_BackKill(void);
+void whompTollDKBoard_ExitWait(omObjData* obj);
+extern Vec3f whompTollDKBoard_WhompPos;
+extern Vec3f whompTollDKBoard_PlayerPos;
+extern s32 whompTollDKBoard_WhompMotions[];
+extern Object* whompTollDKBoard_WhompModel;
+extern Object* whompTollDKBoard_PlayerModel;
 
+extern s32 whompTollDKBoard_IsMapRequested;
+extern u8 whompTollDKBoard_PlayerNo; // the player of this scene
+extern Vec3f whompTollDKBoard_WhompTurnPos;

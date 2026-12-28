@@ -1,30 +1,37 @@
 #include "common.h"
 
-void func_800F6CB0_GoombaCoinStealPeachBoard(void);
-void func_800F77D0_GoombaCoinStealPeachBoard(void);
-void func_800F7A00_GoombaCoinStealPeachBoard(void);
-void func_800F7688_GoombaCoinStealPeachBoard(omObjData*);
-void func_800F76E8_GoombaCoinStealPeachBoard(void);
-void func_800F77A4_GoombaCoinStealPeachBoard(void);
-void func_800F7610_GoombaCoinStealPeachBoard(void);
-void func_800F7928_GoombaCoinStealPeachBoard(void);
-void func_800F7AA8_GoombaCoinStealPeachBoard(void);
-extern s32 D_800F7B00_GoombaCoinStealPeachBoard;
-extern u8 D_800F7BE0_GoombaCoinStealPeachBoard;
-extern s32 D_800F7BEC_GoombaCoinStealPeachBoard;
-extern s16 D_800F7BEE_GoombaCoinStealPeachBoard[1];
-extern s32 D_800F7BF0_GoombaCoinStealPeachBoard;
-extern s16 D_800F7BF2_GoombaCoinStealPeachBoard;
+void goombaCoinStealPeachBoard_Main(void);
+void goombaCoinStealPeachBoard_ModelInit(void);
+void goombaCoinStealPeachBoard_BackInit(void);
+void goombaCoinStealPeachBoard_ExitCheck(omObjData*);
+void goombaCoinStealPeachBoard_SprInit(void);
+void goombaCoinStealPeachBoard_SprClose(void);
+void goombaCoinStealPeachBoard_ExitWait(void);
+void goombaCoinStealPeachBoard_ModelKill(void);
+void goombaCoinStealPeachBoard_BackKill(void);
+extern s32 goombaCoinStealPeachBoard_SprGroup;
+extern s16 goombaCoinStealPeachBoard_SprGroupNo[1]; // the lower half of SprGroup
+extern s32 goombaCoinStealPeachBoard_SprAnim;
+extern s16 goombaCoinStealPeachBoard_SprAnimNo; // the lower half of SprAnim
 void MBSprSlotInit(void);
-extern Vec3f D_800F7B04_GoombaCoinStealPeachBoard;
-extern Vec3f D_800F7B1C_GoombaCoinStealPeachBoard;
-extern s32* D_800F7B88_GoombaCoinStealPeachBoard[];
-extern Object* D_800F7BE4_GoombaCoinStealPeachBoard;
-extern Object* D_800F7BE8_GoombaCoinStealPeachBoard;
+extern Vec3f goombaCoinStealPeachBoard_GoombaPos;
+extern Vec3f goombaCoinStealPeachBoard_PlayerPos;
+extern s32* goombaCoinStealPeachBoard_PlayerMotions[];
+extern Object* goombaCoinStealPeachBoard_GoombaModel;
+extern Object* goombaCoinStealPeachBoard_PlayerModel;
 
-extern void* D_800F7AE0_GoombaCoinStealPeachBoard;
-extern Object* D_800F7AE4_GoombaCoinStealPeachBoard;
-extern Object* D_800F7AE8_GoombaCoinStealPeachBoard[];
-extern Object* D_800F7AF4_GoombaCoinStealPeachBoard[];
-extern Object* D_800F7BE4_GoombaCoinStealPeachBoard;
-extern Object* D_800F7BE8_GoombaCoinStealPeachBoard;
+extern Object* goombaCoinStealPeachBoard_OwnerMarkModel;
+extern Object* goombaCoinStealPeachBoard_SeedModels[];
+extern omObjData *goombaCoinStealPeachBoard_SeedObjs[];
+extern Object* goombaCoinStealPeachBoard_GoombaModel;
+extern Object* goombaCoinStealPeachBoard_PlayerModel;
+
+extern Object *goombaCoinStealPeachBoard_PlantModel;
+extern s32 goombaCoinStealPeachBoard_IsMapRequested;
+extern Vec3f goombaCoinStealPeachBoard_PlantPos;
+extern Vec3f goombaCoinStealPeachBoard_OwnerMarkPos;
+extern u8 goombaCoinStealPeachBoard_ComChanceTblEasy[];
+extern u8 goombaCoinStealPeachBoard_PlayerNo; // the player of this scene
+extern s32 goombaCoinStealPeachBoard_SprSlotNo;
+extern u8 goombaCoinStealPeachBoard_ComChanceTbl[];
+extern s32 goombaCoinStealPeachBoard_PlantMotions[];

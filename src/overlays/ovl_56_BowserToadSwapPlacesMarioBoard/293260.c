@@ -1,83 +1,86 @@
+// Board scene on Mario's Rainbow Castle: the platform with Toad and Bowser turns round. boardWork[0] tells who is in front, 0: Toad, 1: Bowser.
 #include "engine/process.h"
 #include "293260.h"
 
-Vec3f D_800F6DB0_BowserToadSwapPlacesMarioBoard = {0.0f, -190.0f, -500.0f};
-Vec3f D_800F6DBC_BowserToadSwapPlacesMarioBoard = {0.0f, -190.0f, -500.0f};
+Vec3f bowserToadSwapPlacesMarioBoard_PlatformPos = {0.0f, -190.0f, -500.0f};
+Vec3f bowserToadSwapPlacesMarioBoard_CenterPos = {0.0f, -190.0f, -500.0f}; // the two stand 200 units away from this point
 
-s32 D_800F6DC8_BowserToadSwapPlacesMarioBoard[] = {0x00000001, 0x000A006A};
-s32 D_800F6DD0_BowserToadSwapPlacesMarioBoard[] = {0x00000001, 0x00070004};
+s32 bowserToadSwapPlacesMarioBoard_BowserMotions[] = {0x00000001, 0x000A006A}; // motion files: how many, then their numbers
+s32 bowserToadSwapPlacesMarioBoard_ToadMotions[] = {0x00000001, 0x00070004};
 
-void func_800F65E0_BowserToadSwapPlacesMarioBoard(void) {
-    D_800F6DF0_BowserToadSwapPlacesMarioBoard = GwSystem.curPlayerIndex;
+// Overlay entry: sets up the scene.
+void bowserToadSwapPlacesMarioBoard_OvlEntry(void) {
+    bowserToadSwapPlacesMarioBoard_PlayerNo = GwSystem.curPlayerIndex;
     omInitObjMan(50, 10);
-    func_800F6CE8_BowserToadSwapPlacesMarioBoard();
-    func_800F6B1C_BowserToadSwapPlacesMarioBoard();
+    bowserToadSwapPlacesMarioBoard_BackInit();
+    bowserToadSwapPlacesMarioBoard_ModelInit();
     MBStatusInit();
     MBStatusColorSet(0, GwPlayer[0].turn_status);
     MBStatusColorSet(1, GwPlayer[1].turn_status);
     MBStatusColorSet(2, GwPlayer[2].turn_status);
     MBStatusColorSet(3, GwPlayer[3].turn_status);
-    omAddPrcObj(func_800F692C_BowserToadSwapPlacesMarioBoard, 0x300, 0, 0);
-    omAddObj(0x1000, 0, 0, -1, &func_800F6AC8_BowserToadSwapPlacesMarioBoard);
+    omAddPrcObj(bowserToadSwapPlacesMarioBoard_Main, 0x300, 0, 0);
+    omAddObj(0x1000, 0, 0, -1, &bowserToadSwapPlacesMarioBoard_ExitCheck);
     SetFadeInTypeAndTime(4, 16);
 }
 
-//very odd need for temps?
-void func_800F66AC_BowserToadSwapPlacesMarioBoard(f32 arg0) {
-    Object* temp_s0;
-    Object* var_s0;
-    Vec3f* temp;
+// Turns the platform to an angle in degrees and puts the two on opposite sides of it.
+void bowserToadSwapPlacesMarioBoard_PlatformAngleSet(f32 angle) {
+    Object* model;
+    Object* model2;
+    Vec3f* center;
 
     if (GwCommon.boardWork[0] != 0) {
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp = &D_800F6DBC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.x = temp->x + (sinf(arg0 * (M_PI/180)) * 200.0f);
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.z = (cosf(arg0 * (M_PI/180)) * 200.0f) + D_800F6DBC_BowserToadSwapPlacesMarioBoard.z;
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.x = temp->x - (sinf(arg0 * (M_PI/180)) * 200.0f);
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.z = temp->z - (cosf(arg0 * (M_PI/180)) * 200.0f);
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = -sinf(arg0 * (M_PI/180));
-        var_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        var_s0->rot.z = -cosf(arg0 * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        center = &bowserToadSwapPlacesMarioBoard_CenterPos;
+        model->coords.x = center->x + (sinf(angle * (M_PI/180)) * 200.0f);
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->coords.z = (cosf(angle * (M_PI/180)) * 200.0f) + bowserToadSwapPlacesMarioBoard_CenterPos.z;
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->rot.x = sinf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->rot.z = cosf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_PlatformModel;
+        model->rot.x = sinf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_PlatformModel;
+        model->rot.z = cosf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->coords.x = center->x - (sinf(angle * (M_PI/180)) * 200.0f);
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->coords.z = center->z - (cosf(angle * (M_PI/180)) * 200.0f);
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->rot.x = -sinf(angle * (M_PI/180));
+        model2 = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model2->rot.z = -cosf(angle * (M_PI/180));
     } else {
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp = &D_800F6DBC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.x = (sinf(arg0 * (M_PI/180)) * 200.0f) + temp->x;
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.z = (cosf(arg0 * (M_PI/180)) * 200.0f) + D_800F6DBC_BowserToadSwapPlacesMarioBoard.z;
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.x = temp->x - (sinf(arg0 * (M_PI/180)) * 200.0f);
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->coords.z = D_800F6DBC_BowserToadSwapPlacesMarioBoard.z - (cosf(arg0 * (M_PI/180)) * 200.0f);
-        temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->rot.x = -sinf(arg0 * (M_PI/180));
-        var_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        var_s0->rot.z = -cosf(arg0 * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        center = &bowserToadSwapPlacesMarioBoard_CenterPos;
+        model->coords.x = (sinf(angle * (M_PI/180)) * 200.0f) + center->x;
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->coords.z = (cosf(angle * (M_PI/180)) * 200.0f) + bowserToadSwapPlacesMarioBoard_CenterPos.z;
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->rot.x = sinf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_ToadModel;
+        model->rot.z = cosf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_PlatformModel;
+        model->rot.x = sinf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_PlatformModel;
+        model->rot.z = cosf(angle * (M_PI/180));
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->coords.x = center->x - (sinf(angle * (M_PI/180)) * 200.0f);
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->coords.z = bowserToadSwapPlacesMarioBoard_CenterPos.z - (cosf(angle * (M_PI/180)) * 200.0f);
+        model = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model->rot.x = -sinf(angle * (M_PI/180));
+        model2 = bowserToadSwapPlacesMarioBoard_BowserModel;
+        model2->rot.z = -cosf(angle * (M_PI/180));
     }
 }
 
-void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
+// The scene itself: half a turn in 37 frames. Then the one in front shows that he is glad.
+void bowserToadSwapPlacesMarioBoard_Main(void) {
     s32 i;
-    f32 var_f20;
+    f32 angle;
     
     HuPrcSleep(26);
     PlaySound(226);
@@ -88,8 +91,8 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
         PlaySound(1127);
     }
     
-    for (var_f20 = 0.0f; var_f20 >= -180.0f; var_f20 -= 5.0f) {
-        func_800F66AC_BowserToadSwapPlacesMarioBoard(var_f20);
+    for (angle = 0.0f; angle >= -180.0f; angle -= 5.0f) {
+        bowserToadSwapPlacesMarioBoard_PlatformAngleSet(angle);
         HuPrcVSleep();
     }
 
@@ -99,16 +102,16 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
     
     if (GwCommon.boardWork[0] == 0) {
         PlaySound(1126);
-        MBMotionSet(D_800F6DF8_BowserToadSwapPlacesMarioBoard, 0, 2);
+        MBMotionSet(bowserToadSwapPlacesMarioBoard_ToadModel, 0, 2);
         
         for (i = 0; i < 2; i++) {
-            MBModelVelYZSet(D_800F6DF8_BowserToadSwapPlacesMarioBoard, 40.0f, -5.0f);
-            MBModelJumpWait(D_800F6DF8_BowserToadSwapPlacesMarioBoard);            
+            MBModelVelYZSet(bowserToadSwapPlacesMarioBoard_ToadModel, 40.0f, -5.0f);
+            MBModelJumpWait(bowserToadSwapPlacesMarioBoard_ToadModel);            
         }
 
     } else {
         PlaySound(1130);
-        MBMotionSet(D_800F6DF4_BowserToadSwapPlacesMarioBoard, 0, 2);
+        MBMotionSet(bowserToadSwapPlacesMarioBoard_BowserModel, 0, 2);
         HuPrcSleep(40);
     }
     
@@ -120,56 +123,60 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
     
 }
 
-void func_800F6A84_BowserToadSwapPlacesMarioBoard(void) {
+// Closes the scene after the fade out and returns to the board.
+void bowserToadSwapPlacesMarioBoard_ExitWait(void) {
     if (WipeStatGet() == 0) {
-        func_800F6D88_BowserToadSwapPlacesMarioBoard();
-        func_800F6CB0_BowserToadSwapPlacesMarioBoard();
+        bowserToadSwapPlacesMarioBoard_BackKill();
+        bowserToadSwapPlacesMarioBoard_ModelKill();
         MBStatusClose();
         omOvlReturnEx(1);
     }
 }
 
-void func_800F6AC8_BowserToadSwapPlacesMarioBoard(omObjData* arg0) {
+// Starts the fade out when the scene has ended.
+void bowserToadSwapPlacesMarioBoard_ExitCheck(omObjData* obj) {
     if (omSysExitReq != 0) {
         if (GwCommon.boardWork[0] != 0) {
             InitFadeOut(3, 16);
         } else {
             InitFadeOut(2, 16);
         }
-        arg0->func_ptr = &func_800F6A84_BowserToadSwapPlacesMarioBoard;
+        obj->func_ptr = &bowserToadSwapPlacesMarioBoard_ExitWait;
     }
 }
 
-void func_800F6B1C_BowserToadSwapPlacesMarioBoard(void) {
+// Creates the models of the scene.
+void bowserToadSwapPlacesMarioBoard_ModelInit(void) {
     MBModelInit();
-    D_800F6DFC_BowserToadSwapPlacesMarioBoard = MBModelCreate(20, NULL);
-    VEC3F_COPY_TO_OBJ(D_800F6DFC_BowserToadSwapPlacesMarioBoard, D_800F6DB0_BowserToadSwapPlacesMarioBoard);
-    D_800F6DFC_BowserToadSwapPlacesMarioBoard->xScale = D_800F6DFC_BowserToadSwapPlacesMarioBoard->yScale = D_800F6DFC_BowserToadSwapPlacesMarioBoard->zScale = 1.5f;
-    Hu3DModelTaskModeSet(*D_800F6DFC_BowserToadSwapPlacesMarioBoard->omObj1->model, 0);
-    D_800F6DF4_BowserToadSwapPlacesMarioBoard = MBModelCreate(108, D_800F6DC8_BowserToadSwapPlacesMarioBoard);
-    D_800F6DF4_BowserToadSwapPlacesMarioBoard->coords.x = D_800F6DBC_BowserToadSwapPlacesMarioBoard.x;
-    D_800F6DF4_BowserToadSwapPlacesMarioBoard->coords.y = D_800F6DBC_BowserToadSwapPlacesMarioBoard.y;
-    D_800F6DF4_BowserToadSwapPlacesMarioBoard->coords.z = D_800F6DBC_BowserToadSwapPlacesMarioBoard.z + 200.0f;
-    D_800F6DF4_BowserToadSwapPlacesMarioBoard->xScale = D_800F6DF4_BowserToadSwapPlacesMarioBoard->yScale = D_800F6DF4_BowserToadSwapPlacesMarioBoard->zScale = 1.5f;
-    D_800F6DF8_BowserToadSwapPlacesMarioBoard = MBModelCreate(7, D_800F6DD0_BowserToadSwapPlacesMarioBoard);
-    D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.x = D_800F6DBC_BowserToadSwapPlacesMarioBoard.x;
-    D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.y = D_800F6DBC_BowserToadSwapPlacesMarioBoard.y;
-    D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.z = D_800F6DBC_BowserToadSwapPlacesMarioBoard.z + 200.0f;
-    Hu3DModelAttrChange(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->omObj2->model, 0x180, 0x80);
-    Hu3DModelAttrChange(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->omObj2->model, 0x180, 0x80);
-    Hu3DModelRemakeStatic(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->omObj2->model);
-    Hu3DModelRemakeStatic(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->omObj2->model);
-    func_800F66AC_BowserToadSwapPlacesMarioBoard(0);
+    bowserToadSwapPlacesMarioBoard_PlatformModel = MBModelCreate(20, NULL);
+    VEC3F_COPY_TO_OBJ(bowserToadSwapPlacesMarioBoard_PlatformModel, bowserToadSwapPlacesMarioBoard_PlatformPos);
+    bowserToadSwapPlacesMarioBoard_PlatformModel->xScale = bowserToadSwapPlacesMarioBoard_PlatformModel->yScale = bowserToadSwapPlacesMarioBoard_PlatformModel->zScale = 1.5f;
+    Hu3DModelTaskModeSet(*bowserToadSwapPlacesMarioBoard_PlatformModel->omObj1->model, 0);
+    bowserToadSwapPlacesMarioBoard_BowserModel = MBModelCreate(108, bowserToadSwapPlacesMarioBoard_BowserMotions);
+    bowserToadSwapPlacesMarioBoard_BowserModel->coords.x = bowserToadSwapPlacesMarioBoard_CenterPos.x;
+    bowserToadSwapPlacesMarioBoard_BowserModel->coords.y = bowserToadSwapPlacesMarioBoard_CenterPos.y;
+    bowserToadSwapPlacesMarioBoard_BowserModel->coords.z = bowserToadSwapPlacesMarioBoard_CenterPos.z + 200.0f;
+    bowserToadSwapPlacesMarioBoard_BowserModel->xScale = bowserToadSwapPlacesMarioBoard_BowserModel->yScale = bowserToadSwapPlacesMarioBoard_BowserModel->zScale = 1.5f;
+    bowserToadSwapPlacesMarioBoard_ToadModel = MBModelCreate(7, bowserToadSwapPlacesMarioBoard_ToadMotions);
+    bowserToadSwapPlacesMarioBoard_ToadModel->coords.x = bowserToadSwapPlacesMarioBoard_CenterPos.x;
+    bowserToadSwapPlacesMarioBoard_ToadModel->coords.y = bowserToadSwapPlacesMarioBoard_CenterPos.y;
+    bowserToadSwapPlacesMarioBoard_ToadModel->coords.z = bowserToadSwapPlacesMarioBoard_CenterPos.z + 200.0f;
+    Hu3DModelAttrChange(*bowserToadSwapPlacesMarioBoard_BowserModel->omObj2->model, 0x180, 0x80);
+    Hu3DModelAttrChange(*bowserToadSwapPlacesMarioBoard_ToadModel->omObj2->model, 0x180, 0x80);
+    Hu3DModelRemakeStatic(*bowserToadSwapPlacesMarioBoard_BowserModel->omObj2->model);
+    Hu3DModelRemakeStatic(*bowserToadSwapPlacesMarioBoard_ToadModel->omObj2->model);
+    bowserToadSwapPlacesMarioBoard_PlatformAngleSet(0);
 }
 
-void func_800F6CB0_BowserToadSwapPlacesMarioBoard(void) {
-    MBModelKill(D_800F6DF4_BowserToadSwapPlacesMarioBoard);
-    MBModelKill(D_800F6DF8_BowserToadSwapPlacesMarioBoard);
-    MBModelKill(D_800F6DFC_BowserToadSwapPlacesMarioBoard);
+// Removes the models of the scene.
+void bowserToadSwapPlacesMarioBoard_ModelKill(void) {
+    MBModelKill(bowserToadSwapPlacesMarioBoard_BowserModel);
+    MBModelKill(bowserToadSwapPlacesMarioBoard_ToadModel);
+    MBModelKill(bowserToadSwapPlacesMarioBoard_PlatformModel);
 }
 
-
-void func_800F6CE8_BowserToadSwapPlacesMarioBoard(void) {
+// Sets up the camera and loads the background picture.
+void bowserToadSwapPlacesMarioBoard_BackInit(void) {
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -177,7 +184,8 @@ void func_800F6CE8_BowserToadSwapPlacesMarioBoard(void) {
     LoadBackgroundIndex(51);
 }
 
-void func_800F6D88_BowserToadSwapPlacesMarioBoard(void) {
+// Removes the background picture.
+void bowserToadSwapPlacesMarioBoard_BackKill(void) {
     MBBackKill();
     MBBackClose();
 }

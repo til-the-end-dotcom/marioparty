@@ -1,27 +1,28 @@
 #include "common.h"
 
-s32 func_800F6F14_MoveDoorsLuigiBoard(s32, s8*);
-void sMBWinInputExec(s32, u8);
-void func_800F7198_MoveDoorsLuigiBoard(void);
-void func_800F7528_MoveDoorsLuigiBoard(void);
-void func_800F765C_MoveDoorsLuigiBoard(void);
-void func_800F74C8_MoveDoorsLuigiBoard(omObjData*);
-void func_800F7630_MoveDoorsLuigiBoard(void);
-void func_800F76FC_MoveDoorsLuigiBoard(void);
-void func_800F744C_MoveDoorsLuigiBoard(void);
-extern u8 D_800F7820_MoveDoorsLuigiBoard;
+s32 moveDoorsLuigiBoard_ChoiceGet(s32 winId, u8 *enabled);
+void sMBWinInputExec(s32 winId, s32 playerNo);
+void moveDoorsLuigiBoard_Main(void);
+void moveDoorsLuigiBoard_ModelInit(void);
+void moveDoorsLuigiBoard_BackInit(void);
+void moveDoorsLuigiBoard_ExitCheck(omObjData*);
+void moveDoorsLuigiBoard_ModelKill(void);
+void moveDoorsLuigiBoard_BackKill(void);
+void moveDoorsLuigiBoard_ExitWait(void);
 extern s16 D_800ED156;
-extern s32 D_800F7720_MoveDoorsLuigiBoard;
-extern char D_800F7810_MoveDoorsLuigiBoard;
-extern char D_800F7814_MoveDoorsLuigiBoard;
-extern u8 D_800F7820_MoveDoorsLuigiBoard;
-extern s32 D_800F7720_MoveDoorsLuigiBoard;
-extern s32 D_800F7720_MoveDoorsLuigiBoard;
+extern s32 moveDoorsLuigiBoard_IsMapRequested;
+extern s32 moveDoorsLuigiBoard_IsMapRequested;
+extern s32 moveDoorsLuigiBoard_IsMapRequested;
 extern omObjData* mbPlayerMotTbl[];
-extern Vec3f D_800F7724_MoveDoorsLuigiBoard;
-extern Vec3f D_800F7730_MoveDoorsLuigiBoard;
-extern s32 D_800F773C_MoveDoorsLuigiBoard[];
-extern u8 D_800F7820_MoveDoorsLuigiBoard;
-extern Object* D_800F7824_MoveDoorsLuigiBoard;
-extern Object* D_800F7828_MoveDoorsLuigiBoard;
+extern Vec3f moveDoorsLuigiBoard_KeeperPos;
+extern Vec3f moveDoorsLuigiBoard_PlayerPos;
+extern s32 moveDoorsLuigiBoard_KeeperMotions[];
+extern Object* moveDoorsLuigiBoard_KeeperModel;
+extern Object* moveDoorsLuigiBoard_PlayerModel;
 
+typedef struct MoveDoorsChanceTbl {
+    /* 0x00 */ u8 *rows[8];
+} MoveDoorsChanceTbl;
+
+extern MoveDoorsChanceTbl moveDoorsLuigiBoard_ComChanceTbl;
+extern u8 moveDoorsLuigiBoard_PlayerNo; // the player of this scene

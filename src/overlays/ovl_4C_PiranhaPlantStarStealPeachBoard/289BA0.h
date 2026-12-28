@@ -2,18 +2,16 @@
 
 extern unkStructTest D_800ED154;
 
-void sMBWinInputExec(s32, u8);
-void MBStatusFaceReset(s16, s32);
-void func_800F6FD4_PiranhaPlantStarStealPeachBoard(void);
-void func_800F66B4_PiranhaPlantStarStealPeachBoard(void);
-void func_800F718C_PiranhaPlantStarStealPeachBoard(void);
-void func_800F741C_PiranhaPlantStarStealPeachBoard(void);
-void func_800F7020_PiranhaPlantStarStealPeachBoard(omObjData*);
-void func_800F7348_PiranhaPlantStarStealPeachBoard(void);
-void func_800F74C4_PiranhaPlantStarStealPeachBoard(void);
-void func_800F7064_PiranhaPlantStarStealPeachBoard(void);
-extern u8 D_800F75E0_PiranhaPlantStarStealPeachBoard;
+void sMBWinInputExec(s32 winId, s32 playerNo);
+void MBStatusFaceReset(s32 arg0, s32 arg1);
+void piranhaPlantStarStealPeachBoard_ExitWait(void);
+void piranhaPlantStarStealPeachBoard_Main(void);
+void piranhaPlantStarStealPeachBoard_ModelInit(void);
+void piranhaPlantStarStealPeachBoard_BackInit(void);
+void piranhaPlantStarStealPeachBoard_ExitCheck(omObjData*);
+void piranhaPlantStarStealPeachBoard_ModelKill(void);
+void piranhaPlantStarStealPeachBoard_BackKill(void);
+void piranhaPlantStarStealPeachBoard_SprInit(void);
+extern u8 piranhaPlantStarStealPeachBoard_PlayerNo; // the player of this scene
 
-void func_800F7120_PiranhaPlantStarStealPeachBoard(void);
-extern f64 D_800F75D0_PiranhaPlantStarStealPeachBoard;
-extern f64 D_800F75D8_PiranhaPlantStarStealPeachBoard;
+void piranhaPlantStarStealPeachBoard_SprClose(void);

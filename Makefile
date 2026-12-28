@@ -233,6 +233,10 @@ $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 
 # These minigame and overlay files need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
 MINIGAME_OBJECTS := \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/D51E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DAF90.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DD760.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \
@@ -243,7 +247,17 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_3A_LuigisEngineRoom/24C3C0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3B_MariosRainbowCastle/24FAB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_3C_BowsersMagmaMountain/251900.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o
+    $(BUILD_DIR)/src/overlays/ovl_3E_FirstMap/257020.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_44_UnknownStarPurchaseScene0/280C80.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_45_UnknownBowserScene0/281D40.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_4F_BowserVisitYoshiBoard/28CFF0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_52_FlyGuyWarioBoard/28ECA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_53_BowserVisitWarioBoard/2908F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_54_BowserVisitLuigiBoard/291360.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16
