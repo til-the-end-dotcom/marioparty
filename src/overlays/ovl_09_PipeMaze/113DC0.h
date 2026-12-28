@@ -1,26 +1,27 @@
 #include "common.h"
 
-void func_800F9134_PipeMaze(void);
-void func_800F6678_PipeMaze(void);
-void func_800F68BC_PipeMaze(void);
-void func_800F7100_PipeMaze(void);
-void func_800F7EA4_PipeMaze(void);
-void func_800F7CD8_PipeMaze(void);
-void func_800F7E2C_PipeMaze(void);
-void func_800F7194_PipeMaze(void);
-void func_800F7E78_PipeMaze(void);
+void pipeMaze_Main(omObjData *arg0);
+void pipeMaze_CameraInit(void);
+void pipeMaze_StageCreate(void);
+void pipeMaze_TreasureCreate(void);
+void pipeMaze_PlayerCreate(void);
+void pipeMaze_ComPipeRight(void);
+void pipeMaze_ComPipeWrong(void);
+void pipeMaze_TreasureInit(omObjData *arg0);
+void pipeMaze_ComPipeRandom(void);
 
 extern s8 omSysPauseEnableFlag;
-extern s32 D_800F990C_PipeMaze;
-extern s32 D_800F9908_PipeMaze;
-extern s32 D_800F9910_PipeMaze;
-extern s32 D_800F9A38_PipeMaze[];
-extern s32 D_800F9A78_PipeMaze[];
-extern s16 D_800F9B48_PipeMaze[];
-extern s16 D_800F9902_PipeMaze;
-extern s32 D_800F9A34_PipeMaze;
-extern u8 D_800F9914_PipeMaze;
-extern s32 D_800F9984_PipeMaze;
+extern s32 pipeMaze_ChestState;
+extern s32 pipeMaze_BridgeModelNum;
+extern s32 pipeMaze_BridgeNum;
+extern s32 pipeMaze_BridgeColumn[];
+extern s32 pipeMaze_BridgeRow[];
+extern s16 pipeMaze_BridgeModel[];
+extern s16 pipeMaze_PlayerNum;
+// 0 = start, 1 = game, 2 = result, 3 = end.
+extern s32 pipeMaze_GameState;
+extern u8 pipeMaze_ComMoveNum;
+extern s32 pipeMaze_ComType;
 extern omObjData* MgObjs[];
 extern u16 MgObjNum;
-extern s32 D_800F9B80_PipeMaze;
+extern omObjData *pipeMaze_TreasureObj;
