@@ -6,26 +6,29 @@ typedef struct UnkPedalPowerStruct {
     /* 0x23 */ char unk_23[0x49];
 } UnkPedalPowerStruct; //sizeof 0x6C
 
-void func_800F7DD4_PedalPower(void);
-void func_800F6944_PedalPower(void);
-void func_800F6ED0_PedalPower(void);
-void func_800F6D2C_PedalPower(omObjData*);
-void func_800F67AC_PedalPower(void);
-void func_800F6870_PedalPower(void);
-void func_800F6CF8_PedalPower(void);
-void func_800F79B0_PedalPower(void);
-void func_800F8EE0_PedalPower(void);
+void pedalPower_MachineMain(omObjData *);
+void pedalPower_Main(s32 arg0);
+void pedalPower_TeresaMain(omObjData *);
+void pedalPower_TeresaInit(omObjData*);
+void pedalPower_CameraInit(void);
+void pedalPower_MesCheck(void);
+void pedalPower_TeresaCreate(void);
+void pedalPower_StageCreate(void);
+void pedalPower_PlayerCreate(void);
 extern s32 D_800F9E90_PedalPower;
-extern u16 D_800F9EF6_PedalPower;
-extern u16 D_800F9EF8_PedalPower;
-extern u16 D_800F9EFA_PedalPower;
-extern u16 D_800F9EFC_PedalPower;
-extern s16 D_800F9EFE_PedalPower;
-extern s32 D_800F9F04_PedalPower;
-extern f32 D_800FA720_PedalPower;
-extern s8 D_800FA72C_PedalPower;
-extern s8 D_800FA72D_PedalPower;
-extern s8 D_800FA738_PedalPower;
-extern Vec3f D_800FA73C_PedalPower;
-extern u8 D_800F9E20_PedalPower;
-extern f32 D_800F9E38_PedalPower[];
+extern u16 pedalPower_BikeModel;
+extern u16 pedalPower_MachineModel;
+extern u16 pedalPower_BeltModel;
+extern u16 pedalPower_BulbModel;
+extern u16 pedalPower_BeltTexSize[2];
+extern f32 pedalPower_BeltScroll;
+extern f32 pedalPower_PedalMotTime;
+// 0 = none yet, 1 = won, 2 = lost.
+extern s8 pedalPower_Result;
+// 0 to 3.
+extern s8 pedalPower_PedalSpeed;
+// 70 = the bulb is lit and the player wins.
+extern s8 pedalPower_LightPower;
+extern Vec3f pedalPower_TeresaPos;
+extern u8 pedalPower_PillarNum;
+extern f32 pedalPower_PillarPosX[];

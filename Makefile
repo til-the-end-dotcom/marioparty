@@ -233,23 +233,36 @@ $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 
 # These minigame and overlay files need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
 MINIGAME_OBJECTS := \
+    $(BUILD_DIR)/src/overlays/ovl_00_MemoryMatch/CDA50.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_00_MemoryMatch/D10C0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_00_MemoryMatch/D27D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/D51E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DAF90.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DD760.c.o \
     $(BUILD_DIR)/src/overlays/ovl_01_ChanceTime/DE6A0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E02F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E13F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_02_SlotMachine/E5DA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/E8F60.c.o \
     $(BUILD_DIR)/src/overlays/ovl_03_BuriedTreasure/EB0E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/EE9A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F2800.c.o \
     $(BUILD_DIR)/src/overlays/ovl_04_TreasureDivers/F4420.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_05_ShellGame/F6AB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_05_ShellGame/FD460.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CD10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10CF70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_07_HotBobOmb/10F6D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0A_GhostGuess/117210.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0A_GhostGuess/11BFE0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11C810.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0B_MusicalMushroom/11F890.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/1250D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0D_CrazyCutter/12AFE0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_0E_FaceLift/12BC20.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_0F_WhackAPlant/131FA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_12_GroundPound/146B60.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_12_GroundPound/148840.c.o \
     $(BUILD_DIR)/src/overlays/ovl_13_BalloonBurst/149E80.c.o \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/14E940.c.o \
     $(BUILD_DIR)/src/overlays/ovl_14_CoinBlockBlitz/150E30.c.o \
@@ -262,6 +275,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/16C6A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/170470.c.o \
     $(BUILD_DIR)/src/overlays/ovl_18_PlatformPeril/172490.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/1738E0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/173FA0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_19_TeeteringTowers/176130.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/1784E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1A_MushroomMixup/17BDC0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1B_HammerDrop/17E710.c.o \
@@ -270,6 +286,9 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_1C_GrabBag/184870.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/191700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_1E_BumperBalls/196300.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/19FEE0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A2E40.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_20_KnockBlockTower/1A42B0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_21_TipsyTourney/1A4EB0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AA2A0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_22_BombsAway/1AF980.c.o \
@@ -281,12 +300,16 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1CE8D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_26_MarioBandstand/1D3040.c.o \
     $(BUILD_DIR)/src/overlays/ovl_28_ShyGuySays/1D9690.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_29_LimboDance/1E0A30.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_29_LimboDance/1E4480.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F0DA0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2B_CastAways/1F5700.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1F62C0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2C_KeyPaWay/1FDF10.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2D_RunningOfTheBulb/1FF1E0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_2E_HotRopeJump/207040.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_34_BumperBallMaze/23CF40.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_34_BumperBallMaze/240010.c.o \
     $(BUILD_DIR)/src/overlays/ovl_36_DKsJungleAdventure/2418D0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_37_PeachsBirthdayCake/2455F0.c.o \
     $(BUILD_DIR)/src/overlays/ovl_38_YoshisTropicalIsland/246DF0.c.o \

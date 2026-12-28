@@ -175,6 +175,9 @@ D_800F37C6 = 0x800F37C6;
 D_800F95A0_UnknownBooStealScene = 0x800F95A0;
 D_800FC354_ResultsScene = 0x800FC354;
 D_800F37B8 = 0x800F37B8;
+D_800F2AFC = 0x800F2AFC;
+D_800F3FB4 = 0x800F3FB4;
+D_800F64F2 = 0x800F64F2;
 D_800F9320_UnusedMinigame1 = 0x800F9320;
 D_800F932C_UnusedMinigame1 = 0x800F932C;
 D_801007B0_BombsAway = 0x801007B0;
@@ -193,11 +196,14 @@ bowserVisitDKBoard_BowserModel = 0x800F7174;
 bowserVisitDKBoard_StatueModel = 0x800F7178;
 bowserVisitDKBoard_PlayerModel = 0x800F717C;
 bowserVisitDKBoard_StatueObj = 0x800F7180;
+shellGame_CameraGoal = 0x800FF0AC;
 slotCarDerby_EffectAnims = 0x8010247C;
 bombsAway_Cloud2Angle = 0x80100776;
 bombsAway_Cloud2ScaleAngle = 0x8010077A;
+memoryMatch_PanelsLeft = 0x800FE30E;
 chanceTime_MiddleItem = 0x80101ABE;
-D_800FF0AC_ovl05 = 0x800FF0AC;
+whackAPlant_VoiceNo = 0x800FB696;
+bumperBallMaze_FadeWait = 0x800FADEE;
 D_800C59AC = 0x800C59AC;
 
 /* Addresses inside tables of finished files, still read by the assembly of files that are not finished. */

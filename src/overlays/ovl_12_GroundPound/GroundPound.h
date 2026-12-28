@@ -1,47 +1,55 @@
 #include "common.h"
 
-typedef struct unkStructGroundPound_00 {
-/* 0x00 */ f32 unk_00;
-/* 0x04 */ f32 unk_04;
-/* 0x06 */ u16 unk_08;
-/* 0x08 */ u16 unk_0A;
-} unkStructGroundPound_00;
+typedef struct PostData {
+/* 0x00 */ f32 x;
+/* 0x04 */ f32 z;
+/* 0x06 */ u16 flags;
+/* 0x08 */ u16 no;
+} PostData;
 
 s32 MgWorkMotionCheck(unkGlobalStruct_00*, s32);
-void func_800F9870_GroundPound(omObjData*);
-void func_800F9B18_GroundPound(omObjData*);
+void groundPound_PostCheck(omObjData*);
+void groundPound_ComMain(omObjData*);
 extern s16 ContBtn[];
 extern u8 ContStkY[];
-extern s32 D_800FA2D0_GroundPound;
-extern s32 D_800FA2E0_GroundPound;
+// Frames until the motion after a pointed post ends.
+extern s32 groundPound_HurtTimer;
+extern s32 groundPound_WalkEndWait;
 
-void func_800F7FEC_GroundPound(void);
-void func_800F9E80_GroundPound(f32, f32, f32, f32, f32, f32, f32);
-void func_800F67E0_GroundPound(omObjData* arg0);
-void func_800F6EE4_GroundPound(void);
-void func_800F8C20_GroundPound(omObjData*);
-void func_800F6814_GroundPound(void);
+void groundPound_StageCreate(void);
+void groundPound_CameraInit(f32, f32, f32, f32, f32, f32, f32);
+void groundPound_GameInit(omObjData* arg0);
+void groundPound_ExitWatch(void);
+void groundPound_PlayerCreate(omObjData*);
+void groundPound_GameMain(void);
 void GMesTimerValueSet(s16);
-void func_800F6924_GroundPound(void);
-void func_800F6B0C_GroundPound(void);
+void groundPound_StartMain(void);
+void groundPound_ResultMain(void);
 
 extern f64 D_800FA250_GroundPound;
-extern f32 D_800FA2E8_GroundPound;
-extern unkStructGroundPound_00 D_800FA380_GroundPound[];
-extern s32 D_800FA2F0_GroundPound;
-extern s32 D_800FA2F8_GroundPound;
-extern s32 D_800FA2FC_GroundPound;
-extern s32 D_800FA2F4_GroundPound;
-extern s32 D_800FA1D0_GroundPound;
-extern s32 D_800FA2D8_GroundPound;
-extern f32 D_800FA2DC_GroundPound;
+// Square of a distance to a post. The computer player uses it with another value.
+extern f32 groundPound_NearDist2;
+extern PostData groundPound_PointedPost[];
+// Post that the computer player goes to, NULL = none.
+extern void *groundPound_ComTarget;
+extern s32 groundPound_ComBlockWait;
+extern s32 groundPound_ComLevel;
+// Pointed post in the way of the computer player, -1 = none.
+extern s32 groundPound_ComBlockNo;
+extern s32 groundPound_RandomSeed;
+// After the game: 1 = the player walks to WalkGoalX, 2 = has arrived.
+extern s32 groundPound_WalkState;
+extern f32 groundPound_WalkGoalX;
 extern u8 omOvlChangeF;
-extern s16 D_800FA264_GroundPound;
-extern s32 D_800FA310_GroundPound;
+extern s16 groundPound_ResultState;
+// 1 = all flat posts are in the ground.
+extern s32 groundPound_ClearF;
 extern s16 MgObjNum;
-extern s16 D_800FA262_GroundPound;
-extern u16 D_800FA260_GroundPound;
-extern u16 D_800FA266_GroundPound;
-extern u16 D_800FA268_GroundPound;
-extern omObjData* D_800FA43C_GroundPound;
-extern s16 D_800FA26C_GroundPound;
+extern s16 groundPound_StartState;
+// 0 = start, 1 = game, 2 = result.
+extern u16 groundPound_GameState;
+// In seconds.
+extern u16 groundPound_TimeLeft;
+extern u16 groundPound_SecondTimer;
+extern omObjData* groundPound_PlayerObj;
+extern s16 groundPound_TimerMesNo;

@@ -1,70 +1,77 @@
+// Whack-a-Plant: the camera and small helper functions.
+
 #include "WhackAPlant.h"
 
-void func_800FB250_WhackAPlant(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
+// Unused in the game.
+void whackAPlant_CameraInit(f32 fov, f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32 y, f32 z) {
     omCameraInit(1);
     omCameraViewAdd();
-    CZoom = arg1;
-    CRot.x = arg2;
-    CRot.y = arg3;
-    CRot.z = arg4;
-    Center.x = arg5;
-    Center.y = arg6;
-    Center.z = arg7;
-    gCameraList->fov = arg0;
+    CZoom = zoom;
+    CRot.x = rotX;
+    CRot.y = rotY;
+    CRot.z = rotZ;
+    Center.x = x;
+    Center.y = y;
+    Center.z = z;
+    gCameraList->fov = fov;
 }
 
-void func_800FB308_WhackAPlant(omObjData* arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    if (arg1 == 0) {
-        omSetTra(arg0, arg2, arg3, arg4);
+// The first model gets its position from the object.
+void whackAPlant_ModelPosSet(omObjData* obj, s16 no, f32 x, f32 y, f32 z) {
+    if (no == 0) {
+        omSetTra(obj, x, y, z);
         return;
     }
-    Hu3DModelPosSet(arg0->model[arg1], arg2, arg3, arg4);
+    Hu3DModelPosSet(obj->model[no], x, y, z);
 }
 
-void func_800FB378_WhackAPlant(omObjData* arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    if (arg1 == 0) {
-        omSetRot(arg0, arg2, arg3, arg4);
+void whackAPlant_ModelRotSet(omObjData* obj, s16 no, f32 x, f32 y, f32 z) {
+    if (no == 0) {
+        omSetRot(obj, x, y, z);
         return;
     }
-    Hu3DModelRotSet(arg0->model[arg1], arg2, arg3, arg4);
+    Hu3DModelRotSet(obj->model[no], x, y, z);
 }
 
-s32 func_800FB3E8_WhackAPlant(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    f32 temp_f0;
-    f32 temp_f12;
-    f32 temp_f14;
+// dist and radius are squares here.
+u16 whackAPlant_CircleHitCheck(f32 x1, f32 z1, f32 r1, f32 x2, f32 z2, f32 r2) {
+    f32 radius;
+    f32 dist;
+    f32 dz;
 
-    temp_f12 = arg0 - arg3;
-    temp_f12 = temp_f12 * temp_f12;
+    dist = x1 - x2;
+    dist = dist * dist;
     
-    temp_f14 = arg1 - arg4;
-    temp_f12 = (temp_f14 * temp_f14) + temp_f12;
+    dz = z1 - z2;
+    dist = (dz * dz) + dist;
     
-    temp_f0 = arg2 + arg5;
-    temp_f0 = temp_f0 * temp_f0;
+    radius = r1 + r2;
+    radius = radius * radius;
     
-    if (temp_f12 <= temp_f0) {
+    if (dist <= radius) {
         return 1;
     } else {
         return 0;
     }
 }
 
-f32 func_800FB43C_WhackAPlant(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    f32 temp_f22 = arg2 - arg0;
+// Angle from the first point to the second, 1000 when they are closer than 15.
+f32 whackAPlant_AngleGet(f32 x1, f32 z1, f32 x2, f32 z2) {
+    f32 dx = x2 - x1;
     
-    if (kmc_sqrtf(SQ(temp_f22) + ((arg3 - arg1) * (arg3 - arg1))) < 15.0f) {
+    if (kmc_sqrtf(SQ(dx) + ((z2 - z1) * (z2 - z1))) < 15.0f) {
         return 1000.0f;
     } else {
-        return atan2df(temp_f22, arg3 - arg1);
+        return atan2df(dx, z2 - z1);
     }
 }
 
-void func_800FB4C0_WhackAPlant(s32 arg0) {
+void whackAPlant_OvlReturn(s32 unused) {
     omOvlReturnEx(1);
 }
 
-void func_800FB4DC_WhackAPlant(void) {
+// Gives the camera values to the 3D system.
+void whackAPlant_CameraMain(void) {
     omOutViewDataSingle[1] = 0;
     omOutViewDataSingle[2] = 900.0f;
     omOutViewDataSingle[0] = 0;
@@ -72,6 +79,6 @@ void func_800FB4DC_WhackAPlant(void) {
     omOutViewDataSingle[3] = 45.0f;
     omOutViewDataSingle[4] = 20000.0f;
     omOutViewDataSingle[5] = 10000.0f;
-    Hu3DCamSetPositionOrientation(0, &D_800FB724_WhackAPlant, (Vec3f*) &D_800FB710_WhackAPlant[2], &D_800FB734_WhackAPlant);
+    Hu3DCamSetPositionOrientation(0, &whackAPlant_CameraPos, (Vec3f*) &whackAPlant_StartState[2], &whackAPlant_CameraUp);
     Hu3DCamUpdateMtx(0);
 }
