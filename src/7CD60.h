@@ -1,0 +1,9 @@
+extern s16 sHvqMeanDeltaMax;
+extern s16 sHvqMeanDeltaMin;
+extern s32 sHvqReciprocalTable[];
+extern s32 sHvqLumaBlockCount;
+extern s32 sHvqChromaBlockColumns;
+extern s32 sHvqChromaBlockRows;
+extern s32 sHvqChromaBlockCount;
+extern s32 sHvqPatternTableWidth;
+extern u8 sHvqPatternRowShift;

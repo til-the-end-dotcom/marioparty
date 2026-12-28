@@ -1,13 +1,20 @@
+// Matrices with 4x4 numbers, and a curve through given points.
+
 #include "common.h"
 #include "engine/math.h"
 #include "PR/gu.h"
 
 
-extern f32 mtxDegToRadX;
-extern f32 mtxDegToRadY;
-extern f32 mtxDegToRadZ;
 
 /* Translate Matrix. */
+f32 HuCurveInterp(const f32 *v, const f32 *t, f32 x);
+
+f32 mtxDegToRadX = 0.017453292f;
+f32 mtxDegToRadY = 0.017453292f;
+f32 mtxDegToRadZ = 0.017453292f;
+
+// Translate a matrix in its local space.
+// Mario Party 2: Hu3DMtxTransApply
 void MtxTranslate(Mat4 mtx, f32 x, f32 y, f32 z) {
      mtx[3][0] = (x * mtx[0][0]) + (y * mtx[1][0]) + (z * mtx[2][0]) + mtx[3][0];
      mtx[3][1] = (x * mtx[0][1]) + (y * mtx[1][1]) + (z * mtx[2][1]) + mtx[3][1];
@@ -16,6 +23,8 @@ void MtxTranslate(Mat4 mtx, f32 x, f32 y, f32 z) {
 }
 
 /* Scale Matrix */
+// Scale a matrix in its local space.
+// Mario Party 2: Hu3DMtxScaleApply
 void MtxScale(Mat4 mtx, f32 sx, f32 sy, f32 sz) {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -27,6 +36,8 @@ void MtxScale(Mat4 mtx, f32 sx, f32 sy, f32 sz) {
 
 /* Rotate Matrix. */
 extern void sincosdf(f32, f32*, f32*);  // Get sin and cosf of angle
+// Rotate a matrix by x, y and z angles.
+// Mario Party 2: Hu3DMtxRotApply
 void MtxRotate(Mat4 mtx, f32 angle1, f32 angle2, f32 angle3) {    
     Mat3 rot;
     f32 sx, cx;
@@ -91,9 +102,9 @@ void MtxRotate(Mat4 mtx, f32 angle1, f32 angle2, f32 angle3) {
 }
 
 /* Multiply 2 Matrices */
+// c = a * b.
 void MtxMult(Mat4 a, Mat4 b, Mat4 c) {
     s32 i;
-    f32 temp;
     f32  a0,  a1,  a2,  a3;
     f32 b00, b10, b20, b30;
     f32 b01, b11, b21, b31;
@@ -115,6 +126,8 @@ void MtxMult(Mat4 a, Mat4 b, Mat4 c) {
 }  
 
 /* Calculate Inverse Matrix */
+// Invert the 3x3 part of a matrix. Returns 0 if it has no inverse.
+// Mario Party 2: Hu3DMtxInverse33
 s16 MtxInv(Mat4 a, Mat4 b) {
     u32 success;
     f32 d0, d1, d2;
@@ -150,6 +163,8 @@ s16 MtxInv(Mat4 a, Mat4 b) {
 }
 
 /* Reset Pose */
+// Cancel a matrix's rotation and scale, leaving its translation. Gives the identity and returns 0 if that part has no inverse.
+// Mario Party 2: Hu3DMtxRotCancel
 u32 MtxReset(Mat4 a, Mat4 b) {
     Mat4 invA;
     u32 success;
@@ -164,6 +179,7 @@ u32 MtxReset(Mat4 a, Mat4 b) {
 }
 
 /* Rotate X-Axis */
+// Rotates a matrix around its x axis by an angle in degrees.
 void MtxRotateX(Mat4 mtx, f32 angle) {
     s32 i;
     f32 s, c;
@@ -184,6 +200,7 @@ void MtxRotateX(Mat4 mtx, f32 angle) {
 }
 
 /* Rotate Y-Axis */
+// Rotates a matrix around its y axis by an angle in degrees.
 void MtxRotateY(Mat4 mtx, f32 angle) {
     s32 i;
     f32 s, c;
@@ -204,6 +221,7 @@ void MtxRotateY(Mat4 mtx, f32 angle) {
 }
 
 /* Rotate Z-Axis */
+// Rotates a matrix around its z axis by an angle in degrees.
 void MtxRotateZ(Mat4 mtx, f32 angle) {
     s32 i;
     f32 s, c;
@@ -225,4 +243,66 @@ void MtxRotateZ(Mat4 mtx, f32 angle) {
 
 /* Unrelated? Animation Code? */
 // https://decomp.me/scratch/OGGnF ~ 80%
-INCLUDE_ASM("asm/nonmatchings/engine/math", HuCurveInterp);
+f32 HuCurveInterp(const f32 *v, const f32 *t, f32 x) {
+    f32 d[2];
+    f32 tm;
+    f32 dd;
+    f32 m;
+    f32 u;
+    f32 a;
+    f32 dt;
+    f32 ym;
+    f32 km;
+    f32 s;
+    f32 e;
+    f32 y0;
+    f32 y1;
+    f32 k0;
+    f32 k1;
+    f32 dk;
+    s32 i;
+    s32 flag;
+    if (v[0] == v[1] && v[0] == v[2] && v[0] == v[3]) {
+        return v[0];
+    }
+    for (i = 1; i < 3; i++) {
+        d[i - 1] = ((v[i] - v[i - 1]) / (t[i] - t[i - 1]) + (v[i + 1] - v[i]) / (t[i + 1] - t[i])) * 0.5f;
+    }
+    flag = 0;
+    tm = (t[2] + t[1]) * 0.5f;
+    dd = d[1] - d[0];
+    if (dd != 0.0f) {
+        m = (d[1] * t[2] - d[0] * t[1] - (v[2] - v[1])) / dd;
+        if (t[1] <= m && m <= t[2]) {
+            flag = 1;
+        }
+    }
+    if (flag == 1) {
+        u = tm - t[1];
+        a = (v[2] - v[1]) / (t[2] - t[1]) - (d[1] - d[0]) / 2.0f;
+        ym = (d[1] - d[0]) / ((t[2] - t[1]) * 2) * u * u + a * u + v[1];
+        km = (d[1] - d[0]) / (t[2] - t[1]) * u + a;
+    } else {
+        u = tm - t[1];
+        ym = (v[2] + v[1]) * (u / (t[2] - t[1]));
+        km = (v[2] - v[1]) * 2 / (t[2] - t[1]) - (d[1] + d[0]) * (u / (t[2] - t[1]));
+    }
+    if (x < tm) {
+        e = tm;
+        s = t[1];
+        y0 = v[1];
+        y1 = ym;
+        k0 = d[0];
+        k1 = km;
+    } else {
+        s = tm;
+        y0 = ym;
+        k0 = km;
+        e = t[2];
+        y1 = v[2];
+        k1 = d[1];
+    }
+    dk = k1 - k0;
+    dt = e - s;
+    return dk / (dt * 2) * (x - s) * (x - s) + ((y1 - y0) / dt - dk / 2.0f) * (x - s) + y0;
+}

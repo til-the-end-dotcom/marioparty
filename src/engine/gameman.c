@@ -1,57 +1,41 @@
+// The processes that run the game: start, drawing setup, object manager, animation.
+// Mario Party 2: gameman.c.
+
 #include "common.h"
 #include "engine/process.h"
+#include "hu_aud.h"
 
-typedef struct file_1ACF0_struct {
-/* 0x00 */ Addr* unk_00;
-/* 0x04 */ Addr* unk_04;
-/* 0x08 */ char unk_08[0x14];
-/* 0x1C */ s32 unk_1C;
-/* 0x20 */ s32 unk_20;
-/* 0x24 */ Addr* unk_24;
-/* 0x28 */ Addr* unk_28;
-/* 0x2C */ char unk_2C[0x14];
-/* 0x40 */ s32 unk_40;
-/* 0x44 */ s32 unk_44;
-/* 0x48 */ s32 unk_48;
-/* 0x4C */ s32 unk_4C;
-/* 0x50 */ s32 unk_50;
-/* 0x54 */ s32 unk_54;
-} file_1ACF0_struct;
-
-
-void HmfSprBufferSet(void);
-void Hu3DFrameBufferClear(s32, s32);
+void Hu3DFrameBufferClear(u32 colorBuffer, u32 depthBuffer);
 void Hu3DFrameBufferSwap(void);
 void pfClsScr(void);
 void omMain(void);
 void espMain(void);
 void HmfSprExec(s32);
-void Hu3DExec(void*, s32);
-void MBPlayerComLevelSet(s32, s32);
-void GWMgRecordSet(s32, s32);
+void Hu3DExec(OSMesgQueue *doneQueue, u16 frames);
+void MBPlayerComLevelSet(s32 index, u8 b);
+void GWMgRecordSet(s16 index, u16 value);
 extern s8 GwPadMissingF[];
 extern s16 gNumOfControllers;
 extern s32 gameMainMesgQ;
-s32 _CheckFlag(s32);
-void HuSndInit(s32, s32, void*, s32);
-void* HuSndSettingsGet(void);
+s32 HuSndInit(s32 threadPriority, s32 threadId, Addr* heapStart, Addr* heapSize);
+Addr*HuSndSettingsGet();
 void HuSndMonoSet(s32);
-void HuSndMusRomSet(Addr*, Addr*, s32, s32, s32);
-void HuSndSeRomSet(Addr*, s32, s32, s32);
+void HuSndMusRomSet(s32 musStart, s32 musEnd, s32 bankStart, s32 bankEnd, s32 waveStart);
+void HuSndSeRomSet(u8 (*arg0)[], s32 arg1, s32 arg2, s32 arg3);
 void GameFrameDrawProc(void);
 void GameObjProc(void);
 void GameAnimProc(void);
-void Hu3DInit(void* (*)(s32), void (*)(void*), u16, u16, s32, s32);
-void HuMemHeapAllocPermSizeGet(void);
+void Hu3DInit(void *allocFunc, void *freeFunc, u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum);
+s32 HuMemHeapAllocPermSizeGet(void);
 s32 MBSaveInitCheck(void);
-void HuStrInit(Addr*);
+void HuStrInit(u8 *romAddr);
 void pfInit(void);
 void WipeInit(void);
-extern Addr D_1778BC0;
-extern Addr D_1832AE0;
-extern Addr D_1BB8460;
-extern Addr D_1CECC60;
-extern Addr D_1CED490;
+extern Addr audio_mbf1_ROM_START;
+extern Addr audio_sbf0_ROM_START;
+extern Addr audio_sbf1_ROM_START;
+extern Addr audio_fxd_ROM_START;
+extern Addr audio_fxd_ROM_END;
 extern s16 HuAudBankNext;
 extern s16 HuAudBank;
 extern f32 CZoomM[4];
@@ -63,11 +47,12 @@ extern u16 HuGfxVtxBufNum;
 extern Vec3f CenterM[4];
 extern u16 HuGfxMtxBufNum;
 extern Vec3f CRotM[6];
-extern Addr D_FCB860;
+extern Addr strings_ROM_START;
 
+// Boot process: sets the default cameras, starts the engine systems and the main processes, enters the first overlay and configures sound.
 void GameBootProc(void) {
-    file_1ACF0_struct* temp_s1;
-    s32 temp_s0;
+    HuAudSettings* sndConfig;
+    s32 saveStat;
     s32 i;
     
     HuPrcVSleep();
@@ -92,31 +77,31 @@ void GameBootProc(void) {
     Hu3DInit(HuMemDirectMalloc, HuMemDirectFree, HuGfxVtxBufNum, HuGfxBufNum, HuGfxMtxBufNum, omVideoModeReq);
     InitCameras(1);
     pfInit();
-    HuStrInit(&D_FCB860);
+    HuStrInit(&strings_ROM_START);
     HuMemHeapAllocPermSizeGet();
     GameFrameDrawPrc = HuPrcCreate(GameFrameDrawProc, 0xF000, 0x3000, 0);
     HuPrcCreate(GameObjProc, 0x4000, 0x3000, 0);
     GameAnimPrc = HuPrcCreate(GameAnimProc, 0x1000, 0x3000, 0);
     GameWorkInit();
-    temp_s0 = MBSaveInitCheck();
-    temp_s1 = HuSndSettingsGet();
+    saveStat = MBSaveInitCheck();
+    sndConfig = HuSndSettingsGet();
     
-    if (temp_s0 == 1) {
+    if (saveStat == 1) {
         omOvlCallEx(0x68, 0, 0x81);
     } else {
         omOvlCallEx(0x67, 0, 0x81);
     }
     
-    HuSndSeRomSet(&D_1BB8460, 0, 0, 0);
-    HuSndMusRomSet(&D_1778BC0, &D_1832AE0, 0, 0, 0);
+    HuSndSeRomSet(&audio_sbf1_ROM_START, 0, 0, 0);
+    HuSndMusRomSet(&audio_mbf1_ROM_START, &audio_sbf0_ROM_START, 0, 0, 0);
     HuAudBank = 1;
     HuAudBankNext = 1;
-    temp_s1->unk_24 = &D_1CECC60;
-    temp_s1->unk_28 = &D_1CED490;
-    temp_s1->unk_40 = 0x14;
+    sndConfig->fxdStart = &audio_fxd_ROM_START;
+    sndConfig->unk_28 = &audio_fxd_ROM_END;
+    sndConfig->fxType = 0x14;
     HuSndInit(0x6E, 0, (void*)0x802E0000, 0x80000);
     
-    if (_CheckFlag(0x10) != 0) {
+    if (_CheckFlag(FLAG_STEREO) != 0) {
         HuSndMonoSet(0);
     } else {
         HuSndMonoSet(1);
@@ -130,6 +115,7 @@ void GameBootProc(void) {
     
 }
 
+// Process run every frame for drawing setup and the debug font.
 void GameFrameDrawProc(void) {
     while (1) {
         HuPrcVSleep();
@@ -140,6 +126,7 @@ void GameFrameDrawProc(void) {
     }
 }
 
+// Process that runs the object manager every frame.
 void GameObjProc(void) {
     while (1) {
         HuPrcVSleep();
@@ -147,6 +134,7 @@ void GameObjProc(void) {
     }
 }
 
+// Process that updates the sprites and draws the models every frame.
 void GameAnimProc(void) {
     while (1) {
         HuPrcVSleep();
@@ -156,6 +144,7 @@ void GameAnimProc(void) {
     }
 }
 
+// Sets the default players and the records of the minigames. Players without a controller are played by the game.
 void GameWorkInit(void) {
     s32 i;
 

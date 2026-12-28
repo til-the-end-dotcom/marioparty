@@ -144,7 +144,6 @@ build/src/lib/%.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUI
 build/src/lib/2.0I/audio/synsetpan.c.o: OPTFLAGS = -O0
 build/src/lib/2.0I/audio/synstartvoiceparam.c.o: OPTFLAGS = -O0
 
-build/src/engine/math.c.o: CFLAGS = -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 build/src/89EA0.c.o: OPTFLAGS = -O0
 
 # mul nops included in the following *.c (Maybe only one func uses --vr4300mul-off)
@@ -198,7 +197,23 @@ O0_OBJECTS := $(patsubst %,build/src/%.c.o,)
 $(O0_OBJECTS): OPTFLAGS = -O0
 
 # These files of the main code need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
-MAIN_MUL_OBJECTS :=
+MAIN_MUL_OBJECTS := \
+    $(BUILD_DIR)/src/B980.c.o \
+    $(BUILD_DIR)/src/156F0.c.o \
+    $(BUILD_DIR)/src/1130.c.o \
+    $(BUILD_DIR)/src/1A2A0.c.o \
+    $(BUILD_DIR)/src/1B800.c.o \
+    $(BUILD_DIR)/src/23C40.c.o \
+    $(BUILD_DIR)/src/24740.c.o \
+    $(BUILD_DIR)/src/29C90.c.o \
+    $(BUILD_DIR)/src/2C0C0.c.o \
+    $(BUILD_DIR)/src/34D80.c.o \
+    $(BUILD_DIR)/src/69010.c.o \
+    $(BUILD_DIR)/src/6C470.c.o \
+    $(BUILD_DIR)/src/6D4E0.c.o \
+    $(BUILD_DIR)/src/72D90.c.o \
+    $(BUILD_DIR)/src/99E0.c.o \
+    $(BUILD_DIR)/src/engine/math.c.o
 $(MAIN_MUL_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 $(MAIN_MUL_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)

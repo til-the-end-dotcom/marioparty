@@ -1,6 +1,16 @@
+// Reads the controllers on the SI thread into a ring of 8 reads, and gives the game buttons, new presses, repeated presses and sticks.
+// Mario Party 2: part of 169B0.c.
+
 #include "engine/pad.h"
 
-s32 _InitController(u16* arg0) {
+s16 FlushController(void);
+s16 UpdateController(void);
+extern s8 HuPadStkXHist[][8];
+extern s8 HuPadStkYHist[][8];
+extern s16 HuPadReadCntLast;
+
+// Count the connected controllers, up to *channel, and clear their state.
+s32 _InitController(u16* channel) {
     OSContStatus status[PAD_COUNT];
     u8 pattern;
     s16 index;
@@ -14,7 +24,7 @@ s32 _InitController(u16* arg0) {
         if ((pattern >> index) & 1) {
             if (!(status[index].errno & 8)) {
                 gNumOfControllers++;
-                if (gNumOfControllers == arg0[0]) {
+                if (gNumOfControllers == channel[0]) {
                     break;
                 }
             }
@@ -25,18 +35,21 @@ s32 _InitController(u16* arg0) {
         ContStkX[index] = 0;
         HuPadConnectedF[index] = 0;
     }
-    osContSetCh(arg0[0]);
+    osContSetCh(channel[0]);
     return 0;
 }
 
-s16 InitController(s16 arg0, s32 arg1) {
-    HuSiMessage sp10;
-    s16 sp20;
+s32 RequestSIFunction(HuSiMessage * siMessg, HuSiFunc func, void * arg, s32 type);
 
-    sp20 = arg0;
-    RequestSIFunction(&sp10, (void*)_InitController, (void*)&sp20, 1);
+// Set up controller reading. Bit 0 of flags reads automatically every retrace. Returns the number of controllers.
+s16 InitController(s16 ch, s32 flags) {
+    HuSiMessage siMesg;
+    s16 arg;
+
+    arg = ch;
+    RequestSIFunction(&siMesg, (void*)_InitController, (void*)&arg, SI_WAIT_BLOCK);
     HuPadAutoReadF = 0;
-    if (arg1 & 1) {
+    if (flags & 1) {
         SetAutoReadController();
     }
     SetStickValueLimit(0x46, 0x46);
@@ -45,7 +58,8 @@ s16 InitController(s16 arg0, s32 arg1) {
     return gNumOfControllers;
 }
 
-s32 _ReadController(s32 arg0) {
+// Read the pads into the ring. Runs on the SI thread. Skipped if the ring is full.
+s32 _ReadController(s32 unused) {
     osRecvMesg(&HuPadSerialMesgQ, 0, 1);
     if (HuPadReadCnt < 8) {
         osSendMesg(&HuPadSerialMesgQ, 0, 1);
@@ -53,7 +67,7 @@ s32 _ReadController(s32 arg0) {
         osContStartReadData(&siEventMesgQ);
         osRecvMesg(&siEventMesgQ, 0, 1);
 
-        osContGetReadData(&HuPadContData[HuPadReadNo].pad);
+        osContGetReadData(HuPadContData[HuPadReadNo].pad);
 
         osRecvMesg(&HuPadSerialMesgQ, 0, 1);
 
@@ -68,155 +82,144 @@ s32 _ReadController(s32 arg0) {
     return 0;
 }
 
+// Ask the SI thread for one read, without waiting.
 void ReadController(void) {
     osRecvMesg(&HuPadSerialMesgQ, NULL, 1);
     if (HuPadReadCnt < 8) {
-        RequestSIFunction(&HuPadReadSiMesgTbl[HuPadReadNo], (void*)&_ReadController, 0, 0);
+        RequestSIFunction(&HuPadReadSiMesgTbl[HuPadReadNo], (void*)&_ReadController, 0, SI_WAIT_NONE);
     }
     osSendMesg(&HuPadSerialMesgQ, NULL, 1);
 }
 
-void SetStickValueLimit(s8 arg0, s8 arg1) {
-    HuPadStkLimitX = arg0;
-    HuPadStkLimitY = arg1;
+// Set the largest stick value reported on each axis.
+void SetStickValueLimit(s8 limitX, s8 limitY) {
+    HuPadStkLimitX = limitX;
+    HuPadStkLimitY = limitY;
 }
 
-#ifdef NON_MATCHING
+// Take one read from the ring. Stick values within 9 of center become 0. Returns the number of reads that were waiting.
 s16 UpdateController(void) {
-    s16 var_a3;
-    pad_unk_substruct* temp_v1_2;
+    s16 i;
+    s16 waiting;
+    u16 buttons;
+    OSContPad *pads;
+    u8 temp;
 
-    osRecvMesg(&HuPadSerialMesgQ, NULL, 1);
-    if (HuPadReadCnt != 0) {
-        HuPadReadCnt--;
+    osRecvMesg(&HuPadSerialMesgQ, NULL, OS_MESG_BLOCK);
+    waiting = HuPadReadCnt;
 
-        HuPadTakeNo++;
+    if (waiting != 0) {
+        --HuPadReadCnt;
+
+        pads = HuPadContData[HuPadTakeNo].pad;
+        ++HuPadTakeNo;
         if (HuPadTakeNo >= 8) {
             HuPadTakeNo = 0;
         }
 
-        for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
-            temp_v1_2 = &HuPadContData[HuPadTakeNo].unk6;
-            HuPadConnectedF[var_a3] = temp_v1_2->unk4 != 8;
-            ContBtn[var_a3] = temp_v1_2->unk0;
-            ContStkX[var_a3] = temp_v1_2->unk2;
-            HuPadStkXAccum[var_a3] = temp_v1_2->unk2;
-            ContStkY[var_a3] = temp_v1_2->unk3;
-            HuPadStkYAccum[var_a3] = temp_v1_2->unk3;
-            ContBtnTrg[var_a3] = temp_v1_2->unk0 & (temp_v1_2->unk0 ^ HuPadBtnPrev[var_a3]);
-            if (HuPadBtnPrev[var_a3] != temp_v1_2->unk0) {
-                HuPadBtnRep[var_a3] = ContBtnTrg[var_a3];
-                HuPadRepTimer[var_a3] = 0x1E;
-            }
-            else {
-                HuPadRepTimer[var_a3] -= 1;
-                if (!(HuPadRepTimer[var_a3] & 0xFF)) {
-                    HuPadBtnRep[var_a3] = temp_v1_2->unk0;
-                    HuPadRepTimer[var_a3] = 0xA;
+        for (i = 0; i < MAXCONTROLLERS; i++) {
+            HuPadConnectedF[i] = pads[i].errno != CONT_NO_RESPONSE_ERROR;
+            buttons =
+                ContBtn[i] = pads[i].button;
+            ContStkX[i] = pads[i].stick_x;
+            HuPadStkXAccum[i] = ContStkX[i];
+            HuPadStkYAccum[i] =
+                ContStkY[i] = pads[i].stick_y;
+            ContBtnTrg[i] = buttons & (buttons ^ HuPadBtnPrev[i]);
+            if (HuPadBtnPrev[i] == buttons) {
+                if (!(--HuPadRepTimer[i] & 0xFF)) {
+                    HuPadBtnRep[i] = buttons;
+                    HuPadRepTimer[i] = 0xA;
+                } else {
+                    HuPadBtnRep[i] = 0;
                 }
-                else {
-                    HuPadBtnRep[var_a3] = 0;
+            } else {
+                HuPadBtnRep[i] = ContBtnTrg[i];
+                HuPadRepTimer[i] = 0x1E;
+            }
+
+            temp = ContStkX[i] + 9;
+
+            if (temp < 0x13) {
+                ContStkX[i] = 0;
+            } else if (ContStkX[i] > HuPadStkLimitX) {
+                ContStkX[i] = HuPadStkLimitX;
+            } else if (ContStkX[i] < -HuPadStkLimitX) {
+                ContStkX[i] = -HuPadStkLimitX;
+            }
+
+            temp = ContStkY[i] + 9;
+
+            if (temp < 0x13) {
+                ContStkY[i] = 0;
+            } else if (ContStkY[i] > HuPadStkLimitY) {
+                ContStkY[i] = HuPadStkLimitY;
+            } else {
+                if (ContStkY[i] < -HuPadStkLimitY) {
+                    ContStkY[i] = -HuPadStkLimitY;
                 }
             }
-            if (((ContStkX[var_a3] + 9) & 0xFF) < 0x13U) {
-                ContStkX[var_a3] = 0;
-            }
-            else if (HuPadStkLimitX < ContStkX[var_a3]) {
-                ContStkX[var_a3] = HuPadStkLimitX;
-            }
-            else if (ContStkX[var_a3] < -HuPadStkLimitX) {
-                ContStkX[var_a3] = -HuPadStkLimitX;
-            }
-            if (((ContStkY[var_a3] + 9) & 0xFF) < 0x13U) {
-                ContStkY[var_a3] = 0;
-            }
-            else if (HuPadStkLimitY < ContStkY[var_a3]) {
-                ContStkY[var_a3] = HuPadStkLimitY;
-            }
-            else {
-                if (ContStkY[var_a3] < -HuPadStkLimitY) {
-                    ContStkY[var_a3] = -HuPadStkLimitY;
-                }
-            }
-            HuPadBtnPrev[var_a3] = temp_v1_2->unk0;
+            HuPadBtnPrev[i] = buttons;
         }
     }
-    osSendMesg(&HuPadSerialMesgQ, NULL, 1);
-    return HuPadReadCnt;
+    osSendMesg(&HuPadSerialMesgQ, NULL, OS_MESG_BLOCK);
+    return waiting;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/engine/pad", UpdateController);
-#endif
 
-#ifdef NON_MATCHING
+// Take all waiting reads: presses are combined and stick values summed.
 s16 FlushController(void) {
-    s16 var_a3;
-    s16 var_s0;
-    s16* temp_a1_2;
-    s32 temp_a0_2;
-    s32 temp_a0_5;
-    u16* temp_a0;
-    u16* temp_a0_3;
-    u16* temp_a0_4;
-    void* temp_a0_6;
+    u16 buttons[2][MAXCONTROLLERS];
+    s16 count;
+    s16 i;
 
-    var_s0 = 0;
-    if ((UpdateController()) > 0) {
-        for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
-            temp_a0 = &(&sp10[0])[var_a3];
-            temp_a0->unk0 = ContBtnTrg[var_a3];
-            temp_a0->unk8 = HuPadBtnRep[var_a3];
-            HuPadStkXAccum[var_a3] = ContStkX[var_a3];
-            HuPadStkYAccum[var_a3] = ContStkY[var_a3];
-            temp_a0_2 = var_a3 * 8;
-            *(temp_a0_2 + HuPadStkXHist) = ContStkX[var_a3];
-            *(temp_a0_2 + HuPadStkYHist) = ContStkY[var_a3];
+    count = 0;
+    if (UpdateController() > 0) {
+        for (i = 0; i < MAXCONTROLLERS; i++) {
+            buttons[0][i] = ContBtnTrg[i];
+            buttons[1][i] = HuPadBtnRep[i];
+            HuPadStkXAccum[i] = ContStkX[i];
+            HuPadStkYAccum[i] = ContStkY[i];
+            HuPadStkXHist[i][count] = ContStkX[i];
+            HuPadStkYHist[i][count] = ContStkY[i];
         }
-        var_s0 = 1;
-        while ((UpdateController()) != 0) {
-            for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
-                temp_a0_3 = &(&sp10[0])[var_a3];
-                temp_a0_3->unk0 |= ContBtnTrg[var_a3];
-                temp_a0_3->unk8 = (u16) (temp_a0_3->unk8 | HuPadBtnRep[var_a3]);
-                temp_a0_4 = &HuPadStkXAccum[var_a3];
-                *temp_a0_4 += (s8) (u8) ContStkX[var_a3];
-                temp_a1_2 = &HuPadStkYAccum[var_a3];
-                *temp_a1_2 = (s8) (u8) ContStkY[var_a3] + (u16) *temp_a1_2;
-                temp_a0_5 = var_a3 * 8;
-                *(temp_a0_5 + HuPadStkXHist + var_s0) = (u8) ContStkX[var_a3];
-                *(temp_a0_5 + HuPadStkYHist + var_s0) = (u8) ContStkY[var_a3];
-                var_a3++;
+        count++;
+        while (UpdateController() != 0) {
+            for (i = 0; i < MAXCONTROLLERS; i++) {
+                buttons[0][i] |= ContBtnTrg[i];
+                buttons[1][i] |= HuPadBtnRep[i];
+                HuPadStkXAccum[i] += ContStkX[i];
+                HuPadStkYAccum[i] += ContStkY[i];
+                HuPadStkXHist[i][count] = ContStkX[i];
+                HuPadStkYHist[i][count] = ContStkY[i];
             }
-            var_s0 += 1;
+            count++;
         }
-        do {
-            temp_a0_6 = var_a3 + &sp10[0];
-            *(var_a3 + ContBtnTrg) = temp_a0_6->unk0;
-            *(var_a3 + HuPadBtnRep) = temp_a0_6->unk8;
-            var_a3++;
-        } while (var_a3 < PAD_COUNT);
+        for (i = 0; i < MAXCONTROLLERS; i++) {
+            ContBtnTrg[i] = buttons[0][i];
+            HuPadBtnRep[i] = buttons[1][i];
+        }
     }
-    HuPadReadCntLast = var_s0;
-    return var_s0;
+    HuPadReadCntLast = count;
+    return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/engine/pad", FlushController);
-#endif
 
+// Client of the SI thread: one read every retrace.
 void _AutoReadController(void) {
     _ReadController(0);
 }
 
 extern void AddSIClient(functionListEntry * entry, s16 type, void * func);
+// Start automatic reading.
 void SetAutoReadController(void) {
     if (HuPadAutoReadF != 0) {
         ResetAutoReadController();
     }
-    AddSIClient((functionListEntry*) &HuPadAutoReadClient, 0, _AutoReadController);
+    AddSIClient(&HuPadAutoReadClient, 0, _AutoReadController);
     HuPadAutoReadF = 1;
 }
 
 extern void RemoveSIClient(void *entry);
+// Stop automatic reading.
 void ResetAutoReadController(void) {
     if (HuPadAutoReadF != 0) {
         RemoveSIClient(&HuPadAutoReadClient);
@@ -224,7 +227,9 @@ void ResetAutoReadController(void) {
     HuPadAutoReadF = 0;
 }
 
-s32 HuGetPadInserted(s16 arg0) {
-    return HuPadConnectedF[arg0];
+// TRUE if the controller answered the last read.
+// Mario Party 3: CheckControllerRead
+s32 HuGetPadInserted(s16 padNum) {
+    return HuPadConnectedF[padNum];
 }
 

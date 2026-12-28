@@ -1,35 +1,37 @@
+// Screen transitions (Wipe), minigame messages such as "START" and "FINISH" (GMes), screen captures, and the information shown on the pause screen.
+// Mario Party 2: 8FBB0.c, 69950.c. Mario Party 3: wipe.c, gamemes.c.
+
 #include "common.h"
 #include "engine/mallocblock.h"
 #include "engine/process.h"
 #include "stdarg.h"
+#include "game/gamemes.h"
+#include "game/sprite.h"
+#include "72D90.h"
 
-typedef struct unk72D90Struct0 {
-    /* 0x00 */ Vtx* unk_00;
-    /* 0x04 */ Gfx* unk_04;
-} unk72D90Struct0; //sizeof 8
+typedef struct WipeQuadWork {
+    /* 0x00 */ Vtx* vtx;
+    /* 0x04 */ Gfx* dl;
+} WipeQuadWork; // sizeof 8
 
-typedef struct unk72D90Struct1 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s32 unk_04;
-} unk72D90Struct1; //sizeof unknown
+typedef struct WipeMask {
+    /* 0x00 */ s16 width;
+    /* 0x02 */ s16 height;
+    /* 0x04 */ s32 img;
+} WipeMask; // sizeof 8
 
-typedef struct unk72D90Struct2 {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ char unk_01;
-    /* 0x02 */ u16 unk_02;
-    /* 0x04 */ u16 unk_04;
-} unk72D90Struct2; //sizeof 6
+typedef struct PauseInfo {
+    /* 0x00 */ u8 type; // which names the text needs: 2 for 2 against 2, 3 for 1 against 3
+    /* 0x01 */ char unk01;
+    /* 0x02 */ u16 mes; // message of the first window
+    /* 0x04 */ u16 mes2; // message of the second window, 0 for none
+} PauseInfo; // sizeof 6
 
-extern void guLookAt(Mtx*, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern void guPerspective(Mtx*, u16*, f32, f32, f32, f32, f32);
-void* HuMemAlloc(s32);
-u32 osVirtualToPhysical(void*);
 u32 strlen(const char*);
 void* DataReadTemp(s32);
 void DataCloseTemp(void*);
-void HuMemDelayedFreeAllWithTag(s32);
-s32 Hu3DHookFuncCreate(s32, void (*)(Gfx**), s32);
+void HuMemDelayedFreeAllWithTag(s16 arg0);
+s32 Hu3DHookFuncCreate(s32 attr, void (*hook)(Gfx **, s32, s32), u8 mode);
 void HuGfxLoadTile(Gfx**, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s16 HuWinSprAdd(s16, s32, s16, s16, s16);
 s16 HuWinSprIdGet(s16, s16);
@@ -49,7 +51,7 @@ Gfx* WipeQuadsDraw(Gfx*, Vtx*);
 s32 WipeShrinkScreen(Gfx**);
 s32 WipeCircleIn(Gfx**);
 s32 WipeCircleOut(Gfx**);
-void WipeMaskRead(s32);
+void *WipeMaskRead(s32);
 void WipeMaskDraw(Gfx**, f32, f32);
 s32 WipeMask22In(Gfx**);
 s32 WipeMask22Out(Gfx**);
@@ -68,24 +70,24 @@ s32 WipeMask51Out(Gfx**);
 void GMesInit(void);
 void GMesCall(Gfx**);
 void GMesSprClose();
-s32 GMesStartAExec(GAMEMES*, Gfx**);
+s32 GMesStartAExec(GAMEMES *gMes, Gfx **gfx);
 s16 GMesSprLoad(s16);
 s32 GMesFinishAExec(GAMEMES*, Gfx**);
 s32 GMesPictureExec(GAMEMES*, s32, s16);
 void GMesPictureCreate(GAMEMES*, s32);
-s32 GMesWinnerExec(GAMEMES*, Gfx**);
+s32 GMesWinnerExec(GAMEMES *gMes, Gfx **gfx);
 s32 GMesLoserExec(GAMEMES*, Gfx**);
 s32 GMesTextZoomExec(GAMEMES*, Gfx**);
 s32 GMesTextExec(GAMEMES*, Gfx**);
-s32 GMesTimerExec(GAMEMES*, Gfx**);
-s32 GMesMgGreatExec(GAMEMES*, Gfx**);
+s32 GMesTimerExec(GAMEMES *gMes, Gfx **gfx);
 s32 sGMesWordExec(GAMEMES*, char*, s16);
+s32 GMesMgGreatExec(GAMEMES*, Gfx**);
 s32 GMesMgBravoExec(GAMEMES*, Gfx**);
 s32 GMesMgStrikeExec(GAMEMES*, Gfx**);
 s32 GMesRecordExec(GAMEMES*, Gfx**);
 s32 GMesReadyGoExec(GAMEMES*, Gfx**);
 s32 GMesGameOverExec(GAMEMES*, Gfx**);
-s32 GMesWinners2Exec(GAMEMES*, Gfx**);
+s32 GMesWinners2Exec(GAMEMES *gMes, Gfx **gfx);
 s32 GMesTimeUpExec(GAMEMES*, Gfx**);
 s32 GMesDrawExec(GAMEMES*, Gfx**);
 s32 GMesGoalExec(GAMEMES*, Gfx**);
@@ -96,52 +98,29 @@ void PauseInfoProc();
 s32 PauseInfoWindowCreate(s32, s16);
 
 extern u8 fadeStatus;
-extern u8 WipeType;
-extern void* WipeCaptureBuf;
-extern Gfx HuWipeFillDL[];
-extern s32 wipeFillGfx;
-extern Vp WipeQuadViewport;
-extern Gfx WipeShrinkDL;
-extern s16 gMesStartSeTbl[];
-extern u8 gMesMgStartSeTbl[];
-extern u8 gMesCharTbl[];
-extern u8 gMesVoicedCharTbl[];
-extern char* gMesCharNameTbl[];
-extern unk72D90Struct2 pauseInfoTbl[];
-extern f64 D_800CBA78;
-extern f64 D_800CBA80;
-extern f64 D_800CBA88;
-extern f64 D_800CBA90;
-extern f64 D_800CBAA0;
-extern f64 D_800CBAA8;
-extern char D_800CBAB0[];
-extern char D_800CBAD0[];
-extern char D_800CBAD8[];
-extern char D_800CBAE4[];
 extern Gfx* ScreenCaptureBuf;
 extern s32 ScreenCaptureImg;
 extern s8 ScreenCaptureFrames;
 extern Gfx* ScreenCaptureDl;
 extern s16 ScreenCaptureHookNo;
 extern s16 ScreenCaptureDrawHookNo;
-extern s32 D_800ECB1C;
-extern unk72D90Struct0* wipeQuadWork;
+extern s32 currFrameBuffer;
+extern WipeQuadWork* wipeQuadWork;
 extern TextWindow* HuWinData;
 extern s16 gMesWaitTimer;
 extern GAMEMES GMesData[];
 extern u8 WipeColorR;
 extern u16 ContBtn[];
 extern Process* pauseInfoProc;
-extern s8 D_800F2CB8;
+extern s8 D_800F2CB8; // only set to 0
 extern s16 pauseInfoWinSprRes;
 extern u8 WipeColorG;
 extern s16 pauseInfoPicSprRes;
 extern f32 WipeDuration;
 extern u8 GMesCloseF;
-extern unk72D90Struct1 wipeMask;
+extern WipeMask wipeMask;
 extern u8 gMesSprKeepF;
 extern s16 gMesCharAnmTbl[];
-extern Gfx* gMainGfxPos;
 extern s8 HmfPauseF;
 extern Mtx wipeQuadProjMtx[];
 extern u8 WipeColorB;
@@ -156,6 +135,71 @@ extern s8 omSysPauseEnableFlag;
 extern s16 pauseInfoWinSprRes2;
 extern s16 pauseInfoPicSprGrp;
 
+extern s16 time;
+
+#define WIPE_TAG 28000
+
+#define SPARE_BUFFER 0x003D0800 // holds the smaller picture in WipeShrinkScreen: the depth buffer
+
+#define FRAME_SEGMENT ((void *)0x02000000) // the frame buffer that is being drawn
+
+
+u8 WipeType = 0;
+void *WipeCaptureBuf = NULL;
+
+Gfx HuWipeFillDL[] = {
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
+    gsDPSetRenderMode(G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2),
+    gsDPSetPrimColor(0, 0, 0x00, 0x00, 0x00, 0xC0),
+    gsDPSetTexturePersp(G_TP_NONE),
+    gsDPSetTextureFilter(G_TF_POINT),
+    gsDPSetTextureLUT(G_TT_NONE),
+    gsDPSetAlphaDither(G_AD_DISABLE),
+    gsSPEndDisplayList()
+};
+
+s32 wipeFillGfx[4] = { -1, -1, -1, -1 };
+Vp WipeQuadViewport = { { { 640, 480, 511, 0 }, { 640, 480, 511, 0 } } };
+
+Gfx WipeShrinkDL[] = {
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_FILL),
+    gsDPSetRenderMode(G_RM_NOOP, G_RM_NOOP2),
+    gsDPSetFillColor(0x00000000),
+    gsDPFillRectangle(0, 0, 319, 239),
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsSPEndDisplayList()
+};
+
+// Sounds for the end of "START" and "READY GO".
+s16 gMesStartSeTbl[] = { 258, 262, 263, 257 };
+
+// Which of the sounds above each minigame uses.
+u8 gMesMgStartSeTbl[] = {
+    3, 3, 3, 0, 2, 3, 3, 1, 3, 1, 3, 1, 3, 1, 1, 3,
+    1, 1, 3, 0, 1, 1, 0, 1, 0, 3, 2, 3, 1, 0, 2, 2,
+    3, 1, 2, 3, 3, 3, 3, 0, 2, 3, 1, 2, 1, 1, 1, 3,
+    3, 2, 0, 0, 2, 3, 2, 3
+};
+
+// Order of the kana in the letter pictures.
+u8 gMesCharTbl[] = {
+    0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9A, 0x9B, 0x9C, 0x9D, 0x9E, 0x9F, 0xA0,
+    0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xB0,
+    0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0x86, 0xBD, 0x87, 0x88,
+    0x89, 0x8A, 0x8B, 0x8F, 0x8C, 0x8D, 0x8E
+};
+
+// Order of the kana with a voicing mark in the letter pictures.
+u8 gMesVoicedCharTbl[] = {
+    0x96, 0x97, 0x98, 0x99, 0x9A, 0x9B, 0x9C, 0x9D, 0x9E, 0x9F, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xAA,
+    0xAB, 0xAC, 0xAD, 0xAE, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE
+};
+
+// Resets the screen transition state.
 void WipeInit(void) {
     fadeStatus = 0;
     WipeState = 0;
@@ -167,17 +211,18 @@ void WipeInit(void) {
     GMesInit();
 }
 
-void WipeExecAlways(Gfx** arg0) {
+// Draws the current transition each frame.
+void WipeExecAlways(Gfx** dl) {
     if (WipeState == 3) {
         if (WipeType == 254) {
-            WipeCaptureDraw(arg0);
+            WipeCaptureDraw(dl);
         } else {
-            WipeFillDraw(arg0, 255, &wipeFillGfx);
+            WipeFillDraw(dl, 255, wipeFillGfx);
         }
         return;
     }
 
-    GMesCall(arg0);
+    GMesCall(dl);
 
     if (WipeState == 0) {
         return;
@@ -187,40 +232,40 @@ void WipeExecAlways(Gfx** arg0) {
         case 1:
             switch (WipeType) {
                 case 0:
-                    fadeStatus = WipeFadeIn(arg0);
+                    fadeStatus = WipeFadeIn(dl);
                     break;
                 case 254:
-                    fadeStatus = WipeCrossFadeIn(arg0);
+                    fadeStatus = WipeCrossFadeIn(dl);
                     break;
                 case 253:
-                    fadeStatus = WipeQuadsIn(arg0);
+                    fadeStatus = WipeQuadsIn(dl);
                     break;
                 case 252:
                     fadeStatus = 0;
                     break;
                 case 1:
-                    fadeStatus = WipeCircleIn(arg0);
+                    fadeStatus = WipeCircleIn(dl);
                     break;
                 case 2:
-                    fadeStatus = WipeMask22In(arg0);
+                    fadeStatus = WipeMask22In(dl);
                     break;
                 case 3:
-                    fadeStatus = WipeMask23In(arg0);
+                    fadeStatus = WipeMask23In(dl);
                     break;
                 case 4:
-                    fadeStatus = WipeMask24In(arg0);
+                    fadeStatus = WipeMask24In(dl);
                     break;
                 case 5:
-                    fadeStatus = WipeMask25In(arg0);
+                    fadeStatus = WipeMask25In(dl);
                     break;
                 case 6:
-                    fadeStatus = WipeMask26In(arg0);
+                    fadeStatus = WipeMask26In(dl);
                     break;
                 case 7:
-                    fadeStatus = WipeMask27In(arg0);
+                    fadeStatus = WipeMask27In(dl);
                     break;
                 case 8:
-                    fadeStatus = WipeMask51In(arg0);
+                    fadeStatus = WipeMask51In(dl);
                     break;
             }
             WipeTime += 1.0f;
@@ -238,40 +283,40 @@ void WipeExecAlways(Gfx** arg0) {
         case 2:
             switch (WipeType) {
                 case 0:
-                    fadeStatus = WipeFadeOut(arg0);
+                    fadeStatus = WipeFadeOut(dl);
                     break;
                 case 254:
-                    fadeStatus = WipeCrossFadeOut(arg0);
+                    fadeStatus = WipeCrossFadeOut(dl);
                     break;
                 case 253:
-                    fadeStatus = WipeQuadsOut(arg0);
+                    fadeStatus = WipeQuadsOut(dl);
                     break;
                 case 252:
-                    fadeStatus = WipeShrinkScreen(arg0);
+                    fadeStatus = WipeShrinkScreen(dl);
                     break;
                 case 1:
-                    fadeStatus = WipeCircleOut(arg0);
+                    fadeStatus = WipeCircleOut(dl);
                     break;
                 case 2:
-                    fadeStatus = WipeMask22Out(arg0);
+                    fadeStatus = WipeMask22Out(dl);
                     break;
                 case 3:
-                    fadeStatus = WipeMask23Out(arg0);
+                    fadeStatus = WipeMask23Out(dl);
                     break;
                 case 4:
-                    fadeStatus = WipeMask24Out(arg0);
+                    fadeStatus = WipeMask24Out(dl);
                     break;
                 case 5:
-                    fadeStatus = WipeMask25Out(arg0);
+                    fadeStatus = WipeMask25Out(dl);
                     break;
                 case 6:
-                    fadeStatus = WipeMask26Out(arg0);
+                    fadeStatus = WipeMask26Out(dl);
                     break;
                 case 7:
-                    fadeStatus = WipeMask27Out(arg0);
+                    fadeStatus = WipeMask27Out(dl);
                     break;
                 case 8:
-                    fadeStatus = WipeMask51Out(arg0);
+                    fadeStatus = WipeMask51Out(dl);
                     break;
             }
             WipeTime += 1.0f;
@@ -288,6 +333,9 @@ void WipeExecAlways(Gfx** arg0) {
     }
 }
 
+// Starts uncovering the screen over `duration` frames. Type 0xFF reuses the last type.
+// Mario Party 3: WipeCreateIn
+// Mario Party 2: InitFadeIn
 void SetFadeInTypeAndTime(s16 a, s16 b) {
     if (fadeStatus == 0) {
         WipeState = 1;
@@ -300,6 +348,8 @@ void SetFadeInTypeAndTime(s16 a, s16 b) {
     }
 }
 
+// Starts covering the screen over `duration` frames. Type 0xFF reuses the last type.
+// Mario Party 3: WipeCreateOut
 void InitFadeOut(s16 a, s16 b) {
     if (fadeStatus == 0) {
         WipeState = 2;
@@ -312,22 +362,25 @@ void InitFadeOut(s16 a, s16 b) {
     }
 }
 
+// Non-zero while a transition is running.
 s32 WipeStatGet(void) {
     return fadeStatus;
 }
 
-void WipeColorSet(u8 arg0, u8 arg1, u8 arg2) {
-    WipeColorR = arg0;
-    WipeColorG = arg1;
-    WipeColorB = arg2;
+// Sets the transition color. It goes back to black after a wipe in.
+void WipeColorSet(u8 r, u8 g, u8 b) {
+    WipeColorR = r;
+    WipeColorG = g;
+    WipeColorB = b;
 }
 
-s32 WipeFadeIn(Gfx** arg0) {
+// Color fade from covered to clear.
+s32 WipeFadeIn(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
 
-    WipeFillDraw(arg0, 255.0f - WipeTime / WipeDuration * 255.0f, &wipeFillGfx);
+    WipeFillDraw(dl, 255.0f - WipeTime / WipeDuration * 255.0f, wipeFillGfx);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -336,12 +389,13 @@ s32 WipeFadeIn(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeFadeOut(Gfx** arg0) {
+// Color fade from clear to covered.
+s32 WipeFadeOut(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
 
-    WipeFillDraw(arg0, WipeTime / WipeDuration * 255.0f, &wipeFillGfx);
+    WipeFillDraw(dl, WipeTime / WipeDuration * 255.0f, wipeFillGfx);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -350,57 +404,57 @@ s32 WipeFadeOut(Gfx** arg0) {
     return 1;
 }
 
-void WipeFillDraw(Gfx** arg0, u8 arg1, s32* arg2) {
-    gSPDisplayList((*arg0)++, HuWipeFillDL);
-    gDPSetRenderMode((*arg0)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
-    gDPSetCombineMode((*arg0)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gDPSetPrimColor((*arg0)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, arg1);
-    gDPFillRectangle((*arg0)++, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+// Fills the screen with the transition color at the given alpha.
+void WipeFillDraw(Gfx** dl, u8 alpha, s32* unused) {
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
+    gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha);
+    gDPFillRectangle((*dl)++, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 }
 
-#if NON_MATCHING
-s32 WipeCrossFadeIn(Gfx** arg0) {
+// Fades out the saved picture of the old screen over the new one, then frees it.
+s32 WipeCrossFadeIn(Gfx **dl) {
+    u8 alpha;
+
     if (WipeCaptureBuf == NULL) {
         return 0;
     }
-
-    if (WipeDuration != 0.0f) {
-        u8 var_a1 = 255.0f - WipeTime / WipeDuration * 255.0f;
-
-        gSPDisplayList((*arg0)++, HuWipeFillDL);
-        gDPSetCombineMode((*arg0)++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
-        gDPSetRenderMode((*arg0)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
-        gDPSetPrimColor((*arg0)++, 0, 0, 255, 255, 255, var_a1);
-
-        WipeImageDraw(arg0, WipeCaptureImg);
-
-        if (!(WipeTime >= WipeDuration)) {
-            return 1;
+    if (WipeDuration == 0.0f) {
+        if (WipeCaptureKeepF == FALSE) {
+            HuMemDirectFree(WipeCaptureBuf);
         }
+        WipeCaptureBuf = NULL;
+        return 0;
     }
-
-    if (WipeCaptureKeepF == 0) {
-        HuMemDirectFree(WipeCaptureBuf);
+    alpha = 255.0f - WipeTime / WipeDuration * 255.0f;
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    gDPSetCombineMode((*dl)++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
+    gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
+    gDPSetPrimColor((*dl)++, 0, 0, 255, 255, 255, alpha);
+    WipeImageDraw(dl, WipeCaptureImg);
+    if (WipeTime >= WipeDuration) {
+        if (WipeCaptureKeepF == FALSE) {
+            HuMemDirectFree(WipeCaptureBuf);
+        }
+        WipeCaptureBuf = NULL;
+        return 0;
     }
-
-    WipeCaptureBuf = NULL;
-    return 0;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/72D90", WipeCrossFadeIn);
-#endif
 
-s32 WipeCrossFadeOut(Gfx** arg0) {
-    gSPDisplayList((*arg0)++, HuWipeFillDL);
+// Saves a picture of the current screen (first frame) and keeps showing it.
+s32 WipeCrossFadeOut(Gfx** dl) {
+    gSPDisplayList((*dl)++, HuWipeFillDL);
 
     if (WipeTime == 0.0f) {
         WipeCaptureBuf = HuMemDirectMalloc(153664);
         WipeCaptureImg = (s32) (WipeCaptureBuf + 63) & ~63;
-        WipeScreenCapture(arg0, WipeCaptureImg);
+        WipeScreenCapture(dl, WipeCaptureImg);
         return 1;
     }
 
-    WipeImageDraw(arg0, WipeCaptureImg);
+    WipeImageDraw(dl, WipeCaptureImg);
 
     if (WipeTime > 1.0f) {
         return 0;
@@ -409,52 +463,56 @@ s32 WipeCrossFadeOut(Gfx** arg0) {
     return 1;
 }
 
-void WipeScreenCapture(Gfx** arg0, s32 arg1) {
+// Draws the current frame into the image at `img`, in 64x16 tiles.
+void WipeScreenCapture(Gfx** dl, s32 img) {
     s16 i;
     s16 j;
 
-    gDPSetColorImage((*arg0)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, arg1);
+    gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, img);
 
     for (i = 0; i < SCREEN_HEIGHT; i += 16) {
         for (j = 0; j < SCREEN_WIDTH; j += 64) {
-            HuGfxLoadTile(arg0, ((j + (i * SCREEN_WIDTH)) * 2) + 0x02000000, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
-            gSPTextureRectangle((*arg0)++, j * 4, i * 4, (j + 64) * 4, (i + 16) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
+            HuGfxLoadTile(dl, ((j + (i * SCREEN_WIDTH)) * 2) + 0x02000000, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
+            gSPTextureRectangle((*dl)++, j * 4, i * 4, (j + 64) * 4, (i + 16) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
         }
     }
 
-    gDPSetColorImage((*arg0)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, 0x02000000);
+    gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, 0x02000000);
 }
 
-void WipeCaptureDraw(Gfx** arg0) {
-    gSPDisplayList((*arg0)++, HuWipeFillDL);
-    WipeImageDraw(arg0, WipeCaptureImg);
+// Draws the saved screen picture while the screen is held covered.
+void WipeCaptureDraw(Gfx** dl) {
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    WipeImageDraw(dl, WipeCaptureImg);
 }
 
-void WipeImageDraw(Gfx** arg0, s32 arg1) {
+// Draws a 320x240 16-bit image to the screen in 64x16 tiles.
+void WipeImageDraw(Gfx** dl, s32 img) {
     s16 i;
     s16 j;
 
     for (i = 0; i < SCREEN_HEIGHT; i += 16) {
         for (j = 0; j < SCREEN_WIDTH; j += 64) {
-            HuGfxLoadTile(arg0, arg1 + (j + i * SCREEN_WIDTH) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
-            gSPTextureRectangle((*arg0)++, j * 4, i * 4, (j + 64) * 4, (i + 16) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
+            HuGfxLoadTile(dl, img + (j + i * SCREEN_WIDTH) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
+            gSPTextureRectangle((*dl)++, j * 4, i * 4, (j + 64) * 4, (i + 16) * 4, G_TX_RENDERTILE, 0, 0, 0x0400, 0x0400);
         }
     }
 }
 
-s32 WipeQuadsIn(Gfx** arg0) {
-    unk72D90Struct0* temp_v0;
+// Shows the old picture as many small squares for 60 frames, then the new one.
+s32 WipeQuadsIn(Gfx** dl) {
+    WipeQuadWork* work;
 
     if (WipeTime == 0.0f) {
-        temp_v0 = wipeQuadWork = HuMemAllocTag(sizeof(unk72D90Struct0), 28000);
-        temp_v0->unk_00 = HuMemAllocTag(400 * sizeof(Vtx), 28000);
-        temp_v0->unk_04 = HuMemAllocTag(1000 * sizeof(Gfx), 28000);
-        WipeQuadsDraw(temp_v0->unk_04, temp_v0->unk_00);
+        work = wipeQuadWork = HuMemAllocTag(sizeof(WipeQuadWork), 28000);
+        work->vtx = HuMemAllocTag(400 * sizeof(Vtx), 28000);
+        work->dl = HuMemAllocTag(1000 * sizeof(Gfx), 28000);
+        WipeQuadsDraw(work->dl, work->vtx);
     }
 
-    temp_v0 = wipeQuadWork;
+    work = wipeQuadWork;
 
-    gSPDisplayList((*arg0)++, temp_v0->unk_04);
+    gSPDisplayList((*dl)++, work->dl);
 
     if (WipeTime >= 60.0f) {
         return 0;
@@ -463,147 +521,135 @@ s32 WipeQuadsIn(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeQuadsOut(Gfx** arg0) {
-    return WipeCrossFadeOut(arg0);
+// Covering for the transition of squares: saves the picture that WipeQuadsIn cuts up.
+s32 WipeQuadsOut(Gfx** dl) {
+    return WipeCrossFadeOut(dl);
 }
 
-Gfx* WipeQuadsDraw(Gfx* arg0, Vtx* arg1) {
-    Gfx* sp4C = arg0;
-    Vtx* var_s2 = arg1;
-    u16 sp48;
+// Draws the picture cut into small squares in 3D.
+Gfx* WipeQuadsDraw(Gfx* dl, Vtx* vtxBuf) {
+    Gfx* gfx = dl;
+    Vtx* vtx = vtxBuf;
+    u16 perspNorm;
     s16 i;
     s16 j;
 
-    gSPDisplayList(sp4C++, HuWipeFillDL);
-    gDPSetCombineMode(sp4C++, G_CC_DECALRGB, G_CC_DECALRGB);
-    gDPSetRenderMode(sp4C++, G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2);
-    gDPSetTexturePersp(sp4C++, G_TP_PERSP);
-    gSPTexture(sp4C++, -1, -1, 0, G_TX_RENDERTILE, G_ON);
+    gSPDisplayList(gfx++, HuWipeFillDL);
+    gDPSetCombineMode(gfx++, G_CC_DECALRGB, G_CC_DECALRGB);
+    gDPSetRenderMode(gfx++, G_RM_AA_ZB_OPA_SURF, G_RM_AA_ZB_OPA_SURF2);
+    gDPSetTexturePersp(gfx++, G_TP_PERSP);
+    gSPTexture(gfx++, -1, -1, 0, G_TX_RENDERTILE, G_ON);
 
-    guPerspective(&wipeQuadProjMtx[Hu3DCamBufNo], &sp48, 20.0f, 1.3333334f, 80.0f, 8000.0f, 1.0f);
+    guPerspective(&wipeQuadProjMtx[Hu3DCamBufNo], &perspNorm, 20.0f, 1.3333334f, 80.0f, 8000.0f, 1.0f);
     guLookAt(&wipeQuadViewMtx[Hu3DCamBufNo], 0.0f, 0.0f, 3000.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 
-    gSPPerspNormalize(sp4C++, &sp48);
-    gSPViewport(sp4C++, &WipeQuadViewport);
-    gSPMatrix(sp4C++, osVirtualToPhysical(&wipeQuadProjMtx[Hu3DCamBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
-    gSPMatrix(sp4C++, VIRTUAL_TO_PHYSICAL(&wipeQuadViewMtx[Hu3DCamBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    gDPSetScissor(sp4C++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    gSPPerspNormalize(gfx++, &perspNorm);
+    gSPViewport(gfx++, &WipeQuadViewport);
+    gSPMatrix(gfx++, osVirtualToPhysical(&wipeQuadProjMtx[Hu3DCamBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPMatrix(gfx++, VIRTUAL_TO_PHYSICAL(&wipeQuadViewMtx[Hu3DCamBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
     for (i = 96; i >= -120; i -= 24) {
         for (j = -160; j < 160; j += 32) {
-            s32 sp54 = (96 - i) * SCREEN_WIDTH + 160;
+            s32 ofs = (96 - i) * SCREEN_WIDTH + 160;
 
-            HuGfxLoadTile(&sp4C, WipeCaptureImg + (j + sp54) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 32, 24, 0, 2, 2, 5, 5, 0, 0);
+            HuGfxLoadTile(&gfx, WipeCaptureImg + (j + ofs) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 32, 24, 0, 2, 2, 5, 5, 0, 0);
 
-            gSPVertex(sp4C++, osVirtualToPhysical(var_s2), 4, 0);
-            gSP1Quadrangle(sp4C++, 0, 1, 2, 3, 0);
+            gSPVertex(gfx++, osVirtualToPhysical(vtx), 4, 0);
+            gSP1Quadrangle(gfx++, 0, 1, 2, 3, 0);
 
-            var_s2->n.ob[0] = j * 10;
-            var_s2->n.ob[1] = i * 10;
-            var_s2->n.ob[2] = 0;
-            var_s2->n.n[0] = var_s2->n.n[1] = var_s2->n.n[2] = -1;
-            var_s2->n.tc[0] = 0;
-            var_s2->n.tc[1] = 768;
-            var_s2->n.a = 255;
-            var_s2++;
+            vtx->n.ob[0] = j * 10;
+            vtx->n.ob[1] = i * 10;
+            vtx->n.ob[2] = 0;
+            vtx->n.n[0] = vtx->n.n[1] = vtx->n.n[2] = -1;
+            vtx->n.tc[0] = 0;
+            vtx->n.tc[1] = 768;
+            vtx->n.a = 255;
+            vtx++;
 
-            var_s2->n.ob[0] = j * 10;
-            var_s2->n.ob[1] = i * 10 + SCREEN_HEIGHT;
-            var_s2->n.ob[2] = 0;
-            var_s2->n.n[0] = var_s2->n.n[1] = var_s2->n.n[2] = -1;
-            var_s2->n.tc[0] = 0;
-            var_s2->n.tc[1] = 0;
-            var_s2->n.a = 255;
-            var_s2++;
+            vtx->n.ob[0] = j * 10;
+            vtx->n.ob[1] = i * 10 + SCREEN_HEIGHT;
+            vtx->n.ob[2] = 0;
+            vtx->n.n[0] = vtx->n.n[1] = vtx->n.n[2] = -1;
+            vtx->n.tc[0] = 0;
+            vtx->n.tc[1] = 0;
+            vtx->n.a = 255;
+            vtx++;
 
-            var_s2->n.ob[0] = j * 10 + SCREEN_WIDTH;
-            var_s2->n.ob[1] = i * 10 + SCREEN_HEIGHT;
-            var_s2->n.ob[2] = 0;
-            var_s2->n.n[0] = var_s2->n.n[1] = var_s2->n.n[2] = -1;
-            var_s2->n.tc[0] = 1024;
-            var_s2->n.tc[1] = 0;
-            var_s2->n.a = 255;
-            var_s2++;
+            vtx->n.ob[0] = j * 10 + SCREEN_WIDTH;
+            vtx->n.ob[1] = i * 10 + SCREEN_HEIGHT;
+            vtx->n.ob[2] = 0;
+            vtx->n.n[0] = vtx->n.n[1] = vtx->n.n[2] = -1;
+            vtx->n.tc[0] = 1024;
+            vtx->n.tc[1] = 0;
+            vtx->n.a = 255;
+            vtx++;
 
-            var_s2->n.ob[0] = j * 10 + SCREEN_WIDTH;
-            var_s2->n.ob[1] = i * 10;
-            var_s2->n.ob[2] = 0;
-            var_s2->n.n[0] = var_s2->n.n[1] = var_s2->n.n[2] = -1;
-            var_s2->n.tc[0] = 1024;
-            var_s2->n.tc[1] = 768;
-            var_s2->n.a = 255;
-            var_s2++;
+            vtx->n.ob[0] = j * 10 + SCREEN_WIDTH;
+            vtx->n.ob[1] = i * 10;
+            vtx->n.ob[2] = 0;
+            vtx->n.n[0] = vtx->n.n[1] = vtx->n.n[2] = -1;
+            vtx->n.tc[0] = 1024;
+            vtx->n.tc[1] = 768;
+            vtx->n.a = 255;
+            vtx++;
         }
     }
 
-    gSPEndDisplayList(sp4C++);
-    return sp4C;
+    gSPEndDisplayList(gfx++);
+    return gfx;
 }
 
 // Matches without --vr4300mul-off
-#ifdef NON_MATCHING
-s32 WipeShrinkScreen(Gfx** arg0) {
-    f32 temp_f22;
-    f32 temp_f24;
-    s32 var_s8;
-    s16 i;
-    s16 j;
+s32 WipeShrinkScreen(Gfx **dl) {
+    f32 scale;
+    f32 inv;
+    void *img;
+    s16 y;
+    s16 x;
 
     if (WipeDuration - 1.0f <= WipeTime) {
-        WipeFillDraw(arg0, 255, &wipeFillGfx);
+        WipeFillDraw(dl, 255, wipeFillGfx);
         return 0;
     }
-
-    temp_f22 = 1.0f - WipeTime / WipeDuration;
-    temp_f24 = 1.0f / temp_f22;
-
-    gSPDisplayList((*arg0)++, HuWipeFillDL);
-    gDPSetAlphaCompare((*arg0)++, G_AC_THRESHOLD);
-    gDPSetBlendColor((*arg0)++, 0, 0, 0, 0);
-    gDPSetTextureFilter((*arg0)++, G_TF_BILERP);
-    gDPSetScissor((*arg0)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    var_s8 = D_800ECB1C;
-
-    gDPSetColorImage((*arg0)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, 0x003D0800);
-    gSPDisplayList((*arg0)++, &WipeShrinkDL);
-    gDPSetCombineMode((*arg0)++, G_CC_DECALRGB, G_CC_DECALRGB);
-    gDPSetRenderMode((*arg0)++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
-
-    for (i = 0; i < SCREEN_HEIGHT; i += 16) {
-        for (j = 0; j < SCREEN_WIDTH; j += 64) {
-            HuGfxLoadTile(arg0, var_s8 + (j + i * SCREEN_WIDTH) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
-            gSPTextureRectangle((*arg0)++, j * temp_f22 * 4.0f, i * temp_f22 * 4.0f,
-                (j * temp_f22 + temp_f22 * 64.0f) * 4.0f, (i * temp_f22 + temp_f22 * 16.0f) * 4.0f,
-                G_TX_RENDERTILE, 0, 0, temp_f24 * 1024.0f, temp_f24 * 1024.0f);
+    scale = 1.0f - WipeTime / WipeDuration;
+    inv = 1.0f / scale;
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
+    gDPSetBlendColor((*dl)++, 0, 0, 0, 0);
+    gDPSetTextureFilter((*dl)++, G_TF_BILERP);
+    gDPSetScissor((*dl)++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
+    img = currFrameBuffer;
+    gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, SPARE_BUFFER);
+    gSPDisplayList((*dl)++, WipeShrinkDL);
+    gDPSetCombineMode((*dl)++, G_CC_DECALRGB, G_CC_DECALRGB);
+    gDPSetRenderMode((*dl)++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
+    for (y = 0; y < 240; y += 16) {
+        for (x = 0; x < 320; x += 64) {
+            HuGfxLoadTile(dl, (u8 *)img + (x + y * 320) * 2, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 240, 0, 0, 64, 16, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+            gSPTextureRectangle((*dl)++, x * scale * 4.0f, y * scale * 4.0f, (x * scale + scale * 64.0f) * 4.0f,
+                                (y * scale + scale * 16.0f) * 4.0f, G_TX_RENDERTILE, 0, 0, inv * 1024.0f, inv * 1024.0f);
         }
     }
-
-    gDPSetColorImage((*arg0)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, 0x02000000);
-
-    var_s8 = 0x803D0800;
-    for (i = 0; i < temp_f22 * (f32)SCREEN_HEIGHT + 15.0f; i += 16) {
-        for (j = 0; j < temp_f22 * (f32)SCREEN_WIDTH + 31.0f; j += 32) {
-            HuGfxLoadTile(arg0, var_s8 + (j + i * SCREEN_WIDTH) * 2, 0, 2, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 32, 16, 0, 2, 2, 0, 0, 0, 0);
-            gSPTextureRectangle((*arg0)++, j * temp_f24 * 4.0f, i * temp_f24 * 4.0f,
-                (j + 32) * temp_f24 * 4.0f, (i + 16) * temp_f24 * 4.0f,
-                G_TX_RENDERTILE, 0, 0, temp_f22 * 1024.0f, temp_f22 * 1024.0f);
+    gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, FRAME_SEGMENT);
+    img = (void *)0x803D0800;
+    for (y = 0; y < scale * 240.0f + 15.0f; y += 16) {
+        for (x = 0; x < scale * 320.0f + 31.0f; x += 32) {
+            HuGfxLoadTile(dl, (u8 *)img + (x + y * 320) * 2, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 240, 0, 0, 32, 16, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+            gSPTextureRectangle((*dl)++, x * inv * 4.0f, y * inv * 4.0f, (x + 32) * inv * 4.0f, (y + 16) * inv * 4.0f,
+                                G_TX_RENDERTILE, 0, 0, scale * 1024.0f, scale * 1024.0f);
         }
     }
-
-    gDPPipeSync((*arg0)++);
-    gDPSetCombineMode((*arg0)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gDPSetRenderMode((*arg0)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-    gDPSetPrimColor((*arg0)++, 0, 0, 0, 0, 0, 8);
-    gDPFillRectangle((*arg0)++, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
+    gDPPipeSync((*dl)++);
+    gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gDPSetRenderMode((*dl)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+    gDPSetPrimColor((*dl)++, 0, 0, 0, 0, 0, 8);
+    gDPFillRectangle((*dl)++, 0, 0, 320, 240);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/72D90", WipeShrinkScreen);
-#endif
 
-s32 WipeCircleIn(Gfx** arg0) {
+// Opens the screen from a growing circle.
+s32 WipeCircleIn(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -612,7 +658,7 @@ s32 WipeCircleIn(Gfx** arg0) {
         WipeMaskRead(44);
     }
 
-    WipeMaskDraw(arg0, WipeTime / WipeDuration, 1.0f);
+    WipeMaskDraw(dl, WipeTime / WipeDuration, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -621,8 +667,9 @@ s32 WipeCircleIn(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeCircleOut(Gfx** arg0) {
-    f32 var_a2;
+// Closes the screen to a shrinking circle.
+s32 WipeCircleOut(Gfx** dl) {
+    f32 t;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -632,8 +679,8 @@ s32 WipeCircleOut(Gfx** arg0) {
         WipeMaskRead(44);
     }
 
-    var_a2 = (1.0f - WipeTime / WipeDuration) * 1.1f;
-    WipeMaskDraw(arg0, var_a2, 1.0f);
+    t = (1.0f - WipeTime / WipeDuration) * 1.1f;
+    WipeMaskDraw(dl, t, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -642,65 +689,79 @@ s32 WipeCircleOut(Gfx** arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/72D90", WipeMaskRead);
+// Loads a mask picture from data file fileNo and records its size.
+void *WipeMaskRead(s32 fileNo) {
+    u8 *data = DataRead(fileNo);
+    u8 *p = data + (data[2] << 8) + data[3];
 
-void WipeMaskDraw(Gfx** arg0, f32 arg1, f32 arg2) {
-    s16 var_t1;
-    s16 var_t2;
-    s16 var_t3;
-    s16 var_t4;
-    f32 temp_f4;
+    wipeMask.width = (p[4] << 8) + p[5];
+    wipeMask.height = (p[6] << 8) + p[7];
+    p = data + (p[2] << 8) + p[3];
+    wipeMask.img = HuMemAllocTag(wipeMask.width * wipeMask.height, WIPE_TAG);
+    HuMemCopy(p, wipeMask.img, wipeMask.width * wipeMask.height);
+    DataClose(data);
+    return data;
+}
 
-    if (arg1 == 0) {
-        WipeFillDraw(arg0, 255, &wipeFillGfx);
+// Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside it.
+void WipeMaskDraw(Gfx** dl, f32 progress, f32 alpha) {
+    s16 y0;
+    s16 y1;
+    s16 x0;
+    s16 x1;
+    f32 scale;
+
+    if (progress == 0) {
+        WipeFillDraw(dl, 255, wipeFillGfx);
         return;
     }
 
-    gSPDisplayList((*arg0)++, HuWipeFillDL);
-    gDPSetAlphaCompare((*arg0)++, G_AC_THRESHOLD);
-    gDPSetBlendColor((*arg0)++, 0, 0, 0, 1);
-    gDPSetScissor((*arg0)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    gDPSetTextureFilter((*arg0)++, G_TF_BILERP);
-    gDPSetRenderMode((*arg0)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-    gDPSetCombineLERP((*arg0)++, 0, 0, 0, PRIMITIVE, PRIMITIVE, 0, TEXEL0, 0, 0, 0, 0, PRIMITIVE, PRIMITIVE, 0, TEXEL0, 0);
-    gDPLoadTextureBlock((*arg0)++, wipeMask.unk_04, G_IM_FMT_I, G_IM_SIZ_8b, wipeMask.unk_00, wipeMask.unk_02, 0,
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
+    gDPSetBlendColor((*dl)++, 0, 0, 0, 1);
+    gDPSetScissor((*dl)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    gDPSetTextureFilter((*dl)++, G_TF_BILERP);
+    gDPSetRenderMode((*dl)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+    gDPSetCombineLERP((*dl)++, 0, 0, 0, PRIMITIVE, PRIMITIVE, 0, TEXEL0, 0, 0, 0, 0, PRIMITIVE, PRIMITIVE, 0, TEXEL0, 0);
+    gDPLoadTextureBlock((*dl)++, wipeMask.img, G_IM_FMT_I, G_IM_SIZ_8b, wipeMask.width, wipeMask.height, 0,
         G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-    gDPSetPrimColor((*arg0)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, arg2 * 255.0f);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha * 255.0f);
 
-    var_t3 = 160.0f - arg1 * 160.0f;
-    var_t1 = 120.0f - arg1 * 160.0f;
-    var_t4 = 160.0f + arg1 * 160.0f;
-    var_t2 = 120.0f + arg1 * 160.0f;
-    temp_f4 = ((f32) var_t4 - var_t3) / wipeMask.unk_00;
+    x0 = 160.0f - progress * 160.0f;
+    y0 = 120.0f - progress * 160.0f;
+    x1 = 160.0f + progress * 160.0f;
+    y1 = 120.0f + progress * 160.0f;
+    scale = ((f32) x1 - x0) / wipeMask.width;
 
-    gSPScisTextureRectangle((*arg0)++, var_t3 * 4, var_t1 * 4, var_t4 * 4, var_t2 * 4, 0, 0, 0,
-        (1.0f / temp_f4) * 1024.0f, (1.0f / temp_f4) * 1024.0f);
-    gDPSetRenderMode((*arg0)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-    gDPSetCombineMode((*arg0)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gDPSetPrimColor((*arg0)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, arg2 * 255.0f);
+    gSPScisTextureRectangle((*dl)++, x0 * 4, y0 * 4, x1 * 4, y1 * 4, 0, 0, 0,
+        (1.0f / scale) * 1024.0f, (1.0f / scale) * 1024.0f);
+    gDPSetRenderMode((*dl)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+    gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha * 255.0f);
 
-    if (var_t1 > 0) {
-        gDPScisFillRectangle((*arg0)++, 0, 0, SCREEN_WIDTH, var_t1);
+    if (y0 > 0) {
+        gDPScisFillRectangle((*dl)++, 0, 0, SCREEN_WIDTH, y0);
     } else {
-        var_t1 = 0;
+        y0 = 0;
     }
 
-    if (var_t2 < SCREEN_HEIGHT) {
-        gDPScisFillRectangle((*arg0)++, 0, var_t2, SCREEN_WIDTH, SCREEN_HEIGHT);
+    if (y1 < SCREEN_HEIGHT) {
+        gDPScisFillRectangle((*dl)++, 0, y1, SCREEN_WIDTH, SCREEN_HEIGHT);
     } else {
-        var_t2 = SCREEN_HEIGHT;
+        y1 = SCREEN_HEIGHT;
     }
 
-    if (var_t3 > 0) {
-        gDPScisFillRectangle((*arg0)++, 0, var_t1, var_t3, var_t2);
+    if (x0 > 0) {
+        gDPScisFillRectangle((*dl)++, 0, y0, x0, y1);
     }
 
-    if (var_t4 < SCREEN_WIDTH) {
-        gDPScisFillRectangle((*arg0)++, var_t4, var_t1, SCREEN_WIDTH, var_t2);
+    if (x1 < SCREEN_WIDTH) {
+        gDPScisFillRectangle((*dl)++, x1, y0, SCREEN_WIDTH, y1);
     }
 }
 
-s32 WipeMask22In(Gfx** arg0) {
+// Uncovers the screen through the growing shape of picture 22.
+s32 WipeMask22In(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -709,7 +770,7 @@ s32 WipeMask22In(Gfx** arg0) {
         WipeMaskRead(45);
     }
 
-    WipeMaskDraw(arg0, WipeTime / WipeDuration * 2.0f, 1.0f);
+    WipeMaskDraw(dl, WipeTime / WipeDuration * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -718,7 +779,8 @@ s32 WipeMask22In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask22Out(Gfx** arg0) {
+// Covers the screen through the shrinking shape of picture 22.
+s32 WipeMask22Out(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -727,7 +789,7 @@ s32 WipeMask22Out(Gfx** arg0) {
         WipeMaskRead(45);
     }
 
-    WipeMaskDraw(arg0, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
+    WipeMaskDraw(dl, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -736,10 +798,11 @@ s32 WipeMask22Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask23In(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Uncovers the screen through the growing shape of picture 23. In the second half, the color around it fades away.
+s32 WipeMask23In(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -749,15 +812,15 @@ s32 WipeMask23In(Gfx** arg0) {
         WipeMaskRead(46);
     }
 
-    var_a2 = WipeTime / WipeDuration * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 < WipeTime) {
-        var_f2 = 1.0f - (WipeTime - temp_f2) / temp_f2;
+    progress = WipeTime / WipeDuration * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half < WipeTime) {
+        alpha = 1.0f - (WipeTime - half) / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -766,10 +829,11 @@ s32 WipeMask23In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask23Out(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Covers the screen through the shrinking shape of picture 23. In the first half, the color around it fades in.
+s32 WipeMask23Out(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -779,15 +843,15 @@ s32 WipeMask23Out(Gfx** arg0) {
         WipeMaskRead(46);
     }
 
-    var_a2 = (1.0f - WipeTime / WipeDuration) * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 > WipeTime) {
-        var_f2 = WipeTime / temp_f2;
+    progress = (1.0f - WipeTime / WipeDuration) * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half > WipeTime) {
+        alpha = WipeTime / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -796,10 +860,11 @@ s32 WipeMask23Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask24In(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Uncovers the screen through the growing shape of picture 24. In the second half, the color around it fades away.
+s32 WipeMask24In(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -809,15 +874,15 @@ s32 WipeMask24In(Gfx** arg0) {
         WipeMaskRead(47);
     }
 
-    var_a2 = WipeTime / WipeDuration * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 < WipeTime) {
-        var_f2 = 1.0f - (WipeTime - temp_f2) / temp_f2;
+    progress = WipeTime / WipeDuration * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half < WipeTime) {
+        alpha = 1.0f - (WipeTime - half) / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -826,10 +891,11 @@ s32 WipeMask24In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask24Out(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Covers the screen through the shrinking shape of picture 24. In the first half, the color around it fades in.
+s32 WipeMask24Out(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -839,15 +905,15 @@ s32 WipeMask24Out(Gfx** arg0) {
         WipeMaskRead(47);
     }
 
-    var_a2 = (1.0f - WipeTime / WipeDuration) * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 > WipeTime) {
-        var_f2 = WipeTime / temp_f2;
+    progress = (1.0f - WipeTime / WipeDuration) * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half > WipeTime) {
+        alpha = WipeTime / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -856,10 +922,11 @@ s32 WipeMask24Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask25In(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Uncovers the screen through the growing shape of picture 25. In the second half, the color around it fades away.
+s32 WipeMask25In(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -869,15 +936,15 @@ s32 WipeMask25In(Gfx** arg0) {
         WipeMaskRead(48);
     }
 
-    var_a2 = WipeTime / WipeDuration * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 < WipeTime) {
-        var_f2 = 1.0f - (WipeTime - temp_f2) / temp_f2;
+    progress = WipeTime / WipeDuration * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half < WipeTime) {
+        alpha = 1.0f - (WipeTime - half) / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -886,10 +953,11 @@ s32 WipeMask25In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask25Out(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Covers the screen through the shrinking shape of picture 25. In the first half, the color around it fades in.
+s32 WipeMask25Out(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -899,15 +967,15 @@ s32 WipeMask25Out(Gfx** arg0) {
         WipeMaskRead(48);
     }
 
-    var_a2 = (1.0f - WipeTime / WipeDuration) * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 > WipeTime) {
-        var_f2 = WipeTime / temp_f2;
+    progress = (1.0f - WipeTime / WipeDuration) * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half > WipeTime) {
+        alpha = WipeTime / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -916,7 +984,8 @@ s32 WipeMask25Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask26In(Gfx** arg0) {
+// Uncovers the screen through the growing shape of picture 26.
+s32 WipeMask26In(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -925,7 +994,7 @@ s32 WipeMask26In(Gfx** arg0) {
         WipeMaskRead(49);
     }
 
-    WipeMaskDraw(arg0, WipeTime / WipeDuration * 2.0f, 1.0f);
+    WipeMaskDraw(dl, WipeTime / WipeDuration * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -934,7 +1003,8 @@ s32 WipeMask26In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask26Out(Gfx** arg0) {
+// Covers the screen through the shrinking shape of picture 26.
+s32 WipeMask26Out(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -943,7 +1013,7 @@ s32 WipeMask26Out(Gfx** arg0) {
         WipeMaskRead(49);
     }
 
-    WipeMaskDraw(arg0, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
+    WipeMaskDraw(dl, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -952,7 +1022,8 @@ s32 WipeMask26Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask27In(Gfx** arg0) {
+// Uncovers the screen through the growing shape of picture 27.
+s32 WipeMask27In(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -961,7 +1032,7 @@ s32 WipeMask27In(Gfx** arg0) {
         WipeMaskRead(50);
     }
 
-    WipeMaskDraw(arg0, WipeTime / WipeDuration * 2.0f, 1.0f);
+    WipeMaskDraw(dl, WipeTime / WipeDuration * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -970,7 +1041,8 @@ s32 WipeMask27In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask27Out(Gfx** arg0) {
+// Covers the screen through the shrinking shape of picture 27.
+s32 WipeMask27Out(Gfx** dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
@@ -979,7 +1051,7 @@ s32 WipeMask27Out(Gfx** arg0) {
         WipeMaskRead(50);
     }
 
-    WipeMaskDraw(arg0, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
+    WipeMaskDraw(dl, (1.0f - WipeTime / WipeDuration) * 2.0f, 1.0f);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -988,10 +1060,11 @@ s32 WipeMask27Out(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask51In(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Uncovers the screen through the growing shape of picture 51. In the second half, the color around it fades away.
+s32 WipeMask51In(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -1001,15 +1074,15 @@ s32 WipeMask51In(Gfx** arg0) {
         WipeMaskRead(51);
     }
 
-    var_a2 = WipeTime / WipeDuration * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 < WipeTime) {
-        var_f2 = 1.0f - (WipeTime - temp_f2) / temp_f2;
+    progress = WipeTime / WipeDuration * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half < WipeTime) {
+        alpha = 1.0f - (WipeTime - half) / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -1018,10 +1091,11 @@ s32 WipeMask51In(Gfx** arg0) {
     return 1;
 }
 
-s32 WipeMask51Out(Gfx** arg0) {
-    f32 var_a2;
-    f32 temp_f2;
-    f32 var_f2;
+// Covers the screen through the shrinking shape of picture 51. In the first half, the color around it fades in.
+s32 WipeMask51Out(Gfx** dl) {
+    f32 progress;
+    f32 half;
+    f32 alpha;
 
     if (WipeDuration == 0.0f) {
         return 0;
@@ -1031,15 +1105,15 @@ s32 WipeMask51Out(Gfx** arg0) {
         WipeMaskRead(51);
     }
 
-    var_a2 = (1.0f - WipeTime / WipeDuration) * 2.0f;
-    temp_f2 = WipeDuration * 0.5f;
-    if (temp_f2 > WipeTime) {
-        var_f2 = WipeTime / temp_f2;
+    progress = (1.0f - WipeTime / WipeDuration) * 2.0f;
+    half = WipeDuration * 0.5f;
+    if (half > WipeTime) {
+        alpha = WipeTime / half;
     } else {
-        var_f2 = 1.0f;
+        alpha = 1.0f;
     }
 
-    WipeMaskDraw(arg0, var_a2, var_f2);
+    WipeMaskDraw(dl, progress, alpha);
 
     if (WipeTime >= WipeDuration) {
         return 0;
@@ -1048,6 +1122,7 @@ s32 WipeMask51Out(Gfx** arg0) {
     return 1;
 }
 
+// Clear the message slots and mark every cached letter sprite as not loaded.
 void GMesInit(void) {
     s16 i;
 
@@ -1066,9 +1141,10 @@ void GMesInit(void) {
     gMesSprKeepF = 0;
 }
 
-void GMesCall(Gfx** arg0) {
-    GAMEMES* var_s0;
-    s16 var_s1 = 0;
+// Runs every active message for one frame. When the last one ends, the letter sprites are freed.
+void GMesCall(Gfx** gfx) {
+    GAMEMES* gMes;
+    s16 result = 0;
     s16 i;
     s16 j;
 
@@ -1081,76 +1157,76 @@ void GMesCall(Gfx** arg0) {
             continue;
         }
 
-        var_s0 = &GMesData[i];
+        gMes = &GMesData[i];
 
-        switch (var_s0->mesNo) {
-            case 0:
-                var_s1 = GMesStartAExec(var_s0, arg0);
+        switch (gMes->mesNo) {
+            case GMES_MES_START_A:
+                result = GMesStartAExec(gMes, gfx);
                 break;
-            case 2:
-                var_s1 = GMesFinishAExec(var_s0, arg0);
+            case GMES_MES_FINISH_A:
+                result = GMesFinishAExec(gMes, gfx);
                 break;
-            case 4:
-                var_s1 = GMesWinnerExec(var_s0, arg0);
+            case GMES_MES_WINNER:
+                result = GMesWinnerExec(gMes, gfx);
                 break;
-            case 5:
-                var_s1 = GMesLoserExec(var_s0, arg0);
+            case GMES_MES_LOSER:
+                result = GMesLoserExec(gMes, gfx);
                 break;
-            case 6:
-                var_s1 = GMesTextZoomExec(var_s0, arg0);
+            case GMES_MES_TEXT_ZOOM:
+                result = GMesTextZoomExec(gMes, gfx);
                 break;
-            case 7:
-                var_s1 = GMesTextExec(var_s0, arg0);
+            case GMES_MES_TEXT:
+                result = GMesTextExec(gMes, gfx);
                 break;
-            case 8:
-                var_s1 = GMesTimerExec(var_s0, arg0);
+            case GMES_MES_TIMER:
+                result = GMesTimerExec(gMes, gfx);
                 break;
-            case 9:
-                var_s1 = GMesMgGreatExec(var_s0, arg0);
+            case GMES_MES_GREAT:
+                result = GMesMgGreatExec(gMes, gfx);
                 break;
-            case 10:
-                var_s1 = GMesMgBravoExec(var_s0, arg0);
+            case GMES_MES_BRAVO:
+                result = GMesMgBravoExec(gMes, gfx);
                 break;
-            case 11:
-                var_s1 = GMesMgStrikeExec(var_s0, arg0);
+            case GMES_MES_STRIKE:
+                result = GMesMgStrikeExec(gMes, gfx);
                 break;
-            case 12:
-                var_s1 = GMesRecordExec(var_s0, arg0);
+            case GMES_MES_RECORD:
+                result = GMesRecordExec(gMes, gfx);
                 break;
-            case 16:
-                var_s1 = GMesTimeUpExec(var_s0, arg0);
+            case GMES_MES_TIME_UP:
+                result = GMesTimeUpExec(gMes, gfx);
                 break;
-            case 18:
-                var_s1 = GMesGoalExec(var_s0, arg0);
+            case GMES_MES_GOAL:
+                result = GMesGoalExec(gMes, gfx);
                 break;
-            case 14:
-                var_s1 = GMesGameOverExec(var_s0, arg0);
+            case GMES_MES_GAME_OVER:
+                result = GMesGameOverExec(gMes, gfx);
                 break;
-            case 13:
-                var_s1 = GMesReadyGoExec(var_s0, arg0);
+            case GMES_MES_READY_GO:
+                result = GMesReadyGoExec(gMes, gfx);
                 break;
-            case 15:
-                var_s1 = GMesWinners2Exec(var_s0, arg0);
+            case GMES_MES_WINNERS_2:
+                result = GMesWinners2Exec(gMes, gfx);
                 break;
-            case 17:
-                var_s1 = GMesDrawExec(var_s0, arg0);
+            case GMES_MES_DRAW:
+                result = GMesDrawExec(gMes, gfx);
                 break;
-            case 19:
-                var_s1 = GMesWinners3Exec(var_s0, arg0);
+            case GMES_MES_WINNERS_3:
+                result = GMesWinners3Exec(gMes, gfx);
                 break;
         }
 
-        var_s0->time++;
-        if (var_s0->time >= 16384) {
-            var_s0->time = 8192;
+        gMes->time++;
+        if (gMes->time >= 16384) {
+            gMes->time = 8192;
         }
 
-        if (var_s1 == 0) {
-            var_s0->stat = 0;
+        if (result == 0) {
+            gMes->stat = 0;
 
             if (gMesSprKeepF == 0) {
                 for (j = 0; j < 8; j++) {
-                    if (GMesData[j].stat != 0 && GMesData[j].mesNo != 8) {
+                    if (GMesData[j].stat != 0 && GMesData[j].mesNo != GMES_MES_TIMER) {
                         break;
                     }
                 }
@@ -1163,121 +1239,127 @@ void GMesCall(Gfx** arg0) {
     }
 }
 
-// // Matches but needs rodata
-// #ifdef NON_MATCHING
-s32 GMesCreate(s16 arg0, ...) {
-    GAMEMES* temp_a2;
+// Starts a message (GMES_MES_*). The other arguments depend on the message. Returns its slot, or -1.
+s32 GMesCreate(s16 mesNo, ...) {
+    GAMEMES* gMes;
     va_list args;
-    s16 var_t0;
-    s32 temp_s32; // required to match
+    s16 mesId;
+    s32 chr; // required to match
     s16 i;
 
-    va_start(args, arg0);
+    va_start(args, mesNo);
 
-    for (var_t0 = 0; var_t0 < 8; var_t0++) {
-        if (GMesData[var_t0].stat == 0) {
+    for (mesId = 0; mesId < 8; mesId++) {
+        if (GMesData[mesId].stat == 0) {
             break;
         }
     }
 
-    if (var_t0 == 8) {
+    if (mesId == 8) {
         return -1;
     }
 
-    temp_a2 = &GMesData[var_t0];
-    temp_a2->stat = 1;
-    temp_a2->mesNo = arg0;
-    temp_a2->time = 0;
-    temp_a2->x = 160.0f;
-    temp_a2->y = 120.0f;
-    temp_a2->scaleY = 1.0f;
-    temp_a2->scaleX = 1.0f;
-    temp_a2->rot = 0.0f;
-    temp_a2->alpha = 255;
-    temp_a2->maxTime = 60;
+    gMes = &GMesData[mesId];
+    gMes->stat = 1;
+    gMes->mesNo = mesNo;
+    gMes->time = 0;
+    gMes->x = 160.0f;
+    gMes->y = 120.0f;
+    gMes->scaleY = 1.0f;
+    gMes->scaleX = 1.0f;
+    gMes->rot = 0.0f;
+    gMes->alpha = 255;
+    gMes->maxTime = 60;
 
     for (i = 0; i < 16; i++) {
-        temp_a2->strGId[i] = -1;
-        temp_a2->strSprId[i] = -1;
+        gMes->strGId[i] = -1;
+        gMes->strSprId[i] = -1;
     }
 
-    switch (arg0) {
-        case 4:
-        case 5:
-            temp_a2->step = temp_s32 = va_arg(args, s32);
+    switch (mesNo) {
+        case GMES_MES_WINNER:
+        case GMES_MES_LOSER:
+            gMes->step = chr = va_arg(args, s32);
             break;
-        case 6:
-        case 7:
-            temp_a2->str = va_arg(args, s32);
-            temp_a2->x = va_arg(args, s32);
-            temp_a2->y = va_arg(args, s32);
-            temp_a2->scaleX = va_arg(args, f64);
-            temp_a2->scaleY = va_arg(args, f64);
-            temp_a2->color = va_arg(args, s32);
+        case GMES_MES_TEXT_ZOOM:
+        case GMES_MES_TEXT:
+            gMes->str = va_arg(args, s32);
+            gMes->x = va_arg(args, s32);
+            gMes->y = va_arg(args, s32);
+            gMes->scaleX = va_arg(args, f64);
+            gMes->scaleY = va_arg(args, f64);
+            gMes->color = va_arg(args, s32);
             break;
-        case 8:
-            gMesTimerId = var_t0;
-            temp_a2->step = va_arg(args, s32);
-            temp_a2->x = va_arg(args, s32);
-            temp_a2->y = va_arg(args, s32);
-            temp_a2->x = 160.0f;
-            temp_a2->y = 28.0f;
+        case GMES_MES_TIMER:
+            gMesTimerId = mesId;
+            gMes->step = va_arg(args, s32);
+            gMes->x = va_arg(args, s32);
+            gMes->y = va_arg(args, s32);
+            gMes->x = 160.0f;
+            gMes->y = 28.0f;
             break;
-        case 15:
-            temp_a2->step = temp_s32 = va_arg(args, s32);
-            temp_a2->angle = temp_s32 = va_arg(args, s32);
+        case GMES_MES_WINNERS_2:
+            gMes->step = chr = va_arg(args, s32);
+            gMes->angle = chr = va_arg(args, s32);
             break;
-        case 19:
-            temp_a2->step = temp_s32 = va_arg(args, s32);
-            temp_a2->angle = temp_s32 = va_arg(args, s32);
-            temp_a2->alphaAngle = temp_s32 = va_arg(args, s32);
-            temp_a2->y = 160.0f;
+        case GMES_MES_WINNERS_3:
+            gMes->step = chr = va_arg(args, s32);
+            gMes->angle = chr = va_arg(args, s32);
+            gMes->alphaAngle = chr = va_arg(args, s32);
+            gMes->y = 160.0f;
             break;
-        case 0:
-        case 2:
-        case 14:
-        case 16:
-        case 18:
-            temp_a2->maxTime = 45;
+        case GMES_MES_START_A:
+        case GMES_MES_FINISH_A:
+        case GMES_MES_GAME_OVER:
+        case GMES_MES_TIME_UP:
+        case GMES_MES_GOAL:
+            gMes->maxTime = 45;
             break;
     }
 
     gMesWaitTimer = 90;
-    return var_t0;
+    return mesId;
 }
 
+// OR of the states of all messages except the timer.
+// Mario Party 2: GMesStatGet
 s32 GMesStatAllGet(void) {
-    s16 var_a1;
+    s16 stat;
     s16 i;
 
-    for (i = 0, var_a1 = 0; i < 8; i++) {
-        if (GMesData[i].mesNo != 8) {
-            var_a1 |= GMesData[i].stat;
+    for (i = 0, stat = 0; i < 8; i++) {
+        if (GMesData[i].mesNo != GMES_MES_TIMER) {
+            stat |= GMesData[i].stat;
         }
     }
 
-    return var_a1;
+    return stat;
 }
 
-s32 GMesStatGet(s16 arg0) {
-    return GMesData[arg0].stat;
+// State of one message.
+s32 GMesStatGet(s16 mesId) {
+    return GMesData[mesId].stat;
 }
 
-void GMesMaxTimeGet(s16 arg0, s16 arg1) {
-    GMesData[arg0].maxTime = arg1;
+// Sets how long a message stays, although the name says Get.
+void GMesMaxTimeGet(s16 mesId, s16 maxTime) {
+    GMesData[mesId].maxTime = maxTime;
 }
 
-void GMesPosSet(s16 arg0, f32 arg1, f32 arg2) {
-    GMesData[arg0].x = arg1;
-    GMesData[arg0].y = arg2;
+// Set a message's position.
+void GMesPosSet(s16 mesId, f32 x, f32 y) {
+    GMesData[mesId].x = x;
+    GMesData[mesId].y = y;
 }
 
-void GMesKill(s16 arg0) {
-    if (GMesData[arg0].stat != 0) {
-        GMesData[arg0].stat = 4;
+// Asks a message to end.
+void GMesKill(s16 mesId) {
+    if (GMesData[mesId].stat != 0) {
+        GMesData[mesId].stat = GMES_STAT_KILL;
     }
 }
 
+// End every message now.
 void GMesClose(void) {
     gMesTimerId = -1;
     GMesCloseF = 1;
@@ -1287,15 +1369,16 @@ void GMesClose(void) {
     gMesSprKeepF = 0;
 }
 
+// Returns 1 while the game should still wait: it is paused, a message is running, or the delay after it has not passed and no player pressed A or B.
 s32 GMesWait(void) {
-    s32 temp_v0;
+    s32 stat;
     s32 i;
 
     if (HmfPauseF == 0 && omSysExitReq == 0) {
-        temp_v0 = GMesStatAllGet();
+        stat = GMesStatAllGet();
 
-        if (temp_v0 == 0 || temp_v0 & 2) {
-            if (_CheckFlag(0x2B)) {
+        if (stat == 0 || stat & 2) {
+            if (_CheckFlag(FLAG_ISLAND)) {
                 return 0;
             }
 
@@ -1315,10 +1398,13 @@ s32 GMesWait(void) {
     return 1;
 }
 
-void GMesMaxWaitSet(s16 arg0) {
-    gMesWaitTimer = arg0;
+// Sets the delay, in frames, used by GMesWait.
+void GMesMaxWaitSet(s16 time) {
+    gMesWaitTimer = time;
 }
 
+// Free the cached letter sprites, keeping the digits while a timer is shown.
+// Mario Party 2: GMesGlyphKill
 void GMesSprClose(void) {
     s16 i;
 
@@ -1336,687 +1422,830 @@ void GMesSprClose(void) {
     }
 }
 
-void GMesSprKill(GAMEMES* arg0) {
+// Free the sprite groups of one message.
+void GMesSprKill(GAMEMES* gMes) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
-        if (arg0->strGId[i] != -1) {
-            SprKill(arg0->strGId[i]);
+        if (gMes->strGId[i] != -1) {
+            SprKill(gMes->strGId[i]);
         }
-        if (arg0->strSprId[i] != -1) {
-            SprAnimKill(arg0->strSprId[i]);
+        if (gMes->strSprId[i] != -1) {
+            SprAnimKill(gMes->strSprId[i]);
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/72D90", GMesStartAExec);
+// "START": the letters grow and turn in, hold, then shrink away. The sound at the end depends on the minigame.
+s32 GMesStartAExec(GAMEMES *gMes, Gfx **gfx) {
+    f32 i;
+    f32 time;
+    f32 length;
 
-s16 GMesFontMesCreate(GAMEMES* arg0, char* arg1, u8 arg2, s16 arg3, s16 arg4) {
+    length = strlen("START");
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, "START", 1, -12, 0);
+        SprPosSet(gMes->strGId[0], 0, 83, gMes->y);
+    }
+    if (gMes->time > gMes->maxTime || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
+        omSysPauseEnableFlag = 0;
+        return 0;
+    }
+    if (gMes->time == 10) {
+        PlaySound(0x41A);
+    }
+    if (gMes->time == 38) {
+        PlaySound(gMesStartSeTbl[gMesMgStartSeTbl[GwSystem.mgNo]]);
+    }
+    if (gMes->time > gMes->maxTime - 10) {
+        gMes->stat = GMES_STAT_DONE;
+        time = gMes->time - (gMes->maxTime - 10);
+        SprRotSet(gMes->strGId[0], 0, time * 5.0f);
+        for (i = 0.0f; i < length; i += 1.0f) {
+            SprScaleSet(gMes->strGId[0], i + 1.0f, 1.0f - time / 10.0f, 1.0f - time / 10.0f);
+            HuSprAlphaSet(gMes->strGId[0], i + 1.0f, 255.0f - time * 25.5f);
+        }
+        return 1;
+    }
+    if (gMes->time >= 10) {
+        return 1;
+    }
+    SprRotSet(gMes->strGId[0], 0, 180.0f - gMes->time * 20.0f);
+    for (i = 0.0f; i < length; i += 1.0f) {
+        SprScaleSet(gMes->strGId[0], i + 1.0f, gMes->time / 7.0f, gMes->time / 7.0f);
+    }
+    return 1;
+}
+
+// Mark all 16 strings of a message empty, then add the first one.
+// Mario Party 2: GMesStrCreateFirst
+s16 GMesFontMesCreate(GAMEMES* gMes, char* str, u8 flags, s16 x, s16 y) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
-        arg0->strGId[i] = -1;
-        arg0->strSprId[i] = -1;
+        gMes->strGId[i] = -1;
+        gMes->strSprId[i] = -1;
     }
 
-    return GMesFontCreate(arg0, arg1, arg2, arg3, arg4);
+    return GMesFontCreate(gMes, str, flags, x, y);
 }
 
-INCLUDE_ASM("asm/nonmatchings/72D90", GMesFontCreate);
+s32 GMesCharSprGet(u8 *arg0, s32 attr);
 
-s32 GMesCharSprGet(u8* arg0, s32 arg1) {
-    u16 var_v0;
-    u16 var_a2;
-    s16 var_v1;
-    u8 temp_s0;
+s16 HuWinStrLen(u8* str);
+
+// Adds a text as a sprite group, one sprite for each letter. Returns the number of the text. Flag 1 selects the large font.
+s16 GMesFontCreate(GAMEMES *mes, u8 *str, u8 flags, s16 x, s16 y) {
+    u8 *c;
+    s16 charWidth;
+    u32 tile;
+    s16 bank;
+    s16 length;
+    s16 group;
+    s16 slot;
+    s16 width;
+    s16 i;
+    s16 offset;
+
+    length = HuWinStrLen(str);
+    for (slot = 0; slot < 16; slot++) {
+        if (mes->strSprId[slot] == -1 && mes->strGId[slot] == -1) {
+            break;
+        }
+    }
+    group = mes->strGId[slot] = SprCreate((u16) (length + 1), 5);
+    charWidth = 15;
+    if (flags & 1) {
+        charWidth = 22;
+    }
+    c = str;
+    width = 0;
+    for (; *c != 0; c++) {
+        if (*c >= 'a' && *c <= 'z') {
+            width += 10;
+        } else if (*c == '\\') {
+            width += (charWidth == 15) ? 4 : 8;
+        } else if (*c == 0x10 || *c == 0x20) {
+            width += (charWidth == 15) ? 8 : 11;
+        } else {
+            width = charWidth + width;
+        }
+    }
+    if (x == -1) {
+        x = -(width / 2) + charWidth / 2;
+    } else {
+        x = -x;
+    }
+    if (y == -1) {
+        y = 0;
+    } else {
+        y = -y;
+    }
+    for (i = 1; *str != 0; str++, i++) {
+        tile = GMesCharSprGet(str, flags);
+        bank = tile >> 16;
+        SprAnimSet(group, i, bank, tile & 0xFF);
+        offset = (*str >= 'a' && *str <= 'z') ? 1 : 0;
+        SprPosSet(group, i, x, offset);
+        HuSprAlphaSet(group, i, 255);
+        SprPrioSet(group, i, 5);
+        SprAttrReset(group, i, 0xFFFF);
+        SprAttrSet(group, i, 0x1008);
+        if (*str >= 'a' && *str <= 'z') {
+            x += 10;
+        } else if (*str == '\\') {
+            x += (charWidth == 15) ? 8 : 12;
+        } else if (*str == 0x10 || *str == 0x20) {
+            x += (charWidth == 15) ? 8 : 11;
+        } else {
+            x = charWidth + x;
+        }
+        HuSprParentSet(group, i, 0);
+        if (str[1] == 0x80 || str[1] == 0x81) {
+            str++;
+        }
+    }
+    SprAnimSet(group, 0, bank, 0);
+    SprAttrSet(group, 0, HUSPR_ATTR_DISPOFF);
+    HuSprParentSet(group, 0, -1);
+    return slot;
+}
+
+// Sprite resource (upper 16 bits) and picture (lower 16 bits) for the character at str. The letter pictures are loaded on first use.
+s32 GMesCharSprGet(u8* str, s32 attr) {
+    u16 index;
+    u16 anim;
+    s16 flags;
+    u8 c;
     u16 i;
 
-    var_v1 = arg1;
-    temp_s0 = arg0[0];
+    flags = attr;
+    c = str[0];
 
-    if (temp_s0 >= 'A' && temp_s0 <= 'Z') {
-        if (var_v1 & 1) {
+    if (c >= 'A' && c <= 'Z') {
+        if (flags & 1) {
             if (gMesCharAnmTbl[0] == -1) {
-                var_a2 = gMesCharAnmTbl[0] = GMesSprLoad(0x7D);
+                anim = gMesCharAnmTbl[0] = GMesSprLoad(0x7D);
             } else {
-                var_a2 = gMesCharAnmTbl[0];
+                anim = gMesCharAnmTbl[0];
             }
         } else {
             if (gMesCharSprTbl[0] == -1) {
-                var_a2 = gMesCharSprTbl[0] = GMesSprLoad(0x7B);
+                anim = gMesCharSprTbl[0] = GMesSprLoad(0x7B);
             } else {
-                var_a2 = gMesCharSprTbl[0];
+                anim = gMesCharSprTbl[0];
             }
         }
-        var_v0 = temp_s0 - 'A';
-    } else if (temp_s0 >= 'a' && temp_s0 <= 'z') {
-        if (!(var_v1 & 1)) {
+        index = c - 'A';
+    } else if (c >= 'a' && c <= 'z') {
+        if (!(flags & 1)) {
             if (gMesCharSprTbl[1] == -1) {
-                var_a2 = gMesCharSprTbl[1] = GMesSprLoad(0x88);
+                anim = gMesCharSprTbl[1] = GMesSprLoad(0x88);
             } else {
-                var_a2 = gMesCharSprTbl[1];
+                anim = gMesCharSprTbl[1];
             }
         }
-        var_v0 = temp_s0 - 'a';
-    } else if (temp_s0 >= '0' && temp_s0 <= '9') {
-        if (var_v1 & 1) {
+        index = c - 'a';
+    } else if (c >= '0' && c <= '9') {
+        if (flags & 1) {
             if (gMesCharAnmTbl[2] == -1) {
-                var_a2 = gMesCharAnmTbl[2] = GMesSprLoad(0x7E);
+                anim = gMesCharAnmTbl[2] = GMesSprLoad(0x7E);
             } else {
-                var_a2 = gMesCharAnmTbl[2];
+                anim = gMesCharAnmTbl[2];
             }
         } else {
             if (gMesCharSprTbl[2] == -1) {
-                var_a2 = gMesCharSprTbl[2] = GMesSprLoad(0x7C);
+                anim = gMesCharSprTbl[2] = GMesSprLoad(0x7C);
             } else {
-                var_a2 = gMesCharSprTbl[2];
+                anim = gMesCharSprTbl[2];
             }
         }
-        var_v0 = ASCII_DIGIT_TO_INT(temp_s0);
-    } else if (temp_s0 >= 134 && temp_s0 <= 189) {
-        if (var_v1 & 1) {
+        index = ASCII_DIGIT_TO_INT(c);
+    } else if (c >= 134 && c <= 189) {
+        if (flags & 1) {
             return 0;
         }
 
-        if (arg0[1] == 128 || arg0[1] == 129) {
+        if (str[1] == 128 || str[1] == 129) {
             if (gMesCharSprTbl[5] == -1) {
-                var_a2 = gMesCharSprTbl[5] = GMesSprLoad(0x82);
+                anim = gMesCharSprTbl[5] = GMesSprLoad(0x82);
             } else {
-                var_a2 = gMesCharSprTbl[5];
+                anim = gMesCharSprTbl[5];
             }
             for (i = 0; i < 20; i++) {
-                if (temp_s0 == gMesVoicedCharTbl[i]) {
+                if (c == gMesVoicedCharTbl[i]) {
                     break;
                 }
             }
-            if (arg0[1] == 129) {
+            if (str[1] == 129) {
                 i += 5;
             }
         } else {
             if (gMesCharSprTbl[4] == -1) {
-                var_a2 = gMesCharSprTbl[4] = GMesSprLoad(0x81);
+                anim = gMesCharSprTbl[4] = GMesSprLoad(0x81);
             } else {
-                var_a2 = gMesCharSprTbl[4];
+                anim = gMesCharSprTbl[4];
             }
             for (i = 0; i < 55; i++) {
-                if (temp_s0 == gMesCharTbl[i]) {
+                if (c == gMesCharTbl[i]) {
                     break;
                 }
             }
         }
-        var_v0 = i;
-    } else if (temp_s0 >= 198 && temp_s0 <= 253) {
-        if (var_v1 & 1) {
+        index = i;
+    } else if (c >= 198 && c <= 253) {
+        if (flags & 1) {
             return 0;
         }
 
-        if (arg0[1] == 128 || arg0[1] == 129) {
+        if (str[1] == 128 || str[1] == 129) {
             if (gMesCharSprTbl[7] == -1) {
-                var_a2 = gMesCharSprTbl[7] = GMesSprLoad(0x84);
+                anim = gMesCharSprTbl[7] = GMesSprLoad(0x84);
             } else {
-                var_a2 = gMesCharSprTbl[7];
+                anim = gMesCharSprTbl[7];
             }
-            temp_s0 -= 'A' - 1;
+            c -= 'A' - 1;
             for (i = 0; i < 20; i++) {
-                if (temp_s0 == gMesVoicedCharTbl[i]) {
+                if (c == gMesVoicedCharTbl[i]) {
                     break;
                 }
             }
-            if (arg0[1] == 129) {
+            if (str[1] == 129) {
                 i += 5;
             }
         } else {
             if (gMesCharSprTbl[6] == -1) {
-                var_a2 = gMesCharSprTbl[6] = GMesSprLoad(0x83);
+                anim = gMesCharSprTbl[6] = GMesSprLoad(0x83);
             } else {
-                var_a2 = gMesCharSprTbl[6];
+                anim = gMesCharSprTbl[6];
             }
-            temp_s0 -= 'A' - 1;
+            c -= 'A' - 1;
             for (i = 0; i < 55; i++) {
-                if (temp_s0 == gMesCharTbl[i]) {
+                if (c == gMesCharTbl[i]) {
                     break;
                 }
             }
         }
-        var_v0 = i;
+        index = i;
     } else {
-        if (var_v1 & 1) {
+        if (flags & 1) {
             if (gMesCharAnmTbl[3] == -1) {
-                var_a2 = gMesCharAnmTbl[3] = GMesSprLoad(0x80);
+                anim = gMesCharAnmTbl[3] = GMesSprLoad(0x80);
             } else {
-                var_a2 = gMesCharAnmTbl[3];
+                anim = gMesCharAnmTbl[3];
             }
         } else {
             if (gMesCharSprTbl[3] == -1) {
-                var_a2 = gMesCharSprTbl[3] = GMesSprLoad(0x7F);
+                anim = gMesCharSprTbl[3] = GMesSprLoad(0x7F);
             } else {
-                var_a2 = gMesCharSprTbl[3];
+                anim = gMesCharSprTbl[3];
             }
         }
 
-        switch (temp_s0) {
+        switch (c) {
             case 132:
-                var_v0 = 2;
+                index = 2;
                 break;
             case 194:
             case 196:
-                var_v0 = 1;
+                index = 1;
                 break;
             case 195:
             case 197:
-                var_v0 = 3;
+                index = 3;
                 break;
             case 61:
-                var_v0 = 4;
+                index = 4;
                 break;
             case 92:
-                var_v0 = 5;
+                index = 5;
                 break;
             case 0:
             case 32:
             default:
-                var_v0 = 0;
+                index = 0;
                 break;
         }
     }
 
-    return (var_a2 << 16) | var_v0;
+    return (anim << 16) | index;
 }
 
-s16 GMesSprLoad(s16 arg0) {
-    void* temp_v0 = DataReadTemp(arg0);
-    s16 temp_s0 = SprAnimRead(temp_v0);
+// Load a letter sprite from the message data.
+s16 GMesSprLoad(s16 fileNum) {
+    void* data = DataReadTemp(fileNum);
+    s16 ret = SprAnimRead(data);
 
-    DataCloseTemp(temp_v0);
-    return temp_s0;
+    DataCloseTemp(data);
+    return ret;
 }
 
-void GMesKillAllSpr(GAMEMES* arg0) {
-    GMesSprKill(arg0);
+// Free one message's sprites and the cached letters.
+void GMesKillAllSpr(GAMEMES* gMes) {
+    GMesSprKill(gMes);
     GMesSprClose();
 }
 
-s32 GMesFinishAExec(GAMEMES* arg0, Gfx** arg1) {
-    return GMesPictureExec(arg0, 720984, 1057);
+// The "FINISH" picture.
+s32 GMesFinishAExec(GAMEMES* gMes, Gfx** gfx) {
+    return GMesPictureExec(gMes, 720984, 1057);
 }
 
-s32 GMesStrExec(GAMEMES* arg0, char* arg1, s16 arg2) {
-    f64 var_f2;
-    f32 temp_f24;
-    f32 temp_f30;
+// Show a given string with a sound. Over the last 10 frames it shrinks and fades while it hops up and falls.
+s32 GMesStrExec(GAMEMES* gMes, char* str, s16 seNo) {
+    f64 len;
+    f32 t;
+    f32 length;
     f32 i;
 
-    var_f2 = strlen(arg1);
-    temp_f30 = var_f2;
+    len = strlen(str);
+    length = len;
 
-    if (arg0->time == 0) {
-        GMesFontCreate(arg0, arg1, 1, -1, -1);
-        SprPosSet(arg0->strGId[0], 0, 160, arg0->y);
-        arg0->step = -1000;
-        arg0->angle = 300;
-        PlaySound(arg2);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, str, 1, -1, -1);
+        SprPosSet(gMes->strGId[0], 0, 160, gMes->y);
+        gMes->step = -1000;
+        gMes->angle = 300;
+        PlaySound(seNo);
         omSysPauseEnableFlag = 1;
     }
 
-    if (arg0->time > arg0->maxTime || GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (gMes->time > gMes->maxTime || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time > arg0->maxTime - 10) {
-        arg0->stat = 2;
-        temp_f24 = arg0->time - (arg0->maxTime - 10);
+    if (gMes->time > gMes->maxTime - 10) {
+        gMes->stat = GMES_STAT_DONE;
+        t = gMes->time - (gMes->maxTime - 10);
 
-        for (i = 0.0f; i < temp_f30; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1.0f, 1.8f - temp_f24 / 6.0f, 1.8f - temp_f24 / 6.0f);
-            HuSprAlphaSet(arg0->strGId[0], i + 1.0f, 255.0f - temp_f24 * 25.5f);
+        for (i = 0.0f; i < length; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1.0f, 1.8f - t / 6.0f, 1.8f - t / 6.0f);
+            HuSprAlphaSet(gMes->strGId[0], i + 1.0f, 255.0f - t * 25.5f);
         }
 
-        arg0->step += arg0->angle;
-        arg0->y += arg0->step / 100.0f;
+        gMes->step += gMes->angle;
+        gMes->y += gMes->step / 100.0f;
 
-        SprPosSet(arg0->strGId[0], 0, 160, arg0->y);
+        SprPosSet(gMes->strGId[0], 0, 160, gMes->y);
     } else {
-        for (i = 0.0f; i < temp_f30; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1.0f, 1.8f, 1.8f);
+        for (i = 0.0f; i < length; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1.0f, 1.8f, 1.8f);
         }
     }
 
     return 1;
 }
 
-s32 GMesPictureExec(GAMEMES* arg0, s32 arg1, s16 arg2) {
-    f32 temp_f22;
+// Shows a word picture with a sound. Over the last 10 frames it shrinks and fades while it hops up and falls.
+s32 GMesPictureExec(GAMEMES* gMes, s32 dataNum, s16 seNo) {
+    f32 t;
     s16 i;
 
-    if (arg0->time == 0) {
-        GMesPictureCreate(arg0, arg1);
-        arg0->step = -1000;
-        arg0->angle = 300;
-        PlaySound(arg2);
+    if (gMes->time == 0) {
+        GMesPictureCreate(gMes, dataNum);
+        gMes->step = -1000;
+        gMes->angle = 300;
+        PlaySound(seNo);
         omSysPauseEnableFlag = 1;
     }
 
-    if (arg0->time > arg0->maxTime || GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (gMes->time > gMes->maxTime || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time > arg0->maxTime - 10) {
-        arg0->stat = 2;
-        temp_f22 = arg0->time - (arg0->maxTime - 10);
+    if (gMes->time > gMes->maxTime - 10) {
+        gMes->stat = GMES_STAT_DONE;
+        t = gMes->time - (gMes->maxTime - 10);
 
         for (i = 0; i < 2; i++) {
-            SprScaleSet(arg0->strGId[0], i, 1.0f - temp_f22 / 10.0f, 1.0f - temp_f22 / 10.0f);
-            HuSprAlphaSet(arg0->strGId[0], i, 255.0f - temp_f22 * 25.5f);
+            SprScaleSet(gMes->strGId[0], i, 1.0f - t / 10.0f, 1.0f - t / 10.0f);
+            HuSprAlphaSet(gMes->strGId[0], i, 255.0f - t * 25.5f);
         }
 
-        arg0->step += arg0->angle;
-        arg0->y += arg0->step / 100.0f;
+        gMes->step += gMes->angle;
+        gMes->y += gMes->step / 100.0f;
 
-        SprPosSet(arg0->strGId[0], 0, 0xA0, arg0->y);
+        SprPosSet(gMes->strGId[0], 0, 0xA0, gMes->y);
     } else {
         for (i = 0; i < 2; i++) {
-            SprScaleSet(arg0->strGId[0], i, 1.0f, 1.0f);
+            SprScaleSet(gMes->strGId[0], i, 1.0f, 1.0f);
         }
     }
 
     return 1;
 }
 
-void GMesPictureCreate(GAMEMES* arg0, s32 arg1) {
-    void* temp_v0;
-    s16 temp_v0_2;
-    s16 temp_v0_4;
-    s16 temp_v0_5;
+// Make a sprite group from two pictures (dataNum and the one after it), the second drawn as a shine.
+void GMesPictureCreate(GAMEMES* gMes, s32 dataNum) {
+    void* data;
+    s16 res;
+    s16 res2;
+    s16 group;
 
-    temp_v0 = DataReadTemp(arg1);
-    arg0->strSprId[0] = temp_v0_2 = SprAnimRead(temp_v0);
-    DataCloseTemp(temp_v0);
+    data = DataReadTemp(dataNum);
+    gMes->strSprId[0] = res = SprAnimRead(data);
+    DataCloseTemp(data);
 
-    temp_v0 = DataReadTemp(arg1 + 1);
-    arg0->strSprId[1] = temp_v0_4 = SprAnimRead(temp_v0);
-    DataCloseTemp(temp_v0);
+    data = DataReadTemp(dataNum + 1);
+    gMes->strSprId[1] = res2 = SprAnimRead(data);
+    DataCloseTemp(data);
 
-    arg0->strGId[0] = temp_v0_5 = SprCreate(2, 5);
+    gMes->strGId[0] = group = SprCreate(2, 5);
 
-    SprAnimSet(temp_v0_5, 0, temp_v0_2, 0);
-    HuSprAlphaSet(temp_v0_5, 0, 0xFF);
-    SprPrioSet(temp_v0_5, 0, 5);
-    SprAttrReset(temp_v0_5, 0, 0xFFFF);
-    SprAttrSet(temp_v0_5, 0, 0x1008);
-    SprPosSet(temp_v0_5, 0, 0xA0, arg0->y);
-    HuSprParentSet(temp_v0_5, 0, -1);
-    SprAnimSet(temp_v0_5, 1, temp_v0_4, 0);
-    HuSprAlphaSet(temp_v0_5, 1, 0xFF);
-    SprPrioSet(temp_v0_5, 1, 6);
-    SprAttrReset(temp_v0_5, 1, 0xFFFF);
-    SprAttrSet(temp_v0_5, 1, 0x1008);
-    HuSprColorSet(temp_v0_5, 1, 0x45, 2, 0x85);
-    HuSprParentSet(temp_v0_5, 1, 0);
+    SprAnimSet(group, 0, res, 0);
+    HuSprAlphaSet(group, 0, 0xFF);
+    SprPrioSet(group, 0, 5);
+    SprAttrReset(group, 0, 0xFFFF);
+    SprAttrSet(group, 0, 0x1008);
+    SprPosSet(group, 0, 0xA0, gMes->y);
+    HuSprParentSet(group, 0, -1);
+    SprAnimSet(group, 1, res2, 0);
+    HuSprAlphaSet(group, 1, 0xFF);
+    SprPrioSet(group, 1, 6);
+    SprAttrReset(group, 1, 0xFFFF);
+    SprAttrSet(group, 1, 0x1008);
+    HuSprColorSet(group, 1, 0x45, 2, 0x85);
+    HuSprParentSet(group, 1, 0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA40);
+char *gMesCharNameTbl[] = {
+    "MARIO",
+    "LUIGI",
+    "PEACH",
+    "YOSHI",
+    "WARIO",
+    "DK",
+    "ALL"
+};
 
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA44);
+// What the pause screen shows for each minigame.
+PauseInfo pauseInfoTbl[] = {
+    { 0, 0, 922, 0 },
+    { 0, 0, 923, 0 },
+    { 0, 0, 924, 0 },
+    { 1, 0, 925, 0 },
+    { 1, 0, 926, 0 },
+    { 0, 0, 927, 0 },
+    { 0, 0, 928, 0 },
+    { 1, 0, 929, 0 },
+    { 1, 0, 930, 0 },
+    { 3, 0, 931, 0 },
+    { 0, 0, 932, 0 },
+    { 1, 0, 933, 0 },
+    { 0, 0, 934, 0 },
+    { 1, 0, 935, 0 },
+    { 1, 0, 936, 0 },
+    { 0, 0, 937, 0 },
+    { 3, 0, 938, 939 },
+    { 3, 0, 940, 941 },
+    { 0, 0, 942, 0 },
+    { 1, 0, 943, 0 },
+    { 1, 0, 944, 0 },
+    { 3, 0, 945, 946 },
+    { 1, 0, 947, 0 },
+    { 1, 0, 948, 0 },
+    { 1, 0, 949, 0 },
+    { 0, 0, 950, 0 },
+    { 1, 0, 951, 0 },
+    { 0, 0, 952, 0 },
+    { 1, 0, 953, 0 },
+    { 2, 0, 954, 0 },
+    { 1, 0, 955, 0 },
+    { 3, 0, 956, 957 },
+    { 0, 0, 958, 0 },
+    { 1, 0, 959, 0 },
+    { 1, 0, 960, 0 },
+    { 3, 0, 961, 962 },
+    { 1, 0, 963, 0 },
+    { 1, 0, 964, 0 },
+    { 1, 0, 965, 0 },
+    { 2, 0, 966, 0 },
+    { 1, 0, 967, 0 },
+    { 0, 0, 968, 0 },
+    { 2, 0, 969, 970 },
+    { 1, 0, 971, 0 },
+    { 1, 0, 972, 0 },
+    { 1, 0, 973, 974 },
+    { 1, 0, 975, 0 },
+    { 2, 0, 976, 0 },
+    { 1, 0, 977, 0 },
+    { 2, 0, 978, 979 },
+    { 3, 0, 980, 981 },
+    { 3, 0, 982, 0 },
+    { 3, 0, 983, 0 },
+    { 0, 0, 984, 0 },
+    { 3, 0, 985, 986 },
+    { 1, 0, 987, 0 }
+};
 
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA48);
-
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA50);
-
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA58);
-
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA60);
-
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA68);
-
-INCLUDE_RODATA("asm/nonmatchings/72D90", D_800CBA70);
-
-extern char D_800CBA70[]; //probably need to write the string directly in all funcs it occurs in
-
-//matches, but the string gives issues. likely due to what the comment explains on the symbol
-#ifdef NON_MATCHING
-s32 GMesWinnerExec(GAMEMES* arg0, Gfx** arg1) {
-    char sp18[] = "WINS\xC4"; // D_800CBA70
-    f64 var_f2;
-    f32 temp_f20;
-    f32 temp_f22;
-    f32 temp_f22_2;
-    f32 temp_f22_3;
-    f32 temp_f24;
-    f32 temp_f30;
+// One winner: the character's name and "WINS!".
+s32 GMesWinnerExec(GAMEMES *gMes, Gfx **gfx) {
+    char text[] = "WINS\xC4";
+    f32 length0 = strlen(gMesCharNameTbl[gMes->step]);
+    f32 length1 = strlen(text);
+    f32 width;
+    f32 x;
+    f32 scale;
+    f32 time;
     f32 i;
 
-    var_f2 = strlen(gMesCharNameTbl[arg0->unk_08]);
-    temp_f24 = var_f2;
-
-    var_f2 = strlen(sp18);
-    temp_f30 = var_f2;
-
-    if (arg0->unk_04 == 0) {
-        GMesFontCreate(arg0, gMesCharNameTbl[arg0->unk_08], 1, -1, -1);
-        GMesFontCreate(arg0, sp18, 1, -1, -1);
-
-        temp_f22 = temp_f24 + temp_f30 + 1.0f;
-        temp_f20 = (320.0f - temp_f22 * 24.0f) / 2.0f;
-
-        var_f2 = strlen(gMesCharNameTbl[arg0->unk_08]) * 12;
-        temp_f20 += (f32) var_f2;
-
-        SprPosSet(arg0->unk_14[0], 0, temp_f20, arg0->unk_58 + 40.0f);
-
-        temp_f20 = 320.0f - (320.0f - temp_f22 * 24.0f) / 2.0f;
-
-        var_f2  = strlen(sp18) * 0xC;
-        temp_f20 -= (f32) var_f2;
-
-        SprPosSet(arg0->unk_14[1], 0, temp_f20, arg0->unk_58 + 40.0f);
-
-        for (i = 0.0f; i < temp_f24; i++) {
-            SprAttrSet(arg0->unk_14[0], i + 1.0f, 0x8000);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, (u8 *) gMesCharNameTbl[gMes->step], 1, -1, -1);
+        GMesFontCreate(gMes, (u8 *) text, 1, -1, -1);
+        width = length0 + length1 + 1.0f;
+        x = (320.0f - width * 24.0f) / 2.0f;
+        x += strlen(gMesCharNameTbl[gMes->step]) * 12;
+        SprPosSet(gMes->strGId[0], 0, x, gMes->y + 40.0f);
+        x = 320.0f - (320.0f - width * 24.0f) / 2.0f;
+        x -= strlen(text) * 12;
+        SprPosSet(gMes->strGId[1], 0, x, gMes->y + 40.0f);
+        for (i = 0.0f; i < length0; i += 1.0f) {
+            SprAttrSet(gMes->strGId[0], i + 1.0f, HUSPR_ATTR_DISPOFF);
         }
-
-        for (i = 0.0f; i < temp_f30; i++) {
-            SprAttrSet(arg0->unk_14[1], i + 1.0f, 0x8000);
+        for (i = 0.0f; i < length1; i += 1.0f) {
+            SprAttrSet(gMes->strGId[1], i + 1.0f, HUSPR_ATTR_DISPOFF);
         }
     }
-
-    if (GMesCloseF != 0 || arg0->unk_01 == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
-
-    temp_f22_2 = arg0->unk_04 - 20;
-    temp_f22_2 = sindf(temp_f22_2 * 10.0f) / 8.0f + 1.0f;
-
-    for (i = 0.0f; i < temp_f24; i++) {
-        SprScaleSet(arg0->unk_14[0], i + 1.0f, temp_f22_2, temp_f22_2);
+    time = gMes->time - 20;
+    scale = sindf(time * 10.0f) / 8.0f + 1.0f;
+    for (i = 0.0f; i < length0; i += 1.0f) {
+        SprScaleSet(gMes->strGId[0], i + 1.0f, scale, scale);
     }
-
-    for (i = 0.0f; i < temp_f30; i++) {
-        SprScaleSet(arg0->unk_14[1], i + 1.0f, temp_f22_2, temp_f22_2);
+    for (i = 0.0f; i < length1; i += 1.0f) {
+        SprScaleSet(gMes->strGId[1], i + 1.0f, scale, scale);
     }
-
-    if (arg0->unk_04 >= 51) {
-        arg0->unk_01 = 2;
+    if (gMes->time > 50) {
+        gMes->stat = GMES_STAT_DONE;
     }
-
-    if (arg0->unk_04 >= 21) {
+    if (gMes->time > 20) {
         return 1;
     }
-
-    temp_f22_3 = arg0->unk_04;
-    if (temp_f22_3 <= 15.0f) {
-        for (i = 0.0f; i < temp_f24; i++) {
-            SprAttrReset(arg0->unk_14[0], i + 1.0f, 0x8000);
-            SprScaleSet(arg0->unk_14[0], i + 1.0f, 5.0f - temp_f22_3 / 15.0f * 4.0f, 5.0f - temp_f22_3 / 15.0f * 4.0f);
-            HuSprAlphaSet(arg0->unk_14[0], i + 1.0f, temp_f22_3 * 17.0f);
+    time = gMes->time;
+    if (time <= 15.0f) {
+        for (i = 0.0f; i < length0; i += 1.0f) {
+            SprAttrReset(gMes->strGId[0], i + 1.0f, HUSPR_ATTR_DISPOFF);
+            SprScaleSet(gMes->strGId[0], i + 1.0f, 5.0f - time / 15.0f * 4.0f, 5.0f - time / 15.0f * 4.0f);
+            HuSprAlphaSet(gMes->strGId[0], i + 1.0f, time * 17.0f);
         }
     }
-
-    temp_f22_3 = arg0->unk_04 - 5;
-    if (temp_f22_3 <= 15.0f && temp_f22_3 > 0.0f) {
-        for (i = 0.0f; i < temp_f30; i++) {
-            SprAttrReset(arg0->unk_14[1], i + 1.0f, 0x8000);
-            SprScaleSet(arg0->unk_14[1], i + 1.0f, 5.0f - temp_f22_3 / 15.0f * 4.0f, 5.0f - temp_f22_3 / 15.0f * 4.0f);
-            HuSprAlphaSet(arg0->unk_14[1], i + 1.0f, temp_f22_3 * 17.0f);
+    time = gMes->time - 5;
+    if (time <= 15.0f && time > 0.0f) {
+        for (i = 0.0f; i < length1; i += 1.0f) {
+            SprAttrReset(gMes->strGId[1], i + 1.0f, HUSPR_ATTR_DISPOFF);
+            SprScaleSet(gMes->strGId[1], i + 1.0f, 5.0f - time / 15.0f * 4.0f, 5.0f - time / 15.0f * 4.0f);
+            HuSprAlphaSet(gMes->strGId[1], i + 1.0f, time * 17.0f);
         }
     }
-
     return 1;
 }
 
-#else
-INCLUDE_ASM("asm/nonmatchings/72D90", GMesWinnerExec);
-#endif
-
-s32 GMesLoserExec(GAMEMES* arg0, Gfx** arg1) {
-    char sp18[] = "LOSES";
-    f64 var_f2;
-    f32 temp_f20;
-    f32 temp_f20_2;
-    f32 temp_f20_3;
-    f32 temp_f2;
-    f32 temp_f30;
+// The character's name and "LOSES", which appear one after the other and then pulse.
+s32 GMesLoserExec(GAMEMES* gMes, Gfx** gfx) {
+    char buf[] = "LOSES";
+    f64 len;
+    f32 x;
+    f32 alpha;
+    f32 t;
+    f32 len2;
+    f32 len1;
     s16 i;
 
-    var_f2 = strlen(gMesCharNameTbl[arg0->step]);
-    temp_f30 = var_f2;
+    len = strlen(gMesCharNameTbl[gMes->step]);
+    len1 = len;
 
-    var_f2 = strlen(sp18);
-    temp_f2 = var_f2;
+    len = strlen(buf);
+    len2 = len;
 
-    if (arg0->time == 0) {
-        GMesFontCreate(arg0, gMesCharNameTbl[arg0->step], 1, -1, -1);
-        GMesFontCreate(arg0, sp18, 1, -1, -1);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, gMesCharNameTbl[gMes->step], 1, -1, -1);
+        GMesFontCreate(gMes, buf, 1, -1, -1);
 
-        temp_f20 = (320.0f - (temp_f30 + temp_f2 + 1.0f) * 24.0f) / 2.0f;
+        x = (320.0f - (len1 + len2 + 1.0f) * 24.0f) / 2.0f;
 
-        SprPosSet(arg0->strGId[0], 0, temp_f20 + temp_f30 * 24.0f / 2.0f, arg0->y + 40.0f);
-        SprPosSet(arg0->strGId[1], 0, (320.0f - temp_f20) - temp_f2 * 24.0f / 2.0f, arg0->y + 40.0f);
+        SprPosSet(gMes->strGId[0], 0, x + len1 * 24.0f / 2.0f, gMes->y + 40.0f);
+        SprPosSet(gMes->strGId[1], 0, (320.0f - x) - len2 * 24.0f / 2.0f, gMes->y + 40.0f);
 
-        for (i = 0; i < temp_f30; i++) {
-            SprAttrSet(arg0->strGId[0], i + 1, 0x8000);
+        for (i = 0; i < len1; i++) {
+            SprAttrSet(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
         }
 
-        for (i = 0; i < temp_f2; i++) {
-            SprAttrSet(arg0->strGId[1], i + 1, 0x8000);
+        for (i = 0; i < len2; i++) {
+            SprAttrSet(gMes->strGId[1], i + 1, HUSPR_ATTR_DISPOFF);
         }
 
-        arg0->angle = 0;
+        gMes->angle = 0;
     }
 
-    if (GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time >= 81) {
-        arg0->stat = 2;
+    if (gMes->time >= 81) {
+        gMes->stat = GMES_STAT_DONE;
     }
 
-    if (arg0->time >= 51) {
-        arg0->angle++;
-        if (arg0->angle & 0x40) {
-            temp_f20_3 = (u16) arg0->angle % 32;
-            temp_f20_2 = cosdf(temp_f20_3 * (360.0f / 31)) * 55.0f + 200.0f;
+    if (gMes->time >= 51) {
+        gMes->angle++;
+        if (gMes->angle & 0x40) {
+            t = (u16) gMes->angle % 32;
+            alpha = cosdf(t * (360.0f / 31)) * 55.0f + 200.0f;
 
-            for (i = 0; i < temp_f30; i++) {
-                HuSprAlphaSet(arg0->strGId[0], i + 1, temp_f20_2);
+            for (i = 0; i < len1; i++) {
+                HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
             }
 
-            for (i = 0; i < temp_f2; i++) {
-                HuSprAlphaSet(arg0->strGId[1], i + 1, temp_f20_2);
+            for (i = 0; i < len2; i++) {
+                HuSprAlphaSet(gMes->strGId[1], i + 1, alpha);
             }
         }
 
         return 1;
     }
 
-    temp_f20_3 = arg0->time;
-    if (temp_f20_3 <= 30.0f) {
-        for (i = 0; i < temp_f30; i++) {
-            SprAttrReset(arg0->strGId[0], i + 1, 0x8000);
-            HuSprAlphaSet(arg0->strGId[0], i + 1, temp_f20_3 * 8.5f);
+    t = gMes->time;
+    if (t <= 30.0f) {
+        for (i = 0; i < len1; i++) {
+            SprAttrReset(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
+            HuSprAlphaSet(gMes->strGId[0], i + 1, t * 8.5f);
         }
     }
 
-    temp_f20_3 = arg0->time - 20;
-    if (temp_f20_3 <= 30.0f && temp_f20_3 > 0.0f) {
-        for (i = 0; i < temp_f2; i++) {
-            SprAttrReset(arg0->strGId[1], i + 1, 0x8000);
-            HuSprAlphaSet(arg0->strGId[1], i + 1, temp_f20_3 * 8.5f);
-        }
-    }
-
-    return 1;
-}
-
-s32 GMesTextZoomExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f22;
-    f32 i;
-
-    if (arg0->time == 0) {
-        char* temp_v0 = HuMemDirectMalloc(256);
-
-        HuWinStrConvert((u8*) temp_v0, arg0->str);
-        GMesFontCreate(arg0, temp_v0, arg0->color, -1, -1);
-        arg0->step = strlen(temp_v0);
-        SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
-
-        HuMemDirectFree(temp_v0);
-    }
-
-    if (arg0->time > arg0->maxTime || GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
-        return 0;
-    }
-
-    if (arg0->time < 14) {
-        temp_f22 = sindf(arg0->time * 10.0f) + (1.0f - sindf(130.0f));
-
-        for (i = 0.0f; i < arg0->step; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1.0f, arg0->scaleX, temp_f22 * arg0->scaleY);
-        }
-    }
-
-    if (arg0->time > arg0->maxTime - 10) {
-        arg0->stat = 2;
-        temp_f22 = cosdf((arg0->time - (arg0->maxTime - 10)) * 9.0f);
-
-        for (i = 0.0f; i < arg0->step; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1.0f, arg0->scaleX, temp_f22 * arg0->scaleY);
+    t = gMes->time - 20;
+    if (t <= 30.0f && t > 0.0f) {
+        for (i = 0; i < len2; i++) {
+            SprAttrReset(gMes->strGId[1], i + 1, HUSPR_ATTR_DISPOFF);
+            HuSprAlphaSet(gMes->strGId[1], i + 1, t * 8.5f);
         }
     }
 
     return 1;
 }
 
-s32 GMesTextExec(GAMEMES* arg0, Gfx** arg1) {
+// Custom text that stretches in and shrinks out.
+s32 GMesTextZoomExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 s;
     f32 i;
 
-    if (arg0->time == 0) {
-        char* temp_v0 = HuMemDirectMalloc(256);
+    if (gMes->time == 0) {
+        char* buf = HuMemDirectMalloc(256);
 
-        HuWinStrConvert((u8*) temp_v0, arg0->str);
-        GMesFontCreate(arg0, temp_v0, arg0->color, -1, -1);
-        arg0->step = strlen(temp_v0);
+        HuWinStrConvert((u8*) buf, gMes->str);
+        GMesFontCreate(gMes, buf, gMes->color, -1, -1);
+        gMes->step = strlen(buf);
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
 
-        HuMemDirectFree(temp_v0);
+        HuMemDirectFree(buf);
     }
 
-    if (arg0->time > arg0->maxTime || GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (gMes->time > gMes->maxTime || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
-    SprRotSet(arg0->strGId[0], 0, arg0->rot);
+    if (gMes->time < 14) {
+        s = sindf(gMes->time * 10.0f) + (1.0f - sindf(130.0f));
 
-    for (i = 0.0f; i < arg0->step; i++) {
-        SprScaleSet(arg0->strGId[0], i + 1.0f, arg0->scaleX, arg0->scaleY);
-        HuSprAlphaSet(arg0->strGId[0], i + 1.0f, arg0->alpha);
+        for (i = 0.0f; i < gMes->step; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1.0f, gMes->scaleX, s * gMes->scaleY);
+        }
+    }
+
+    if (gMes->time > gMes->maxTime - 10) {
+        gMes->stat = GMES_STAT_DONE;
+        s = cosdf((gMes->time - (gMes->maxTime - 10)) * 9.0f);
+
+        for (i = 0.0f; i < gMes->step; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1.0f, gMes->scaleX, s * gMes->scaleY);
+        }
+    }
+
+    return 1;
+}
+
+// Custom text, shown still.
+s32 GMesTextExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 i;
+
+    if (gMes->time == 0) {
+        char* buf = HuMemDirectMalloc(256);
+
+        HuWinStrConvert((u8*) buf, gMes->str);
+        GMesFontCreate(gMes, buf, gMes->color, -1, -1);
+        gMes->step = strlen(buf);
+
+        HuMemDirectFree(buf);
+    }
+
+    if (gMes->time > gMes->maxTime || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
+        return 0;
+    }
+
+    SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
+    SprRotSet(gMes->strGId[0], 0, gMes->rot);
+
+    for (i = 0.0f; i < gMes->step; i++) {
+        SprScaleSet(gMes->strGId[0], i + 1.0f, gMes->scaleX, gMes->scaleY);
+        HuSprAlphaSet(gMes->strGId[0], i + 1.0f, gMes->alpha);
     }
 
     return 1;
 }
 
 // Matches without --vr4300mul-off
-#ifdef NON_MATCHING
-s32 GMesTimerExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f22;
-    u8 temp_s0;
-    u8 temp_s2;
+s32 GMesTimerExec(GAMEMES *gMes, Gfx **gfx) {
+    f32 scale;
+    u8 value;
+    u8 digit;
 
-    if (arg0->unk_04 == 0) {
-        GMesFontCreate(arg0, D_800CBAB0, 0, -1, -1);
-        SprPosSet(arg0->unk_14[0], 0, arg0->unk_54, arg0->unk_58);
-        HuSprAlphaSet(arg0->unk_14[0], 1, 230);
-        HuSprAlphaSet(arg0->unk_14[0], 2, 230);
-        arg0->unk_0A = 0;
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, "99", 0, -1, -1);
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
+        HuSprAlphaSet(gMes->strGId[0], 1,0xE6);
+        HuSprAlphaSet(gMes->strGId[0], 2,0xE6);
+        gMes->angle = 0;
     }
-
-    temp_s2 = arg0->unk_08 % 100;
-
-    temp_s0 = temp_s2 / 10;
-    if (temp_s0 == 0) {
-        SprAttrSet(arg0->unk_14[0], 1, 0x8000);
+    value = gMes->step % 100;
+    digit = value / 10;
+    if (digit == 0) {
+        SprAttrSet(gMes->strGId[0], 1, HUSPR_ATTR_DISPOFF);
     } else {
-        SprAttrReset(arg0->unk_14[0], 1, 0x8000);
+        SprAttrReset(gMes->strGId[0], 1, HUSPR_ATTR_DISPOFF);
     }
-    HuSprAnmSet(arg0->unk_14[0], 1, temp_s0, 0);
-    HuSprAnmModeSet(arg0->unk_14[0], 1, 1);
-
-    temp_s0 = temp_s2 % 10;
-    HuSprAnmSet(arg0->unk_14[0], 2, temp_s0, 0);
-    HuSprAnmModeSet(arg0->unk_14[0], 2, 1);
-
-    switch (arg0->unk_0A) {
+    HuSprAnmSet(gMes->strGId[0], 1, digit, 0);
+    HuSprAnmModeSet(gMes->strGId[0], 1, HUSPR_ANM_FRAMES);
+    digit = value % 10;
+    HuSprAnmSet(gMes->strGId[0], 2, digit, 0);
+    HuSprAnmModeSet(gMes->strGId[0], 2, HUSPR_ANM_FRAMES);
+    switch (gMes->angle) {
         case 0:
-            if (arg0->unk_04 < 14) {
-                temp_f22 = sindf(arg0->unk_04 * 10.0f) * 5.0f + (1.0f - sindf(130.0f) * 5.0f);
-                SprScaleSet(arg0->unk_14[0], 1, temp_f22, temp_f22);
-                SprScaleSet(arg0->unk_14[0], 2, temp_f22, temp_f22);
+            if (gMes->time < 14) {
+                scale = sindf(gMes->time * 10.0f) * 5.0f + (1.0f - sindf(130.0f) * 5.0f);
+                SprScaleSet(gMes->strGId[0], 1, scale, scale);
+                SprScaleSet(gMes->strGId[0], 2, scale, scale);
             } else {
-                arg0->unk_0A = 1;
+                gMes->angle = 1;
             }
             break;
         case 1:
-            if (arg0->unk_0E != arg0->unk_08 && arg0->unk_08 < 6) {
-                arg0->unk_0C = 0;
-                arg0->unk_0A = 3;
-                if (arg0->unk_08 != 0) {
-                    PlaySound(0xFB);
+            if (gMes->angleSpeed != gMes->step && gMes->step < 6) {
+                gMes->alphaAngle = 0;
+                gMes->angle = 3;
+                if (gMes->step != 0) {
+                    PlaySound(251);
                 }
             }
             break;
         case 2:
-            if (arg0->unk_0C < 10) {
-                HuSprAlphaSet(arg0->unk_14[0], 1, 230 - arg0->unk_0C * 23);
-                HuSprAlphaSet(arg0->unk_14[0], 2, 230 - arg0->unk_0C * 23);
+            if (gMes->alphaAngle < 10) {
+                HuSprAlphaSet(gMes->strGId[0], 1, 230 - gMes->alphaAngle * 23);
+                HuSprAlphaSet(gMes->strGId[0], 2, 230 - gMes->alphaAngle * 23);
             } else {
-                arg0->unk_0A = 1;
-                arg0->unk_01 = 4;
+                gMes->angle = 1;
+                gMes->stat = GMES_STAT_KILL;
             }
-            arg0->unk_0C++;
+            gMes->alphaAngle++;
             break;
         case 3:
-            if (arg0->unk_0C < 11) {
-                temp_f22 = sindf(arg0->unk_0C * 18.0f) + 1.0f;
-                SprScaleSet(arg0->unk_14[0], 1, temp_f22, temp_f22);
-                SprScaleSet(arg0->unk_14[0], 2, temp_f22, temp_f22);
-
-                temp_f22 = 230.0f - sindf(arg0->unk_0C * 18.0f) * 60.0f;
-                HuSprAlphaSet(arg0->unk_14[0], 1, temp_f22);
-                HuSprAlphaSet(arg0->unk_14[0], 2, temp_f22);
+            if (gMes->alphaAngle < 11) {
+                scale = 1.0f + sindf(gMes->alphaAngle * 18.0f);
+                SprScaleSet(gMes->strGId[0], 1, scale, scale);
+                SprScaleSet(gMes->strGId[0], 2, scale, scale);
+                scale = 230.0f - sindf(gMes->alphaAngle * 18.0f) * 60.0f;
+                HuSprAlphaSet(gMes->strGId[0], 1, scale);
+                HuSprAlphaSet(gMes->strGId[0], 2, scale);
             } else {
-                arg0->unk_0A = 1;
+                gMes->angle = 1;
             }
-            arg0->unk_0C++;
+            gMes->alphaAngle++;
             break;
     }
-
-    arg0->unk_0E = arg0->unk_08;
-
-    if (GMesCloseF != 0 || arg0->unk_01 == 4) {
-        GMesSprKill(arg0);
+    gMes->angleSpeed = gMes->step;
+    if (GMesCloseF || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         gMesTimerId = -1;
-        return 0;
+        return FALSE;
     }
-
-    return 1;
+    return TRUE;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/72D90", GMesTimerExec);
-#endif
 
-void GMesTimerValueSet(s16 arg0) {
+// Sets the number that the timer message shows.
+void GMesTimerValueSet(s16 value) {
     // Checks if both sign bits are zero. Seems some kind of compiler optimization.
-    if ((((u32) gMesTimerId >> 31) | ((u32) (arg0 << 16) >> 31)) == 0) {
-        GMesData[gMesTimerId].step = arg0;
+    if ((((u32) gMesTimerId >> 31) | ((u32) (value << 16) >> 31)) == 0) {
+        GMesData[gMesTimerId].step = value;
     }
 }
 
+// Put the timer into its closing step.
 void GMesTimerEnd(void) {
     if (gMesTimerId >= 0) {
         GMesData[gMesTimerId].angle = 2;
@@ -2024,363 +2253,510 @@ void GMesTimerEnd(void) {
     }
 }
 
-s32 GMesMgGreatExec(GAMEMES* arg0, Gfx** arg1) {
-    return sGMesWordExec(arg0, "GREAT\xC4", -1);
+// Message "GREAT!".
+s32 GMesMgGreatExec(GAMEMES* gMes, Gfx** gfx) {
+    return sGMesWordExec(gMes, "GREAT\xC4", -1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/72D90", sGMesWordExec);
-
-s32 GMesMgBravoExec(GAMEMES* arg0, Gfx** arg1) {
-    return sGMesWordExec(arg0, "BRAVO\xC4", -1);
-}
-
-s32 GMesMgStrikeExec(GAMEMES* arg0, Gfx** arg1) {
-    return sGMesWordExec(arg0, "STRIKE\xC4", 0x41D);
-}
-
-s32 GMesRecordExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f20;
-    s16 var_s4 = 10;
+// Shows a word whose letters come in one after the other. seId is the sound, or -1.
+s32 sGMesWordExec(GAMEMES *gMes, char *str, s16 seId) {
+    f32 scaleX;
+    f32 scaleY;
+    f32 x;
+    f32 x2;
+    f32 x3;
+    f32 y2;
+    f32 ofs2;
+    s32 ang;
+    f32 neg;
+    f32 y;
+    f32 ofs;
+    s16 time;
     s16 i;
 
-    if (arg0->time == 0) {
-        GMesFontCreate(arg0, "NEW RECORD", 1, -1, -1);
-        for (i = 0; i < var_s4; i++) {
-            SprAttrSet(arg0->strGId[0], i + 1, 0x8000);
-            SprScaleSet(arg0->strGId[0], i + 1, 1.0f, 1.0f);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, str, 1, -1, -1);
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
+        gMes->step = strlen(str);
+        for (i = 0; i < gMes->step; i++) {
+            SprAttrSet(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
         }
-        SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
+        omSysPauseEnableFlag = 1;
+    }
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
+        return 0;
+    }
+    if (gMes->time == 20 && seId != -1) {
+        PlaySound(seId);
+    }
+    if (gMes->time >= 69) {
+        gMes->stat = GMES_STAT_DONE;
+    }
+    // All letters jump out once.
+    if (gMes->time > 20 && gMes->time < 39) {
+        time = gMes->time - 20;
+        for (i = 0; i < gMes->step; i++) {
+            scaleX = sindf(time * 10) * 0.5f + 1.0;
+            scaleY = sindf(time * 10) * 0.5f + 1.0;
+            SprScaleSet(gMes->strGId[0], i + 1, scaleX, scaleY);
+        }
+    } else if (gMes->time < 16) {
+        // The letters fly in, the odd ones from one side and the even ones from the other.
+        for (i = 0; i < gMes->step; i++) {
+            time = gMes->time;
+            if (time < 0 || time >= 15) {
+                SprPosSet(gMes->strGId[0], i + 1, -(gMes->step * 22) / 2 + i * 22 + 12, 0);
+            } else {
+                ofs = sindf(i * 10 + 430) * 100.0f;
+                x2 = gMes->step * -11 + 12;
+                if (!(i & 1)) {
+                    ofs = -ofs;
+                }
+                x = x2 - ofs;
+                y = -(cosdf(i * 20 + 430) * 50.0f);
+                SprAttrReset(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
+                ofs2 = (15 - time) * 10 + sindf(time * 20 + (ang = i * 10 + 130)) * 100.0f;
+                x3 = x + i * 22;
+                if (!(i & 1)) {
+                    neg = -ofs2;
+                    x = x3 + neg;
+                } else {
+                    x = x3 + ofs2;
+                }
+                y2 = y + cosdf(time * 20 - -(i * 20 + 130)) * 50.0f;
+                SprPosSet(gMes->strGId[0], i + 1, x, y2);
+            }
+        }
+    }
+    return 1;
+}
+
+// Message "BRAVO!".
+s32 GMesMgBravoExec(GAMEMES* gMes, Gfx** gfx) {
+    return sGMesWordExec(gMes, "BRAVO\xC4", -1);
+}
+
+// Message "STRIKE!".
+s32 GMesMgStrikeExec(GAMEMES* gMes, Gfx** gfx) {
+    return sGMesWordExec(gMes, "STRIKE\xC4", 0x41D);
+}
+
+// "NEW RECORD": the letters stretch open.
+s32 GMesRecordExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 scale;
+    s16 length = 10;
+    s16 i;
+
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, "NEW RECORD", 1, -1, -1);
+        for (i = 0; i < length; i++) {
+            SprAttrSet(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
+            SprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
+        }
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
         omSysPauseEnableFlag = 1;
     }
 
-    if (GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time == 10) {
+    if (gMes->time == 10) {
         PlaySound(0x41E);
     }
 
-    if (arg0->time < 20) {
-        temp_f20 = sindf(arg0->time * 7) * 1.5f;
-        for (i = 0; i < var_s4; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1, 1.0f, temp_f20);
-            SprAttrReset(arg0->strGId[0], i + 1, 0x8000);
+    if (gMes->time < 20) {
+        scale = sindf(gMes->time * 7) * 1.5f;
+        for (i = 0; i < length; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1, 1.0f, scale);
+            SprAttrReset(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
         }
-    } else if (arg0->time >= 31) {
-        arg0->stat = 2;
+    } else if (gMes->time >= 31) {
+        gMes->stat = GMES_STAT_DONE;
     }
 
     return 1;
 }
 
-s32 GMesTimeUpExec(GAMEMES* arg0, Gfx** arg1) {
-    return GMesPictureExec(arg0, 0xB005A, 0x425);
+// The "TIME UP" picture.
+s32 GMesTimeUpExec(GAMEMES* gMes, Gfx** gfx) {
+    return GMesPictureExec(gMes, 0xB005A, 0x425);
 }
 
-s32 GMesGoalExec(GAMEMES* arg0, Gfx** arg1) {
-    return GMesPictureExec(arg0, 0xB005C, 0x420);
+// The "GOAL" picture.
+s32 GMesGoalExec(GAMEMES* gMes, Gfx** gfx) {
+    return GMesPictureExec(gMes, 0xB005C, 0x420);
 }
 
-s32 GMesGameOverExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f20;
+// The "GAME OVER" picture: fades in, then pulses.
+s32 GMesGameOverExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 alpha;
     s16 i;
 
-    if (arg0->time == 0) {
-        GMesPictureCreate(arg0, 0xB0060);
+    if (gMes->time == 0) {
+        GMesPictureCreate(gMes, 0xB0060);
         for (i = 0; i < 2; i++) {
-            SprScaleSet(arg0->strGId[0], i, 1.0f, 1.0f);
+            SprScaleSet(gMes->strGId[0], i, 1.0f, 1.0f);
         }
-        SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
-        arg0->step = 0;
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
+        gMes->step = 0;
         omSysPauseEnableFlag = 1;
     }
 
-    if (GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time == 30) {
+    if (gMes->time == 30) {
         PlaySound(0x422);
     }
 
-    if (arg0->time == 50) {
-        arg0->stat = 2;
+    if (gMes->time == 50) {
+        gMes->stat = GMES_STAT_DONE;
     }
 
-    if (arg0->time < 50) {
-        temp_f20 = arg0->time * 5.1f;
+    if (gMes->time < 50) {
+        alpha = gMes->time * 5.1f;
         for (i = 0; i < 2; i++) {
-            HuSprAlphaSet(arg0->strGId[0], i, temp_f20);
+            HuSprAlphaSet(gMes->strGId[0], i, alpha);
         }
-    } else if (arg0->time > 120) {
-        arg0->step += 20;
-        temp_f20 = cosdf(arg0->step) * 55.0f + 200.0f;
+    } else if (gMes->time > 120) {
+        gMes->step += 20;
+        alpha = cosdf(gMes->step) * 55.0f + 200.0f;
         for (i = 0; i < 2; i++) {
-            HuSprAlphaSet(arg0->strGId[0], i, temp_f20);
+            HuSprAlphaSet(gMes->strGId[0], i, alpha);
         }
     }
 
     return 1;
 }
 
-s32 GMesReadyGoExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f20;
-    f32 temp_f22;
-    s16 var_s5;
-    s16 var_s6;
+// "READY", then "GO!".
+s32 GMesReadyGoExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 alpha;
+    f32 scale;
+    s16 length0;
+    s16 length1;
     s16 i;
 
-    var_s5 = 5;
-    var_s6 = 3;
+    length0 = 5;
+    length1 = 3;
 
-    if (arg0->time == 0) {
-        GMesFontCreate(arg0, "READY", 1, -1, -1);
-        GMesFontCreate(arg0, "GO\xC4", 1, -1, -1);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, "READY", 1, -1, -1);
+        GMesFontCreate(gMes, "GO\xC4", 1, -1, -1);
 
-        for (i = 0; i < var_s5; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1, 5.0f, 5.0f);
+        for (i = 0; i < length0; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1, 5.0f, 5.0f);
         }
-        for (i = 0; i < var_s6; i++) {
-            SprAttrSet(arg0->strGId[1], i + 1, 0x8000);
+        for (i = 0; i < length1; i++) {
+            SprAttrSet(gMes->strGId[1], i + 1, HUSPR_ATTR_DISPOFF);
         }
 
-        SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
-        SprPosSet(arg0->strGId[1], 0, arg0->x, arg0->y);
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
+        SprPosSet(gMes->strGId[1], 0, gMes->x, gMes->y);
 
-        arg0->step = arg0->angle = 0;
+        gMes->step = gMes->angle = 0;
     }
 
-    if (arg0->time >= 56 || GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (gMes->time >= 56 || GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         omSysPauseEnableFlag = 0;
         return 0;
     }
 
-    if (arg0->time == 10) {
+    if (gMes->time == 10) {
         PlaySound(0x41B);
     }
 
-    if (arg0->time <= 10) {
-        temp_f22 = (10 - arg0->time) * 0.4f + 1.5f;
-        temp_f20 = arg0->time * 25;
+    if (gMes->time <= 10) {
+        scale = (10 - gMes->time) * 0.4f + 1.5f;
+        alpha = gMes->time * 25;
 
-        for (i = 0; i < var_s5; i++) {
-            HuSprAlphaSet(arg0->strGId[0], i + 1, temp_f20);
-            SprScaleSet(arg0->strGId[0], i + 1, temp_f22, temp_f22);
+        for (i = 0; i < length0; i++) {
+            HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
+            SprScaleSet(gMes->strGId[0], i + 1, scale, scale);
         }
 
         return 1;
     }
 
-    if (arg0->time == 35) {
+    if (gMes->time == 35) {
         PlaySound(0x41C);
     }
 
-    if (arg0->time == 50) {
+    if (gMes->time == 50) {
         PlaySound(gMesStartSeTbl[gMesMgStartSeTbl[GwSystem.mgNo]]);
     }
 
-    if (arg0->time >= 31 && arg0->time <= 40) {
-        arg0->scaleX = arg0->scaleY = sindf(arg0->step * 15) * 3.0f;
-        temp_f20 = (10 - arg0->step) * 25;
+    if (gMes->time >= 31 && gMes->time <= 40) {
+        gMes->scaleX = gMes->scaleY = sindf(gMes->step * 15) * 3.0f;
+        alpha = (10 - gMes->step) * 25;
 
-        for (i = 0; i < var_s5; i++) {
-            if (temp_f20 < 10.0f) {
-                SprAttrSet(arg0->strGId[0], i + 1, 0x8000);
+        for (i = 0; i < length0; i++) {
+            if (alpha < 10.0f) {
+                SprAttrSet(gMes->strGId[0], i + 1, HUSPR_ATTR_DISPOFF);
             } else {
-                HuSprAlphaSet(arg0->strGId[0], i + 1, temp_f20);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
             }
         }
 
-        for (i = 0; i < var_s6; i++) {
-            SprAttrReset(arg0->strGId[1], i + 1, 0x8000);
-            SprScaleSet(arg0->strGId[1], i + 1, arg0->scaleX, arg0->scaleY);
+        for (i = 0; i < length1; i++) {
+            SprAttrReset(gMes->strGId[1], i + 1, HUSPR_ATTR_DISPOFF);
+            SprScaleSet(gMes->strGId[1], i + 1, gMes->scaleX, gMes->scaleY);
         }
 
-        arg0->step++;
-    } else if (arg0->time >= 51) {
-        arg0->stat = 2;
-        arg0->scaleX += 0.2f;
-        arg0->scaleY += 0.2f;
-        temp_f20 = (5 - arg0->angle) * 51;
+        gMes->step++;
+    } else if (gMes->time >= 51) {
+        gMes->stat = GMES_STAT_DONE;
+        gMes->scaleX += 0.2f;
+        gMes->scaleY += 0.2f;
+        alpha = (5 - gMes->angle) * 51;
 
-        for (i = 0; i < var_s6; i++) {
-            HuSprAlphaSet(arg0->strGId[1], i + 1, temp_f20);
-            SprScaleSet(arg0->strGId[1], i + 1, arg0->scaleX, arg0->scaleY);
+        for (i = 0; i < length1; i++) {
+            HuSprAlphaSet(gMes->strGId[1], i + 1, alpha);
+            SprScaleSet(gMes->strGId[1], i + 1, gMes->scaleX, gMes->scaleY);
         }
 
-        arg0->angle++;
+        gMes->angle++;
     }
 
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/72D90", GMesWinners2Exec);
+// Two winners' names and "WINS!".
+s32 GMesWinners2Exec(GAMEMES *gMes, Gfx **gfx) {
+    s16 length0 = strlen(gMesCharNameTbl[gMes->step]);
+    s16 length1 = strlen(gMesCharNameTbl[gMes->angle]);
+    s16 length2 = 5;
+    s16 i;
+    f32 alpha;
+    f32 scale;
+    f32 x;
 
-s32 GMesDrawExec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f20;
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, (u8 *) gMesCharNameTbl[gMes->step], 1, -1, -1);
+        GMesFontCreate(gMes, (u8 *) gMesCharNameTbl[gMes->angle], 1, -1, -1);
+        GMesFontCreate(gMes, (u8 *) "WINS\xC4", 1, -1, -1);
+        for (i = 0; i < length0; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1, 5.0f, 5.0f);
+        }
+        for (i = 0; i < length1; i++) {
+            SprScaleSet(gMes->strGId[1], i + 1, 5.0f, 5.0f);
+        }
+        for (i = 0; i < length2; i++) {
+            SprAttrSet(gMes->strGId[2], i + 1, HUSPR_ATTR_DISPOFF);
+        }
+        SprPosSet(gMes->strGId[0], 0, 288, gMes->y);
+        SprPosSet(gMes->strGId[1], 0, 32, gMes->y);
+        SprPosSet(gMes->strGId[2], 0, 160, gMes->y + 40.0f);
+    }
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
+        return 0;
+    }
+    if (gMes->time <= 20) {
+        scale = (20 - gMes->time) * 0.4f + 1.0f;
+        alpha = gMes->time * 12;
+        x = gMes->time * 10;
+        SprPosSet(gMes->strGId[0], 0, 320.0f - (x + 32.0f), gMes->y);
+        for (i = 0; i < length0; i++) {
+            HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
+            SprScaleSet(gMes->strGId[0], i + 1, scale, scale);
+        }
+        SprPosSet(gMes->strGId[1], 0, x + 32.0f, gMes->y);
+        for (i = 0; i < length1; i++) {
+            HuSprAlphaSet(gMes->strGId[1], i + 1, alpha);
+            SprScaleSet(gMes->strGId[1], i + 1, scale, scale);
+        }
+    } else if (gMes->time > 30 && gMes->time <= 50) {
+        if (gMes->time <= 40) {
+            alpha = (gMes->time - 30) * 25;
+            SprRotSet(gMes->strGId[2], 0, (gMes->time - 30) * 36);
+        for (i = 0; i < length2; i++) {
+            SprAttrReset(gMes->strGId[2], i + 1, HUSPR_ATTR_DISPOFF);
+            HuSprAlphaSet(gMes->strGId[2], i + 1, alpha);
+        }
+        } else {
+            scale = sindf((gMes->time - 40) * 18) + 1.0f;
+            for (i = 0; i < length2; i++) {
+                SprScaleSet(gMes->strGId[2], i + 1, scale, scale);
+            }
+        }
+    } else if (gMes->time > 80) {
+        gMes->stat = GMES_STAT_DONE;
+    }
+    return 1;
+}
+
+// The "DRAW" picture.
+s32 GMesDrawExec(GAMEMES* gMes, Gfx** gfx) {
+    f32 scale;
     s16 i;
 
-    if (arg0->time == 0) {
-        GMesPictureCreate(arg0, 0xB005E);
+    if (gMes->time == 0) {
+        GMesPictureCreate(gMes, 0xB005E);
         for (i = 0; i < 2; i++) {
-            SprAttrSet(arg0->strGId[0], i, 0x8000);
-            SprScaleSet(arg0->strGId[0], i, 1.0f, 1.0f);
+            SprAttrSet(gMes->strGId[0], i, HUSPR_ATTR_DISPOFF);
+            SprScaleSet(gMes->strGId[0], i, 1.0f, 1.0f);
         }
-        SprPosSet(arg0->strGId[0], 0, arg0->x, arg0->y);
+        SprPosSet(gMes->strGId[0], 0, gMes->x, gMes->y);
         omSysPauseEnableFlag = 1;
     }
 
-    if (GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time == 10) {
+    if (gMes->time == 10) {
         PlaySound(0x423);
     }
 
-    if (arg0->time < 20) {
-        temp_f20 = sindf(arg0->time * 7) * 1.5f;
+    if (gMes->time < 20) {
+        scale = sindf(gMes->time * 7) * 1.5f;
         for (i = 0; i < 2; i++) {
-            SprScaleSet(arg0->strGId[0], i, 1.0f, temp_f20);
-            SprAttrReset(arg0->strGId[0], i, 0x8000);
+            SprScaleSet(gMes->strGId[0], i, 1.0f, scale);
+            SprAttrReset(gMes->strGId[0], i, HUSPR_ATTR_DISPOFF);
         }
-    } else if (arg0->time >= 51) {
-        arg0->stat = 2;
+    } else if (gMes->time >= 51) {
+        gMes->stat = GMES_STAT_DONE;
     }
 
     return 1;
 }
 
-s32 GMesWinners3Exec(GAMEMES* arg0, Gfx** arg1) {
-    f32 temp_f20;
-    f32 temp_f22;
-    f32 temp_f26;
-    s16 temp_s5;
-    s16 temp_s6;
-    s16 temp_s7;
-    s16 temp_s8;
+// Three winners' names and "WINS!".
+s32 GMesWinners3Exec(GAMEMES* gMes, Gfx** gfx) {
+    f32 alpha;
+    f32 scale;
+    f32 x;
+    s16 length1;
+    s16 length0;
+    s16 length2;
+    s16 length3;
     s16 i;
 
-    temp_s6 = strlen(gMesCharNameTbl[arg0->step]);
-    temp_s5 = strlen(gMesCharNameTbl[arg0->angle]);
-    temp_s7 = strlen(gMesCharNameTbl[arg0->alphaAngle]);
-    temp_s8 = 5;
+    length0 = strlen(gMesCharNameTbl[gMes->step]);
+    length1 = strlen(gMesCharNameTbl[gMes->angle]);
+    length2 = strlen(gMesCharNameTbl[gMes->alphaAngle]);
+    length3 = 5;
 
-    if (arg0->time == 0) {
-        GMesFontCreate(arg0, gMesCharNameTbl[arg0->step], 1, -1, -1);
-        GMesFontCreate(arg0, gMesCharNameTbl[arg0->angle], 1, -1, -1);
-        GMesFontCreate(arg0, gMesCharNameTbl[arg0->alphaAngle], 1, -1, -1);
-        GMesFontCreate(arg0, D_800CBA70, 1, -1, -1);
+    if (gMes->time == 0) {
+        GMesFontCreate(gMes, gMesCharNameTbl[gMes->step], 1, -1, -1);
+        GMesFontCreate(gMes, gMesCharNameTbl[gMes->angle], 1, -1, -1);
+        GMesFontCreate(gMes, gMesCharNameTbl[gMes->alphaAngle], 1, -1, -1);
+        GMesFontCreate(gMes, "WINS\xC4", 1, -1, -1);
 
-        for (i = 0; i < temp_s6; i++) {
-            SprScaleSet(arg0->strGId[0], i + 1, 5.0f, 5.0f);
+        for (i = 0; i < length0; i++) {
+            SprScaleSet(gMes->strGId[0], i + 1, 5.0f, 5.0f);
         }
-        for (i = 0; i < temp_s5; i++) {
-            SprScaleSet(arg0->strGId[1], i + 1, 5.0f, 5.0f);
+        for (i = 0; i < length1; i++) {
+            SprScaleSet(gMes->strGId[1], i + 1, 5.0f, 5.0f);
         }
-        for (i = 0; i < temp_s7; i++) {
-            SprScaleSet(arg0->strGId[2], i + 1, 5.0f, 5.0f);
+        for (i = 0; i < length2; i++) {
+            SprScaleSet(gMes->strGId[2], i + 1, 5.0f, 5.0f);
         }
-        for (i = 0; i < temp_s8; i++) {
-            SprAttrSet(arg0->strGId[3], i + 1, 0x8000);
+        for (i = 0; i < length3; i++) {
+            SprAttrSet(gMes->strGId[3], i + 1, HUSPR_ATTR_DISPOFF);
         }
 
-        SprPosSet(arg0->strGId[0], 0, 0x120, arg0->y - 48.0f);
-        SprPosSet(arg0->strGId[1], 0, 0xA0, arg0->y - 24.0f);
-        SprPosSet(arg0->strGId[2], 0, 0x20, arg0->y);
-        SprPosSet(arg0->strGId[3], 0, 0xA0, arg0->y + 24.0f);
+        SprPosSet(gMes->strGId[0], 0, 0x120, gMes->y - 48.0f);
+        SprPosSet(gMes->strGId[1], 0, 0xA0, gMes->y - 24.0f);
+        SprPosSet(gMes->strGId[2], 0, 0x20, gMes->y);
+        SprPosSet(gMes->strGId[3], 0, 0xA0, gMes->y + 24.0f);
     }
 
-    if (GMesCloseF != 0 || arg0->stat == 4) {
-        GMesSprKill(arg0);
+    if (GMesCloseF != 0 || gMes->stat == GMES_STAT_KILL) {
+        GMesSprKill(gMes);
         return 0;
     }
 
-    if (arg0->time < 21) {
-        temp_f22 = (20 - arg0->time) * 0.4f + 1.0f;
-        temp_f26 = temp_f20 = arg0->time * 12;
+    if (gMes->time < 21) {
+        scale = (20 - gMes->time) * 0.4f + 1.0f;
+        x = alpha = gMes->time * 12;
 
-        SprPosSet(arg0->strGId[0], 0, 320.0f - temp_f20, arg0->y - 48.0f);
+        SprPosSet(gMes->strGId[0], 0, 320.0f - alpha, gMes->y - 48.0f);
 
-        for (i = 0; i < temp_s6; i++) {
-            HuSprAlphaSet(arg0->strGId[0], i + 1, temp_f20);
-            SprScaleSet(arg0->strGId[0], i + 1, temp_f22, temp_f22);
+        for (i = 0; i < length0; i++) {
+            HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
+            SprScaleSet(gMes->strGId[0], i + 1, scale, scale);
         }
-        for (i = 0; i < temp_s5; i++) {
-            HuSprAlphaSet(arg0->strGId[1], i + 1, temp_f20);
-            SprScaleSet(arg0->strGId[1], i + 1, temp_f22, temp_f22);
+        for (i = 0; i < length1; i++) {
+            HuSprAlphaSet(gMes->strGId[1], i + 1, alpha);
+            SprScaleSet(gMes->strGId[1], i + 1, scale, scale);
         }
 
-        SprPosSet(arg0->strGId[2], 0, temp_f26, arg0->y);
+        SprPosSet(gMes->strGId[2], 0, x, gMes->y);
 
-        for (i = 0; i < temp_s7; i++) {
-            HuSprAlphaSet(arg0->strGId[2], i + 1, temp_f20);
-            SprScaleSet(arg0->strGId[2], i + 1, temp_f22, temp_f22);
+        for (i = 0; i < length2; i++) {
+            HuSprAlphaSet(gMes->strGId[2], i + 1, alpha);
+            SprScaleSet(gMes->strGId[2], i + 1, scale, scale);
         }
-    } else if (arg0->time >= 41 && arg0->time <= 60) {
-        if (arg0->time < 51) {
-            temp_f20 = (arg0->time - 40) * 25;
+    } else if (gMes->time >= 41 && gMes->time <= 60) {
+        if (gMes->time < 51) {
+            alpha = (gMes->time - 40) * 25;
 
-            SprRotSet(arg0->strGId[3], 0, (arg0->time - 40) * 36);
+            SprRotSet(gMes->strGId[3], 0, (gMes->time - 40) * 36);
 
-            for (i = 0; i < temp_s8; i++) {
-                SprAttrReset(arg0->strGId[3], i + 1, 0x8000);
-                HuSprAlphaSet(arg0->strGId[3], i + 1, temp_f20);
+            for (i = 0; i < length3; i++) {
+                SprAttrReset(gMes->strGId[3], i + 1, HUSPR_ATTR_DISPOFF);
+                HuSprAlphaSet(gMes->strGId[3], i + 1, alpha);
             }
         } else {
-            temp_f22 = sindf((arg0->time - 50) * 18) + 1.0f;
+            scale = sindf((gMes->time - 50) * 18) + 1.0f;
 
-            for (i = 0; i < temp_s8; i++) {
-                SprScaleSet(arg0->strGId[3], i + 1, temp_f22, temp_f22);
+            for (i = 0; i < length3; i++) {
+                SprScaleSet(gMes->strGId[3], i + 1, scale, scale);
             }
         }
-    } else if (arg0->time >= 81) {
-        arg0->stat = 2;
+    } else if (gMes->time >= 81) {
+        gMes->stat = GMES_STAT_DONE;
     }
 
     return 1;
 }
 
-// First arg is a u8*
-void GMesPreload(u8* arg0, u8 arg1) {
-    u8* temp_v0;
-    u8* var_s1;
+// Loads the letter pictures for a text, and keeps them until GMesClose.
+void GMesPreload(u8* str, u8 flags) {
+    u8* buf;
+    u8* p;
 
-    var_s1 = temp_v0 = HuMemDirectMalloc(512);
-    HuWinStrConvert(temp_v0, arg0);
+    p = buf = HuMemDirectMalloc(512);
+    HuWinStrConvert(buf, str);
 
-    for (; *var_s1 != 0; var_s1++) {
-        GMesCharSprGet(var_s1, arg1);
-        if (var_s1[1] == 128 || var_s1[1] == 129) {
-            var_s1++;
+    for (; *p != 0; p++) {
+        GMesCharSprGet(p, flags);
+        if (p[1] == 128 || p[1] == 129) {
+            p++;
         }
     }
 
     gMesSprKeepF = 1;
-    HuMemDirectFree(temp_v0);
+    HuMemDirectFree(buf);
 }
 
+// Allocates a picture buffer and adds a draw callback that copies the screen into it.
 void ScreenCaptureStart(void) {
-    Gfx* sp10;
+    Gfx* gfx;
 
     ScreenCaptureBuf = HuMemAlloc(153664);
-    sp10 = ScreenCaptureDl = HuMemAlloc(6400);
+    gfx = ScreenCaptureDl = HuMemAlloc(6400);
 
     ScreenCaptureImg = ((s32) ScreenCaptureBuf + 63) & ~63;
     ScreenCaptureHookNo = Hu3DHookFuncCreate(0, &ScreenCaptureDrawOnce, 6);
 
-    gSPDisplayList(sp10++, HuWipeFillDL);
-    WipeScreenCapture(&sp10, ScreenCaptureImg);
-    gSPEndDisplayList(sp10);
+    gSPDisplayList(gfx++, HuWipeFillDL);
+    WipeScreenCapture(&gfx, ScreenCaptureImg);
+    gSPEndDisplayList(gfx);
 
     ScreenCaptureFrames = 0;
 }
 
+// Returns 1 once the capture has run for 3 frames, and removes the capture callback.
 s32 ScreenCaptureCheck(void) {
     if (ScreenCaptureFrames >= 0 && ScreenCaptureFrames < 3) {
         return 0;
@@ -2392,42 +2768,48 @@ s32 ScreenCaptureCheck(void) {
     return 1;
 }
 
+// Draws the saved picture half transparent behind the scene every frame.
 void ScreenCaptureShow(void) {
-    Gfx* sp10;
+    Gfx* gfx;
 
-    sp10 = ScreenCaptureDl = HuMemAlloc(6400);
+    gfx = ScreenCaptureDl = HuMemAlloc(6400);
     ScreenCaptureDrawHookNo = Hu3DHookFuncCreate(0, &ScreenCaptureDraw, 0);
 
-    gSPDisplayList(sp10++, HuWipeFillDL);
-    gDPSetCombineMode(sp10++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
-    gDPSetRenderMode(sp10++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
-    gDPSetPrimColor(sp10++, 0, 0, 255, 255, 255, 128);
+    gSPDisplayList(gfx++, HuWipeFillDL);
+    gDPSetCombineMode(gfx++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
+    gDPSetRenderMode(gfx++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
+    gDPSetPrimColor(gfx++, 0, 0, 255, 255, 255, 128);
 
-    WipeImageDraw(&sp10, ScreenCaptureImg);
-    gSPEndDisplayList(sp10);
+    WipeImageDraw(&gfx, ScreenCaptureImg);
+    gSPEndDisplayList(gfx);
 }
 
+// Frees the saved picture and its callback.
 void ScreenCaptureKill(void) {
     HuMemDelayedFree(ScreenCaptureDl);
     HuMemDelayedFree(ScreenCaptureBuf);
     Hu3DModelKill(ScreenCaptureDrawHookNo);
 }
 
-void ScreenCaptureDrawOnce(Gfx** arg0) {
-    gSPDisplayList((*arg0)++, ScreenCaptureDl);
+// Capture callback. Counts the frames it has run.
+void ScreenCaptureDrawOnce(Gfx** gfx) {
+    gSPDisplayList((*gfx)++, ScreenCaptureDl);
     ScreenCaptureFrames++;
 }
 
-void ScreenCaptureDraw(Gfx** arg0) {
-    gSPDisplayList((*arg0)++, ScreenCaptureDl);
+// Draw callback for the saved picture.
+void ScreenCaptureDraw(Gfx** gfx) {
+    gSPDisplayList((*gfx)++, ScreenCaptureDl);
 }
 
+// Takes over the cross fade's saved picture, and stops the wipe from freeing it.
 void ScreenCaptureFromWipe(void) {
     ScreenCaptureBuf = WipeCaptureBuf;
     ScreenCaptureImg = WipeCaptureImg;
     WipeCaptureKeepF = 1;
 }
 
+// Frees a picture taken over by ScreenCaptureFromWipe.
 void ScreenCaptureFromWipeKill(void) {
     HuMemDelayedFree(ScreenCaptureDl);
     HuMemDirectFree(ScreenCaptureBuf);
@@ -2435,112 +2817,115 @@ void ScreenCaptureFromWipeKill(void) {
     WipeCaptureKeepF = 0;
 }
 
+// Starts the process that shows the minigame's information on the pause screen.
+// Mario Party 2: PauseInfoCreate
 void GamePauseStart(void) {
     pauseInfoProc = omAddPrcObj(PauseInfoProc, 0x3FFF, 0x800, 0);
     omPrcSetStatBit(pauseInfoProc, 0xA0);
 }
 
+// Process that shows the minigame's goal on the pause screen. The names of the players are put into the text by team.
 void PauseInfoProc(void) {
-    void* temp_v0_12;
-    s16 temp_fp;
-    s16 temp_s0;
-    s16 temp_v0;
-    s16 var_s6;
-    s16 var_a0;
-    s8 var_s2;
-    s8 var_s3;
+    void* data;
+    s16 mgNo;
+    s16 y;
+    s16 win;
+    s16 win2;
+    s16 maxGroup;
+    s8 slot2;
+    s8 slot;
     s16 i;
 
     HuPrcSleep(2);
 
     HuWinPauseF = 1;
-    temp_fp = GwSystem.mgNo;
-    temp_s0 = pauseInfoTbl[GwSystem.mgNo].unk_04 == 0 ? 110 : 70;
-    temp_v0 = PauseInfoWindowCreate(60, temp_s0);
-    pauseInfoWinSprRes = HuWinSprIdGet(temp_v0, HuWinData[temp_v0].imageSlot);
+    mgNo = GwSystem.mgNo;
+    y = pauseInfoTbl[GwSystem.mgNo].mes2 == 0 ? 110 : 70;
+    win = PauseInfoWindowCreate(60, y);
+    pauseInfoWinSprRes = HuWinSprIdGet(win, HuWinData[win].imageSlot);
 
-    if (pauseInfoTbl[temp_fp].unk_04 != 0) {
-        var_s6 = PauseInfoWindowCreate(60, temp_s0 + 70);
-        pauseInfoWinSprRes2 = HuWinSprIdGet(var_s6, HuWinData[var_s6].imageSlot);
+    if (pauseInfoTbl[mgNo].mes2 != 0) {
+        win2 = PauseInfoWindowCreate(60, y + 70);
+        pauseInfoWinSprRes2 = HuWinSprIdGet(win2, HuWinData[win2].imageSlot);
 
-        if (pauseInfoTbl[temp_fp].unk_00 == 2) {
-            for (i = 0, var_a0 = 0; i < MAX_PLAYERS; i++) {
-                if (var_a0 < GwPlayer[i].group) {
-                    var_a0 = GwPlayer[i].group;
+        if (pauseInfoTbl[mgNo].type == 2) {
+            for (i = 0, maxGroup = 0; i < MAX_PLAYERS; i++) {
+                if (maxGroup < GwPlayer[i].group) {
+                    maxGroup = GwPlayer[i].group;
                 }
             }
 
-            if (var_a0 < 2) {
-                var_s3 = 0;
-                var_s2 = 2;
+            if (maxGroup < 2) {
+                slot = 0;
+                slot2 = 2;
                 for (i = 0; i < MAX_PLAYERS; i++) {
                     if (GwPlayer[i].group == 0) {
-                        HuWinInsertMesSet(temp_v0, (void*) (s32) GwPlayer[i].character + 44, var_s3);
-                        HuWinInsertMesSet(var_s6, (void*) (s32) GwPlayer[i].character + 44, var_s3++);
+                        HuWinInsertMesSet(win, (void*) (s32) GwPlayer[i].character + 44, slot);
+                        HuWinInsertMesSet(win2, (void*) (s32) GwPlayer[i].character + 44, slot++);
                     } else {
-                        HuWinInsertMesSet(temp_v0, (void*) (s32) GwPlayer[i].character + 44, var_s2);
-                        HuWinInsertMesSet(var_s6, (void*) (s32) GwPlayer[i].character + 44, var_s2++);
+                        HuWinInsertMesSet(win, (void*) (s32) GwPlayer[i].character + 44, slot2);
+                        HuWinInsertMesSet(win2, (void*) (s32) GwPlayer[i].character + 44, slot2++);
                     }
                 }
             } else {
                 for (i = 0; i < MAX_PLAYERS; i++) {
-                    HuWinInsertMesSet(temp_v0, (void*) (s32) GwPlayer[i].character + 44, GwPlayer[i].group);
-                    HuWinInsertMesSet(var_s6, (void*) (s32) GwPlayer[i].character + 44, GwPlayer[i].group);
+                    HuWinInsertMesSet(win, (void*) (s32) GwPlayer[i].character + 44, GwPlayer[i].group);
+                    HuWinInsertMesSet(win2, (void*) (s32) GwPlayer[i].character + 44, GwPlayer[i].group);
                 }
             }
         } else {
-            if (pauseInfoTbl[temp_fp].unk_00 == 3) {
-                var_s3 = 0;
-                var_s2 = 1;
+            if (pauseInfoTbl[mgNo].type == 3) {
+                slot = 0;
+                slot2 = 1;
                 for (i = 0; i < MAX_PLAYERS; i++) {
                     if (GwPlayer[i].group == 0) {
-                        HuWinInsertMesSet(temp_v0, (void*) (s32) GwPlayer[i].character + 44, var_s3++);
+                        HuWinInsertMesSet(win, (void*) (s32) GwPlayer[i].character + 44, slot++);
                     } else {
-                        HuWinInsertMesSet(var_s6, (void*) (s32) GwPlayer[i].character + 44, var_s2++);
+                        HuWinInsertMesSet(win2, (void*) (s32) GwPlayer[i].character + 44, slot2++);
                     }
                 }
             } else {
                 for (i = 0; i < MAX_PLAYERS; i++) {
-                    HuWinInsertMesSet(temp_v0, (void*) (s32) GwPlayer[i].character + 44, i);
+                    HuWinInsertMesSet(win, (void*) (s32) GwPlayer[i].character + 44, i);
                 }
             }
         }
 
-        LoadStringIntoWindow(var_s6, (void*) (s32) pauseInfoTbl[temp_fp].unk_04, -1, -1);
+        LoadStringIntoWindow(win2, (void*) (s32) pauseInfoTbl[mgNo].mes2, -1, -1);
     } else {
         pauseInfoWinSprRes2 = -1;
-        var_s6 = -1;
+        win2 = -1;
     }
 
-    LoadStringIntoWindow(temp_v0, (void*) (s32) pauseInfoTbl[temp_fp].unk_02, -1, -1);
+    LoadStringIntoWindow(win, (void*) (s32) pauseInfoTbl[mgNo].mes, -1, -1);
 
-    temp_v0_12 = DataRead(0xB001B);
-    pauseInfoPicSprRes = SprAnimRead(temp_v0_12);
+    data = DataRead(0xB001B);
+    pauseInfoPicSprRes = SprAnimRead(data);
     pauseInfoPicSprGrp = SprCreate(1, 5);
-    DataClose(temp_v0_12);
+    DataClose(data);
 
     SprAnimSet(pauseInfoPicSprGrp, 0, pauseInfoPicSprRes, 0);
     SprAttrSet(pauseInfoPicSprGrp, 0, 0x01001000);
-    SprPosSet(pauseInfoPicSprGrp, 0, 0xA0, temp_s0 - 20);
+    SprPosSet(pauseInfoPicSprGrp, 0, 0xA0, y - 20);
     SprPrioSet(pauseInfoPicSprGrp, 0, 1);
-    HuWinDispOff(temp_v0);
-    SprAttrSet(HuWinData[temp_v0].sprGrp, HuWinData[temp_v0].imageSlot, 0x8000);
-    SprAttrSet(pauseInfoPicSprGrp, 0, 0x8000);
+    HuWinDispOff(win);
+    SprAttrSet(HuWinData[win].sprGrp, HuWinData[win].imageSlot, HUSPR_ATTR_DISPOFF);
+    SprAttrSet(pauseInfoPicSprGrp, 0, HUSPR_ATTR_DISPOFF);
 
-    if (var_s6 != -1) {
-        HuWinDispOff(var_s6);
-        SprAttrSet(HuWinData[var_s6].sprGrp, HuWinData[var_s6].imageSlot, 0x8000);
+    if (win2 != -1) {
+        HuWinDispOff(win2);
+        SprAttrSet(HuWinData[win2].sprGrp, HuWinData[win2].imageSlot, HUSPR_ATTR_DISPOFF);
     }
 
     HuPrcVSleep();
     PlaySound(0xFA);
-    HuWinDispOn(temp_v0);
-    SprAttrReset(HuWinData[temp_v0].sprGrp, HuWinData[temp_v0].imageSlot, 0x8000);
-    SprAttrReset(pauseInfoPicSprGrp, 0, 0x8000);
+    HuWinDispOn(win);
+    SprAttrReset(HuWinData[win].sprGrp, HuWinData[win].imageSlot, HUSPR_ATTR_DISPOFF);
+    SprAttrReset(pauseInfoPicSprGrp, 0, HUSPR_ATTR_DISPOFF);
 
-    if (var_s6 != -1) {
-        HuWinDispOn(var_s6);
-        SprAttrReset(HuWinData[var_s6].sprGrp, HuWinData[var_s6].imageSlot, 0x8000);
+    if (win2 != -1) {
+        HuWinDispOn(win2);
+        SprAttrReset(HuWinData[win2].sprGrp, HuWinData[win2].imageSlot, HUSPR_ATTR_DISPOFF);
     }
 
     pauseInfoDispF = 1;
@@ -2554,6 +2939,7 @@ void PauseInfoProc(void) {
     }
 }
 
+// Removes the sprites and the process of the pause information.
 void GamePauseEnd(void) {
     if (pauseInfoWinSprRes2 != -1) {
         SprAnimKill(pauseInfoWinSprRes2);
@@ -2564,30 +2950,29 @@ void GamePauseEnd(void) {
     EndProcess(pauseInfoProc);
 }
 
-s32 PauseInfoWindowCreate(s32 arg0, s16 arg1) {
-    TextWindow* temp_s0;
-    s16 temp_v0;
-    s16 temp_v0_2;
+// Creates one of the pause screen's text windows and returns its id.
+s32 PauseInfoWindowCreate(s32 x, s16 y) {
+    TextWindow* window;
+    s16 win;
+    s16 sprite;
 
-    temp_v0 = HuWinCreate(arg0, arg1, 200, 60, 0, 0);
-    HuWinPriSet(temp_v0, 0);
+    win = HuWinCreate(x, y, 200, 60, 0, 0);
+    HuWinPriSet(win, 0);
 
-    temp_s0 = &HuWinData[temp_v0];
-    temp_s0->spaceX = 0;
-    temp_s0->spaceY = 1;
+    window = &HuWinData[win];
+    window->spaceX = 0;
+    window->spaceY = 1;
 
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0);
 
-    temp_s0->imageSlot = temp_v0_2 = HuWinSprAdd(temp_v0, 0xB001A, 0, 0, 0);
+    window->imageSlot = sprite = HuWinSprAdd(win, 0xB001A, 0, 0, 0);
 
-    SprPrioSet(temp_s0->sprGrp, temp_v0_2, 1);
-    SprScaleSet(temp_s0->sprGrp, temp_v0_2, 3.325f, 3.75f);
-    SprAttrSet(temp_s0->sprGrp, temp_v0_2, 0x01001008);
-    HuSprAlphaSet(temp_s0->sprGrp, temp_v0_2, 192);
-    HuSprColorSet(temp_s0->sprGrp, temp_v0_2, 16, 16, 64);
+    SprPrioSet(window->sprGrp, sprite, 1);
+    SprScaleSet(window->sprGrp, sprite, 3.325f, 3.75f);
+    SprAttrSet(window->sprGrp, sprite, 0x01001008);
+    HuSprAlphaSet(window->sprGrp, sprite, 192);
+    HuSprColorSet(window->sprGrp, sprite, 16, 16, 64);
 
-    return temp_v0;
+    return win;
 }
-
-const char leoClearQueueCmd[] = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";

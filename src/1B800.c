@@ -1,5 +1,9 @@
+// Reads HMF model files: vertices, faces, materials, textures, skeleton. Mario Party 2: 1D0B0.c.
+
 #include "common.h"
 #include "engine/mallocblock.h"
+#include "game/hmf.h"
+#include "1B800.h"
 
 s16 HmfSkeletonLoad(HmfData*, u8*);
 s16 HmfRecordIndexFind(HmfData*, s16);
@@ -11,585 +15,887 @@ u8* HmfChunkFind(s32, u8*, u8*);
 u8* HmfChunkNext(u8*);
 void HmfFaceListLoad(HmfData*, s16, s16, s16);
 s16 HmfStringGet(HmfData*, u8*, s16);
-void sHmfBackLoad(HmfData*);
+void sHmfBackLoad(HmfData *hmf);
 void Hu3DModelMtxUpdate(HmfData*);
 void HuTexLoadBmp(HmfData*);
 HmfTexEntry* HuTexSearchByNum(HmfData*, s16);
 
-void Hmfload(HmfData* arg0, u8* arg1, s16 arg2) {
-    s32 temp_a2;
-    s16 temp_s7;
-    s16 temp_v0;
-    s16 var_fp;
-    s16 var_s6;
-    s16 temp_s0;
-    u8* temp_s5;
-    u8* var_s3;
-    s8* var_a1;
-    s16 i;
-    s16 sp1E;
+typedef struct {
+    u8 vtxNum;
+    s8 normal[3];
+    s16 vtxNo[4];
+    s32 texS[4];
+    s32 texT[4];
+    u8 vtxMatNo[4];
+    s16 matNo;
+    s16 texNo;
+} HmfFaceData;
 
-    var_a1 = (s8*) arg1;
-    if (var_a1[0] != 70 || var_a1[1] != 79) {
+void HmfFaceLoad(HmfFaceData *face, u8 *record, HmfData *hmf, u16 *flags);
+
+void HmfFaceNormalMake(s8 *normal, u16 *vtx, u16 *v1, u16 *v2);
+
+u8 Hu3DBGColorR = 0;
+u8 Hu3DBGColorG = 0;
+u8 Hu3DBGColorB = 0;
+
+Gfx sHmfBackDL[] = {
+    gsDPPipeSync(),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, 0, TEXEL0, PRIMITIVE, TEXEL0, TEXEL0, 0, SHADE, 0, 0, TEXEL0, PRIMITIVE, TEXEL0),
+    gsDPSetRenderMode(G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2),
+    gsDPSetAlphaCompare(G_AC_THRESHOLD),
+    gsDPSetTexturePersp(G_TP_NONE),
+    gsDPSetTextureFilter(G_TF_POINT),
+    gsSPEndDisplayList()
+};
+
+// Parse an HMF model file into an HmfData: find its sections, allocate the object, motion, map and camera data and read every record.
+void Hmfload(HmfData* hmf, u8* file, s16 flags) {
+    s32 xlu;
+    s16 firstFace;
+    s16 recordNum;
+    s16 nodeNo;
+    s16 objNo;
+    s16 faceNum;
+    u8* data;
+    u8* record;
+    s8* tag;
+    s16 i;
+    s16 recordSize;
+
+    tag = (s8*) file;
+    if (tag[0] != 70 || tag[1] != 79) {
         osSyncPrintf("Unknown Hmf Format!\n");
     }
 
-    arg0->file = arg1;
-    arg0->chunks = arg1 + 12;
+    hmf->file = file;
+    hmf->chunks = file + 12;
 
-    arg0->fileEnd = arg0->file + (arg0->file[5] << 16) + (arg0->file[6] << 8) + arg0->file[7] + 8;
-    arg0->vtxChunk = HmfChunkFind(0x56545831, arg0->chunks, arg0->fileEnd);
-    arg0->faceChunk = HmfChunkFind(0x46414331, arg0->chunks, arg0->fileEnd);
-    arg0->objChunk = HmfChunkFind(0x4F424A31, arg0->chunks, arg0->fileEnd);
-    arg0->matChunk = HmfChunkFind(0x4D415431, arg0->chunks, arg0->fileEnd);
-    arg0->colChunk = HmfChunkFind(0x434F4C31, arg0->chunks, arg0->fileEnd);
-    arg0->attrChunk = HmfChunkFind(0x41545231, arg0->chunks, arg0->fileEnd);
-    arg0->motionChunk = HmfChunkFind(0x4D544E31, arg0->chunks, arg0->fileEnd);
-    arg0->stringChunk = HmfChunkFind(0x53545247, arg0->chunks, arg0->fileEnd);
-    arg0->gridData = HmfChunkFind(0x4D415031, arg0->chunks, arg0->fileEnd);
-    arg0->srcVtxNum = arg0->nodeNum = 0;
-    arg0->objNum = arg0->texAttrNum = 0;
-    arg0->vtx = NULL;
-    arg0->dispList = NULL;
-    arg0->explodeGroups = NULL;
-    arg0->reflectTex = NULL;
-    arg0->drawnF = 0;
+    hmf->fileEnd = hmf->file + (hmf->file[5] << 16) + (hmf->file[6] << 8) + hmf->file[7] + 8;
+    hmf->vtxChunk = HmfChunkFind(0x56545831, hmf->chunks, hmf->fileEnd);
+    hmf->faceChunk = HmfChunkFind(0x46414331, hmf->chunks, hmf->fileEnd);
+    hmf->objChunk = HmfChunkFind(0x4F424A31, hmf->chunks, hmf->fileEnd);
+    hmf->matChunk = HmfChunkFind(0x4D415431, hmf->chunks, hmf->fileEnd);
+    hmf->colChunk = HmfChunkFind(0x434F4C31, hmf->chunks, hmf->fileEnd);
+    hmf->attrChunk = HmfChunkFind(0x41545231, hmf->chunks, hmf->fileEnd);
+    hmf->motionChunk = HmfChunkFind(0x4D544E31, hmf->chunks, hmf->fileEnd);
+    hmf->stringChunk = HmfChunkFind(0x53545247, hmf->chunks, hmf->fileEnd);
+    hmf->gridData = HmfChunkFind(0x4D415031, hmf->chunks, hmf->fileEnd);
+    hmf->srcVtxNum = hmf->nodeNum = 0;
+    hmf->objNum = hmf->texAttrNum = 0;
+    hmf->vtx = NULL;
+    hmf->dispList = NULL;
+    hmf->explodeGroups = NULL;
+    hmf->reflectTex = NULL;
+    hmf->drawnF = 0;
 
-    sHmfBackLoad(arg0);
+    sHmfBackLoad(hmf);
 
-    if (arg0->vtxChunk != NULL) {
-        HmfVtxLoad(arg0);
+    if (hmf->vtxChunk != NULL) {
+        HmfVtxLoad(hmf);
     }
 
-    if (arg0->matChunk != NULL) {
-        HmfMaterialLoad(arg0);
+    if (hmf->matChunk != NULL) {
+        HmfMaterialLoad(hmf);
     }
 
-    HmfLoadFlags = arg2;
-    HuTexLoadBmp(arg0);
+    HmfLoadFlags = flags;
+    HuTexLoadBmp(hmf);
 
-    if (arg0->attrChunk != NULL) {
-        HmfAttributeLoad(arg0);
+    if (hmf->attrChunk != NULL) {
+        HmfAttributeLoad(hmf);
     }
 
-    arg0->nextMotion = 0;
-    arg0->motion = 0;
-    arg0->colorMotion = NULL;
+    hmf->nextMotion = 0;
+    hmf->motion = 0;
+    hmf->colorMotion = NULL;
 
-    var_s3 = arg0->objChunk + 8;
-    temp_v0 = (var_s3[0] << 8) + var_s3[1];
-    arg0->hierNum = 0;
-    arg0->nodes = (HmfNodeData*) -1;
+    record = hmf->objChunk + 8;
+    recordNum = (record[0] << 8) + record[1];
+    hmf->hierNum = 0;
+    hmf->nodes = (HmfNodeData*) -1;
 
-    if (temp_v0 == 0) {
-        arg0->nodeNum = 0;
-        arg0->objNum = 0;
+    if (recordNum == 0) {
+        hmf->nodeNum = 0;
+        hmf->objNum = 0;
         return;
     }
 
-    arg0->objs = HuMemAllocTag(temp_v0 * sizeof(HmfObjData), Hu3DMallocTag);
-    var_s3 += 4;
+    hmf->objs = HuMemAllocTag(recordNum * sizeof(HmfObjData), Hu3DMallocTag);
+    record += 4;
 
-    for (var_fp = var_s6 = i = 0; i < temp_v0; i++) {
-        switch (var_s3[2]) {
+    for (nodeNo = objNo = i = 0; i < recordNum; i++) {
+        switch (record[2]) {
             case 58:
-                sp1E = (var_s3[0] << 8) + var_s3[1];
-                temp_s5 = var_s3 + 5;
-                temp_s7 = (temp_s5[1] << 8) + temp_s5[2];
+                recordSize = (record[0] << 8) + record[1];
+                data = record + 5;
+                firstFace = (data[1] << 8) + data[2];
 
-                arg0->objs[var_s6].nameHash = HmfStringGet(arg0, arg0->objs[var_s6].name, (var_s3[3] << 8) + var_s3[4]);
-                arg0->objs[var_s6].faceNum = temp_s0 = (temp_s5[3] << 8) + temp_s5[4];
-                arg0->objs[var_s6].attr = 11008;
-                arg0->objs[var_s6].linkHmf = NULL;
-                arg0->objs[var_s6].tpLvl = -1;
+                hmf->objs[objNo].nameHash = HmfStringGet(hmf, hmf->objs[objNo].name, (record[3] << 8) + record[4]);
+                hmf->objs[objNo].faceNum = faceNum = (data[3] << 8) + data[4];
+                hmf->objs[objNo].attr = 11008;
+                hmf->objs[objNo].linkHmf = NULL;
+                hmf->objs[objNo].tpLvl = -1;
 
-                if (arg0->srcVtxNum != 0) {
-                    HmfFaceListLoad(arg0, var_s6, temp_s7, temp_s0);
-                    if (temp_s0 != 0) {
-                        arg0->objs[var_s6].texNo = arg0->objs[var_s6].faces->texNo;
+                if (hmf->srcVtxNum != 0) {
+                    HmfFaceListLoad(hmf, objNo, firstFace, faceNum);
+                    if (faceNum != 0) {
+                        hmf->objs[objNo].texNo = hmf->objs[objNo].faces->texNo;
                     } else {
-                        arg0->objs[var_s6].texNo = 255;
+                        hmf->objs[objNo].texNo = 255;
                     }
                 }
 
-                temp_a2 = arg0->objs[var_s6].attr & 0x10000;
-                if (HmfLoadExtAttrF > 0 && sp1E >= 58 && temp_s5[53] != 0 && temp_s5[54] == 0) {
-                    if (sp1E == 62) {
-                        arg0->objs[var_s6].attr = (temp_s5[55] << 24) | (temp_s5[57] << 8) | temp_s5[58] | temp_a2;
+                xlu = hmf->objs[objNo].attr & 0x10000;
+                if (HmfLoadExtAttrF > 0 && recordSize >= 58 && data[53] != 0 && data[54] == 0) {
+                    if (recordSize == 62) {
+                        hmf->objs[objNo].attr = (data[55] << 24) | (data[57] << 8) | data[58] | xlu;
                     } else {
-                        arg0->objs[var_s6].attr = (temp_s5[55] << 24) | temp_a2;
+                        hmf->objs[objNo].attr = (data[55] << 24) | xlu;
                     }
-                    arg0->objs[var_s6].unk_06 = temp_s5[56];
+                    hmf->objs[objNo].unk_06 = data[56];
                 }
 
-                var_s6++;
+                objNo++;
                 break;
             case 16:
-                HmfSkeletonLoad(arg0, var_s3 + 5);
+                HmfSkeletonLoad(hmf, record + 5);
                 break;
             case 61:
-                if (var_fp == 0) {
-                    arg0->nodes = HuMemAllocTag(temp_v0 * sizeof(HmfNodeData), Hu3DMallocTag);
+                if (nodeNo == 0) {
+                    hmf->nodes = HuMemAllocTag(recordNum * sizeof(HmfNodeData), Hu3DMallocTag);
                 }
-                HmfMotionLoad(arg0, var_fp, var_s3 + 5);
-                var_fp++;
+                HmfMotionLoad(hmf, nodeNo, record + 5);
+                nodeNo++;
                 break;
         }
 
-        var_s3 += (var_s3[0] << 8) + var_s3[1] + 2;
+        record += (record[0] << 8) + record[1] + 2;
     }
 
-    arg0->objNum = var_s6;
-    arg0->nodeNum = var_fp;
+    hmf->objNum = objNo;
+    hmf->nodeNum = nodeNo;
 
-    Hu3DModelMtxUpdate(arg0);
+    Hu3DModelMtxUpdate(hmf);
 }
 
-void HmfFree(HmfData* arg0) {
+// Free the arrays that loading a model allocated.
+void HmfFree(HmfData* hmf) {
     s16 i;
 
-    if (arg0->nodes != (HmfNodeData*) -1) {
-        for (i = 0; i < arg0->nodeNum; i++) {
-            HuMemFree(arg0->nodes[i].children);
+    if (hmf->nodes != (HmfNodeData*) -1) {
+        for (i = 0; i < hmf->nodeNum; i++) {
+            HuMemFree(hmf->nodes[i].children);
         }
-        HuMemFree(arg0->nodes);
-    } else if (arg0->hierNum != 0) {
-        HuMemFree(arg0->hier);
+        HuMemFree(hmf->nodes);
+    } else if (hmf->hierNum != 0) {
+        HuMemFree(hmf->hier);
     }
 
-    HuMemFree(arg0->objs);
+    HuMemFree(hmf->objs);
 }
 
-s16 HmfSkeletonLoad(HmfData* arg0, u8* arg1) {
-    s16 temp_s0;
-    s16 temp_s4;
-    u8* var_s1;
+// Load the skeleton with the number at idPtr from the SKL1 chunks.
+s16 HmfSkeletonLoad(HmfData* hmf, u8* file) {
+    s16 target;
+    s16 count;
+    u8* data;
     s16 i;
 
-    temp_s0 = (arg1[0] << 8) + arg1[1];
+    target = (file[0] << 8) + file[1];
 
-    for (var_s1 = arg0->chunks; var_s1 < arg0->fileEnd;) {
-        var_s1 = HmfChunkFind(0x534B4C31, var_s1, arg0->fileEnd);
-        if (var_s1 == NULL) {
+    for (data = hmf->chunks; data < hmf->fileEnd;) {
+        data = HmfChunkFind(0x534B4C31, data, hmf->fileEnd);
+        if (data == NULL) {
             return 0;
         }
-        if ((var_s1[8] << 8) + var_s1[9] == temp_s0) {
+        if ((data[8] << 8) + data[9] == target) {
             break;
         }
-        var_s1 = HmfChunkNext(var_s1 + 4);
+        data = HmfChunkNext(data + 4);
     }
 
-    arg0->hierNum = temp_s4 = *(var_s1 + 10);
-    arg0->hier = HuMemAllocTag(temp_s4 * sizeof(HmfHierNode), Hu3DMallocTag);
-    var_s1 += 11;
+    hmf->hierNum = count = *(data + 10);
+    hmf->hier = HuMemAllocTag(count * sizeof(HmfHierNode), Hu3DMallocTag);
+    data += 11;
 
-    for (i = 0; i < temp_s4; i++) {
-        HmfHierNode* temp_s0_2 = &arg0->hier[i];
-        union { s32 s; f32 f; } temp_v0;
+    for (i = 0; i < count; i++) {
+        HmfHierNode* node = &hmf->hier[i];
+        union { s32 s; f32 f; } conv;
 
-        temp_s0_2->objNo = HmfRecordIndexFind(arg0, (var_s1[1] << 8) + var_s1[2]);
-        temp_s0_2->hmf = arg0;
-        var_s1 += var_s1[0] * 2 + 1;
+        node->objNo = HmfRecordIndexFind(hmf, (data[1] << 8) + data[2]);
+        node->hmf = hmf;
+        data += data[0] * 2 + 1;
 
-        temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->basePos.x = temp_v0.f;
-        temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->basePos.y = temp_v0.f;
-        temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->basePos.z = temp_v0.f;
-        var_s1 += 12;
+        conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+        node->basePos.x = conv.f;
+        conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+        node->basePos.y = conv.f;
+        conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+        node->basePos.z = conv.f;
+        data += 12;
 
-        temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->baseRot.x = temp_v0.f;
-        temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->baseRot.y = temp_v0.f;
-        temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->baseRot.z = temp_v0.f;
-        var_s1 += 12;
+        conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+        node->baseRot.x = conv.f;
+        conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+        node->baseRot.y = conv.f;
+        conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+        node->baseRot.z = conv.f;
+        data += 12;
 
-        temp_v0.s = (var_s1[0] << 24) + (var_s1[1] << 16) + (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->baseScale.x = temp_v0.f;
-        temp_v0.s = (var_s1[4] << 24) + (var_s1[5] << 16) + (var_s1[6] << 8) + var_s1[7];
-        temp_s0_2->baseScale.y = temp_v0.f;
-        temp_v0.s = (var_s1[8] << 24) + (var_s1[9] << 16) + (var_s1[10] << 8) + var_s1[11];
-        temp_s0_2->baseScale.z = temp_v0.f;
-        var_s1 += 24;
+        conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+        node->baseScale.x = conv.f;
+        conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+        node->baseScale.y = conv.f;
+        conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+        node->baseScale.z = conv.f;
+        data += 24;
 
-        temp_s0_2->next = (var_s1[0] << 8) + var_s1[1];
-        temp_s0_2->child = (var_s1[2] << 8) + var_s1[3];
-        temp_s0_2->pos = temp_s0_2->basePos;
-        temp_s0_2->rot = temp_s0_2->baseRot;
-        temp_s0_2->posDirty = temp_s0_2->rotDirty = 0;
+        node->next = (data[0] << 8) + data[1];
+        node->child = (data[2] << 8) + data[3];
+        node->pos = node->basePos;
+        node->rot = node->baseRot;
+        node->posDirty = node->rotDirty = 0;
 
-        var_s1 += 5;
+        data += 5;
     }
 
-    return temp_s4;
+    return count;
 }
 
-s16 HmfRecordIndexFind(HmfData* arg0, s16 arg1) {
-    s16 temp_v1;
-    s16 var_t0;
-    s16 var_a3;
-    u8* temp_v0;
-    u8* var_a2;
+// Find the OBJ1 record with id recordId and return its index among records of its own kind.
+s16 HmfRecordIndexFind(HmfData* unused, s16 recordId) {
+    s16 recordCount;
+    s16 modelCount;
+    s16 motionCount;
+    u8* base;
+    u8* data;
     s16 i;
 
-    temp_v0 = arg0->objChunk;
-    temp_v1 = (temp_v0[8] << 8) + temp_v0[9];
-    var_a2 = temp_v0 + 12;
+    base = unused->objChunk;
+    recordCount = (base[8] << 8) + base[9];
+    data = base + 12;
 
-    for (var_a3 = var_t0 = i = 0; i < temp_v1; i++) {
-        switch (var_a2[2]) {
+    for (motionCount = modelCount = i = 0; i < recordCount; i++) {
+        switch (data[2]) {
             case 58:
-                if (arg1 == (var_a2[3] << 8) + var_a2[4]) {
-                    return var_t0;
+                if (recordId == (data[3] << 8) + data[4]) {
+                    return modelCount;
                 }
-                var_t0++;
+                modelCount++;
                 break;
             case 61:
-                if (arg1 == (var_a2[3] << 8) + var_a2[4]) {
-                    return var_a3 | 0x8000;
+                if (recordId == (data[3] << 8) + data[4]) {
+                    return motionCount | 0x8000;
                 }
-                var_a3++;
+                motionCount++;
                 break;
         }
 
-        var_a2 += (var_a2[0] << 8) + var_a2[1] + 2;
+        data += (data[0] << 8) + data[1] + 2;
     }
 
     return -1;
 }
 
-void HmfVtxLoad(HmfData* arg0) {
-    union { s32 s; f32 f; } temp_a1;
-    s16 temp_v0;
-    s16* var_s2;
-    u8* var_a0;
-    u8* var_s1;
+// Load vertex positions and normals from VTX1.
+void HmfVtxLoad(HmfData* hmf) {
+    union { s32 s; f32 f; } scale;
+    s16 vtxNum;
+    s16* coords;
+    u8* nrm;
+    u8* data;
     s16 i;
 
-    var_s1 = arg0->vtxChunk;
-    arg0->srcVtxNum = temp_v0 = (var_s1[8] << 8) + var_s1[9];
+    data = hmf->vtxChunk;
+    hmf->srcVtxNum = vtxNum = (data[8] << 8) + data[9];
 
-    if (temp_v0 == 0) {
+    if (vtxNum == 0) {
         return;
     }
 
-    arg0->srcVtx = HuMemAllocTag(temp_v0 * sizeof(HmfSrcVtx), Hu3DModelMemTag);
-    var_s2 = (s16*) arg0->srcVtx;
+    hmf->srcVtx = HuMemAllocTag(vtxNum * sizeof(HmfSrcVtx), Hu3DModelMemTag);
+    coords = (s16*) hmf->srcVtx;
 
-    arg0->srcNrm = HuMemAllocTag(temp_v0 * sizeof(Color_RGB8), Hu3DModelMemTag);
-    var_a0 = (u8*) arg0->srcNrm;
+    hmf->srcNrm = HuMemAllocTag(vtxNum * sizeof(Color_RGB8), Hu3DModelMemTag);
+    nrm = (u8*) hmf->srcNrm;
 
-    temp_a1.s = (var_s1[12] << 24) + (var_s1[13] << 16) + (var_s1[14] << 8) + var_s1[15];
-    var_s1 += 16;
+    scale.s = (data[12] << 24) + (data[13] << 16) + (data[14] << 8) + data[15];
+    data += 16;
 
-    for (i = 0; i < temp_v0; i++) {
-        *var_s2 = (s16) ((var_s1[0] << 8) + var_s1[1]) * temp_a1.f;
-        var_s2++;
-        var_s1 += 2;
+    for (i = 0; i < vtxNum; i++) {
+        *coords = (s16) ((data[0] << 8) + data[1]) * scale.f;
+        coords++;
+        data += 2;
 
-        *var_s2 = (s16) ((var_s1[0] << 8) + var_s1[1]) * temp_a1.f;
-        var_s2++;
-        var_s1 += 2;
+        *coords = (s16) ((data[0] << 8) + data[1]) * scale.f;
+        coords++;
+        data += 2;
 
-        *var_s2 = (s16) ((var_s1[0] << 8) + var_s1[1]) * temp_a1.f;
-        var_s2++;
-        var_s1 += 2;
+        *coords = (s16) ((data[0] << 8) + data[1]) * scale.f;
+        coords++;
+        data += 2;
 
-        *var_a0 = *var_s1;
-        var_s1++;
-        var_a0++;
+        *nrm = *data;
+        data++;
+        nrm++;
 
-        *var_a0 = *var_s1;
-        var_s1++;
-        var_a0++;
+        *nrm = *data;
+        data++;
+        nrm++;
 
-        *var_a0 = *var_s1;
-        var_s1++;
-        var_a0++;
+        *nrm = *data;
+        data++;
+        nrm++;
     }
 }
 
-s16 HmfMaterialLoad(HmfData* arg0) {
-    s16 temp_v0;
-    u8 var_v0;
-    u8* temp_a0;
-    u8* temp_v0_2;
-    u8* var_a2;
+// Load the materials from MAT1, taking their colors from COL1.
+s16 HmfMaterialLoad(HmfData* hmf) {
+    s16 count;
+    u8* src;
+    u8* chunk;
+    u8* records;
     s16 i;
 
-    temp_v0_2 = arg0->matChunk;
-    temp_v0 = (temp_v0_2[8] << 8) + temp_v0_2[9];
+    chunk = hmf->matChunk;
+    count = (chunk[8] << 8) + chunk[9];
 
-    if (temp_v0 == 0) {
-        arg0->matChunk = NULL;
+    if (count == 0) {
+        hmf->matChunk = NULL;
         return 0;
     }
 
-    arg0->matNum = temp_v0;
-    arg0->materials = HuMemAllocTag(temp_v0 * sizeof(HmfMaterial), Hu3DMallocTag);
-    var_a2 = arg0->matChunk + 0xA;
+    hmf->matNum = count;
+    hmf->materials = HuMemAllocTag(count * sizeof(HmfMaterial), Hu3DMallocTag);
+    records = hmf->matChunk + 0xA;
 
-    for (i = 0; i < temp_v0; i++) {
-        HmfMaterial* temp_a1 = &arg0->materials[i];
+    for (i = 0; i < count; i++) {
+        HmfMaterial* entry = &hmf->materials[i];
 
-        temp_a1->no = i;
-        temp_a1->attr = 0;
-        temp_a0 = ((var_a2[0] << 8) + var_a2[1]) * 4 + 0xA + arg0->colChunk;
+        entry->no = i;
+        entry->attr = 0;
+        src = ((records[0] << 8) + records[1]) * 4 + 0xA + hmf->colChunk;
 
-        temp_a1->lightR = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
-        temp_a1->lightG = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
-        temp_a1->lightB = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
+        entry->lightR = (255.0f < src[0]) ? 255.0f : src[0];
+        entry->lightG = (255.0f < src[1]) ? 255.0f : src[1];
+        entry->lightB = (255.0f < src[2]) ? 255.0f : src[2];
 
-        temp_a1->lightA = temp_a0[3];
-        temp_a0 = ((var_a2[2] << 8) + var_a2[3]) * 4 + 0xA + arg0->colChunk;
+        entry->lightA = src[3];
+        src = ((records[2] << 8) + records[3]) * 4 + 0xA + hmf->colChunk;
 
-        temp_a1->ambCol.r = (255.0f < temp_a0[0]) ? 255.0f : temp_a0[0];
-        temp_a1->ambCol.g = (255.0f < temp_a0[1]) ? 255.0f : temp_a0[1];
-        temp_a1->ambCol.b = (255.0f < temp_a0[2]) ? 255.0f : temp_a0[2];
+        entry->ambCol.r = (255.0f < src[0]) ? 255.0f : src[0];
+        entry->ambCol.g = (255.0f < src[1]) ? 255.0f : src[1];
+        entry->ambCol.b = (255.0f < src[2]) ? 255.0f : src[2];
 
-        temp_a1->ambA = temp_a0[3];
-        if (temp_a1->ambA != 255) {
-            temp_a1->attr |= 1;
-            temp_a1->tpLvl = 255 - temp_a1->ambA;
+        entry->ambA = src[3];
+        if (entry->ambA != 255) {
+            entry->attr |= 1;
+            entry->tpLvl = 255 - entry->ambA;
         } else {
-            temp_a1->tpLvl = 255;
+            entry->tpLvl = 255;
         }
 
-        temp_a0 = ((var_a2[4] << 8) + var_a2[5]) * 4 + 0xA + arg0->colChunk;
-        temp_a1->hiliteR = temp_a0[0];
-        temp_a1->hiliteG = temp_a0[1];
-        temp_a1->hiliteB = temp_a0[2];
+        src = ((records[4] << 8) + records[5]) * 4 + 0xA + hmf->colChunk;
+        entry->hiliteR = src[0];
+        entry->hiliteG = src[1];
+        entry->hiliteB = src[2];
 
-        var_a2 += 12;
+        records += 12;
     }
 
-    return temp_v0;
+    return count;
 }
 
-s16 HmfAttributeLoad(HmfData* arg0) {
-    s32 var_v0;
-    s16 temp_s0;
-    u8* temp_v0;
-    u8* temp_v1;
-    u8* var_s1;
-    void* sp14;
+// Load the texture attributes from ATR1.
+s16 HmfAttributeLoad(HmfData* hmf) {
+    s16 count;
+    u8* chunk;
+    u8* colorData;
+    u8* data;
+    void* buf;
     s16 i;
 
-    temp_v0 = arg0->attrChunk;
-    temp_s0 = (temp_v0[8] << 8) + temp_v0[9];
+    chunk = hmf->attrChunk;
+    count = (chunk[8] << 8) + chunk[9];
 
-    arg0->texAttrs = HuMemAllocTag(temp_s0 * sizeof(HmfTexAttr), Hu3DMallocTag);
-    sp14 = HuMemAlloc(temp_s0 * 2);
+    hmf->texAttrs = HuMemAllocTag(count * sizeof(HmfTexAttr), Hu3DMallocTag);
+    buf = HuMemAlloc(count * 2);
 
-    var_s1 = arg0->attrChunk + 0xA;
-    arg0->texAttrNum = temp_s0;
+    data = hmf->attrChunk + 0xA;
+    hmf->texAttrNum = count;
 
-    for (i = 0; i < temp_s0; i++) {
-        HmfTexAttr* temp_s0_2 = &arg0->texAttrs[i];
+    for (i = 0; i < count; i++) {
+        HmfTexAttr* entry = &hmf->texAttrs[i];
 
-        temp_s0_2->type = var_s1[2];
-        temp_v1 = ((var_s1[3] << 8) + var_s1[4]) * 4 + 0xA + arg0->colChunk;
+        entry->type = data[2];
+        colorData = ((data[3] << 8) + data[4]) * 4 + 0xA + hmf->colChunk;
 
-        if (temp_s0_2->type == 43) {
-            temp_s0_2->colR = temp_v1[0];
-            temp_s0_2->colG = temp_v1[1];
-            temp_s0_2->colB = temp_v1[2];
-            temp_s0_2->colA = temp_v1[3];
+        if (entry->type == 43) {
+            entry->colR = colorData[0];
+            entry->colG = colorData[1];
+            entry->colB = colorData[2];
+            entry->colA = colorData[3];
         } else {
-            temp_s0_2->colA = 0;
-            temp_s0_2->colB = 0;
-            temp_s0_2->colG = 0;
-            temp_s0_2->colR = 0;
+            entry->colA = 0;
+            entry->colB = 0;
+            entry->colG = 0;
+            entry->colR = 0;
         }
 
-        switch (var_s1[5]) {
+        switch (data[5]) {
             case 45:
-                temp_s0_2->wrapS = 0;
+                entry->wrapS = 0;
                 break;
             case 46:
-                temp_s0_2->wrapS = 2;
+                entry->wrapS = 2;
                 break;
             default:
-                temp_s0_2->wrapS = 1;
+                entry->wrapS = 1;
                 break;
         }
 
-        switch (var_s1[6]) {
+        switch (data[6]) {
             case 45:
-                temp_s0_2->wrapT = 0;
+                entry->wrapT = 0;
                 break;
             case 46:
-                temp_s0_2->wrapT = 2;
+                entry->wrapT = 2;
                 break;
             default:
-                temp_s0_2->wrapT = 1;
+                entry->wrapT = 1;
                 break;
         }
 
-        temp_s0_2->tex = HuTexSearchByNum(arg0, (var_s1[10] << 8) + var_s1[11]);
-        temp_s0_2->imgSeg = -1;
-        temp_s0_2->palSeg = -1;
-        temp_s0_2->animNo = 255;
+        entry->tex = HuTexSearchByNum(hmf, (data[10] << 8) + data[11]);
+        entry->imgSeg = -1;
+        entry->palSeg = -1;
+        entry->animNo = 255;
 
-        var_s1 += (var_s1[0] << 8) + var_s1[1] + 2;
+        data += (data[0] << 8) + data[1] + 2;
     }
 
-    HuMemFree(sp14);
-    return temp_s0;
+    HuMemFree(buf);
+    return count;
 }
 
-s16 HmfMotionLoad(HmfData* arg0, u16 arg1, u8* arg2) {
-    HmfNodeData* temp_s2;
-    union { s32 s; f32 f; } temp_v0;
-    s16 temp_s0;
+// Load a group object: its children, its position, rotation and scale.
+s16 HmfMotionLoad(HmfData* hmf, u16 motion, u8* data) {
+    HmfNodeData* node;
+    union { s32 s; f32 f; } conv;
+    s16 childNum;
     s16 i;
 
-    temp_s2 = &arg0->nodes[arg1];
+    node = &hmf->nodes[motion];
 
-    temp_s0 = temp_s2->childNum = (arg2[0] << 8) + arg2[1];
-    temp_s2->children = HuMemAllocTag(temp_s0 * sizeof(s16), Hu3DMallocTag);
-    arg2 += 2;
+    childNum = node->childNum = (data[0] << 8) + data[1];
+    node->children = HuMemAllocTag(childNum * sizeof(s16), Hu3DMallocTag);
+    data += 2;
 
-    for (i = 0; i < temp_s0; i++) {
-        temp_s2->children[i] = HmfRecordIndexFind(arg0, (arg2[0] << 8) + arg2[1]);
-        arg2 += 2;
+    for (i = 0; i < childNum; i++) {
+        node->children[i] = HmfRecordIndexFind(hmf, (data[0] << 8) + data[1]);
+        data += 2;
     }
 
-    temp_s2->hmf = arg0;
+    node->hmf = hmf;
 
-    temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->basePos.x = temp_v0.f;
-    temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->basePos.y = temp_v0.f;
-    temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->basePos.z = temp_v0.f;
-    arg2 += 12;
+    conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+    node->basePos.x = conv.f;
+    conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+    node->basePos.y = conv.f;
+    conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+    node->basePos.z = conv.f;
+    data += 12;
 
-    temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->baseRot.x = temp_v0.f;
-    temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->baseRot.y = temp_v0.f;
-    temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->baseRot.z = temp_v0.f;
-    arg2 += 12;
+    conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+    node->baseRot.x = conv.f;
+    conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+    node->baseRot.y = conv.f;
+    conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+    node->baseRot.z = conv.f;
+    data += 12;
 
-    temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->baseScale.x = temp_v0.f;
-    temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->baseScale.y = temp_v0.f;
-    temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->baseScale.z = temp_v0.f;
-    arg2 += 12;
+    conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+    node->baseScale.x = conv.f;
+    conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+    node->baseScale.y = conv.f;
+    conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+    node->baseScale.z = conv.f;
+    data += 12;
 
-    temp_v0.s = (arg2[0] << 24) + (arg2[1] << 16) + (arg2[2] << 8) + arg2[3];
-    temp_s2->unk_2C.x = temp_v0.f;
-    temp_v0.s = (arg2[4] << 24) + (arg2[5] << 16) + (arg2[6] << 8) + arg2[7];
-    temp_s2->unk_2C.y = temp_v0.f;
-    temp_v0.s = (arg2[8] << 24) + (arg2[9] << 16) + (arg2[10] << 8) + arg2[11];
-    temp_s2->unk_2C.z = temp_v0.f;
+    conv.s = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+    node->unk_2C.x = conv.f;
+    conv.s = (data[4] << 24) + (data[5] << 16) + (data[6] << 8) + data[7];
+    node->unk_2C.y = conv.f;
+    conv.s = (data[8] << 24) + (data[9] << 16) + (data[10] << 8) + data[11];
+    node->unk_2C.z = conv.f;
 
-    temp_s2->pos = temp_s2->basePos;
-    temp_s2->rot = temp_s2->baseRot;
-    temp_s2->scale = temp_s2->baseScale;
-    temp_s2->posDirty = temp_s2->rotDirty = temp_s2->scaleDirty = 0;
+    node->pos = node->basePos;
+    node->rot = node->baseRot;
+    node->scale = node->baseScale;
+    node->posDirty = node->rotDirty = node->scaleDirty = 0;
 
-    return temp_s0;
+    return childNum;
 }
 
-u8* HmfChunkFind(s32 arg0, u8* arg1, u8* arg2) {
-    while (arg1 < arg2) {
-        if (arg0 == (arg1[0] << 24) + (arg1[1] << 16) + (arg1[2] << 8) + arg1[3]) {
-            return arg1;
+// Find the next chunk with this tag between start and end, or NULL.
+u8* HmfChunkFind(s32 tag, u8* cur, u8* end) {
+    while (cur < end) {
+        if (tag == (cur[0] << 24) + (cur[1] << 16) + (cur[2] << 8) + cur[3]) {
+            return cur;
         }
-        arg1 += 4;
-        arg1 += (arg1[0] << 24) + (arg1[1] << 16) + (arg1[2] << 8) + arg1[3] + 4;
-        arg1 += (s32) arg1 & 1;
+        cur += 4;
+        cur += (cur[0] << 24) + (cur[1] << 16) + (cur[2] << 8) + cur[3] + 4;
+        cur += (s32) cur & 1;
     }
 
     return NULL;
 }
 
-u8* HmfChunkNext(u8* arg0) {
-    arg0 += (arg0[1] << 16) + (arg0[2] << 8) + arg0[3] + 4;
-    arg0 += (s32) arg0 & 1;
+// Return the address after the chunk whose size field starts at sizePtr.
+u8* HmfChunkNext(u8* chunk) {
+    chunk += (chunk[1] << 16) + (chunk[2] << 8) + chunk[3] + 4;
+    chunk += (s32) chunk & 1;
 
-    return arg0;
+    return chunk;
 }
 
-INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceListLoad);
+// Unpack an object's faces from FAC1 and work out its bounding box.
+void HmfFaceListLoad(HmfData *hmf, s16 objectIndex, s16 linkIndex, s16 faceCount) {
+    u8 *record;
+    u8 *next;
+    HmfFaceData *faces;
+    s16 *p;
+    s16 *bounds;
+    s16 pointCount;
+    u16 flags;
+    s16 v;
+    s16 minX;
+    s16 minY;
+    s16 minZ;
+    s16 maxX;
+    s16 maxY;
+    s16 maxZ;
+    s16 i;
+    s16 j;
 
-INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceLoad);
+    if (hmf->srcVtxNum == 0) {
+        return;
+    }
 
-INCLUDE_ASM("asm/nonmatchings/1B800", HmfFaceNormalMake);
+    hmf->objs[objectIndex].faces = HuMemAllocTag(faceCount * sizeof(HmfFace), Hu3DModelMemTag);
+    faces = (HmfFaceData *)hmf->objs[objectIndex].faces;
+    record = (u8 *)hmf->faceChunk + 0x10;
+    // Skip the faces of the objects before this one. A record's size depends on its type.
+    for (i = 0; i < linkIndex; i++) {
+        if (record[0] == HMF_FACE_TRIANGLE) {
+            next = record + 0x2A;
+        } else if (record[0] != HMF_FACE_QUAD) {
+            next = record + 0xC;
+        } else {
+            next = record + 0x36;
+        }
+        record = next;
+    }
 
-s16 HmfStringGet(HmfData* arg0, u8* arg1, s16 arg2) {
-    s16 var_a0_2;
-    s16 var_t0;
-    s16 temp_v0;
-    u8* var_a0;
-    u8* var_a2;
-    u8* var_a3;
+    minX = minY = minZ = 0x7FFF;
+    maxX = maxY = maxZ = -0x8000;
+    flags = 0;
+
+    for (i = 0; i < faceCount; i++) {
+        HmfFaceLoad(&faces[i], record, hmf, &flags);
+        if (record[0] == HMF_FACE_TRIANGLE) {
+            pointCount = 3;
+        } else if (record[0] == HMF_FACE_QUAD) {
+            pointCount = 4;
+        } else {
+            pointCount = 2;
+        }
+
+        for (j = 0; j < pointCount; j++) {
+            p = &((s16 *)hmf->srcVtx)[faces[i].vtxNo[j] * 3];
+            v = p[0];
+            if (minX > v) {
+                minX = v;
+            }
+            if (maxX < v) {
+                maxX = v;
+            }
+            v = p[1];
+            if (minY > v) {
+                minY = v;
+            }
+            if (maxY < v) {
+                maxY = v;
+            }
+            v = p[2];
+            if (minZ > v) {
+                minZ = v;
+            }
+            if (maxZ < v) {
+                maxZ = v;
+            }
+        }
+        switch (record[0]) {
+            case HMF_FACE_QUAD:
+                next = record + 0x36;
+                break;
+            case HMF_FACE_TRIANGLE:
+                next = record + 0x2A;
+                break;
+            default:
+                next = record + 0xC;
+                break;
+        }
+        record = next;
+    }
+
+    hmf->objs[objectIndex].attr =
+        (flags & 1) ? (hmf->objs[objectIndex].attr | 0x10000) : hmf->objs[objectIndex].attr;
+    // Smallest and largest corner of the box around the object.
+    bounds = &hmf->objs[objectIndex].minX;
+    bounds[0] = minX;
+    bounds[1] = minY;
+    bounds[2] = minZ;
+    bounds = &hmf->objs[objectIndex].maxX;
+    bounds[0] = maxX;
+    bounds[1] = maxY;
+    bounds[2] = maxZ;
+}
+
+// Unpack one face record (line, triangle or quad): vertex numbers, texture coordinates and material.
+void HmfFaceLoad(HmfFaceData *face, u8 *record, HmfData *hmf, u16 *flags) {
+    s32 *values1;
+    s32 *values2;
+    HmfTexEntry *tex;
+    s16 count;
+    s16 i;
+    s16 hasColor;
+    s16 step;
+    s32 value;
+
+    switch (record[0]) {
+        case HMF_FACE_QUAD:
+            count = 4;
+            step = 0xC;
+            break;
+        case HMF_FACE_TRIANGLE:
+            count = 3;
+            step = 0xC;
+            break;
+        default:
+            count = 2;
+            step = 4;
+            break;
+    }
+    face->vtxNum = count;
+    record++;
+    values1 = &face->texS[0];
+    values2 = &face->texT[0];
+    i = 0;
+    hasColor = 0;
+    while (i < count) {
+        face->vtxNo[i] = (record[0] << 8) + record[1];
+        if (record[3] != 0xFF) {
+            hasColor = -1;
+        }
+        face->vtxMatNo[i] = record[3];
+        value = record[4];
+        value <<= 0x18;
+        value += record[5] << 0x10;
+        value += record[6] << 8;
+        *values1++ = value + record[7];
+        value = record[8];
+        value <<= 0x18;
+        value += record[9] << 0x10;
+        value += record[0xA] << 8;
+        *values2++ = value + record[0xB];
+        face->vtxNo[i] = (record[0] << 8) + record[1];
+        i++;
+        record += step;
+    }
+    face->matNo = (record[0] << 8) + record[1];
+    if (hasColor != 0) {
+        face->vtxNum |= 0x80;
+    }
+    HmfFaceNormalMake(face->normal, &((u16 *)hmf->srcVtx)[face->vtxNo[0] * 3], &((u16 *)hmf->srcVtx)[face->vtxNo[1] * 3], &((u16 *)hmf->srcVtx)[face->vtxNo[2] * 3]);
+    if (hmf->matChunk != NULL) {
+        *flags |= (u8)hmf->materials[face->matNo].attr;
+        if (count == 2) {
+            face->texNo = -1;
+        } else {
+            face->texNo = (record[2] << 8) + record[3];
+            if (face->texNo != -1) {
+                tex = hmf->texAttrs[face->texNo].tex;
+                if (tex->fmt == G_IM_FMT_IA || tex->siz == G_IM_SIZ_32b) {
+                    *flags |= 1;
+                }
+            }
+        }
+    }
+}
+
+// Face normal of three points, scaled to signed bytes.
+void HmfFaceNormalMake(s8 *normal, u16 *vtx, u16 *v1, u16 *v2) {
+    s32 diffX1;
+    s32 diffX2;
+    s32 diffY1;
+    s32 diffY2;
+    s32 diffZ1;
+    s32 diffZ2;
+    f32 crossX;
+    f32 crossY;
+    f32 crossZ;
+    f32 scale;
+    s32 a;
+
+    a = vtx[0];
+    diffX1 = a - v1[0];
+    diffX2 = v2[0] - a;
+    a = vtx[1];
+    diffY1 = a - v1[1];
+    diffY2 = v2[1] - a;
+    a = vtx[2];
+    diffZ1 = a - v1[2];
+    diffZ2 = v2[2] - a;
+
+    crossX = (s16)diffX1 * (s16)diffY2 - (s16)diffY1 * (s16)diffX2;
+    crossY = (s16)diffY1 * (s16)diffZ2 - (s16)diffZ1 * (s16)diffY2;
+    crossZ = (s16)diffZ1 * (s16)diffX2 - (s16)diffX1 * (s16)diffZ2;
+
+    scale = 127.0f / sqrtf(crossX * crossX + crossY * crossY + crossZ * crossZ);
+
+    normal[0] = (crossX != 0.0f) ? (crossX * scale) : 0;
+    normal[1] = (crossY != 0.0f) ? (crossY * scale) : 0;
+    normal[2] = (crossZ != 0.0f) ? (crossZ * scale) : 0.0f;
+}
+
+// Copy the name with this index from STRG into out, keeping only the part after the last '/' and at most 27 characters. Returns the name's hash.
+s16 HmfStringGet(HmfData* hmf, u8* out, s16 index) {
+    s16 j;
+    s16 sum;
+    s16 len;
+    u8* data;
+    u8* dst;
+    u8* src;
     s16 i;
 
-    var_a0 = arg0->stringChunk;
-    var_t0 = (var_a0[8] << 8) + var_a0[9];
+    data = hmf->stringChunk;
+    sum = (data[8] << 8) + data[9];
 
-    if (var_t0 == 0) {
-        *arg1 = 0;
+    if (sum == 0) {
+        *out = 0;
         return 0;
     }
 
-    var_a0 = var_a0 + 0xA;
-    var_a3 = var_a0 + var_t0;
+    data = data + 0xA;
+    src = data + sum;
 
-    for (i = 0; i < arg2; i++) {
-        var_a3 += *var_a0;
-        var_a0++;
+    for (i = 0; i < index; i++) {
+        src += *data;
+        data++;
     }
 
-    temp_v0 = *var_a0;
-    var_a2 = arg1;
+    len = *data;
+    dst = out;
 
-    for (var_a0_2 = var_t0 = i = 0; i < temp_v0; i++) {
-        if (var_a0_2 >= 23) {
+    for (j = sum = i = 0; i < len; i++) {
+        if (j >= 23) {
             break;
         }
 
-        if (*var_a3 == 47) {
-            var_a2 = arg1;
-            var_t0 = 0;
-            var_a0_2 = 0;
-            var_a3++;
+        if (*src == 47) {
+            dst = out;
+            sum = 0;
+            j = 0;
+            src++;
         } else {
-            *var_a2 = *var_a3;
-            var_a3++;
-            var_t0 += (var_a0_2 + 1) * *var_a2;
-            var_a2++;
-            var_a0_2++;
+            *dst = *src;
+            src++;
+            sum += (j + 1) * *dst;
+            dst++;
+            j++;
         }
     }
 
-    *var_a2 = 0;
-    return var_t0;
+    *dst = 0;
+    return sum;
 }
 
-s16 HmfStringHash(u8* arg0) {
-    s16 var_a3 = 0;
+// Hash of a name: the sum of each character times its position.
+s16 HmfStringHash(u8* name) {
+    s16 sum = 0;
     s16 i;
-    u8* temp = (u8*)arg0;
+    u8* c = (u8*)name;
 
-    for (i = 1; *temp != 0 && i < 24; i++) {
-        var_a3 += i * (*temp);
-        temp++;
+    for (i = 1; *c != 0 && i < 24; i++) {
+        sum += i * (*c);
+        c++;
     }
 
-    return var_a3;
+    return sum;
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/1B800", sHmfBackLoad);
+// Reads the background that a model file may bring along (VIEW, BACK): a color or a picture.
+void sHmfBackLoad(HmfData *hmf) {
+    u8 *view;
+    u8 *data;
+    s32 size;
 
-INCLUDE_ASM("asm/nonmatchings/1B800", HmfBackDraw);
+    HmfBackType = 0;
+    view = HmfChunkFind(0x56494557, hmf->chunks, hmf->fileEnd);
+    if (view != NULL) {
+        HmfBackType = 1;
+        data = HmfChunkFind(0x4241434B, view + 8, view + (view[5] << 16) + (view[6] << 8) + view[7] + 8);
+        if (data != NULL) {
+            HmfBackType = 2;
+            if (data[8] == 0) {
+                HmfBackType = 3;
+                Hu3DBGColorR = data[9];
+                Hu3DBGColorG = data[10];
+                Hu3DBGColorB = data[11];
+            } else {
+                HmfBackType = 4;
+                HmfBackWidth = (data[11] << 8) + data[12];
+                HmfBackHeight = (data[13] << 8) + data[14];
+                size = (data[16] << 16) + (data[17] << 8) + data[18];
+                HmfBackImage = (s32) HuMemAlloc(size);
+                HuMemCopy(data + 19, (void *) HmfBackImage, size);
+            }
+        }
+    }
+}
+
+// Fills the screen with the background picture of a model file, repeated as often as needed. Unused in the game.
+void HmfBackDraw(void) {
+    s16 x;
+    s16 y;
+    s16 width;
+    s16 height;
+    s16 xOffset;
+    s16 yOffset;
+
+    if (HmfBackType == 4) {
+        gSPDisplayList(gMainGfxPos++, sHmfBackDL);
+        height = 16;
+        for (y = 0; y < (s16) HmfBackHeight; y += 16) {
+            if (y >= (s16) HmfBackHeight - 16) {
+                height = HmfBackHeight - y;
+            }
+            width = 64;
+            for (x = 0; x < (s16) HmfBackWidth; x += 64) {
+                if (x >= (s16) HmfBackWidth - 64) {
+                    width = HmfBackWidth - x;
+                }
+                gDPLoadTextureTile(gMainGfxPos++, (x + y * (s16) HmfBackWidth) * 2 + HmfBackImage, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s16) HmfBackWidth, 0, 0, 0, 64, height, 0, G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                for (yOffset = 0; yOffset < 240; yOffset += HmfBackHeight) {
+                    for (xOffset = 0; xOffset < 320; xOffset += HmfBackWidth) {
+                        gSPTextureRectangle(gMainGfxPos++, (x + xOffset) << 2, (y + yOffset) << 2, (x + xOffset + width) << 2, (y + yOffset + height) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+                    }
+                }
+            }
+        }
+    }
+}

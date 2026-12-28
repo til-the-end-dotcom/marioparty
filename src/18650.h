@@ -1,0 +1,11 @@
+extern f64 D_800CA790;
+extern f64 D_800CA798;
+extern f64 D_800CA7A0;
+extern f64 D_800CA7A8;
+extern f64 D_800CA7B0;
+extern f64 D_800CA7B8;
+extern f64 D_800CA7C0;
+extern f64 D_800CA7C8;
+extern f64 D_800CA7D0;
+extern f64 D_800CA7D8;
+extern u16 mgBlinkHoldCnt;

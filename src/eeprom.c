@@ -1,40 +1,31 @@
+// Reads and writes the memory chip with the saved game. The functions with an underscore run on the SI thread.
+// Mario Party 2: the Eeprom functions.
+
 #include "common.h"
 
 #define SAVE_FILE_SIZE 0x1F8
 
-typedef struct unkfunc_8001AFD8 {
-    s16 unk0;
-    struct unkfunc_8001AFD8* unk4; //is this correct?
-    s16 unk8;
-} unkfunc_8001AFD8;
-
-// typedef struct unkfunc_8007EE0C {
-//     void* GetEepTypeFunc; //func pointer
-//     unkfunc_8001AFD8* unk4; //is this correct?
-//     s32 unk8;
-//     OSMesgQueue* mesgQueue;
-// } unkfunc_8007EE0C;
-
-typedef struct UnkEep {
+typedef struct EepRequest {
 /* 0x00 */ u16 dest;
 /* 0x04 */ u8* src;
 /* 0x08 */ u16 size;
-} UnkEep;
+} EepRequest;
 
 s32 _DestroyEeprom(void);
-s32 _WriteEeprom(UnkEep* arg0);
+s32 _WriteEeprom(EepRequest* arg0);
 s32 _InitEeprom(s8** arg0);
 
 extern u8 HuEepromBuf[];
-extern OSMesgQueue siEventMesgQ;
-extern u8 eepromIdStr[];
 
-s32 _InitEeprom(s8** arg0) {
+u8 eepromIdStr[] = { 72, 85, 68, 83, 79, 78 };
+
+// Read the whole chip. If it does not start with HUDSON it is cleared and isNew becomes 1.
+s32 _InitEeprom(s8** isNewP) {
     s32 eepromProbeResult;
-    s32 var_s1;
+    s32 isNew;
     s16 i;
 
-    var_s1 = 0;
+    isNew = 0;
     eepromProbeResult = osEepromProbe(&siEventMesgQ);
 
     if (!(eepromProbeResult)) {
@@ -49,7 +40,7 @@ s32 _InitEeprom(s8** arg0) {
     if (eepromIdStr[i] != 0) {
         while (1) {
             if (HuEepromBuf[i] != eepromIdStr[i]) {
-                var_s1 = 1;
+                isNew = 1;
                 //Write "HUDSON\0\0" header
                 for (i = 0; i < 8; i++) {
                     HuEepromBuf[i] = eepromIdStr[i];
@@ -65,7 +56,7 @@ s32 _InitEeprom(s8** arg0) {
                 }
                 //read husdon header
                 if (osEepromLongWrite(&siEventMesgQ, 0, &HuEepromBuf[0], EEPROM_BLOCK_SIZE) == 0) {
-                    **arg0 = var_s1;
+                    **isNewP = isNew;
                     return 0;
                 }
                 return EEPROM_TYPE_16K;
@@ -76,82 +67,91 @@ s32 _InitEeprom(s8** arg0) {
             }
         }
     }
-    **arg0 = var_s1;
+    **isNewP = isNew;
     return 0;
 }
 
-s32 InitEeprom(unkfunc_8001AFD8* arg0) {
-    HuSiMessage sp10;
-    unkfunc_8001AFD8* sp20 = arg0; //?
+s32 RequestSIFunction(HuSiMessage * siMessg, HuSiFunc func, void * arg, s32 type);
 
-    return RequestSIFunction(&sp10, (void*)_InitEeprom, &sp20, 1);
+// Read the chip at the start. Returns 0 when it worked.
+s32 InitEeprom(s8* isNew) {
+    HuSiMessage mesg;
+    s8* arg = isNew;
+
+    return RequestSIFunction(&mesg, (void*)_InitEeprom, &arg, SI_WAIT_BLOCK);
 }
 
-s32 _WriteEeprom(UnkEep* arg0) {
+// Write bytes in blocks of 8.
+s32 _WriteEeprom(EepRequest* request) {
     u8 eepromBlockCount;
     s16 i;
-    s32 alignmentOffset;
     s32 startOffset;
 
-    if (arg0->dest >= 8) {
-        for (i = 0; i < arg0->size; i++) {
-            if (arg0->dest + i >= (EEPROM_MAXBLOCKS * EEPROM_BLOCK_SIZE)) {
+    if (request->dest >= 8) {
+        for (i = 0; i < request->size; i++) {
+            if (request->dest + i >= (EEPROM_MAXBLOCKS * EEPROM_BLOCK_SIZE)) {
                 break;
             }
-            HuEepromBuf[arg0->dest + i] = arg0->src[i];
+            HuEepromBuf[request->dest + i] = request->src[i];
         }
         
-        eepromBlockCount = (arg0->dest / EEPROM_BLOCK_SIZE);
-        startOffset = ((u8)arg0->size + ((u8)arg0->dest & 7) + 7) & 0xF8;
+        eepromBlockCount = (request->dest / EEPROM_BLOCK_SIZE);
+        startOffset = ((u8)request->size + ((u8)request->dest & 7) + 7) & 0xF8;
         return (osEepromLongWrite(&siEventMesgQ, eepromBlockCount, &HuEepromBuf[eepromBlockCount * EEPROM_BLOCK_SIZE], startOffset) != 0) * 2;
     }
     return 2;
 }
 
-void WriteEeprom(s32 arg0, void* arg1, s16 arg2) {
+// Mario Party 2: WriteEepromData
+void WriteEeprom(s32 ofs, void* src, s16 size) {
     #define HUDSON_HEADER_SIZE 8
-    HuSiMessage sp10;
-    UnkEep sp20;
+    HuSiMessage mesg;
+    EepRequest request;
 
-    sp20.dest = arg0 + 8;
-    sp20.src = arg1;
-    sp20.size = arg2;
+    request.dest = ofs + HUDSON_HEADER_SIZE;
+    request.src = src;
+    request.size = size;
 
-    RequestSIFunction(&sp10, (void*)_WriteEeprom, &sp20, 1);
+    RequestSIFunction(&mesg, (void*)_WriteEeprom, &request, SI_WAIT_BLOCK);
     #undef HUDSON_HEADER_SIZE
 }
 
-s32 _ReadEeprom(UnkEep* arg0) {
+// Read the chip and copy a part of it.
+s32 _ReadEeprom(EepRequest* request) {
     if (osEepromLongRead(&siEventMesgQ, 0, HuEepromBuf, (EEPROM_MAXBLOCKS * EEPROM_BLOCK_SIZE)) != 0) {
         return 2;
     }
-    bcopy(&HuEepromBuf[arg0->dest], arg0->src, arg0->size);
+    bcopy(&HuEepromBuf[request->dest], request->src, request->size);
     return 0;
 }
 
+// Mario Party 2: ReadEepromData
 void ReadEeprom(s32 eepromAbsAddr, u8* src, s16 size) {
     #define HUDSON_HEADER_SIZE 8
-    HuSiMessage sp10;
-    UnkEep sp20;
+    HuSiMessage mesg;
+    EepRequest request;
 
-    sp20.dest = eepromAbsAddr + HUDSON_HEADER_SIZE; //skips over HUDSON header
-    sp20.src = src;
-    sp20.size = size;
+    request.dest = eepromAbsAddr + HUDSON_HEADER_SIZE; //skips over HUDSON header
+    request.src = src;
+    request.size = size;
 
-    RequestSIFunction(&sp10, (void*)_ReadEeprom, (void*)&sp20, 1);
+    RequestSIFunction(&mesg, (void*)_ReadEeprom, (void*)&request, SI_WAIT_BLOCK);
     #undef HUDSON_HEADER_SIZE
 }
 
+// Spoil the first word on the chip, so that it is cleared at the next start.
 s32 _DestroyEeprom(void) {
     return (osEepromWrite(&siEventMesgQ, 0, &eepromIdStr[1]) != 0) * 2;
 }
 
-s32 DestroyEeprom(UnkEep* arg0) {
-    HuSiMessage sp10;
+// Delete all saved games.
+s32 DestroyEeprom(EepRequest* unused) {
+    HuSiMessage mesg;
 
-    return RequestSIFunction(&sp10, (void*)_DestroyEeprom, 0, 1);
+    return RequestSIFunction(&mesg, (void*)_DestroyEeprom, 0, SI_WAIT_BLOCK);
 }
 
+// Mario Party 2: GetSaveFileChecksum
 s32 CalcChecksumEeprom(u16 checksumAddrOffset, u16 size) {
     u16 offset;
     u16 checksumTotal;

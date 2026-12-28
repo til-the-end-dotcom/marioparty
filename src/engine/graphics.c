@@ -1,18 +1,17 @@
+// The graphics thread: runs the queued display lists and swaps the frame buffers.
+// Mario Party 2: part of 1D0B0.c.
+
+#include "engine/siman.h"
 #include "PR/gu.h"
 #include "engine/graphics.h"
-#include "engine/siman.h"
 
 typedef struct {
-    u8 unk00[0x20];
-} unkGraphicsMessage2; // OSMesg
-
-typedef struct {
-    s32 unk00;
-    u16 unk04;
-    s32 unk08;
-    OSMesgQueue *unk0C;
-    s32 unk10; // OSMesg to send to unk0C
-} graphicsMessage; // OSMesg
+    /* 0x00 */ s32 dl;
+    /* 0x04 */ u16 ucodeNo;
+    /* 0x08 */ s32 flags; // 1: last task of the frame
+    /* 0x0C */ OSMesgQueue *doneMesgQ;
+    /* 0x10 */ s32 doneMesg; // sent to doneMesgQ after the task
+} graphicsMessage; // sizeof 0x14
 
 typedef struct combinedStruct {
     OSTask task;
@@ -44,7 +43,7 @@ extern void *nextFrameBuffer;
 extern void *currFrameBuffer;
 
 extern s32 *gUCodeAddresses;
-extern u32 HuGfxMinRetraces; // message count?
+extern u32 HuGfxMinRetraces; // Least number of retraces for each frame.
 
 
 extern OSMesgQueue gSwapChainMesgQueue;
@@ -58,17 +57,18 @@ extern u32 nnRetraceCount; // Unk
 extern OSMesgQueue HuSchedTaskMesgQ; // Another system's message queue
 
 /* Initialize Graphics SwapChain */
-void HuGfxInit(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5) {
-    HuGfxFrameBufferSet(arg1, arg2, arg3);
-    HuGfxStackSet(arg4);
-    HuGfxUcodeTableSet(arg5);
+// Set up the graphics task and queues and start the graphics thread.
+void HuGfxInit(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, s32 *ucodeTable) {
+    HuGfxFrameBufferSet(frameBuffers, bufferCount, segment);
+    HuGfxStackSet(stacks);
+    HuGfxUcodeTableSet(ucodeTable);
     HuGfxFrameRetraceSet(0);
 
     swapChainTask.mesgQueue.mtqueue = (OSThread*) &gMesgQueue;
     swapChainTask.task.t.type = 1;
     swapChainTask.task.t.flags = 2;
     swapChainTask.task.t.ucode_boot = (u64*) &rspBootAddressStart;
-    swapChainTask.task.t.ucode_boot_size = (s32) (&rspBootAddressEnd - &rspBootAddressStart);
+    swapChainTask.task.t.ucode_boot_size = &rspBootAddressEnd - &rspBootAddressStart;
     swapChainTask.task.t.ucode_size = 0x1000;
     swapChainTask.task.t.ucode_data_size = 0x800;
     swapChainTask.task.t.dram_stack_size = 0x400;
@@ -88,6 +88,7 @@ void HuGfxInit(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5) {
 }
 
 /* Retrieve available frame buffer (triple buffering?) */
+// A frame buffer that is neither on screen nor about to be, or NULL.
 void *HuGfxFreeFrameBufferGet(void) {
     void *current;
     void *next;
@@ -109,13 +110,15 @@ void *HuGfxFreeFrameBufferGet(void) {
 }
 
 /* Swap Chain Loop */
-void HuGfxThreadProc(void* arg0) {
-    SchedClient sp10;
+// Graphics thread: wait for enough retraces, run the queued tasks, swap buffers. A message on the second queue is the reset button: the thread then stops for good.
+// GOTO-REVIEW: waits for enough frames. Tried: a do loop, which gives other code.
+void HuGfxThreadProc(void* unused) {
+    SchedClient client;
     OSMesgQueue mesgQueue;
-    unkGraphicsMessage2 sp38;
+    OSMesg mesgBuf[8];
     graphicsMessage* recvdMesg;
     void* pAvailableFrameBuffer; // available frameBuffer
-    s32 var_s4;
+    s32 lastRetrace;
     u32 i;
 
     swapChainTaskQueue *pSwapChain;
@@ -124,20 +127,20 @@ void HuGfxThreadProc(void* arg0) {
     recvdMesg = NULL;
     pTask = &swapChainTask.task;
     pSwapChain = &swapChainTask;
-    var_s4 = 0;
+    lastRetrace = 0;
 
-    osCreateMesgQueue(&mesgQueue, (OSMesg*) &sp38, 8);
-    AddSchedulerClient(&sp10, &mesgQueue, 1);
+    osCreateMesgQueue(&mesgQueue, mesgBuf, 8);
+    AddSchedulerClient(&client, &mesgQueue, 1);
 
     while (TRUE) {
         do {
             recvmesg:
             osRecvMesg(&mesgQueue, NULL, 1);
-            if ((nnRetraceCount - var_s4) < HuGfxMinRetraces) {
+            if ((nnRetraceCount - lastRetrace) < HuGfxMinRetraces) {
                 goto recvmesg;
             }
     
-            var_s4 = nnRetraceCount;
+            lastRetrace = nnRetraceCount;
             HuProfIntReset();
             pAvailableFrameBuffer = HuGfxFreeFrameBufferGet();
         } while (pAvailableFrameBuffer == NULL);
@@ -145,20 +148,20 @@ void HuGfxThreadProc(void* arg0) {
         currFrameBuffer = nextFrameBuffer;
         nextFrameBuffer = pAvailableFrameBuffer;
 
-        /* TODO: WHY EXTRA DO? */
+        // NO-EFFECT-REVIEW: the outer do { } while (FALSE) does nothing; the compiler gives other code without it.
         do { do {
             u32 intMask;
             Gfx *dl = gTaskDataPointers;
             osRecvMesg(&gSwapChainMesgQueue, (OSMesg) &recvdMesg, 1);
             gSPSegment(dl++, frameBufferSegmentID, pAvailableFrameBuffer);
-            gSPBranchList(dl++, recvdMesg->unk00);
-            pSwapChain->mesgQueue.fullqueue = (void *) recvdMesg->unk08;
+            gSPBranchList(dl++, recvdMesg->dl);
+            pSwapChain->mesgQueue.fullqueue = (void *) recvdMesg->flags;
             pTask->t.dram_stack = gThread3Stack;
             pTask->t.output_buff = gThreadOutStack;
             pTask->t.output_buff_size = gThreadOutStackSize;
             pTask->t.yield_data_ptr = gThreadYieldStack;
-            pTask->t.ucode =      (u64 *) *(   (recvdMesg->unk04 * 2)      + gUCodeAddresses); // offset     (data pairs?)
-            pTask->t.ucode_data = (u64 *) *( ( (recvdMesg->unk04 * 2) | 1) + gUCodeAddresses); // offset + 1
+            pTask->t.ucode =      (u64 *) *(   (recvdMesg->ucodeNo * 2)      + gUCodeAddresses); // offset     (data pairs?)
+            pTask->t.ucode_data = (u64 *) *( ( (recvdMesg->ucodeNo * 2) | 1) + gUCodeAddresses); // offset + 1
 
             osSendMesg(&HuSchedTaskMesgQ, (OSMesg) pSwapChain, 1);
             osRecvMesg(&gMesgQueue, NULL, 1);
@@ -167,10 +170,10 @@ void HuGfxThreadProc(void* arg0) {
             gSwapChainMesgTotal -= 1;
             osSetIntMask(intMask);
 
-            if (recvdMesg->unk0C != NULL) {
-                osSendMesg(recvdMesg->unk0C, (OSMesg) recvdMesg->unk10, 1);
+            if (recvdMesg->doneMesgQ != NULL) {
+                osSendMesg(recvdMesg->doneMesgQ, (OSMesg) recvdMesg->doneMesg, 1);
             }
-        } while (!((s32) recvdMesg->unk08 & 1)); } while (FALSE);
+        } while (!(recvdMesg->flags & 1)); } while (FALSE);
     
         for (i = 1; i < HuGfxMinRetraces; i++) {
             osRecvMesg(&mesgQueue, NULL, 1);
@@ -186,6 +189,7 @@ void HuGfxThreadProc(void* arg0) {
 }
 
 /* Retrieve graphics OSMesg from ring buffer */
+// Next slot of the message ring.
 graphicsMessage* HuGfxMesgNext(void) {
     if (ringBufferIndex >= 0x20) {
         ringBufferIndex = NULL;
@@ -194,7 +198,8 @@ graphicsMessage* HuGfxMesgNext(void) {
 }
 
 /* Send graphics OSMesg */
-u8 HuGfxTaskQueue(s32 arg0, u16 arg1, s32 arg2, OSMesgQueue *arg3, s32 arg4) {
+// Queue a display list. Returns FALSE if 64 are already waiting.
+u8 HuGfxTaskQueue(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue, s32 doneMsg) {
     graphicsMessage* mesg;
     u32 intMask;
 
@@ -208,17 +213,18 @@ u8 HuGfxTaskQueue(s32 arg0, u16 arg1, s32 arg2, OSMesgQueue *arg3, s32 arg4) {
     mesg = HuGfxMesgNext();
 
     /* Initialize message. */
-    mesg->unk00 = arg0;
-    mesg->unk04 = arg1;
-    mesg->unk08 = arg2;
-    mesg->unk0C = arg3;
-    mesg->unk10 = arg4;
+    mesg->dl = dispList;
+    mesg->ucodeNo = ucode;
+    mesg->flags = flags;
+    mesg->doneMesgQ = doneQueue;
+    mesg->doneMesg = doneMsg;
 
     osSendMesg(&gSwapChainMesgQueue, mesg, 1);
     return TRUE;
 }
 
 /* Init graphics frame buffer pool */
+// Set the frame buffer list.
 void HuGfxFrameBufferSet(void **pool, u16 size, u16 segment) {
     frameBufferPool = pool;
     frameBufferCount = size;
@@ -226,11 +232,13 @@ void HuGfxFrameBufferSet(void **pool, u16 size, u16 segment) {
 }
 
 /* Reset frame buffer pool size. (Switch between double and triple buffering) */
-void HuGfxFrameBufferNumSet(u16 size) {
-    frameBufferCount = size;
+// Set the number of frame buffers.
+void HuGfxFrameBufferNumSet(u16 num) {
+    frameBufferCount = num;
 }
 
 /* Initialize gThreadStacks */
+// Set the stack and output buffers used by graphics tasks.
 void HuGfxStackSet(u64 **threadStacks) {
     gThread3Stack = *threadStacks++;
     gThreadOutStack = *threadStacks++;
@@ -239,11 +247,13 @@ void HuGfxStackSet(u64 **threadStacks) {
 }
 
 /* Set pointer to swapchain task's ucode addresses */
+// Set the table of microcode code and data address pairs.
 void HuGfxUcodeTableSet(s32 *uCodeAdresses) {
     gUCodeAddresses = uCodeAdresses;
 }
 
 /* Swap chain state set? */
-void HuGfxFrameRetraceSet(u32 arg0) {
-    HuGfxMinRetraces = arg0;
+// Set how many retraces each frame lasts at least.
+void HuGfxFrameRetraceSet(u32 minRetraces) {
+    HuGfxMinRetraces = minRetraces;
 }
