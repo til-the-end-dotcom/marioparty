@@ -1,45 +1,48 @@
+// Maths library: HuMathLog.
+
 #include "common.h"
 
 extern f64 HuMathEpsilon;
 extern f64 HuMathRecipTbl[];
 
-f64 HuMathLog(f64 arg0) {
-    f64 sp10;
-    f64 sp18;
-    f64 sp20;
-    f64 sp28;
-    f64 sp30;
-    f64 sp38;
-    f64 sp40;
-    s32 sp48;
+// Natural logarithm (f64), added up as a series.
+f64 HuMathLog(f64 x) {
+    f64 whole;
+    f64 power;
+    f64 unused;
+    f64 term;
+    f64 sum;
+    f64 ratio;
+    f64 ratioSq;
+    s32 i;
 
-    if (arg0 == 1.0) {
+    if (x == 1.0) {
         return 0.0;
     }
-    if (arg0 < 0.5) {
-        return -HuMathLog(1.0 / arg0);
+    if (x < 0.5) {
+        return -HuMathLog(1.0 / x);
     }
-    sp30 = 1.0;
-    sp48 = 3;
-    sp10 = 0;
-    sp18 = sp20 = sp28 = 1.0;
+    sum = 1.0;
+    i = 3;
+    whole = 0;
+    power = unused = term = 1.0;
 
-    while (arg0 > M_E) {
-        arg0 *= 1/M_E;
-        sp10 += 1.0;
+    while (x > M_E) {
+        x *= 1/M_E;
+        whole += 1.0;
     }
-    sp38 = (arg0 - 1.0) / (arg0 + 1.0);
-    sp40 = sp38 * sp38;
+    ratio = (x - 1.0) / (x + 1.0);
+    ratioSq = ratio * ratio;
 
-    for (;sp48 < 100; sp48 += 2) {
-        sp18 *= sp40;
-        sp28 = HuMathRecipTbl[sp48] * sp18;
-        sp30 += sp28;
+    for (;i < 100; i += 2) {
+        power *= ratioSq;
+        term = HuMathRecipTbl[i] * power;
+        sum += term;
 
-        if ((-HuMathEpsilon <= sp28) && (sp28 <= HuMathEpsilon)) {
+        if ((-HuMathEpsilon <= term) && (term <= HuMathEpsilon)) {
             break;
         }
     }
 
-    return (2.0 * sp38 * sp30) + sp10;
+    return (2.0 * ratio * sum) + whole;
 }

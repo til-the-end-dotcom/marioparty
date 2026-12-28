@@ -193,7 +193,12 @@ build/src/A1D90.c.o: OPTFLAGS = -O0
 build/src/A1E00.c.o: OPTFLAGS = -O0
 build/src/95F40.c.o: OPTFLAGS = -O2
 # these files set up a frame pointer in every function: not optimised
-O0_OBJECTS := $(patsubst %,build/src/%.c.o,)
+O0_OBJECTS := $(patsubst %,build/src/%.c.o,9CCA0 9CD00 9CD60 9CE40 9D2E0 9D370 9D920 9D9B0 9E440 9E520 9E6D0 9E750 9E910 9E990 9EBF0 9EC60 \
+    9EF60 9F3E0 9F4F0 9F750 9FED0 A0130 A05B0 A0940 A0E70 A0FB0 A1330 A1490 A1500 A1570 A15D0 A1620 \
+    A19A0 A1A80 A1B00 A1C10 A1E50 A2260 A23A0 A24F0 A29F0 A2A40 A2A90 A2AF0 A2E80 A2EE0 A30C0 A3110 \
+    A3320 A3600 A3650 A3B10 A3FB0 A42C0 A4770 A4B40 A4CD0 A50B0 A5250 A5370 A5620 A57B0 A58C0 A5A20 \
+    A5B30 A5CA0 A5EC0 A62D0 A6930 A6BD0 A7090 A7380 A7C30 A8190 A8450 A8D50 A9C10 AA510 AA7F0 AB3D0 \
+    ABFB0 ACA30 ACC50 ACF10 AD210)
 $(O0_OBJECTS): OPTFLAGS = -O0
 
 # These files of the main code need the multiply fix of the assembler, no .size directives and no blank lines behind calls.
@@ -241,7 +246,101 @@ $(MINIGAME_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	$(V)export COMPILER_PATH=tools/gcc_2.7.2/$(DETECTED_OS) && $(CC) $(OPTFLAGS) $(CFLAGS) $(CPPFLAGS) -c -o $@ $(@:.o=.s)
 	@$(STRIP) $@ -N dummy-symbol-name
 
+build/src/95C00.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/95C00.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/95C00.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/95CC0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/95CC0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/95CC0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/95CE0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/95CE0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/95CE0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/95E50.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/95E50.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/95E50.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/95F40.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/95F40.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/95F40.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/96AA0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/96AA0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/96AA0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/972D0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/972D0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/972D0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/98B20.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/98B20.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/98B20.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/99680.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/99680.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/99680.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/99AA0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/99AA0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/99AA0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/99880.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/99880.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/99880.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/99B90.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/99B90.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/99B90.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/99F50.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/99F50.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/99F50.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9A0C0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9A0C0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9A0C0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9A230.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9A230.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9A230.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AB60.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AB60.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AB60.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9ABB0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9ABB0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9ABB0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AC00.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AC00.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AC00.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AC50.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AC50.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AC50.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9ACE0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9ACE0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9ACE0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AD00.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AD00.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AD00.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AD20.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AD20.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AD20.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9AF70.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9AF70.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9AF70.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9B9F0.c.o: OPTFLAGS = -O3 -funsigned-char
+build/src/9B9F0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9B9F0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9BBD0.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9BBD0.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9BBD0.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9BD50.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9BD50.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9BD50.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C190.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C190.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C190.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C370.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C370.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C370.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C440.c.o: OPTFLAGS = -O1 -funsigned-char -ffast-math
+build/src/9C440.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C440.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
 # square roots: the bare instruction, without the check for NaN
+build/src/B2340.c.o build/src/B2350.c.o: OPTFLAGS = -O1 -ffast-math
+build/src/9C560.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C560.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C560.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
+build/src/9C630.c.o: OPTFLAGS = -O1 -funsigned-char
+build/src/9C630.c.o: CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_MIPS_SZLONG=32 -D_LANGUAGE_C
+build/src/9C630.c.o: CPPFLAGS = -I include -I include/PR -I include/gcc -I $(BUILD_DIR)/include -I src -DNDEBUG -D_MIPS_SZLONG=32 -DF3DEX_GBI_2
 
 # Compile .c files with kmc gcc (use strip to fix objects so that they can be linked with modern gnu ld) 
 $(BUILD_DIR)/src/%.c.o: src/%.c
@@ -254,7 +353,7 @@ $(BUILD_DIR)/src/%.c.o: src/%.c
 # libleo and driverom: IDO 5.3 with -mips2 (branch-likely instructions), as in Mario Party 2
 # The compiler goes to tools/ido_recomp/linux/5.3 (static recompilation, https://github.com/decompals/ido-static-recomp).
 IDO_CC := tools/ido_recomp/linux/5.3/cc
-LEO_OBJECTS := $(patsubst %,build/src/%.c.o,)
+LEO_OBJECTS := $(patsubst %,$(BUILD_DIR)/src/%.c.o,80770 80BE0 815D0 81F20 821F0 82440 82590 82680 828C0 82AF0 83260 833C0 83490 83960 84A60 850F0 85250 85340 853E0 85570 85730 857D0 85B70 85CA0)
 $(LEO_OBJECTS): $(BUILD_DIR)/%.c.o: %.c
 	@$(PRINT)$(GREEN)Compiling C file: $(ENDGREEN)$(BLUE)$<$(ENDBLUE)$(ENDLINE)
 	@mkdir -p $(dir $@)
@@ -282,6 +381,7 @@ $(BUILD_DIR)/$(TARGET).elf: $(OBJECTS)
 $(ROM): $(BUILD_DIR)/$(TARGET).elf
 	@$(PRINT)$(GREEN)Creating z64: $(ENDGREEN)$(BLUE)$@$(ENDBLUE)$(ENDLINE)
 	$(V)$(OBJCOPY) $< $@ -O binary
+	$(V)$(PYTHON) tools/leo_boot.py $@
 	$(V)$(N64CKSUM) $@
 ifeq ($(COMPARE),1)
 	@$(DIFF) $(BASEROM) $(ROM) && printf "OK\n" || (echo 'The build succeeded, but did not match the base ROM. This is expected if you are making changes to the game. To skip this check, use "make COMPARE=0".' && false)

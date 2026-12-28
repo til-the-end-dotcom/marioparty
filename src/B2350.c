@@ -1,3 +1,8 @@
+// C library of the compiler (KMC): kmc_sqrtf.
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/B2350", kmc_sqrtf);
+// sqrtf
+f32 kmc_sqrtf(f32 x) {
+    return __builtin_sqrtf(x);
+}

@@ -1,36 +1,39 @@
+// Maths library: sine, cosine and arc tangent (cosd).
+
 #include "common.h"
 
 extern f64 HuMathEpsilon;
 extern f64 sindTbl[];
 
-f64 cosd(f64 arg0) {
-    f64 sp0;
-    f64 sp8;
-    f64 sp10;
-    f64 sp18;
-    s32 sp20;
+// Cosine of an angle in degrees (f64).
+f64 cosd(f64 angle) {
+    f64 result;
+    f64 angleDegrees;
+    f64 angleError;
+    f64 angleErrorSq;
+    s32 inputInQuadrants23;
 
-    sp20 = 0;
-    arg0 = (arg0 > 0.0) ? arg0 : -arg0;
-    arg0 -= ((s32) (arg0 * (1.0/360.0)) * 360);
-    if (arg0 > 270.0) {
-        arg0 -= 270.0;
-    } else if (arg0 > 90.0) {
-        sp20 = 1;
-        if (arg0 > 180.0) {
-            arg0 = 270.0 - arg0;
+    inputInQuadrants23 = 0;
+    angle = (angle > 0.0) ? angle : -angle;
+    angle -= ((s32) (angle * (1.0/360.0)) * 360);
+    if (angle > 270.0) {
+        angle -= 270.0;
+    } else if (angle > 90.0) {
+        inputInQuadrants23 = 1;
+        if (angle > 180.0) {
+            angle = 270.0 - angle;
         } else {
-            arg0 -= 90.0;
+            angle -= 90.0;
         }
     } else {
-        arg0 = 90.0 - arg0;
+        angle = 90.0 - angle;
     }
 
-    sp8 =  (s32) (arg0 + 0.5);
-    sp10 = (arg0 - sp8) * (M_PI/180);
-    sp18 =  sp10 * sp10;
-    sp0 = (sindTbl[(s32) sp8] * (1.0 - (sp18 * 0.125 * (sp18 + 4.0)))) + (sp10 * sindTbl[90 - (s32) sp8]);
+    angleDegrees =  (s32) (angle + 0.5);
+    angleError = (angle - angleDegrees) * (M_PI/180);
+    angleErrorSq =  angleError * angleError;
+    result = (sindTbl[(s32) angleDegrees] * (1.0 - (angleErrorSq * 0.125 * (angleErrorSq + 4.0)))) + (angleError * sindTbl[90 - (s32) angleDegrees]);
 
     
-    return sp20 ? -sp0 : sp0;
+    return inputInQuadrants23 ? -result : result;
 }

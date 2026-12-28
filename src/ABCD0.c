@@ -1,20 +1,23 @@
+// Maths library: matrix multiplied by another one (HuMtxRotZCatSCF).
+
 #include "common.h"
 
-void HuMtxRotZCatSCF(Matrix4f arg0, Vec2f* arg1, Matrix4f arg2) {
-    arg2[0][0] = arg0[0][0] * arg1->y + arg0[1][0] * arg1->x;
-    arg2[0][1] = arg0[0][1] * arg1->y + arg0[1][1] * arg1->x;
-    arg2[0][2] = arg0[0][2] * arg1->y + arg0[1][2] * arg1->x;
-    arg2[0][3] = arg0[0][3] * arg1->y + arg0[1][3] * arg1->x;
-    arg2[1][0] = arg0[1][0] * arg1->y - arg0[0][0] * arg1->x;
-    arg2[1][1] = arg0[1][1] * arg1->y - arg0[0][1] * arg1->x;
-    arg2[1][2] = arg0[1][2] * arg1->y - arg0[0][2] * arg1->x;
-    arg2[1][3] = arg0[1][3] * arg1->y - arg0[0][3] * arg1->x;
-    arg2[2][0] = arg0[2][0];
-    arg2[2][1] = arg0[2][1];
-    arg2[2][2] = arg0[2][2];
-    arg2[2][3] = arg0[2][3];
-    arg2[3][0] = arg0[3][0];
-    arg2[3][1] = arg0[3][1];
-    arg2[3][2] = arg0[3][2];
-    arg2[3][3] = arg0[3][3];
+// dst = turn around z (from sine and cosine) * src. src and dst must not be the same matrix.
+void HuMtxRotZCatSCF(Matrix4f src, Vec2f* rot, Matrix4f dst) {
+    dst[0][0] = src[0][0] * rot->y + src[1][0] * rot->x;
+    dst[0][1] = src[0][1] * rot->y + src[1][1] * rot->x;
+    dst[0][2] = src[0][2] * rot->y + src[1][2] * rot->x;
+    dst[0][3] = src[0][3] * rot->y + src[1][3] * rot->x;
+    dst[1][0] = src[1][0] * rot->y - src[0][0] * rot->x;
+    dst[1][1] = src[1][1] * rot->y - src[0][1] * rot->x;
+    dst[1][2] = src[1][2] * rot->y - src[0][2] * rot->x;
+    dst[1][3] = src[1][3] * rot->y - src[0][3] * rot->x;
+    dst[2][0] = src[2][0];
+    dst[2][1] = src[2][1];
+    dst[2][2] = src[2][2];
+    dst[2][3] = src[2][3];
+    dst[3][0] = src[3][0];
+    dst[3][1] = src[3][1];
+    dst[3][2] = src[3][2];
+    dst[3][3] = src[3][3];
 }

@@ -24,13 +24,9 @@
 #include "cseq.h"
 #include "common.h"
 
-
 static u32 __readVarLen(ALCSeq *s,u32 track);
 static u8  __getTrackByte(ALCSeq *s,u32 track);
 static u32 __alCSeqGetTrackEvent(ALCSeq *seq, u32 track, ALEvent *event); 
-
-//TODO: this doesn't belong here
-INCLUDE_RODATA("asm/nonmatchings/lib/2.0I/audio/cseq", D_800CC430);
 
 void alCSeqNew(ALCSeq *seq, u8 *ptr)
 {
@@ -102,7 +98,6 @@ void alCSeqNextEvent(ALCSeq *seq,ALEvent *evt)
     seq->deltaFlag = 1;
 
 }
-
 
 /*
   Note: If there are no valid tracks (ie. all tracks have
@@ -258,12 +253,10 @@ u32 alCSeqSecToTicks(ALCSeq *seq, f32 sec, u32 tempo)
     return (u32)(((sec * 1000000.0) * seq->base->division) / tempo);
 }
 
-
 s32 alCSeqGetTicks(ALCSeq *seq)
 {
     return seq->lastTicks; 
 }
-
 
 void alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks)
 {

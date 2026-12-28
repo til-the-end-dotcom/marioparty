@@ -1,3 +1,103 @@
-#include "common.h"
+// Maths library: matrix multiplied by another one (HuMtxRotZCatL).
 
-INCLUDE_ASM("asm/nonmatchings/AB3D0", HuMtxRotZCatL);
+#include "common.h"
+#include "hu_geo.h"
+
+void sincosdf(f32 angle, f32 *sine, f32 *cosine);
+// dst = turn around z * src (fixed-point).
+void HuMtxRotZCatL(HuMtxL *src, f32 angle, HuMtxL *dst) {
+    f32 s;
+    f32 c;
+    u32 *si;
+    u32 *sf;
+    u32 u1;
+    u32 u2;
+    s32 *di;
+    s32 *df;
+    s32 e1;
+    s32 e2;
+    Matrix4f a;
+    Matrix4f b;
+
+    sincosdf(angle, &s, &c);
+    dst->int30 = src->int30;
+    dst->int32 = src->int32;
+    dst->frac30 = src->frac30;
+    dst->frac32 = src->frac32;
+    si = (u32 *) &src->int00;
+    sf = (u32 *) &src->frac00;
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si++ << 16) & 0xFFFF0000) | (*sf++ & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[0][0] = e1 * (1.0f / 65536.0f);
+    a[0][1] = e2 * (1.0f / 65536.0f);
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si++ << 16) & 0xFFFF0000) | (*sf++ & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[0][2] = e1 * (1.0f / 65536.0f);
+    a[0][3] = e2 * (1.0f / 65536.0f);
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si++ << 16) & 0xFFFF0000) | (*sf++ & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[1][0] = e1 * (1.0f / 65536.0f);
+    a[1][1] = e2 * (1.0f / 65536.0f);
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si++ << 16) & 0xFFFF0000) | (*sf++ & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[1][2] = e1 * (1.0f / 65536.0f);
+    a[1][3] = e2 * (1.0f / 65536.0f);
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si++ << 16) & 0xFFFF0000) | (*sf++ & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[2][0] = e1 * (1.0f / 65536.0f);
+    a[2][1] = e2 * (1.0f / 65536.0f);
+    u1 = (*si & 0xFFFF0000) | ((*sf >> 16) & 0xFFFF);
+    u2 = ((*si << 16) & 0xFFFF0000) | (*sf & 0xFFFF);
+    e1 = *(s32 *) &u1;
+    e2 = *(s32 *) &u2;
+    a[2][2] = e1 * (1.0f / 65536.0f);
+    a[2][3] = e2 * (1.0f / 65536.0f);
+    b[0][0] = a[0][0] * c + a[1][0] * s;
+    b[0][1] = a[0][1] * c + a[1][1] * s;
+    b[0][2] = a[0][2] * c + a[1][2] * s;
+    b[0][3] = a[0][3] * c + a[1][3] * s;
+    b[1][0] = a[1][0] * c - a[0][0] * s;
+    b[1][1] = a[1][1] * c - a[0][1] * s;
+    b[1][2] = a[1][2] * c - a[0][2] * s;
+    b[1][3] = a[1][3] * c - a[0][3] * s;
+    b[2][0] = a[2][0];
+    b[2][1] = a[2][1];
+    b[2][2] = a[2][2];
+    b[2][3] = a[2][3];
+    di = &dst->int00;
+    df = &dst->frac00;
+    e1 = b[0][0] * 65536.0f;
+    e2 = b[0][1] * 65536.0f;
+    *di++ = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df++ = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = b[0][2] * 65536.0f;
+    e2 = b[0][3] * 65536.0f;
+    *di++ = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df++ = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = b[1][0] * 65536.0f;
+    e2 = b[1][1] * 65536.0f;
+    *di++ = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df++ = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = b[1][2] * 65536.0f;
+    e2 = b[1][3] * 65536.0f;
+    *di++ = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df++ = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = b[2][0] * 65536.0f;
+    e2 = b[2][1] * 65536.0f;
+    *di++ = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df++ = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+    e1 = b[2][2] * 65536.0f;
+    e2 = b[2][3] * 65536.0f;
+    *di = (e1 & 0xFFFF0000) | ((e2 >> 16) & 0xFFFF);
+    *df = ((e1 << 16) & 0xFFFF0000) | (e2 & 0xFFFF);
+}

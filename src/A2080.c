@@ -1,11 +1,15 @@
+// Maths library: vectors (HuVecDot3F and HuVecCross).
+
 #include "common.h"
 
-f32 HuVecDot3F(Vec3f* arg0, Vec3f* arg1) {
-    return (arg0->x * arg1->x) + (arg0->y * arg1->y) + (arg0->z * arg1->z);
+// Dot product.
+f32 HuVecDot3F(Vec3f* a, Vec3f* b) {
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
-void HuVecCross(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2) {
-    arg0->x = (arg1->y * arg2->z) - (arg1->z * arg2->y);
-    arg0->y = (arg1->z * arg2->x) - (arg1->x * arg2->z);
-    arg0->z = (arg1->x * arg2->y) - (arg1->y * arg2->x);
+// Cross product: dst = a x b.
+void HuVecCross(Vec3f* dst, Vec3f* a, Vec3f* b) {
+    dst->x = (a->y * b->z) - (a->z * b->y);
+    dst->y = (a->z * b->x) - (a->x * b->z);
+    dst->z = (a->x * b->y) - (a->y * b->x);
 }

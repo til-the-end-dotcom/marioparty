@@ -1,5 +1,8 @@
+// Maths library: vectors (Vec3SqDistance).
+
 #include "common.h"
 
-f32 Vec3SqDistance(Vec* arg0) {
-    return (arg0->x * arg0->x) + (arg0->y * arg0->y) + (arg0->z * arg0->z);
+// Square of the length of a vector.
+f32 Vec3SqDistance(Vec* v) {
+    return (v->x * v->x) + (v->y * v->y) + (v->z * v->z);
 }

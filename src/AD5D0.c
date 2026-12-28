@@ -1,3 +1,5 @@
+// Maths library: matrix multiplied by another one (HuMtxCatRotL).
+
 #include "common.h"
 
 // INCLUDE_ASM("asm/nonmatchings/AD5D0", HuMtxCatRotL);
@@ -10,20 +12,24 @@
 #define PACK_MTX4(mtx, i, j) (((((u16(*)[4])mtx)[i][j] << 0x10) | (((u16(*)[4])mtx)[4 + i][j])) * USHRT_MINV)
 
 
-void HuMtxCatRotL(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp10;
-    s32 sp14;
-    Matrix4f sp18;
-    Matrix4f sp58;
+void HuMtxL2F(Matrix4f mf, void *m);
+void HuMtxCatRotF(Matrix4f a, Matrix4f b, Matrix4f dst);
 
-    HuMtxL2F(&sp18, arg0);
+// HuMtxCatRotF for fixed-point matrices.
+void HuMtxCatRotL(s32 ml1, s32 ml2, s32 dst) {
+    s32 i;
+    s32 j;
+    Matrix4f a;
+    Matrix4f b;
 
-    for(sp10 = 0; sp10 < 3; sp10++) {
-        for(sp14 = 0; sp14 < 3; sp14++) {
-            sp58[sp10][sp14] = PACK_MTX4(arg1, sp10, sp14);
+    HuMtxL2F(&a, ml1);
+
+    for(i = 0; i < 3; i++) {
+        for(j = 0; j < 3; j++) {
+            b[i][j] = PACK_MTX4(ml2, i, j);
         }
     }
 
-    HuMtxCatRotF(&sp18, &sp58, &sp18);
-    HuMtxF2L(&sp18, arg2);
+    HuMtxCatRotF(&a, &b, &a);
+    HuMtxF2L(&a, dst);
 }

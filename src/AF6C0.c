@@ -1,10 +1,12 @@
+// Maths library: sine, cosine and arc tangent (sindf).
+
 #include "common.h"
 #include "common.h"
 
 extern f32 sindfTbl[];
 extern s32 cosdfSign;
 
-// sin
+// Sine of an angle in degrees. Also notes the sign of the cosine for sincosdf.
 f32 sindf(f32 angle) {
     f32 result;
     f32 angleDegrees;

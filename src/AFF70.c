@@ -1,124 +1,130 @@
+// Maths library: sine, cosine and arc tangent (sindSeries and sindfSeries).
+
 #include "common.h"
 
-extern f32 sindfSignTbl[];
 extern f32 HuMathRecipTblF[];
 extern f32 sindfTbl[];
 extern s32 cosdfSign;
-extern f64 sindSignTbl[];
 extern f64 HuMathEpsilon;
 extern f64 sindTbl[];
 extern f64 HuMathRecipTbl[];
 
 f64 kmc_sqrt(f64);
 
-f64 sindSeries(f64 arg0) {
-    f64 sp10;
-    f64 sp14;
-    f64 sp18;
-    f64 sp1C;
-    s32 pad;
-    f64 sp24;
-    f64 sp28;
-    s32 sp2C;
-    s32 sp30;
-    s32 sp34;
-    s32 sp38;
+// Signs of the terms of the series.
+f64 sindSignTbl[] = { 1.0, 1.0, -1.0, -1.0, 1.0, 0.0 };
+f32 sindfSignTbl[] = { 1.0f, 1.0f, -1.0f, -1.0f, 1.0f };
 
-    sp14 = 1.0;
-    sp2C = 1;
-    sp38 = 0;
-    arg0 -= (s32) (arg0 * (1 / 360.0)) * 360;
+// Sine of an angle in degrees (f64), added up as a series from the nearest whole degree until the terms are too small.
+f64 sindSeries(f64 angle) {
+    f64 result;
+    f64 term;
+    f64 s;
+    f64 c;
+    s32 pad; // NO-EFFECT-REVIEW: never used. Only the size of the stack frame in the ROM asks for it.
+    f64 angleError;
+    f64 angleDegrees;
+    s32 useCosine;
+    s32 i;
+    s32 signNo;
+    s32 inputInQuadrants34;
 
-    if (arg0 < 0) {
-        arg0 += 360.0;
-    }
-    cosdfSign = ((arg0 < 90.0) || (arg0 > 270.0)) ? 1 : -1;
+    term = 1.0;
+    useCosine = 1;
+    inputInQuadrants34 = 0;
+    angle -= (s32) (angle * (1 / 360.0)) * 360;
 
-        if (arg0 > 180.0) {
-        sp38 = 1;
-        arg0 -= 180.0;
+    if (angle < 0) {
+        angle += 360.0;
     }
-    if (arg0 > 90.0) {
-        arg0 = 180.0 - arg0;
+    cosdfSign = ((angle < 90.0) || (angle > 270.0)) ? 1 : -1;
+
+        if (angle > 180.0) {
+        inputInQuadrants34 = 1;
+        angle -= 180.0;
     }
-    sp28 = (s32) (arg0 + 0.5);
-    sp24 = (arg0 - sp28) * (M_PI / 180.0);
-    sp10 = sp18 =  sindTbl[(s32) sp28];
-    sp1C = kmc_sqrt(1 - (sp18 * sp18));
+    if (angle > 90.0) {
+        angle = 180.0 - angle;
+    }
+    angleDegrees = (s32) (angle + 0.5);
+    angleError = (angle - angleDegrees) * (M_PI / 180.0);
+    result = s =  sindTbl[(s32) angleDegrees];
+    c = kmc_sqrt(1 - (s * s));
 
     
-    for (sp34 = 1, sp30 = 1; sp30 < 100; sp34++, sp30++) {
-        sp14 = sp14 * sp24 * HuMathRecipTbl[sp30];
-        if ((sp14 >= -HuMathEpsilon) && (sp14 <= HuMathEpsilon)) {
+    for (signNo = 1, i = 1; i < 100; signNo++, i++) {
+        term = term * angleError * HuMathRecipTbl[i];
+        if ((term >= -HuMathEpsilon) && (term <= HuMathEpsilon)) {
             break;
         }
-        if (sp34 == 4) {
-            sp34 = 0;
+        if (signNo == 4) {
+            signNo = 0;
         }
-        if (sp2C == 1) {
-            sp10 += (sindSignTbl[sp34] > 0) ? (sp14 * sp1C) : (-sp14 * sp1C);
-            sp2C = 0;
+        if (useCosine == 1) {
+            result += (sindSignTbl[signNo] > 0) ? (term * c) : (-term * c);
+            useCosine = 0;
         } else {
-            sp10 += (sindSignTbl[sp34] > 0) ? (sp14 * sp18) : (-sp14 * sp18);
-            sp2C = 1;
+            result += (sindSignTbl[signNo] > 0) ? (term * s) : (-term * s);
+            useCosine = 1;
         }
     }
 
-    return (sp38 ? -sp10 : sp10);
+    return (inputInQuadrants34 ? -result : result);
 }
 
-f32 sindfSeries(f32 arg0) {
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    s32 pad;
-    f32 sp24;
-    f32 sp28;
-    s32 sp2C;
-    s32 sp30;
-    s32 sp34;
-    s32 sp38;
+// Sine of an angle in degrees, added up as a series.
+f32 sindfSeries(f32 angle) {
+    f32 result;
+    f32 term;
+    f32 s;
+    f32 c;
+    s32 pad; // NO-EFFECT-REVIEW: never used. Only the size of the stack frame in the ROM asks for it.
+    f32 angleError;
+    f32 angleDegrees;
+    s32 useCosine;
+    s32 i;
+    s32 signNo;
+    s32 inputInQuadrants34;
 
-    sp14 = 1.0f;
-    sp2C = 1;
-    sp38 = 0;
-    arg0 -= (s32) (arg0 * (1 / 360.0f)) * 360.0f;
+    term = 1.0f;
+    useCosine = 1;
+    inputInQuadrants34 = 0;
+    angle -= (s32) (angle * (1 / 360.0f)) * 360.0f;
 
-    if (arg0 < 0.0f) {
-        arg0 += 360.0f;
+    if (angle < 0.0f) {
+        angle += 360.0f;
     }
-    cosdfSign = ((arg0 < 90.0f) || (arg0 > 270.0f)) ? 1 : -1;
+    cosdfSign = ((angle < 90.0f) || (angle > 270.0f)) ? 1 : -1;
 
-        if (arg0 > 180.0f) {
-        sp38 = !sp38;
-        arg0 -= 180.0f;
+        if (angle > 180.0f) {
+        inputInQuadrants34 = !inputInQuadrants34;
+        angle -= 180.0f;
     }
-    if (arg0 > 90.0f) {
-        arg0 = 180.0f - arg0;
+    if (angle > 90.0f) {
+        angle = 180.0f - angle;
     }
-    sp28 = (s32) (arg0 + 0.5f);
-    sp24 = (arg0 - sp28) * (f32)(M_PI / 180.0f);
-    sp10 = sp18 =  sindfTbl[(s32) sp28];
-    sp1C = kmc_sqrtf(1.0f - (sp18 * sp18));
+    angleDegrees = (s32) (angle + 0.5f);
+    angleError = (angle - angleDegrees) * (f32)(M_PI / 180.0f);
+    result = s =  sindfTbl[(s32) angleDegrees];
+    c = kmc_sqrtf(1.0f - (s * s));
 
     
-    for (sp34 = 1, sp30 = 1; sp30 < 100; sp34++, sp30++) {
-        sp14 = sp14 * sp24 * HuMathRecipTblF[sp30];
-        if ((sp14 >= -1e-7f) && (sp14 <= 1e-7f)) {
+    for (signNo = 1, i = 1; i < 100; signNo++, i++) {
+        term = term * angleError * HuMathRecipTblF[i];
+        if ((term >= -1e-7f) && (term <= 1e-7f)) {
             break;
         }
-        if (sp34 == 4) {
-            sp34 = 0;
+        if (signNo == 4) {
+            signNo = 0;
         }
-        if (sp2C == 1) {
-            sp10 += (sindfSignTbl[sp34] > 0.0f) ? (sp14 * sp1C) : (-sp14 * sp1C);
-            sp2C = 0;
+        if (useCosine == 1) {
+            result += (sindfSignTbl[signNo] > 0.0f) ? (term * c) : (-term * c);
+            useCosine = 0;
         } else {
-            sp10 += (sindfSignTbl[sp34] > 0.0f) ? (sp14 * sp18) : (-sp14 * sp18);
-            sp2C = 1;
+            result += (sindfSignTbl[signNo] > 0.0f) ? (term * s) : (-term * s);
+            useCosine = 1;
         }
     }
 
-    return (sp38 ? -sp10 : sp10);
+    return (inputInQuadrants34 ? -result : result);
 }

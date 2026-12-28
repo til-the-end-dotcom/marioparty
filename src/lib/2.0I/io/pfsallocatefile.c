@@ -106,7 +106,6 @@ s32 __osPfsDeclearPage(OSPfs *pfs, __OSInode *inode, int file_size_in_pages, int
     int j;
     int spage;
     int old_page;
-    int i;
     s32 ret = 0;
     int offset = bank > 0 ? 1 : pfs->inode_start_page;
 

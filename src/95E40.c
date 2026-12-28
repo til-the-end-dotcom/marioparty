@@ -1,3 +1,9 @@
+// Nintendo 64 library (libultra): __osViGetCurrentContext.
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/95E40", __osViGetCurrentContext);
+extern s32 __osViCurr;
+
+s32 __osViGetCurrentContext(void) {
+    return __osViCurr;
+}

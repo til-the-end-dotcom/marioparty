@@ -12,15 +12,15 @@
 
 #include "guint.h"
 
+unsigned int xseed = 174823885;
+
 /*
  *  Return a pseudorandom 32 bit number
  *  try the RAND macro too
  *   
  */
-extern unsigned int xseed;
 int guRandom(void)
 {
-    // static unsigned int xseed = 174823885; TODO: Add this to data section?
     unsigned int x;
 
     x = (xseed<<2) + 2;

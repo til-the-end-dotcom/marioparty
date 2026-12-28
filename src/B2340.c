@@ -1,4 +1,8 @@
+// C library of the compiler (KMC): kmc_sqrt.
+
 #include "common.h"
 
-// sqrtd
-INCLUDE_ASM("asm/nonmatchings/B2340", kmc_sqrt);
+// Square root (f64).
+f64 kmc_sqrt(f64 x) {
+    return __builtin_fsqrt(x);
+}

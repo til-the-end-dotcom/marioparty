@@ -1,8 +1,10 @@
+// Maths library: sine, cosine and arc tangent (cosdf).
+
 #include "common.h"
 
 extern f32 sindfTbl[];
 
-// cosf
+// Cosine of an angle in degrees.
 f32 cosdf(f32 angle) {
     f32 result;
     f32 angleDegrees;

@@ -1,4 +1,8 @@
+// C library of the compiler (KMC): memset and setmem.
+
 #include "common.h"
+
+void setmem(void *dst, unsigned int n, int c);
 
 // Initializes all bytes of a struct (arg0) with the same value (arg1).
 void* memset(void* arg0, u8 arg1, u32 size) {
@@ -45,4 +49,7 @@ void* memset(void* arg0, u8 arg1, u32 size) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/9C370", setmem);
+// Fills memory with a byte.
+void setmem(void *dst, unsigned int n, int c) {
+    ((void *(*)(void *, s32, u32))memset)(dst, c, n);
+}

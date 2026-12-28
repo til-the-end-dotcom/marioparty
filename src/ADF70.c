@@ -1,12 +1,15 @@
+// Maths library: point multiplied by a matrix (HuMtxMulVecPerspF).
+
 #include "common.h"
 
-void HuMtxMulVecPerspF(f32 arg0[4][4], Vec3f* arg1, Vec3f* arg2) {
-    f32 sp0 = arg1->x;
-    f32 sp4 = arg1->y;
-    f32 sp8 = arg1->z;
-    f32 spC =  1.0f / ((arg0[0][3] * sp0) + (arg0[1][3] * sp4) + (arg0[2][3] * sp8) + (arg0[3][3]));
+// Point * matrix, divided by w (for a projection).
+void HuMtxMulVecPerspF(f32 mf[4][4], Vec3f* v, Vec3f* dst) {
+    f32 x = v->x;
+    f32 y = v->y;
+    f32 z = v->z;
+    f32 wInv =  1.0f / ((mf[0][3] * x) + (mf[1][3] * y) + (mf[2][3] * z) + (mf[3][3]));
 
-    arg2->x = ((arg0[0][0] * sp0) + (arg0[1][0] * sp4) + (arg0[2][0] * sp8) + (arg0[3][0])) * spC;
-    arg2->y = ((arg0[0][1] * sp0) + (arg0[1][1] * sp4) + (arg0[2][1] * sp8) + (arg0[3][1])) * spC;
-    arg2->z = ((arg0[0][2] * sp0) + (arg0[1][2] * sp4) + (arg0[2][2] * sp8) + (arg0[3][2])) * spC;
+    dst->x = ((mf[0][0] * x) + (mf[1][0] * y) + (mf[2][0] * z) + (mf[3][0])) * wInv;
+    dst->y = ((mf[0][1] * x) + (mf[1][1] * y) + (mf[2][1] * z) + (mf[3][1])) * wInv;
+    dst->z = ((mf[0][2] * x) + (mf[1][2] * y) + (mf[2][2] * z) + (mf[3][2])) * wInv;
 }

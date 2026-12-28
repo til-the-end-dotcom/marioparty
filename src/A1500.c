@@ -1,3 +1,11 @@
+// Maths library: HuMathZeroCheck.
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/A1500", HuMathZeroCheck);
+extern f32 HuMathEpsilonF;
+
+// Is a number nearly 0?
+s32 HuMathZeroCheck(f32 x) {
+
+    return (-HuMathEpsilonF <= x) && (x <= HuMathEpsilonF);
+}

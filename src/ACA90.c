@@ -1,12 +1,15 @@
+// Maths library: matrix multiplied by another one (HuMtxCatTransF).
+
 #include "common.h"
 
-void HuMtxCatTransF(Matrix4f arg0, Vec3f* arg1, Matrix4f arg2) {
+// dst = src * movement.
+void HuMtxCatTransF(Matrix4f src, Vec3f* trans, Matrix4f dst) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        arg2[i][0] = arg0[i][0] + arg0[i][3] * arg1->x;
-        arg2[i][1] = arg0[i][1] + arg0[i][3] * arg1->y;
-        arg2[i][2] = arg0[i][2] + arg0[i][3] * arg1->z;
-        arg2[i][3] = arg0[i][3];
+        dst[i][0] = src[i][0] + src[i][3] * trans->x;
+        dst[i][1] = src[i][1] + src[i][3] * trans->y;
+        dst[i][2] = src[i][2] + src[i][3] * trans->z;
+        dst[i][3] = src[i][3];
     }
 }

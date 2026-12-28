@@ -1,3 +1,10 @@
+// Maths library: vectors (HuVecSubtract).
+
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/A1A80", HuVecSubtract);
+// dst = a - b.
+void HuVecSubtract(Vec3f *dst, Vec3f *a, Vec3f *b) {
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
