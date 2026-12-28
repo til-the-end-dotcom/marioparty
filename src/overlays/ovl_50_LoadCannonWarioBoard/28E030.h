@@ -3,7 +3,7 @@
 void func_800F66B4_LoadCannonWarioBoard(void); 
 void func_800F6918_LoadCannonWarioBoard(void);
 void func_800F6A54_LoadCannonWarioBoard(void);
-void func_8004DBD4(s32, u8);
+void sMBWinInputExec(s32, u8);
 void func_800F68F4_LoadCannonWarioBoard(omObjData*);
 void func_800F6A28_LoadCannonWarioBoard(void);
 void func_800F6AF4_LoadCannonWarioBoard(void);

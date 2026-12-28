@@ -44,9 +44,9 @@ extern s16 D_800FCD16_BumperBalls;
 extern s32 D_800FCD24_BumperBalls;
 extern s32 D_800FCD28_BumperBalls;
 extern s16 D_800FCFF4_BumperBalls;
-extern s16 D_800F3778;
+extern s16 gNumOfControllers;
 
-extern s32 D_800EDEC0;
+extern s32 MgHitList;
 extern char D_800FCC28_BumperBalls[];
 extern s16 D_800FCD12_BumperBalls;
 extern s16 D_800FCD18_BumperBalls;

@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern f64 D_800C7EB0;
+extern f64 HuMathExpHalfLimit;
 
-void func_800B16E0(f64 arg0) {
-    D_800C7EB0 = arg0;
+void HuMathExpHalfLimitSet(f64 arg0) {
+    HuMathExpHalfLimit = arg0;
 }

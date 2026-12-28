@@ -163,8 +163,8 @@ void func_800F8D1C_BuriedTreasure(unkStructSize0x5C* arg0) {
         var_f26 = arg0->unk_06;
     }
 
-    for (i = 0; i < D_800F2BC0; i++) {
-        temp_v0 = func_800F8914_BuriedTreasure(D_800F3FB0[i]);
+    for (i = 0; i < MgPlayerNum; i++) {
+        temp_v0 = func_800F8914_BuriedTreasure(MgPlayerObjs[i]);
 
         if (temp_v0 == arg0 || temp_v0->unk_08 < 0) {
             continue;
@@ -217,7 +217,7 @@ s16 func_800F8EF0_BuriedTreasure(f32* arg0, f32* arg1, s16 arg2) {
     var_f24 = 0.0f;
     var_f28 = 0.0f;
     var_f26 = 65535.0f;
-    temp_s6 = D_800EC700[D_800FC198_BuriedTreasure[3]]->unk_00;
+    temp_s6 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00;
     temp_s5 = temp_s6->unk_00 + ((s16) *arg0 + 148) / 2 + ((s16) *arg1 + 108) * temp_s6->unk_04 / 2;
 
     var_f22 = -12.0f;
@@ -285,8 +285,8 @@ u16 func_800F92D4_BuriedTreasure(f32 arg0, f32 arg1, s16 arg2, void* arg3, s16* 
     var_a3 = arg3;
     var_s0 = 0;
     var_s1 = 0;
-    temp_t3 = D_800EC700[D_800FC198_BuriedTreasure[1]]->unk_00;
-    temp_t7 = D_800EC700[D_800FC198_BuriedTreasure[3]]->unk_00;
+    temp_t3 = HuSprResTbl[D_800FC198_BuriedTreasure[1]]->unk_00;
+    temp_t7 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00;
     temp_t9 = temp_t7->unk_00 + ((s16) arg0 + 148 + ((s16) arg1 + 108) * temp_t7->unk_04) / 2;
     temp_t5 = temp_t3->unk_00 + ((s16) arg0 + 148 + ((s16) arg1 + 108) * temp_t3->unk_04) * 2;
     temp_f0 = (s16) arg0;
@@ -338,7 +338,7 @@ u16 func_800F92D4_BuriedTreasure(f32 arg0, f32 arg1, s16 arg2, void* arg3, s16* 
 }
 
 void func_800F9700_BuriedTreasure(Gfx* arg0) {
-    u8* timg = D_800EC700[D_800FC198_BuriedTreasure[1]]->unk_00->unk_00;
+    u8* timg = HuSprResTbl[D_800FC198_BuriedTreasure[1]]->unk_00->unk_00;
     s16 i;
 
     gDPPipeSync(arg0++);
@@ -370,34 +370,34 @@ void func_800F9990_BuriedTreasure(void) {
     D_800FC198_BuriedTreasure[5] = InitSprite(0x34);
 
     for (i = 0; i < ARRAY_COUNT(D_800FC040_BuriedTreasure); i++) {
-        D_800FC040_BuriedTreasure[i] = func_80064EF4(1, 0);
+        D_800FC040_BuriedTreasure[i] = SprCreate(1, 0);
 
-        func_80067208(D_800FC040_BuriedTreasure[i], 0, D_800FC198_BuriedTreasure[2 - i], 0);
-        func_800672B0(D_800FC040_BuriedTreasure[i], 0, 0);
+        SprAnimSet(D_800FC040_BuriedTreasure[i], 0, D_800FC198_BuriedTreasure[2 - i], 0);
+        HuSprAnmModeSet(D_800FC040_BuriedTreasure[i], 0, 0);
 
         if (i == 0) {
-            func_800674BC(D_800FC040_BuriedTreasure[i], 0, 0x4000);
+            SprAttrSet(D_800FC040_BuriedTreasure[i], 0, 0x4000);
         } else {
-            func_800674BC(D_800FC040_BuriedTreasure[i], 0, 0x1000);
+            SprAttrSet(D_800FC040_BuriedTreasure[i], 0, 0x1000);
         }
 
-        func_80066DC4(D_800FC040_BuriedTreasure[i], 0, 0xA0, 0x78);
-        func_80067354(D_800FC040_BuriedTreasure[i], 0, 1.0f, 1.0f);
-        func_800671DC(D_800FC040_BuriedTreasure[i], 0, 0);
-        func_80067384(D_800FC040_BuriedTreasure[i], 0, 0x8000);
+        SprPosSet(D_800FC040_BuriedTreasure[i], 0, 0xA0, 0x78);
+        SprScaleSet(D_800FC040_BuriedTreasure[i], 0, 1.0f, 1.0f);
+        SprBankSet(D_800FC040_BuriedTreasure[i], 0, 0);
+        SprPrioSet(D_800FC040_BuriedTreasure[i], 0, 0x8000);
     }
 
     D_800FC5E8_BuriedTreasure = HuMemDirectMalloc(1024 * sizeof(Gfx));
     func_800F9700_BuriedTreasure(D_800FC5E8_BuriedTreasure);
-    func_80024198(0xC0, D_800FC5E8_BuriedTreasure, 4);
+    Hu3DDisplayListModelCreate(0xC0, D_800FC5E8_BuriedTreasure, 4);
 
     for (i = 0; i < ARRAY_COUNT(D_800FC1C0_BuriedTreasure); i++) {
         D_800FC1C0_BuriedTreasure[i].unk_00 = 0;
         D_800FC1C0_BuriedTreasure[i].unk_02 = 0;
-        D_800FC1C0_BuriedTreasure[i].unk_04 = func_80064EF4(1, 0);
+        D_800FC1C0_BuriedTreasure[i].unk_04 = SprCreate(1, 0);
 
-        func_80067480(D_800FC1C0_BuriedTreasure[i].unk_04, 0, -1);
-        func_800674BC(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xC000);
+        SprAttrReset(D_800FC1C0_BuriedTreasure[i].unk_04, 0, -1);
+        SprAttrSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xC000);
 
         D_800FC1C0_BuriedTreasure[i].unk_06 = 0;
         D_800FC1C0_BuriedTreasure[i].unk_08 = 0.0f;
@@ -422,12 +422,12 @@ s16 func_800F9C40_BuriedTreasure(s16 arg0, f32 arg1, f32 arg2, s16 arg3) {
         D_800FC1C0_BuriedTreasure[i].unk_0C = arg2;
 
         if (D_800FC1C0_BuriedTreasure[i].unk_04 >= 0) {
-            func_8006752C(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x100);
-            func_80067480(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xFFFF);
-            func_800674BC(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x1000);
-            func_80067354(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1.0f, 1.0f);
-            func_800672B0(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1);
-            func_800673B0(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0.0f);
+            HuSprAlphaSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x100);
+            SprAttrReset(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0xFFFF);
+            SprAttrSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0x1000);
+            SprScaleSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1.0f, 1.0f);
+            HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 1);
+            SprRotSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, 0.0f);
         }
 
         D_800FC1C0_BuriedTreasure[i].unk_10 = D_800FC1C0_BuriedTreasure[i].unk_12 = D_800FC1C0_BuriedTreasure[i].unk_14 = D_800FC1C0_BuriedTreasure[i].unk_16 = 0;
@@ -443,7 +443,7 @@ void func_800F9DCC_BuriedTreasure(s16 arg0) {
     D_800FC1C0_BuriedTreasure[arg0].unk_00 = 0;
 
     if (D_800FC1C0_BuriedTreasure[arg0].unk_04 >= 0) {
-        func_800674BC(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x8000);
+        SprAttrSet(D_800FC1C0_BuriedTreasure[arg0].unk_04, 0, 0x8000);
     }
 }
 
@@ -474,7 +474,7 @@ void func_800F9E10_BuriedTreasure(void) {
         }
 
         if (D_800FC1C0_BuriedTreasure[i].unk_00 != 0 && D_800FC1C0_BuriedTreasure[i].unk_04 >= 0) {
-            func_80066DC4(D_800FC1C0_BuriedTreasure[i].unk_04, 0, D_800FC1C0_BuriedTreasure[i].unk_08 + 160.0, D_800FC1C0_BuriedTreasure[i].unk_0C + 120.0);
+            SprPosSet(D_800FC1C0_BuriedTreasure[i].unk_04, 0, D_800FC1C0_BuriedTreasure[i].unk_08 + 160.0, D_800FC1C0_BuriedTreasure[i].unk_0C + 120.0);
         }
     }
 }
@@ -491,8 +491,8 @@ void func_800F9F90_BuriedTreasure(void) {
     D_800FC0B8_BuriedTreasure[2] = InitSprite(0x21);
     D_800FC0B8_BuriedTreasure[3] = InitSprite(0x2A);
 
-    var_a0 = D_800EC700[D_800FC0B8_BuriedTreasure[2]]->unk_00;
-    for (i = 0; i < D_800EC700[D_800FC0B8_BuriedTreasure[2]]->unk_10; i++) {
+    var_a0 = HuSprResTbl[D_800FC0B8_BuriedTreasure[2]]->unk_00;
+    for (i = 0; i < HuSprResTbl[D_800FC0B8_BuriedTreasure[2]]->unk_10; i++) {
         var_a0->unk_08 = 16;
         var_a0->unk_0A = 16;
         var_a0++;
@@ -511,7 +511,7 @@ void func_800FA0B4_BuriedTreasure(void) {
 
     if (D_800FC5EC_BuriedTreasure < 0 && func_800FB780_BuriedTreasure() == 2) {
         GwPlayer[D_800FC5EC_BuriedTreasure].coins_mg += 10;
-        func_80060F04(D_800FC5EC_BuriedTreasure, 20, 0, 20);
+        omVibrate(D_800FC5EC_BuriedTreasure, 20, 0, 20);
     }
 }
 
@@ -557,12 +557,12 @@ void func_800FA138_BuriedTreasure(void) {
             *var_s2->unk_00 = func_800F9C40_BuriedTreasure(2, var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0);
             temp_s0 = D_800FC1C0_BuriedTreasure[*var_s2->unk_00].unk_04;
 
-            func_80067384(temp_s0, 0, 0x7FFE);
-            func_80067208(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
-            func_800672B0(temp_s0, 0, 0);
-            func_800674BC(temp_s0, 0, 0x4000);
-            func_800671DC(temp_s0, 0, 2);
-            func_80067354(temp_s0, 0, 0.65f, 0.65f);
+            SprPrioSet(temp_s0, 0, 0x7FFE);
+            SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
+            HuSprAnmModeSet(temp_s0, 0, 0);
+            SprAttrSet(temp_s0, 0, 0x4000);
+            SprBankSet(temp_s0, 0, 2);
+            SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
         } else {
             var_s2->unk_00 = HuMemDirectMalloc(10 * sizeof(u16));
             var_s2->unk_04 = 10;
@@ -571,14 +571,14 @@ void func_800FA138_BuriedTreasure(void) {
                 var_s2->unk_00[j] = func_800F9C40_BuriedTreasure(2, var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0);
                 temp_s0 = D_800FC1C0_BuriedTreasure[var_s2->unk_00[j]].unk_04;
 
-                func_80067384(temp_s0, 0, 0x7FFE);
-                func_80067208(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
-                func_800672B0(temp_s0, 0, 0);
-                func_800674BC(temp_s0, 0, 0x4000);
-                func_80067208(temp_s0, 0, D_800FC0B8_BuriedTreasure[2], 0);
-                func_800672B0(temp_s0, 0, 0);
-                func_80067354(temp_s0, 0, 0.65f, 0.65f);
-                func_800674BC(temp_s0, 0, 0xC80C);
+                SprPrioSet(temp_s0, 0, 0x7FFE);
+                SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[0], 3);
+                HuSprAnmModeSet(temp_s0, 0, 0);
+                SprAttrSet(temp_s0, 0, 0x4000);
+                SprAnimSet(temp_s0, 0, D_800FC0B8_BuriedTreasure[2], 0);
+                HuSprAnmModeSet(temp_s0, 0, 0);
+                SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
+                SprAttrSet(temp_s0, 0, 0xC80C);
             }
 
             var_s2->unk_24 = 0;
@@ -588,8 +588,8 @@ void func_800FA138_BuriedTreasure(void) {
             D_800FC060_BuriedTreasure->model[1] = LoadFormFile(0x150006, 0x9D);
             D_800FC060_BuriedTreasure->model[2] = LoadFormFile(0x150005, 0x49D);
 
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[0]].unk_4C = 0.0f;
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[2]].unk_4C = 0.0f;
+            HmfModelData[D_800FC060_BuriedTreasure->model[0]].motionSpeed = 0.0f;
+            HmfModelData[D_800FC060_BuriedTreasure->model[2]].motionSpeed = 0.0f;
 
             func_800F8BB8_BuriedTreasure(var_s2->unk_0C - 160, var_s2->unk_0E - 120, -400.0f, &sp18);
 
@@ -605,13 +605,13 @@ void func_800FA138_BuriedTreasure(void) {
 
             for (j = 0; j < 2; j++) {
                 if (j == 0) {
-                    func_80025798(D_800FC060_BuriedTreasure->model[1], D_800FC060_BuriedTreasure->trans.x, D_800FC060_BuriedTreasure->trans.y, D_800FC060_BuriedTreasure->trans.z);
+                    Hu3DModelPosSet(D_800FC060_BuriedTreasure->model[1], D_800FC060_BuriedTreasure->trans.x, D_800FC060_BuriedTreasure->trans.y, D_800FC060_BuriedTreasure->trans.z);
                 } else {
                     func_800F8BB8_BuriedTreasure(var_s2->unk_0C - 160, var_s2->unk_0E - 120, 0.0f, &sp18);
-                    func_80025798(D_800FC060_BuriedTreasure->model[j + 1], sp18.x, sp18.y, sp18.z);
+                    Hu3DModelPosSet(D_800FC060_BuriedTreasure->model[j + 1], sp18.x, sp18.y, sp18.z);
                 }
-                func_80025830(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->scale.x, D_800FC060_BuriedTreasure->scale.y, D_800FC060_BuriedTreasure->scale.z);
-                func_800257E4(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->rot.x, D_800FC060_BuriedTreasure->rot.y, D_800FC060_BuriedTreasure->rot.z);
+                Hu3DModelScaleSet(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->scale.x, D_800FC060_BuriedTreasure->scale.y, D_800FC060_BuriedTreasure->scale.z);
+                Hu3DModelRotSet(D_800FC060_BuriedTreasure->model[j + 1], D_800FC060_BuriedTreasure->rot.x, D_800FC060_BuriedTreasure->rot.y, D_800FC060_BuriedTreasure->rot.z);
             }
 
             var_s2->unk_20 = D_800FC060_BuriedTreasure;
@@ -640,19 +640,19 @@ void func_800FA138_BuriedTreasure(void) {
         var_s2->unk_08 = 0;
         temp_s0 = D_800FC1C0_BuriedTreasure[*var_s2->unk_00].unk_04;
 
-        func_80067384(temp_s0, 0, 0x7FFE);
-        func_80067208(temp_s0, 0, D_800FC198_BuriedTreasure[0], 0);
-        func_800672B0(temp_s0, 0, 0);
-        func_800674BC(temp_s0, 0, 0x4008);
-        func_80067354(temp_s0, 0, 0.65f, 0.65f);
+        SprPrioSet(temp_s0, 0, 0x7FFE);
+        SprAnimSet(temp_s0, 0, D_800FC198_BuriedTreasure[0], 0);
+        HuSprAnmModeSet(temp_s0, 0, 0);
+        SprAttrSet(temp_s0, 0, 0x4008);
+        SprScaleSet(temp_s0, 0, 0.65f, 0.65f);
 
         temp_f12 = var_s2->unk_0E - D_800FC5C0_BuriedTreasure[0].unk_0E;
         temp_f14 = D_800FC5C0_BuriedTreasure[0].unk_0C - var_s2->unk_0C;
         var_s2++;
 
-        temp_f2 = func_8009B618(func_800B0CD8(temp_f12, temp_f14) + 360.0 + 22.5, 360.0) / 45.0;
-        func_800673B0(temp_s0, 0, temp_f2 / 2 * 90.0 - 90.0);
-        func_800671DC(temp_s0, 0, temp_f2 & 1);
+        temp_f2 = fmod(atan2df(temp_f12, temp_f14) + 360.0 + 22.5, 360.0) / 45.0;
+        SprRotSet(temp_s0, 0, temp_f2 / 2 * 90.0 - 90.0);
+        SprBankSet(temp_s0, 0, temp_f2 & 1);
     }
 }
 
@@ -703,11 +703,11 @@ void func_800FA90C_BuriedTreasure(void) {
                 if (var_s1->unk_0A == 1) {
                     temp_s0 = var_s1->unk_20;
                     if (temp_s0->work[0] & 7) {
-                        D_800F2B7C[temp_s0->unk_40[0]].unk_20 &= ~4;
-                        D_800F2B7C[temp_s0->unk_40[1]].unk_20 |= 4;
+                        HmfModelData[temp_s0->unk_40[0]].unk_20 &= ~4;
+                        HmfModelData[temp_s0->unk_40[1]].unk_20 |= 4;
                     } else {
-                        D_800F2B7C[temp_s0->unk_40[0]].unk_20 |= 4;
-                        D_800F2B7C[temp_s0->unk_40[1]].unk_20 &= ~4;
+                        HmfModelData[temp_s0->unk_40[0]].unk_20 |= 4;
+                        HmfModelData[temp_s0->unk_40[1]].unk_20 &= ~4;
                     }
                     temp_s0->work[0]++;
                 }
@@ -719,15 +719,15 @@ void func_800FA90C_BuriedTreasure(void) {
                     var_s1->unk_0A++;
                     temp_s0 = var_s1->unk_20;
                     var_v0 = var_s1->unk_0A;
-                    temp_f20_3 = func_800AEAC0((var_v0 - 2) * D_800FBF90_BuriedTreasure) * D_800FBF98_BuriedTreasure;
-                    func_80025830(temp_s0->unk_40[2], temp_f20_3 + temp_s0->unk_30, temp_f20_3 + temp_s0->unk_34, temp_f20_3 + temp_s0->unk_38);
+                    temp_f20_3 = sindf((var_v0 - 2) * D_800FBF90_BuriedTreasure) * D_800FBF98_BuriedTreasure;
+                    Hu3DModelScaleSet(temp_s0->unk_40[2], temp_f20_3 + temp_s0->unk_30, temp_f20_3 + temp_s0->unk_34, temp_f20_3 + temp_s0->unk_38);
                 } else if (var_s1->unk_0A >= 32) {
                     if (var_s1->unk_0A == 32) {
                         temp_f22_2 = var_s1->unk_0C - 160 - var_s4->unk_0C;
                         temp_f20_2 = var_s1->unk_0E - 120 - D_800FBFA0_BuriedTreasure - var_s4->unk_10;
 
                         var_s1->unk_14 = sqrtf(SQ(temp_f22_2) + SQ(temp_f20_2));
-                        var_s1->unk_18 = func_800B0CD8(temp_f22_2, temp_f20_2) - D_800FBFA8_BuriedTreasure;
+                        var_s1->unk_18 = atan2df(temp_f22_2, temp_f20_2) - D_800FBFA8_BuriedTreasure;
 
                         if (var_s1->unk_18 < 0.0f) {
                             var_s1->unk_18 += 360.0f;
@@ -737,9 +737,9 @@ void func_800FA90C_BuriedTreasure(void) {
                     if ((var_s1->unk_0A & 1) == 0 && var_s1->unk_24 < var_s1->unk_04) {
                         for (j = 0; j < var_s1->unk_24 + 1; j++) {
                             temp_s3 = var_s1->unk_00[j];
-                            func_80067480(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0xC000);
-                            func_800672B0(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1);
-                            func_80067284(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1.0f);
+                            SprAttrReset(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0xC000);
+                            HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1);
+                            HuSprAnmSpeedSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 1.0f);
                         }
                         var_s1->unk_24++;
                     }
@@ -749,25 +749,25 @@ void func_800FA90C_BuriedTreasure(void) {
                         if (!(D_800FC1C0_BuriedTreasure[temp_s3].unk_00 & 0x80)) {
                             if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 < 16) {
                                 temp_f20_3 = D_800FC1C0_BuriedTreasure[temp_s3].unk_10 / D_800FBF80_BuriedTreasure;
-                                func_80067354(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure);
+                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure, temp_f20_3 * D_800FBF88_BuriedTreasure + D_800FBFB0_BuriedTreasure);
                                 D_800FC1C0_BuriedTreasure[temp_s3].unk_08 = var_s1->unk_0C - 160;
                                 D_800FC1C0_BuriedTreasure[temp_s3].unk_0C = var_s1->unk_0E - 120 - temp_f20_3 * D_800FBFB8_BuriedTreasure;
                             } else if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 < 32) {
                                 temp_f20_3 = (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 - 16) / D_800FBF80_BuriedTreasure;
-                                func_80067354(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure);
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_08 = func_800AEFD0(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_0C;
-                                D_800FC1C0_BuriedTreasure[temp_s3].unk_0C = func_800AEAC0(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_10;
+                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure, D_800FBFC0_BuriedTreasure - temp_f20_3 * D_800FBF88_BuriedTreasure);
+                                D_800FC1C0_BuriedTreasure[temp_s3].unk_08 = cosdf(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_0C;
+                                D_800FC1C0_BuriedTreasure[temp_s3].unk_0C = sindf(temp_f20_3 * D_800FBFC8_BuriedTreasure - var_s1->unk_18) * (var_s1->unk_14 - temp_f20_3 * var_s1->unk_14) + var_s4->unk_10;
                             }
 
                             D_800FC1C0_BuriedTreasure[temp_s3].unk_10++;
                             if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 == 32) {
-                                func_80067208(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FC0BE_BuriedTreasure, 0);
-                                func_800674F4(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 255, 255, 190);
-                                func_800672B0(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2);
-                                func_80067354(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2.0f, 2.0f);
+                                SprAnimSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, D_800FC0BE_BuriedTreasure, 0);
+                                HuSprColorSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 255, 255, 190);
+                                HuSprAnmModeSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2);
+                                SprScaleSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 2.0f, 2.0f);
                                 PlaySound(0xFC);
-                            } else if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 > 32 && func_80067328(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0) & 4) {
-                                func_800674BC(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0x8000);
+                            } else if (D_800FC1C0_BuriedTreasure[temp_s3].unk_10 > 32 && HuSprAnmFlagsGet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0) & 4) {
+                                SprAttrSet(D_800FC1C0_BuriedTreasure[temp_s3].unk_04, 0, 0x8000);
                                 D_800FC1C0_BuriedTreasure[temp_s3].unk_00 |= 0x80;
                                 var_s1->unk_25--;
                             }
@@ -776,7 +776,7 @@ void func_800FA90C_BuriedTreasure(void) {
 
                     if (var_s1->unk_0A < 63) {
                         temp_s0 = var_s1->unk_20;
-                        D_800F2B7C[temp_s0->unk_40[2]].unk_20 ^= 4;
+                        HmfModelData[temp_s0->unk_40[2]].unk_20 ^= 4;
                     }
 
                     var_s1->unk_0A++;
@@ -791,7 +791,7 @@ void func_800FA90C_BuriedTreasure(void) {
                 break;
             case 1:
                 if (var_s1->unk_0A >= 2) {
-                    func_80067480(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, 0x4000);
+                    SprAttrReset(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, 0x4000);
 
                     var_s4 = func_800F8914_BuriedTreasure(var_s1->unk_1C);
                     sp28[0] = var_s4->unk_0C;
@@ -806,7 +806,7 @@ void func_800FA90C_BuriedTreasure(void) {
                             temp_f20_3 = 1.0f;
                         }
 
-                        func_80067354(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, temp_f20_3 + D_800FBFE0_BuriedTreasure, temp_f20_3 + D_800FBFE0_BuriedTreasure);
+                        SprScaleSet(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, temp_f20_3 + D_800FBFE0_BuriedTreasure, temp_f20_3 + D_800FBFE0_BuriedTreasure);
 
                         D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_08 = var_s1->unk_0C - 160 + temp_f20_3 * (sp28[0] - (var_s1->unk_0C - 160));
                         D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_0C = var_s1->unk_0E - 120 + temp_f20_3 * (sp28[1] - 32.0f - (var_s1->unk_0E - 120));
@@ -815,10 +815,10 @@ void func_800FA90C_BuriedTreasure(void) {
                     } else if (var_s1->unk_0A > 16 && var_s1->unk_0A < 32) {
                         temp_f20_3 = (var_s1->unk_0A - 17) * D_800FBFE8_BuriedTreasure;
 
-                        func_80067354(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3);
+                        SprScaleSet(D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_04, 0, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3, D_800FBFF0_BuriedTreasure - 2.0f * temp_f20_3);
 
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_08 = func_800AEFD0(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[0];
-                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_0C = func_800AEAC0(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[1];
+                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_08 = cosdf(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[0];
+                        D_800FC1C0_BuriedTreasure[*var_s1->unk_00].unk_0C = sindf(temp_f20_3 * D_800FBFF8_BuriedTreasure - D_800FC000_BuriedTreasure) * (32.0f - temp_f20_3 * 32.0f) + sp28[1];
 
                         var_s1->unk_0A++;
                     } else if (var_s1->unk_0A >= 32) {
@@ -941,14 +941,14 @@ omObjData* func_800FB62C_BuriedTreasure(unkStructSize0x28* arg0) {
     var_s2 = 9999;
     var_s1 = NULL;
 
-    for (i = 0; i < D_800F2BC0; i++) {
-        temp_v0 = func_800F8914_BuriedTreasure(D_800F3FB0[i]);
+    for (i = 0; i < MgPlayerNum; i++) {
+        temp_v0 = func_800F8914_BuriedTreasure(MgPlayerObjs[i]);
         temp_f0 = sqrtf(SQ(arg0->unk_0C - 160.0 - temp_v0->unk_0C)
             + SQ(arg0->unk_0E - 120.0 - temp_v0->unk_10));
 
         if (temp_f0 < var_s2) {
             var_s2 = temp_f0;
-            var_s1 = D_800F3FB0[i];
+            var_s1 = MgPlayerObjs[i];
         }
     }
 
@@ -961,7 +961,7 @@ s16 func_800FB780_BuriedTreasure(void) {
     u8* temp_s3;
     s16 i;
 
-    temp_s3 = D_800EC700[D_800FC198_BuriedTreasure[3]]->unk_00->unk_00;
+    temp_s3 = HuSprResTbl[D_800FC198_BuriedTreasure[3]]->unk_00->unk_00;
 
     for (i = 0; i < 1; i++) {
         if (func_800FB380_BuriedTreasure(i, temp_s3) != 1) {
@@ -974,10 +974,10 @@ s16 func_800FB780_BuriedTreasure(void) {
         if (i == 0) {
             D_800FC5C0_BuriedTreasure[i].unk_0A = 2;
             D_800FC5C0_BuriedTreasure[i].unk_1C = temp_v0;
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[0]].unk_20 |= 4;
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[1]].unk_20 |= 4;
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[2]].unk_20 &= ~4;
-            D_800F2B7C[D_800FC060_BuriedTreasure->model[2]].unk_4C = 1.0f;
+            HmfModelData[D_800FC060_BuriedTreasure->model[0]].attr |= 4;
+            HmfModelData[D_800FC060_BuriedTreasure->model[1]].attr |= 4;
+            HmfModelData[D_800FC060_BuriedTreasure->model[2]].attr &= ~4;
+            HmfModelData[D_800FC060_BuriedTreasure->model[2]].motionSpeed = 1.0f;
             D_800FC5EC_BuriedTreasure = temp_a3->unk_40;
             return 2;
         }

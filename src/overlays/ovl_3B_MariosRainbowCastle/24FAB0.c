@@ -12,19 +12,19 @@ void func_800F6610_MariosRainbowCastle(void) {
     temp_s0 = HuPrcCurrentGet()->user_data;
     PlaySound(0x6D);
     temp_v0 = MBModelCreate(0x40U, NULL);
-    temp_v0->unk_0A |= 4;
-    func_8004CDCC(temp_v0);
-    func_800A0D50(&temp_v0->coords, temp_s0 + 4);
-    temp_v0->unk_30 = 500.0f;
-    temp_s2 = func_80042728(temp_v0, 0);
+    temp_v0->flags |= 4;
+    MBModelCameraFace(temp_v0);
+    HuVecCopy3F(&temp_v0->coords, temp_s0 + 4);
+    temp_v0->height = 500.0f;
+    temp_s2 = MBTrailCreate(temp_v0, 0);
     var_f20 = 0.0f;
     for(var_s0 = 0; var_s0 < 6; var_s0++) {
-        func_800A0D00(&temp_v0->xScale, var_f20, var_f20, var_f20);
+        HuVecCopyXYZ(&temp_v0->xScale, var_f20, var_f20, var_f20);
         var_f20 += 0.4f;
         HuPrcVSleep();
     }
     for(var_s0 = 0; var_s0 < 3; var_s0++) {
-        func_800A0D00(&temp_v0->xScale, var_f20, var_f20, var_f20);
+        HuVecCopyXYZ(&temp_v0->xScale, var_f20, var_f20, var_f20);
         var_f20 -= 0.4f;
         HuPrcVSleep();
     }
@@ -32,17 +32,17 @@ void func_800F6610_MariosRainbowCastle(void) {
     PlaySound(0x44);
     var_f22 = 0.0f;
     while (TRUE) {
-        func_800A40D0(D_800F2B7C[*temp_v0->unk_3C->unk_40].unk7C[0], var_f22);
+        HuMtxRotYF(HmfModelData[*temp_v0->omObj1->model].mtx[0], var_f22);
         var_f22 += 20.0f;
         var_f20 -= 0.02f;
         if (var_f20 < 0.0f) {
             break;
         }
-        func_800A0D00(&temp_v0->xScale, var_f20, var_f20, var_f20);
-        temp_v0->unk_30 -= 6.0f;
+        HuVecCopyXYZ(&temp_v0->xScale, var_f20, var_f20, var_f20);
+        temp_v0->height -= 6.0f;
         HuPrcVSleep();
     }
-    func_800427D4(temp_s2);
+    MBTrailStop(temp_s2);
     HuPrcSleep(0x1E);
     MBModelKill(temp_v0);
     EndProcess(NULL);

@@ -25,16 +25,16 @@ void func_800F65E0_ShortcutRouletteMagmaMountain(void) {
     omInitObjMan(50, 10);
     func_800F711C_ShortcutRouletteMagmaMountain();
     func_800F6F5C_ShortcutRouletteMagmaMountain();
-    func_800544E4();
-    func_800546B4(0, GwPlayer[0].turn_status);
-    func_800546B4(1, GwPlayer[1].turn_status);
-    func_800546B4(2, GwPlayer[2].turn_status);
-    func_800546B4(3, GwPlayer[3].turn_status);
-    func_8006CEA0();
-    func_8003FCD4();
+    MBStatusInit();
+    MBStatusColorSet(0, GwPlayer[0].turn_status);
+    MBStatusColorSet(1, GwPlayer[1].turn_status);
+    MBStatusColorSet(2, GwPlayer[2].turn_status);
+    MBStatusColorSet(3, GwPlayer[3].turn_status);
+    HuWinInit();
+    MBDiceInit();
     omAddPrcObj(func_800F6898_ShortcutRouletteMagmaMountain, 0x300, 0, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F6EFC_ShortcutRouletteMagmaMountain);
-    if (D_800C597A != 0) {
+    if (omovlevtno != 0) {
         SetFadeInTypeAndTime(6, 8);
     } else {
         SetFadeInTypeAndTime(1, 16);
@@ -53,7 +53,7 @@ s32 func_800F66D8_ShortcutRouletteMagmaMountain(s32 arg0) {
                 var_s3 = 1;
                 sp18[GwPlayer[i].port] = -0x8000;
             } else {
-                func_8007155C(arg0, sp20.unk_00[GwPlayer[i].port]);
+                HuWinPadMaskSet(arg0, sp20.unk_00[GwPlayer[i].port]);
                 sp18[GwPlayer[i].port] = -1;
             }
         } else {
@@ -62,13 +62,13 @@ s32 func_800F66D8_ShortcutRouletteMagmaMountain(s32 arg0) {
     }
     
     if (var_s3 != 0) {
-        func_8006DA1C(arg0, 2, 2);
-        func_80070FF8(sp18[0], sp18[1], sp18[2], sp18[3], func_8004DBBC());
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], MBWinComWaitGet());
     } else {
-        func_800710A4(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     }
     
-    return func_8006FCF0(arg0, 0, 1);
+    return HuWinChoiceWait(arg0, 0, 1);
 }
 
 void func_800F6898_ShortcutRouletteMagmaMountain(void) {
@@ -78,10 +78,10 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
     s32 temp_s2;
     
 
-    if (D_800C597A != 0) {
+    if (omovlevtno != 0) {
         HuPrcSleep(8);
     } else {
-        func_800421E0();
+        MBMusicFadeDown();
         HuPrcSleep(0x10);
         PlaySound(0xE6);
         HuPrcSleep(10);
@@ -89,11 +89,11 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
 
     windowID = CreateTextWindow(0x50, 0x28, 0xD, 5);
     LoadStringIntoWindow(windowID, (void* )0x1F3, -1, -1);
-    func_8006E070(windowID, 0);
+    HuWinMesSpeedSet(windowID, 0);
     ShowTextWindow(windowID);
-    func_8004F4D4(D_800F7314_ShortcutRouletteMagmaMountain, 4, 0);
+    MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 4, 0);
     
-    while (func_8006FCC0(windowID)) {
+    while (HuWinStatGet(windowID)) {
         HuPrcVSleep();
     }
     
@@ -101,23 +101,23 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
     HideTextWindow(windowID);
     
     if (temp_s0_2 == 0) {
-        func_80055960(D_800F7310_ShortcutRouletteMagmaMountain, -0xA);
+        MBCoinTakeCreate(D_800F7310_ShortcutRouletteMagmaMountain, -0xA);
         HuPrcSleep(0x1E);
-        func_80041048(D_800F7310_ShortcutRouletteMagmaMountain, 1);
+        sMBDiceBlockEventCreate(D_800F7310_ShortcutRouletteMagmaMountain, 1);
         HuPrcSleep(0x14);
-        func_8004F4D4(D_800F7314_ShortcutRouletteMagmaMountain, 0, 2);
-        func_8004E3E0(0, &D_800F721C_ShortcutRouletteMagmaMountain, 0x14, D_800F7314_ShortcutRouletteMagmaMountain);
+        MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 0, 2);
+        MBTweenMoveCreate(0, &D_800F721C_ShortcutRouletteMagmaMountain, 0x14, D_800F7314_ShortcutRouletteMagmaMountain);
         HuPrcSleep(0x14);
-        func_8004F4D4(D_800F7314_ShortcutRouletteMagmaMountain, 3, 0);
-        func_8004F40C(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
-        func_8004EE14(0, D_800F32A0, 0xA, D_800F7314_ShortcutRouletteMagmaMountain);
+        MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 3, 0);
+        MBMotionEndShiftSet(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
+        MBTweenTurnCreate(0, Hu3DCameraCur, 0xA, D_800F7314_ShortcutRouletteMagmaMountain);
         
-        func_8004F9F4(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
+        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
         HuPrcSleep(3);
         
-        func_8004F9F4(D_800F7318_ShortcutRouletteMagmaMountain, (D_800F7314_ShortcutRouletteMagmaMountain->coords.x + 20.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f), 1);
+        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, (D_800F7314_ShortcutRouletteMagmaMountain->coords.x + 20.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f), (D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f), 1);
         HuPrcSleep(3);
-        func_8004F9F4(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x - 20.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
+        MBEffSlotStart(D_800F7318_ShortcutRouletteMagmaMountain, D_800F7314_ShortcutRouletteMagmaMountain->coords.x - 20.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.y - 22.0f, D_800F7314_ShortcutRouletteMagmaMountain->coords.z + 50.0f, 1);
         HuPrcSleep(4);
         var_s1 = 0;
         temp_s2 = 0;
@@ -129,13 +129,13 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
                 if (((GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].flags & 1) && (temp_s2 >= 0xF)) || (!(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].flags & 1) && (ContBtnTrg[GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].port] & 0x8000))) {
                     var_s1 = 1;
                     MBMotionSet(D_800F7314_ShortcutRouletteMagmaMountain, 2, 0);
-                    func_8004F40C(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
+                    MBMotionEndShiftSet(D_800F7314_ShortcutRouletteMagmaMountain, 1, 2);
                 }
                 break;
             case 1:
                 if (++windowID == 5) {
                     var_s1 = 2;
-                    func_800413B0(D_800F7310_ShortcutRouletteMagmaMountain);
+                    MBDiceBlockHit(D_800F7310_ShortcutRouletteMagmaMountain);
                 }
                 break;
             }
@@ -144,41 +144,41 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
         }
 
         HuPrcSleep(0x28);
-        GwCommon.boardWork[1] = func_80041604(D_800F7310_ShortcutRouletteMagmaMountain);
+        GwCommon.boardWork[1] = MBDiceEventResultGet(D_800F7310_ShortcutRouletteMagmaMountain);
 
         if (!(GwCommon.boardWork[1])) {
             windowID = CreateTextWindow(0x5A, 0x3C, 0xD, 3);
             LoadStringIntoWindow(windowID, (void* )0x1F5, -1, -1);
-            func_8006E070(windowID, 0);
+            HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
             PlaySound(0xE6);
-            func_8004F4D4(D_800F7314_ShortcutRouletteMagmaMountain, 6, 0);
-            func_80060468(0x44A, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
+            MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 6, 0);
+            CharFXPlay(0x44A, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
         } else {
             windowID = CreateTextWindow(0x60, 0x3C, 0xA, 2);
             LoadStringIntoWindow(windowID, (void* )0x1F4, -1, -1);
-            func_8006E070(windowID, 0);
+            HuWinMesSpeedSet(windowID, 0);
             ShowTextWindow(windowID);
             PlaySound(0xE6);
-            func_8004F4D4(D_800F7314_ShortcutRouletteMagmaMountain, 5, 0);
-            func_80060468(0x451, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
+            MBMotionShiftSetQuick(D_800F7314_ShortcutRouletteMagmaMountain, 5, 0);
+            CharFXPlay(0x451, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character);
         }
-        func_8004DBD4(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
+        sMBWinInputExec(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
         HideTextWindow(windowID);
         HuPrcSleep(0x14);
     } else if (temp_s0_2 == 1) {
         windowID = CreateTextWindow(0x50, 0x3C, 0xF, 2);
         LoadStringIntoWindow(windowID, (void* )0x1F6, -1, -1);
-        func_8006E070(windowID, 0);
+        HuWinMesSpeedSet(windowID, 0);
         ShowTextWindow(windowID);
         PlaySound(0xE6);
-        func_8004DBD4(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
+        sMBWinInputExec(windowID, D_800F7310_ShortcutRouletteMagmaMountain);
         HideTextWindow(windowID);
     } else {
         D_800F7200_ShortcutRouletteMagmaMountain = 1;
     }
     
-    D_800F5144 = 1;
+    omSysExitReq = 1;
     
     while (1) {
         HuPrcVSleep();
@@ -186,30 +186,30 @@ void func_800F6898_ShortcutRouletteMagmaMountain(void) {
 }
 
 void func_800F6E6C_ShortcutRouletteMagmaMountain(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         func_800F71D4_ShortcutRouletteMagmaMountain();
         func_800F70E8_ShortcutRouletteMagmaMountain();
-        func_80054654();
-        func_80070ED4();
-        func_80041370();
-        func_800405DC(D_800F7310_ShortcutRouletteMagmaMountain);
+        MBStatusClose();
+        HuWinAllKill();
+        MBDiceKillAll();
+        MBDiceNumberKill(D_800F7310_ShortcutRouletteMagmaMountain);
 
         if (D_800F7200_ShortcutRouletteMagmaMountain == 0) {
             omOvlReturnEx(1);
             return;
         }
 
-        func_8004F284();
-        func_8004F28C(0x5A, D_800F7200_ShortcutRouletteMagmaMountain);
+        MBEventEnd();
+        MBEventReturnCall(0x5A, D_800F7200_ShortcutRouletteMagmaMountain);
     }
 }
 
 void func_800F6EFC_ShortcutRouletteMagmaMountain(omObjData* arg0) {
-    if (D_800F5144 != 0) {
+    if (omSysExitReq != 0) {
         if (D_800F7200_ShortcutRouletteMagmaMountain != 0) {
-            func_800726AC(6, 8);
+            InitFadeOut(6, 8);
         } else {
-            func_800726AC(1, 16);
+            InitFadeOut(1, 16);
         }
         arg0->func_ptr = &func_800F6E6C_ShortcutRouletteMagmaMountain;
     }
@@ -217,29 +217,29 @@ void func_800F6EFC_ShortcutRouletteMagmaMountain(omObjData* arg0) {
 
 void func_800F6F5C_ShortcutRouletteMagmaMountain(void) {
     MBModelInit();
-    func_80053020();
-    func_8004F2AC();
-    func_8004F8DC();
-    D_800F7318_ShortcutRouletteMagmaMountain = func_8004F954(0x26, 0x20);
-    D_800F7314_ShortcutRouletteMagmaMountain = MBModelCreate(func_80052F04(D_800F7310_ShortcutRouletteMagmaMountain), D_800F72E8_ShortcutRouletteMagmaMountain[GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character]);
+    MBPlayerModelInit();
+    MBMotionEndShiftInit();
+    MBEffSlotInit();
+    D_800F7318_ShortcutRouletteMagmaMountain = MBEffSlotCreate(0x26, 0x20);
+    D_800F7314_ShortcutRouletteMagmaMountain = MBModelCreate(MBPlayerModelNoGet(D_800F7310_ShortcutRouletteMagmaMountain), D_800F72E8_ShortcutRouletteMagmaMountain[GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character]);
     VEC3F_COPY_TO_OBJ(D_800F7314_ShortcutRouletteMagmaMountain, D_800F7210_ShortcutRouletteMagmaMountain);
-    func_80021B14(*D_800F7314_ShortcutRouletteMagmaMountain->unk_3C->unk_40, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character, 0x80);
-    func_8004CCD0(&D_800F7314_ShortcutRouletteMagmaMountain->coords, &D_800F7204_ShortcutRouletteMagmaMountain, &D_800F7314_ShortcutRouletteMagmaMountain->unk_18);
-    func_80052E84(D_800F7310_ShortcutRouletteMagmaMountain);
+    HuCharFaceMotionLoad(*D_800F7314_ShortcutRouletteMagmaMountain->omObj1->model, GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].character, 0x80);
+    MBVecDirGet(&D_800F7314_ShortcutRouletteMagmaMountain->coords, &D_800F7204_ShortcutRouletteMagmaMountain, &D_800F7314_ShortcutRouletteMagmaMountain->rot);
+    MBPlayerModelDefaultCreate(D_800F7310_ShortcutRouletteMagmaMountain);
     MBModelDispOff(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].player_obj);
     VEC3F_COPY_TO_OBJ(GwPlayer[D_800F7310_ShortcutRouletteMagmaMountain].player_obj, D_800F721C_ShortcutRouletteMagmaMountain);
 }
 
 void func_800F70E8_ShortcutRouletteMagmaMountain(void) {
     MBModelKill(D_800F7314_ShortcutRouletteMagmaMountain);
-    func_80052FD4(D_800F7310_ShortcutRouletteMagmaMountain);
-    func_8004F2EC();
+    MBPlayerModelKill(D_800F7310_ShortcutRouletteMagmaMountain);
+    MBMotionEndShiftClose();
 }
 
 void func_800F711C_ShortcutRouletteMagmaMountain(void) {
-    func_800178A0(1);
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    omCameraInit(1);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     LoadBackgroundData(FE2310_ROM_START);
     if (GwCommon.boardWork[0] == 1) {
         LoadBackgroundIndex(0x3E);
@@ -249,6 +249,6 @@ void func_800F711C_ShortcutRouletteMagmaMountain(void) {
 }
 
 void func_800F71D4_ShortcutRouletteMagmaMountain(void) {
-    func_8004A140();
-    func_80049F0C();
+    MBBackKill();
+    MBBackClose();
 }

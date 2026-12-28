@@ -1,15 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_80045EE0);
+INCLUDE_ASM("asm/nonmatchings/46AE0", MBItemWarpBlockSwapInit);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_80045EF8);
+INCLUDE_ASM("asm/nonmatchings/46AE0", MBItemWarpBlockSwapCheck);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_80045FF4);
+INCLUDE_ASM("asm/nonmatchings/46AE0", sMBItemWarpBlockSwapSet);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_8004606C);
+INCLUDE_ASM("asm/nonmatchings/46AE0", sMBItemWarpBlockRivalGet);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_80046180);
+INCLUDE_ASM("asm/nonmatchings/46AE0", MBItemWarpBlockSwap);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_800466C0);
+INCLUDE_ASM("asm/nonmatchings/46AE0", MBItemWarpBlockSwapCreate);
 
-INCLUDE_ASM("asm/nonmatchings/46AE0", func_80046710);
+INCLUDE_ASM("asm/nonmatchings/46AE0", MBItemWarpBlockSwapPlayerGet);

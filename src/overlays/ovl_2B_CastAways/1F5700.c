@@ -1,7 +1,7 @@
 #include "CastAways.h"
 
 void func_800FAF40_CastAways(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    func_800178A0(1);
+    omCameraInit(1);
     CZoom = arg1;
     CRot.x = arg2;
     CRot.y = arg3;
@@ -9,7 +9,7 @@ void func_800FAF40_CastAways(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     Center.x = arg5;
     Center.y = arg6;
     Center.z = arg7;
-    D_800C3110->unk_40 = arg0;
+    gCameraList->fov = arg0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2B_CastAways/1F5700", func_800FAFF0_CastAways);
@@ -53,7 +53,7 @@ s32 func_800FB53C_CastAways(f32 arg0, f32 arg1, f32 arg2, u16 arg3, f32 arg4, f3
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2B_CastAways/1F5700", func_800FB5B4_CastAways);
 
 void func_800FB644_CastAways(u16 arg0, f32 arg1) {
-    D_800F2B7C[arg0].unk_4C = arg1;
+    HmfModelData[arg0].motionSpeed = arg1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_2B_CastAways/1F5700", func_800FB668_CastAways);

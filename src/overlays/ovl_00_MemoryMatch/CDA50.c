@@ -17,43 +17,43 @@ void func_800F65E0_MemoryMatch(void) {
     f32 temp_f20;
     f64 temp_f22;
     s32 temp_s0;
-    unk_Struct00* temp_s0_2;
+    HuCamera* temp_s0_2;
 
-    func_80029090(50);
+    Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_80060088();
-    func_8001DE70(64);
+    omSysObjInit();
+    HmfSprInit(64);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, &omOutView), 0xA0);
-    func_80023448(2);
-    func_800234B8(0, 0xA0, 0xA0, 0xA0);
-    func_800234B8(1, 0xFF, 0xFF, 0xFF);
-    func_80023504(1, -96.0f, 100.0f, 26.0f);
-    func_800178A0(1);
-    temp_s0 = func_800178E8() & 0xFF;
-    func_80017660(temp_s0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 45.0f, 80.0f, 4000.0f);
+    HmfLightMaxSet(2);
+    HmfLightColorSet(0, 0xA0, 0xA0, 0xA0);
+    HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
+    HmfLightDirSet(1, -96.0f, 100.0f, 26.0f);
+    omCameraInit(1);
+    temp_s0 = omCameraViewAdd() & 0xFF;
+    ScissorSet(temp_s0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 45.0f, 80.0f, 4000.0f);
     func_800F7C08_MemoryMatch();
-    temp_s0_2 = D_800C3110;
-    temp_s0_2->unk_40 = 40.0f;
+    temp_s0_2 = gCameraList;
+    temp_s0_2->fov = 40.0f;
     temp_f22 = 2.0;
-    temp_f20 = func_800AEAC0(20.0f);
-    D_800FDE28_MemoryMatch = temp_f20 / func_800AEFD0(temp_s0_2->unk_40 / temp_f22);
-    guMtxL2F(D_800FDDE8_MemoryMatch, &temp_s0_2->unk_138);
-    D_800ED440 = 0;
-    D_800F2BC0 = 0;
+    temp_f20 = sindf(20.0f);
+    D_800FDE28_MemoryMatch = temp_f20 / cosdf(temp_s0_2->fov / temp_f22);
+    guMtxL2F(D_800FDDE8_MemoryMatch, &temp_s0_2->mtxs[0].lookAtMtx);
+    MgFloorObjNum = 0;
+    MgPlayerNum = 0;
     D_800FDDDC_MemoryMatch = omAddObj(0x20, 0, 0, -1, &func_800F6858_MemoryMatch);
     func_800F7B6C_MemoryMatch(rand8() & 0xFF);
     func_800F7D74_MemoryMatch();
     D_800FE2C2_MemoryMatch = -1;
     D_800FDE2C_MemoryMatch = 0;
-    D_800ED430 = 0;
+    mgPlayStat = 0;
     D_800FE2C4_MemoryMatch = 0;
     D_800FE2C0_MemoryMatch = 0;
     D_800FE180_MemoryMatch = 0;
-    func_8007B168(D_800FD8D0_MemoryMatch, 1);
-    func_8007B168(D_800FD8DC_MemoryMatch, 1);
-    func_8007B168(D_800FD8EC_MemoryMatch, 1);
+    GMesPreload(D_800FD8D0_MemoryMatch, 1);
+    GMesPreload(D_800FD8DC_MemoryMatch, 1);
+    GMesPreload(D_800FD8EC_MemoryMatch, 1);
     PlaySound(0x1A2);
 }
 
@@ -82,8 +82,8 @@ void func_800F714C_MemoryMatch(omObjData* arg0) {
         D_800FE2C2_MemoryMatch = 1;
         arg0->func_ptr = &func_800F71C4_MemoryMatch;
         func_800F8FEC_MemoryMatch();
-        D_800FE150_MemoryMatch = func_8000C544();
-        D_800ED430 = 1;
+        D_800FE150_MemoryMatch = HuSndMusTempoGet();
+        mgPlayStat = 1;
     }
 }
 
@@ -100,21 +100,21 @@ void func_800F71C4_MemoryMatch(omObjData* arg0) {
     if (D_800FE30E_MemoryMatch < 2) {
         if (D_800FD86E_MemoryMatch++ >= 0x1F) {
             D_800FE2C2_MemoryMatch = 2;
-            D_800ED430 = 0;
+            mgPlayStat = 0;
             D_800FDE2C_MemoryMatch = 0;
             if (D_800FE180_MemoryMatch == 0) {
                 arg0->func_ptr = &func_800F73A4_MemoryMatch;
             } else {
                 arg0->func_ptr = &func_800F7874_MemoryMatch;
             }
-            func_800790C0();
-            func_80009730();
-            func_800601D4(0x28);
+            GMesTimerEnd();
+            MgSeStopAll();
+            HuAudSeqFadeOut(0x28);
             return;
         }
-    } else if (((u16) D_800FE2C4_MemoryMatch != 0) && func_800F9BC8_MemoryMatch(D_800F3FB0[0]) != 0) {
+    } else if (((u16) D_800FE2C4_MemoryMatch != 0) && func_800F9BC8_MemoryMatch(MgPlayerObjs[0]) != 0) {
         D_800FE2C2_MemoryMatch = 2;
-        D_800ED430 = 0;
+        mgPlayStat = 0;
         D_800FDE2C_MemoryMatch = 0;
         if (D_800FE180_MemoryMatch == 0) {
             arg0->func_ptr = &func_800F73A4_MemoryMatch;
@@ -122,21 +122,21 @@ void func_800F71C4_MemoryMatch(omObjData* arg0) {
             arg0->func_ptr = &func_800F7874_MemoryMatch;
         }
         
-        func_80009730();
-        func_800601D4(0x28);
+        MgSeStopAll();
+        HuAudSeqFadeOut(0x28);
     }
 }
 
 void func_800F7318_MemoryMatch(omObjData* arg0) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         arg0->func_ptr = &func_800F7350_MemoryMatch;
     }
 }
 
 void func_800F7350_MemoryMatch(void) {
-    D_800C3110->unk_40 = 45.0f;
+    gCameraList->fov = 45.0f;
     osViBlack(NULL);
-    func_80060198();
+    HuAudSeqStop();
     func_800F94E0_MemoryMatch();
     func_800F830C_MemoryMatch();
     omOvlReturnEx(1);
@@ -167,8 +167,8 @@ void func_800F7874_MemoryMatch(omObjData* arg0) {
         break;
     default:
         if (GMesWait() == 0) {
-            func_800726AC(0, 20);
-            func_80060398(40);
+            InitFadeOut(0, 20);
+            HuAudFXAllFadeOut(40);
             arg0->func_ptr = &func_800F7318_MemoryMatch;
             D_800FD878_MemoryMatch++;
             break;
@@ -178,7 +178,7 @@ void func_800F7874_MemoryMatch(omObjData* arg0) {
 }
 
 void func_800F796C_MemoryMatch(omObjData* arg0) {
-    if (D_800F5144 == 1) {
+    if (omSysExitReq == 1) {
         arg0->func_ptr = &func_800F7318_MemoryMatch;
     }
 }
@@ -201,7 +201,7 @@ void func_800F7B6C_MemoryMatch(u16 arg0) {
 }
 
 f32 func_800F7B90_MemoryMatch(f32 arg0, f32 arg1) {
-    f32 phi_f4 = func_800B0CD8(arg0, arg1);
+    f32 phi_f4 = atan2df(arg0, arg1);
 
     if (360.0 < phi_f4) {
         phi_f4 -= 360.0;  
@@ -227,7 +227,7 @@ void func_800F7C70_MemoryMatch(f32 arg0) {
     omObjData* temp_a0;
 
     if (arg0 == 0.0) {
-        temp_a0 = D_800F3FB0[0];
+        temp_a0 = MgPlayerObjs[0];
         D_800FDDC0_MemoryMatch.x = Center.x;
         D_800FDDC0_MemoryMatch.y = Center.y;
         D_800FDDC0_MemoryMatch.z = Center.z;
@@ -275,7 +275,7 @@ typedef struct unkStruct_02 {
 } unkStruct_02;
 
 void func_800F8D84_MemoryMatch(Vec3f*, Vec2f*);
-extern omObjData* D_800F2AF8[];
+extern omObjData* MgFloorObjs[];
 extern u16 D_800FD85C_MemoryMatch[];
 extern Vec3f D_800FDA78_MemoryMatch;
 extern omObjData* D_800FDDE0_MemoryMatch;
@@ -295,8 +295,8 @@ void func_800F7EDC_MemoryMatch(void) {
     sp24.x = 0;
     sp24.y = 0;
 
-    func_800090B8(D_800ED440);
-    D_800F2AF8[D_800ED440++] = omAddObj(0, 1, 0, -1, (*func_800FB0A8_MemoryMatch));
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(0, 1, 0, -1, (*func_800FB0A8_MemoryMatch));
     D_800FDDE0_MemoryMatch = omAddObj(1, 3, 0, -1, (*func_800F8130_MemoryMatch));
 
     curObject = D_800FDDE0_MemoryMatch;
@@ -404,23 +404,23 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_00_MemoryMatch/CDA50", func_800F87DC_
 
 //     switch(temp_s1) {
 //         case 5:
-//             arg0->model[0] = func_80023FC8(D_800FE2E8_MemoryMatch[0]->model);
+//             arg0->model[0] = Hu3DModelLink(D_800FE2E8_MemoryMatch[0]->model);
 //             break;
 //         case 6:
-//             arg0->model[0] = func_80023FC8(D_800FE2E8_MemoryMatch[1]->model);
+//             arg0->model[0] = Hu3DModelLink(D_800FE2E8_MemoryMatch[1]->model);
 //             break;
 //         case 7:
-//             arg0->model[0] = func_80023FC8(D_800FE2E8_MemoryMatch[2]->model);
+//             arg0->model[0] = Hu3DModelLink(D_800FE2E8_MemoryMatch[2]->model);
 //             break;
 //         case 8:
-//             arg0->model[0] = func_80023FC8(D_800FE2E8_MemoryMatch[3]->model);
+//             arg0->model[0] = Hu3DModelLink(D_800FE2E8_MemoryMatch[3]->model);
 //             break;
 //     }
 
 //     arg0->trans.x = (D_800FD7F0_MemoryMatch[temp_s1].x * D_800FD7E4_MemoryMatch.x);
 //     arg0->trans.y = (D_800FD7F0_MemoryMatch[temp_s1].y * D_800FD7E4_MemoryMatch.y);
 //     arg0->trans.z = (D_800FD7F0_MemoryMatch[temp_s1].z * D_800FD7E4_MemoryMatch.z);
-//     D_800F2B7C[arg0->model[0]].unk_4C.signed32 = 0; //unsure what this should be
+//     HmfModelData[arg0->model[0]].unk_4C.signed32 = 0; //unsure what this should be
 //     arg0->work[2] = 0;
 //     arg0->work[3] = 0;
 // }
@@ -452,7 +452,7 @@ u16 func_800F8DF4_MemoryMatch(u32 arg0) {
     s16 temp_s1;
 
     fsData = DataRead(arg0);
-    temp_s1 = func_800678A4(fsData);
+    temp_s1 = SprAnimRead(fsData);
     DataClose(fsData);
     return temp_s1;
 }
@@ -469,10 +469,10 @@ void func_800F8E38_MemoryMatch(void) {
     D_800FDE30_MemoryMatch.unk_0A = func_800F8DF4_MemoryMatch(0x120016);
     phi_s0 = &D_800FE318_MemoryMatch[0];
     for (i = 0; i < 0x10; i++) {
-        phi_s0->unk_04 = func_80064EF4(1, 0);
-        func_80067480(phi_s0->unk_04, 0, -1);
-        func_800674BC(phi_s0->unk_04, 0, 0x8000);
-        func_800672B0(phi_s0->unk_04, 0, 0);
+        phi_s0->unk_04 = SprCreate(1, 0);
+        SprAttrReset(phi_s0->unk_04, 0, -1);
+        SprAttrSet(phi_s0->unk_04, 0, 0x8000);
+        HuSprAnmModeSet(phi_s0->unk_04, 0, 0);
         phi_s0->unk_00 = 0;
         phi_s0->unk_02 = 0;
         phi_s0->unk_06 = 0;
@@ -504,7 +504,7 @@ s16 func_800F94E8_MemoryMatch(s32 arg0, s32 arg1, s32 arg2) {
     s16 temp_s0;
 
     temp_s0 = ReadImgPackand(arg0, arg1, arg2);
-    func_80025930(D_800ECDE0[temp_s0].unk_00, 0x70000000, 0x70000000);
+    HmfModelObjAttrSet(HmfSprData[temp_s0].model, 0x70000000, 0x70000000);
     return temp_s0;
 }
 
@@ -525,12 +525,12 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_00_MemoryMatch/CDA50", func_800FA1E4_
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_00_MemoryMatch/CDA50", func_800FA400_MemoryMatch);
 
 void func_800FAAC4_MemoryMatch(omObjData* arg0) {
-    if (((unkGlobalStruct_00*) arg0->unk_50)->unk_5C & 0x6324) {
-        func_80005A28(arg0);
+    if (((unkGlobalStruct_00*) arg0->data)->unk_5C & 0x6324) {
+        MgPlayerMain(arg0);
         return;
     }
     func_800FADDC_MemoryMatch(arg0);
-    func_80025798(arg0->model[1], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    Hu3DModelPosSet(arg0->model[1], arg0->trans.x, arg0->trans.y, arg0->trans.z);
     if (D_800FE2C2_MemoryMatch == 5) {
         if (D_800FE30E_MemoryMatch < 8) {
             func_800FAD94_MemoryMatch(arg0, 0x24);
@@ -538,9 +538,9 @@ void func_800FAAC4_MemoryMatch(omObjData* arg0) {
             func_800FAD94_MemoryMatch(arg0, 0x26);
         }
     } else {
-        func_800184BC(arg0, 0);
+        MgPlayerMotionSet(arg0, 0);
     }
-    func_80017DB0(arg0);
+    MgPlayerMotionUpdate(arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_00_MemoryMatch/CDA50", func_800FAB80_MemoryMatch);
@@ -550,7 +550,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_00_MemoryMatch/CDA50", func_800FAD18_
 
 void func_800FAD94_MemoryMatch(omObjData* arg0, s16 arg1) {
     if (D_800FE190_MemoryMatch != arg1) {
-        func_800184BC(arg0, arg1);
+        MgPlayerMotionSet(arg0, arg1);
     }
     D_800FE190_MemoryMatch = arg1;
 }

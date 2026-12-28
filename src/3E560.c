@@ -1,28 +1,28 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003D960);
+INCLUDE_ASM("asm/nonmatchings/3E560", sMBMotionUseInit);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003D990);
+INCLUDE_ASM("asm/nonmatchings/3E560", MBMotionLock);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003D9B8);
+INCLUDE_ASM("asm/nonmatchings/3E560", MBMotionFileCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003DA04);
+INCLUDE_ASM("asm/nonmatchings/3E560", MBMotionKill);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003DA58);
+INCLUDE_ASM("asm/nonmatchings/3E560", sMBMotionLink);
 
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelInit);
 
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelClose);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003DB1C);
+INCLUDE_ASM("asm/nonmatchings/3E560", sMBModelAlloc);
 
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003DE60);
+INCLUDE_ASM("asm/nonmatchings/3E560", sMBModelMain);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003E040);
+INCLUDE_ASM("asm/nonmatchings/3E560", sMBModelShadowMain);
 
-INCLUDE_ASM("asm/nonmatchings/3E560", func_8003E174);
+INCLUDE_ASM("asm/nonmatchings/3E560", MBModelTempAllocFree);
 
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelIDSet);
 
@@ -33,15 +33,15 @@ INCLUDE_ASM("asm/nonmatchings/3E560", MBModelAttrSetDispOn);
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelDispOn);
 
 void MBModelAttrSetDispOff(Object* arg0) {
-    func_800258EC(*arg0->unk_3C->unk_40, 4, 4);
-    if (arg0->unk_40 != NULL) {
-        func_800258EC(*arg0->unk_40->unk_40, 4, 4);
+    Hu3DModelAttrChange(*arg0->omObj1->model, 4, 4);
+    if (arg0->omObj2 != NULL) {
+        Hu3DModelAttrChange(*arg0->omObj2->model, 4, 4);
     }
 }
 
 void MBModelDispOff(Object* arg0) {
     MBModelAttrSetDispOff(arg0);
-    arg0->unk_0A &= ~8;
+    arg0->flags &= ~8;
 }
 
 INCLUDE_ASM("asm/nonmatchings/3E560", MBModelKill);

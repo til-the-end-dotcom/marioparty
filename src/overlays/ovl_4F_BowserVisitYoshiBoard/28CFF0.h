@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s8 D_800F384E;
+extern s8 HmfPauseF;
 extern f32 D_800F75F4_BowserVisitYoshiBoard;
 extern f32 D_800F75F8_BowserVisitYoshiBoard;
 extern f32 D_800F75FC_BowserVisitYoshiBoard;

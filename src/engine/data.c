@@ -4,9 +4,9 @@
 extern u16 ContDStkTrg[4];
 extern u16 ContBtn[4];
 
-extern u16 D_800F2CF0[4];
-extern u16 D_800F32A4[4];
-extern u16 D_800F3396[4];
+extern u16 ContBtnRep[4];
+extern u16 HuPadRepeatTimerTbl[4];
+extern u16 ContDStkPrev[4];
 extern u8 *ContStkY;
 extern u16 ContDStk[4];
 
@@ -48,7 +48,7 @@ typedef enum
     ARCHIVE_DIRECT,
 } EArchiveType;
 
-void func_80014220(void) {
+void ContDataInit(void) {
     s16 i;
 
     u16 *ContDStk_ptr;
@@ -59,10 +59,10 @@ void func_80014220(void) {
 
     for (i = 0; i < 4; i++) {
         ContDStk_ptr = (ContDStk + i);
-        D_800F3396_ptr = (D_800F3396 + i);
+        D_800F3396_ptr = (ContDStkPrev + i);
         ContDStkTrg_ptr = (ContDStkTrg + i);
-        D_800F2CF0_ptr = (D_800F2CF0 + i);
-        D_800F32A4_ptr = (D_800F32A4 + i);
+        D_800F2CF0_ptr = (ContBtnRep + i);
+        D_800F32A4_ptr = (HuPadRepeatTimerTbl + i);
 
         *(D_800F32A4_ptr) = 0;
         *(D_800F2CF0_ptr) = 0;
@@ -72,17 +72,17 @@ void func_80014220(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/engine/data", func_8001429C);
+INCLUDE_ASM("asm/nonmatchings/engine/data", ContDataUpdate);
 
-extern void *D_800D12F0; // FS ROM location
-extern u32 D_800D12F4; // Directory count
-extern s32 *D_800D12F8; // Directory offset table pointer.
+extern void *DataRomAddr; // FS ROM location
+extern u32 DataDirMax; // Directory count
+extern s32 *DataDirTbl; // Directory offset table pointer.
 
-extern void *D_800D12FC; // FS ROM location (copy)
-extern u32 D_800D1300; // Directory count (copy)
-extern s32 *D_800D1304; // Directory offset table pointer (copy)
+extern void *DataFileRomAddr; // FS ROM location (copy)
+extern u32 DataFileMax; // Directory count (copy)
+extern s32 *DataFileTbl; // Directory offset table pointer (copy)
 
-extern HuArchive D_800D1310;
+extern HuArchive gArchive;
 
 extern void *DataDecode(s32, s32);
 extern void *DataDecodeTemp(s32, s32);
@@ -94,29 +94,29 @@ void DataInit(void* fs_rom_loc) {
     s32 dir_table_size;
     HuArchive* archiveHeader;
 
-    D_800D12F0 = fs_rom_loc;
-    archiveHeader = &D_800D1310;
+    DataRomAddr = fs_rom_loc;
+    archiveHeader = &gArchive;
     dmaRead(fs_rom_loc, archiveHeader, 16); // ExecRomCopy
-    D_800D12F4 = archiveHeader->dir;
+    DataDirMax = archiveHeader->dir;
     dir_table_size = archiveHeader->dir * 4;
-    D_800D12F8 = (s32 *)HuMemDirectMalloc(dir_table_size);
-    dmaRead(fs_rom_loc + 4, D_800D12F8, dir_table_size);
-    D_800D12FC = D_800D12F0;
-    D_800D1300 = D_800D12F4;
-    D_800D1304 = D_800D12F8;
+    DataDirTbl = (s32 *)HuMemDirectMalloc(dir_table_size);
+    dmaRead(fs_rom_loc + 4, DataDirTbl, dir_table_size);
+    DataFileRomAddr = DataRomAddr;
+    DataFileMax = DataDirMax;
+    DataFileTbl = DataDirTbl;
 }
 
 void DataInfoRead(s32 type, s32 index, HuFileInfo* info) {
     HuArchive* archiveHeader;
 
-    archiveHeader = &D_800D1310;
+    archiveHeader = &gArchive;
 
     switch (type) {
         case 0x2F:
-            info->bytes = (u8 *)D_800D12F0 + D_800D12F8[index];
+            info->bytes = (u8 *)DataRomAddr + DataDirTbl[index];
             break;
         case 0x2E:
-            info->bytes = (u8 *)D_800D12FC + D_800D1304[index];
+            info->bytes = (u8 *)DataFileRomAddr + DataFileTbl[index];
             break;
     }
 
@@ -137,10 +137,10 @@ void* DataRead(s32 dirAndFile) {
     dir = dirAndFile >> 16;
     file = dirAndFile & 0xFFFF;
 
-    if (dir < D_800D12F4) {
+    if (dir < DataDirMax) {
         DataDirInit(0x2F, dir);
 
-        if (file < D_800D1300) {
+        if (file < DataFileMax) {
             return DataDecode(0x2E, file);
         }
     }
@@ -152,17 +152,17 @@ void* DataRead(s32 dirAndFile) {
  * Reads a file from the main filesystem and decodes it.
  * Files is in the temporary heap.
 */
-void* func_80014614(s32 dirAndFile) {
+void* DataReadTemp(s32 dirAndFile) {
     u32 dir;
     u32 file;
 
     dir = dirAndFile >> 16;
     file = dirAndFile & 0xFFFF;
 
-    if (dir < D_800D12F4) {
+    if (dir < DataDirMax) {
         DataDirInit(0x2F, dir);
 
-        if (file < D_800D1300) {
+        if (file < DataFileMax) {
             return DataDecodeTemp(0x2E, file);
         }
     }
@@ -211,7 +211,7 @@ void DataClose(void *file) {
 }
 
 /*
- * HuMemMemoryFree file previously obtained through func_80014614.
+ * HuMemMemoryFree file previously obtained through DataReadTemp.
 */
 void DataCloseTemp(void *file) {
     if (file != NULL) {
@@ -225,22 +225,22 @@ void DataDirInit(u32 arg0, u32 arg1) {
     s32 tableSize;
     s32 dir;
     
-    sp10.bytes = D_800D12F0 + D_800D12F8[arg1];
-    if (D_800D12FC != sp10.bytes) {
-        if (D_800D12FC != D_800D12F0) {
-            HuMemDirectFree(D_800D1304);
+    sp10.bytes = DataRomAddr + DataDirTbl[arg1];
+    if (DataFileRomAddr != sp10.bytes) {
+        if (DataFileRomAddr != DataRomAddr) {
+            HuMemDirectFree(DataFileTbl);
         }
         
-        D_800D12FC = sp10.bytes;
-        test = &D_800D1310;
+        DataFileRomAddr = sp10.bytes;
+        test = &gArchive;
         
         dmaRead(sp10.bytes, test, 0x10);
         dir = test->dir;
         
-        D_800D1300 = dir;
+        DataFileMax = dir;
         tableSize = dir * 4;
-        D_800D1304 = HuMemDirectMalloc(tableSize);
-        dmaRead(sp10.bytes + 4, D_800D1304, tableSize);
+        DataFileTbl = HuMemDirectMalloc(tableSize);
+        dmaRead(sp10.bytes + 4, DataFileTbl, tableSize);
     }
 }
 

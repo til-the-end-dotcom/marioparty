@@ -1,9 +1,9 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/69010", func_80068410);
+INCLUDE_ASM("asm/nonmatchings/69010", SprDisp);
 
-INCLUDE_ASM("asm/nonmatchings/69010", func_80069394);
+INCLUDE_ASM("asm/nonmatchings/69010", PutSprite);
 
-INCLUDE_ASM("asm/nonmatchings/69010", func_8006B014);
+INCLUDE_ASM("asm/nonmatchings/69010", SprTexLoad);
 
-INCLUDE_ASM("asm/nonmatchings/69010", func_8006B464);
+INCLUDE_ASM("asm/nonmatchings/69010", HuSprTexLoad2);

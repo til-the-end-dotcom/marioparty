@@ -1,11 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/467E0", func_80045BE0);
+INCLUDE_ASM("asm/nonmatchings/467E0", sMBHelpWinOpen);
 
-INCLUDE_ASM("asm/nonmatchings/467E0", func_80045CE4);
+INCLUDE_ASM("asm/nonmatchings/467E0", sMBHelpWinClose);
 
-INCLUDE_ASM("asm/nonmatchings/467E0", func_80045D1C);
+INCLUDE_ASM("asm/nonmatchings/467E0", sMBHelpWinMain);
 
-INCLUDE_ASM("asm/nonmatchings/467E0", func_80045D84);
+INCLUDE_ASM("asm/nonmatchings/467E0", MBHelpWinCreate);
 
-INCLUDE_ASM("asm/nonmatchings/467E0", func_80045E6C);
+INCLUDE_ASM("asm/nonmatchings/467E0", MBHelpWinKill);

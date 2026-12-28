@@ -10,7 +10,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_62_BoardIntro/2A2500", func_800F65E0_
 //     omInitObjMan(50, 10);
 //     func_800F9200_BoardIntro();
 //     func_800F906C_BoardIntro();
-//     func_8006CEA0();
+//     HuWinInit();
 //     omAddPrcObj(func_800F8DC8_BoardIntro, 0x300, 0x2000, 0);
 //     omAddObj(0x1000, 0, 0, -1, &func_800F8FEC_BoardIntro);
 // }
@@ -37,7 +37,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_62_BoardIntro/2A2500", func_800F67F8_
 
 //D_801102B0_BoardIntro symbol again
 // s32 func_800F67F8_BoardIntro(s32 arg0) {
-//     return func_8004F628(D_800FD59C_ovl62[(D_801102B0_BoardIntro * 2) + arg0], 0xA, D_800FD554_BoardIntro[(D_801102B0_BoardIntro * 2) + arg0].unk0, D_800FD554_BoardIntro[(D_801102B0_BoardIntro * 2) + arg0].unk2);
+//     return MBSprSlotCreate(D_800FD59C_ovl62[(D_801102B0_BoardIntro * 2) + arg0], 0xA, D_800FD554_BoardIntro[(D_801102B0_BoardIntro * 2) + arg0].unk0, D_800FD554_BoardIntro[(D_801102B0_BoardIntro * 2) + arg0].unk2);
 // }
 
 s32 func_800F684C_BoardIntro(void) {
@@ -52,16 +52,16 @@ void func_800F6B18_BoardIntro(void) {
     s32 sp10[2];
     f32 var_f20;
 
-    func_80060128(57);
+    PlayMusic(57);
     HuPrcSleep(10);
     sp10[0] = func_800F67F8_BoardIntro(0);
     
     for (var_f20 = 0.0f; var_f20 <= 1.0f; var_f20 += 0.1f) {
-        func_8004F7C0(sp10[0], 1.0f, var_f20);
+        MBSprSlotScaleSet(sp10[0], 1.0f, var_f20);
         HuPrcVSleep();
     }
     
-    func_8004F7C0(sp10[0], 1.0f, 1.0f);
+    MBSprSlotScaleSet(sp10[0], 1.0f, 1.0f);
     HuPrcSleep(34);
     sp10[1] = func_800F67F8_BoardIntro(1);
     HuPrcSleep(42);

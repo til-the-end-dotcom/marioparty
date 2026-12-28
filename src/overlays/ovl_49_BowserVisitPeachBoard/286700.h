@@ -8,7 +8,7 @@ void func_800F6FBC_BowserVisitPeachBoard(void);
 void func_800F70A8_BowserVisitPeachBoard(void);
 void func_800F6D80_BowserVisitPeachBoard(void);
 void func_800F6C10_BowserVisitPeachBoard(omObjData*);
-s32 func_8004DBD4(s32, u8);
+s32 sMBWinInputExec(s32, u8);
 
 //bss
 extern u8 D_800F7180_BowserVisitPeachBoard;

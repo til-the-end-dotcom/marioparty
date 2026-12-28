@@ -1,8 +1,8 @@
 #include "common.h"
 #include "PR/os.h"
 
-void func_8004F548(void);
-void func_800532E0(void);
+void MBSprSlotInit(void);
+void MBSprSetInit(void);
 void func_800F7F1C_ResultsScene(void);
 void func_800FB054_ResultsScene(void);
 extern s32 D_800FC430_ResultsScene[4];
@@ -23,13 +23,13 @@ extern s16 D_800FC5C2_ResultsScene;
 extern s32 D_800FC5C4_ResultsScene[2];
 extern s16 D_800FC5CE_ResultsScene;
 extern s32 D_800FC5D0_ResultsScene[11];
-extern mystery_struct_ret_func_80048224* D_800FC5FC_ResultsScene;
+extern MBGuide* D_800FC5FC_ResultsScene;
 extern s32 D_800FC600_ResultsScene[11];
 extern void* D_800FC790_ResultsScene;
 extern s16 D_800ED144;
 
 extern s16 D_800FC45E_ResultsScene;
-void func_8004B7F8(s32);
+void MBBackTPLvlSet(s32);
 extern s32 D_800FC09C_ResultsScene[];
 void func_800FBF10_ResultsScene(void);
 
@@ -39,6 +39,6 @@ extern Object* D_800FC3F8_ResultsScene[7];
 extern Process* D_800FC418_ResultsScene[2];
 extern s32 D_800FC458_ResultsScene[2];
 extern s32 D_800FC470_ResultsScene[1];
-extern unkCommonStruct0 D_800FC4A8_ResultsScene[];
-extern unkCommonStruct0 D_800FC510_ResultsScene[];
+extern GAMEMES D_800FC4A8_ResultsScene[];
+extern GAMEMES D_800FC510_ResultsScene[];
 void func_800FB71C_ResultsScene(omObjData*);

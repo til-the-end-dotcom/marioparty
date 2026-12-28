@@ -5,7 +5,7 @@ void func_800F65E0_MiniGameStadiumStartCopy(void) {
     omInitObjMan(50, 10);
     func_800F7880_MiniGameStadiumStartCopy();
     func_800F77E0_MiniGameStadiumStartCopy();
-    func_8006CEA0();
+    HuWinInit();
     omAddPrcObj(&func_800F76E0_MiniGameStadiumStartCopy, 0x300, 0x2000, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F7794_MiniGameStadiumStartCopy);
 }

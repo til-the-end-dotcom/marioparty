@@ -4,17 +4,17 @@
 void func_800F65E0_MarioBandstand(void) {
     s32 i;
 
-    func_80029090(4);
-    func_8001DE70(0x48);
+    Hu3DAnimInit(4);
+    HmfSprInit(0x48);
     omInitObjMan(0x10, 0);
-    D_800FD286_MarioBandstand = D_800C597C;
-    D_800C597C &= ~0x10;
-    func_80060088();
+    D_800FD286_MarioBandstand = omovlstat;
+    omovlstat &= ~0x10;
+    omSysObjInit();
     func_800FC930_MarioBandstand(1150.0f, -10.0f, 0, 0, 0, 50.0f, 445.0f);
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 25.0f, 80.0f, 8000.0f);
-    func_8002890C(0, 0, 0);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 25.0f, 80.0f, 8000.0f);
+    Hu3DBGColorSet(0, 0, 0);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     omAddObj(0, 0, 0, -1, &func_800F6808_MarioBandstand);
     omSetStatBit(omAddObj(6, 0, 0, -1, &func_800FB4D8_MarioBandstand), 0xA0);
@@ -34,12 +34,12 @@ void func_800F65E0_MarioBandstand(void) {
 
 void func_800F6808_MarioBandstand(omObjData* arg0) {
     D_800FD280_MarioBandstand = 0;
-    D_800ED430 = 0;
+    mgPlayStat = 0;
     arg0->func_ptr = &func_800F6828_MarioBandstand;
 }
 
 void func_800F6828_MarioBandstand(void) {
-    if (D_800C5982 != 1) {
+    if (omOvlChangeF != 1) {
         switch (D_800FD280_MarioBandstand) {
         case 0:
             func_800F68D4_MarioBandstand();
@@ -48,7 +48,7 @@ void func_800F6828_MarioBandstand(void) {
             if (func_800FC8A8_MarioBandstand(0x4000) != 0) {
                 D_800FD280_MarioBandstand = 2;
                 D_800FD284_MarioBandstand = 1;
-                D_800ED430 = 2;
+                mgPlayStat = 2;
                 return;
             }
             break;

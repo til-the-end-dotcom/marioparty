@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_800593AC(s32);
-void func_8007FAC0(void);
+void GWMgUnlockSet(s32);
+void hvqMpsInit1(void);
 void func_800F6990_MinigameInstructions(void);
 void func_800F6B14_MinigameInstructions(void);
 void func_800F9110_MinigameInstructions(void);
@@ -37,20 +37,20 @@ void func_800F6610_MinigameInstructions(void) {
     s32 i;
 
     InitCameras(1);
-    func_80029090(1);
-    func_8001DE70(0x19);
+    Hu3DAnimInit(1);
+    HmfSprInit(0x19);
     omInitObjMan(0x32, 0x14);
-    func_80060088();
-    func_8006CEA0();
+    omSysObjInit();
+    HuWinInit();
     omSysPauseEnableFlag = 1;
-    D_8010F766_MinigameInstructions = GwSystem.unk_1E;
-    D_8010F760_MinigameInstructions = D_8010E4F4_MinigameInstructions[GwSystem.unk_1E].unk_00;
+    D_8010F766_MinigameInstructions = GwSystem.mgNo;
+    D_8010F760_MinigameInstructions = D_8010E4F4_MinigameInstructions[GwSystem.mgNo].unk_00;
     if (_CheckFlag(0x2B) != 0) {
         func_8010E090_MinigameInstructions((s16) D_8010F766_MinigameInstructions);
     } else {
         func_800F9E64_MinigameInstructions((s16) D_8010F766_MinigameInstructions);
     }
-    func_800593AC(-1);
+    GWMgUnlockSet(-1);
     D_8010F4E0_MinigameInstructions = _CheckFlag(0x45);
     if (GwSystem.minigameExplanation == 1) {
         func_800F6990_MinigameInstructions();
@@ -64,14 +64,14 @@ void func_800F6610_MinigameInstructions(void) {
     CRot.z = 0.0f;
     CZoom = 2000.0f;
     Center.x = Center.y = Center.z = 0.0f;
-    func_8001D494(0, 10.0f, 80.0f, 8000.0f);
+    Hu3DCamSetPerspective(0, 10.0f, 80.0f, 8000.0f);
     func_800F92D4_MinigameInstructions(obj);
-    func_80023448(3);
-    func_800234B8(0U, 0x78U, 0x78U, 0x78U);
-    func_800234B8(1U, 0x40U, 0x40U, 0x60U);
-    func_80023504(1, -100.0f, 100.0f, 100.0f);
-    func_800234B8(2U, 0U, 0U, 0U);
-    func_800234B8(3U, 0U, 0U, 0U);
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0U, 0x78U, 0x78U, 0x78U);
+    HmfLightColorSet(1U, 0x40U, 0x40U, 0x60U);
+    HmfLightDirSet(1, -100.0f, 100.0f, 100.0f);
+    HmfLightColorSet(2U, 0U, 0U, 0U);
+    HmfLightColorSet(3U, 0U, 0U, 0U);
     D_8010F404_MinigameInstructions = omAddObj(0x3E8, 0xAU, 0xAU, -1, &func_800F692C_MinigameInstructions);
     omAddPrcObj(func_800F6B14_MinigameInstructions, 0x3F00U, 0x800, 0);
     omAddPrcObj(func_800FA470_MinigameInstructions, 0x3F00U, 0x800, 0);
@@ -88,9 +88,9 @@ void func_800F6610_MinigameInstructions(void) {
     }
     D_8010F772_MinigameInstructions = i;
     omAddPrcObj(func_800F9110_MinigameInstructions, 0x3F00, 0x800, 0);
-    func_8007B168(&D_8010F050_MinigameInstructions, 0);
-    func_8007FAC0();
-    D_8010F4E4_MinigameInstructions = func_80023684(0x1040, 0x7918);
+    GMesPreload(&D_8010F050_MinigameInstructions, 0);
+    hvqMpsInit1();
+    D_8010F4E4_MinigameInstructions = HuMemAllocTag(0x1040, 0x7918);
 }
 
 

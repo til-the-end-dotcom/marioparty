@@ -6,15 +6,15 @@ void func_800F65E0_ThwompTollYoshiBoard(void) {
     omInitObjMan(50, 10);
     func_800F7550_ThwompTollYoshiBoard();
     func_800F741C_ThwompTollYoshiBoard();
-    func_800544E4();
-    func_800546B4(0, GwPlayer[0].turn_status);
-    func_800546B4(1, GwPlayer[1].turn_status);
-    func_800546B4(2, GwPlayer[2].turn_status);
-    func_800546B4(3, GwPlayer[3].turn_status);
-    func_8006CEA0();
+    MBStatusInit();
+    MBStatusColorSet(0, GwPlayer[0].turn_status);
+    MBStatusColorSet(1, GwPlayer[1].turn_status);
+    MBStatusColorSet(2, GwPlayer[2].turn_status);
+    MBStatusColorSet(3, GwPlayer[3].turn_status);
+    HuWinInit();
     omAddPrcObj(&func_800F6A98_ThwompTollYoshiBoard, 0x300, 0, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F73BC_ThwompTollYoshiBoard);
-    if (D_800C597A != 0) {
+    if (omovlevtno != 0) {
         SetFadeInTypeAndTime(6, 8);
     } else {
         SetFadeInTypeAndTime(1, 16);
@@ -27,7 +27,7 @@ s32 func_800F68C8_ThwompTollYoshiBoard(void) { //slightly odd match with assignm
     s32 temp_v0;
     s32 var_v0;
 
-    temp_v0 = func_8005021C(100.0f);
+    temp_v0 = MBRand(100.0f);
     if ((GwCommon.boardWork[GwCommon.boardWork[2]] + 40) < GwPlayer[D_800F76B0_ThwompTollYoshiBoard].coins) {
         if (GwPlayer[D_800F76B0_ThwompTollYoshiBoard].cpu_difficulty_copy == 0) {
             var_v0 = 1;
@@ -88,26 +88,26 @@ INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_4D_ThwompTollYoshiBoard/28ABA0", D
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_4D_ThwompTollYoshiBoard/28ABA0", func_800F6A98_ThwompTollYoshiBoard);
 
 void func_800F7340_ThwompTollYoshiBoard(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         func_800F75F0_ThwompTollYoshiBoard();
         func_800F7524_ThwompTollYoshiBoard();
-        func_80054654();
-        func_80070ED4();
+        MBStatusClose();
+        HuWinAllKill();
         if (D_800F7620_ThwompTollYoshiBoard == 0) {
             omOvlReturnEx(1);
             return;
         }
-        func_8004F284();
-        func_8004F28C(0x4D, D_800F7622_ThwompTollYoshiBoard);
+        MBEventEnd();
+        MBEventReturnCall(0x4D, D_800F7622_ThwompTollYoshiBoard);
     }
 }
 
 void func_800F73BC_ThwompTollYoshiBoard(omObjData* arg0) {
-    if (D_800F5144 != 0) {
+    if (omSysExitReq != 0) {
         if (D_800F7620_ThwompTollYoshiBoard != 0) {
-            func_800726AC(6, 8);
+            InitFadeOut(6, 8);
         } else {
-            func_800726AC(1, 16);
+            InitFadeOut(1, 16);
         }
         arg0->func_ptr = &func_800F7340_ThwompTollYoshiBoard;
     }
@@ -119,13 +119,13 @@ void func_800F741C_ThwompTollYoshiBoard(void) {
     D_800F76B4_ThwompTollYoshiBoard->coords.x = D_800F7624_ThwompTollYoshiBoard.x;
     D_800F76B4_ThwompTollYoshiBoard->coords.y = D_800F7624_ThwompTollYoshiBoard.y;
     D_800F76B4_ThwompTollYoshiBoard->coords.z = D_800F7624_ThwompTollYoshiBoard.z;
-    func_800A0D00(&D_800F76B4_ThwompTollYoshiBoard->xScale, 2.0f, 2.0f, 2.0f);
-    D_800F76B8_ThwompTollYoshiBoard = MBModelCreate(func_80052F04(D_800F76B0_ThwompTollYoshiBoard), D_800F7678_ThwompTollYoshiBoard[GwPlayer[D_800F76B0_ThwompTollYoshiBoard].character]);
+    HuVecCopyXYZ(&D_800F76B4_ThwompTollYoshiBoard->xScale, 2.0f, 2.0f, 2.0f);
+    D_800F76B8_ThwompTollYoshiBoard = MBModelCreate(MBPlayerModelNoGet(D_800F76B0_ThwompTollYoshiBoard), D_800F7678_ThwompTollYoshiBoard[GwPlayer[D_800F76B0_ThwompTollYoshiBoard].character]);
     D_800F76B8_ThwompTollYoshiBoard->coords.x = D_800F7630_ThwompTollYoshiBoard.x;
     D_800F76B8_ThwompTollYoshiBoard->coords.y = D_800F7630_ThwompTollYoshiBoard.y;
     D_800F76B8_ThwompTollYoshiBoard->coords.z = D_800F7630_ThwompTollYoshiBoard.z;
-    func_8004CCD0(&D_800F76B8_ThwompTollYoshiBoard->coords, &D_800F76B4_ThwompTollYoshiBoard->coords, &D_800F76B8_ThwompTollYoshiBoard->unk_18);
-    func_8004CCD0(&D_800F76B4_ThwompTollYoshiBoard->coords, &D_800F76B8_ThwompTollYoshiBoard->coords, &D_800F76B4_ThwompTollYoshiBoard->unk_18);
+    MBVecDirGet(&D_800F76B8_ThwompTollYoshiBoard->coords, &D_800F76B4_ThwompTollYoshiBoard->coords, &D_800F76B8_ThwompTollYoshiBoard->rot);
+    MBVecDirGet(&D_800F76B4_ThwompTollYoshiBoard->coords, &D_800F76B8_ThwompTollYoshiBoard->coords, &D_800F76B4_ThwompTollYoshiBoard->rot);
 }
 
 void func_800F7524_ThwompTollYoshiBoard(void) {
@@ -134,14 +134,14 @@ void func_800F7524_ThwompTollYoshiBoard(void) {
 }
 
 void func_800F7550_ThwompTollYoshiBoard(void) {
-    func_800178A0(1);
-    func_80017660(0U, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0U, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    omCameraInit(1);
+    ScissorSet(0U, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0U, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     LoadBackgroundData(FE2310_ROM_START);
     LoadBackgroundIndex(0x15);
 }
 
 void func_800F75F0_ThwompTollYoshiBoard(void) {
-    func_8004A140();
-    func_80049F0C();
+    MBBackKill();
+    MBBackClose();
 }

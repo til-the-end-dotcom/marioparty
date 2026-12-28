@@ -14,7 +14,7 @@ typedef struct unkProcessUserDataStruct {
 
 extern s8 ContStkY[];
 
-void func_8004CB70(s16 arg0, s16 arg1, Vec3f* arg2) {
+void MBMasuPlayerPosGet(s16 arg0, s16 arg1, Vec3f* arg2) {
     BoardSpace* temp_v0;
 
     temp_v0 = BoardSpaceGet(arg1);
@@ -23,63 +23,63 @@ void func_8004CB70(s16 arg0, s16 arg1, Vec3f* arg2) {
     arg2->z = temp_v0->coords.z;
     if (arg0 != -1) {
         if (PlayerIsCurrent(arg0) == 0) {
-            arg2->x = arg2->x + D_800C51C0[arg0].x;
-            arg2->z = arg2->z + D_800C51C0[arg0].y;
+            arg2->x = arg2->x + mbMasuPlayerOfsTbl[arg0].x;
+            arg2->z = arg2->z + mbMasuPlayerOfsTbl[arg0].y;
         }
     }
 }
 
-void func_8004CC14(s16 arg0, s16 arg1, Vec3f* arg2) {
+void MBMasuCornerPosGet(s16 arg0, s16 arg1, Vec3f* arg2) {
     BoardSpace* space;
 
     space = BoardSpaceGet(arg1);
-    arg2->x = (space->coords.x + D_800C51E0[arg0].x);
+    arg2->x = (space->coords.x + mbMasuCornerOfsTbl[arg0].x);
     arg2->y = space->coords.y;
-    arg2->z = (space->coords.z + D_800C51E0[arg0].y);
+    arg2->z = (space->coords.z + mbMasuCornerOfsTbl[arg0].y);
 }
 
-void func_8004CC8C(s16 arg0, s16 arg1) {
-    func_8004CB70(arg0, arg1, &GwPlayer[arg0].player_obj->coords);
+void MBPlayerPosMasuSet(s16 arg0, s16 arg1) {
+    MBMasuPlayerPosGet(arg0, arg1, &GwPlayer[arg0].player_obj->coords);
 }
 
-void func_8004CCD0(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2) {
-    func_800A0E80(arg2, arg1, arg0);
-    func_8003D408(arg2);
+void MBVecDirGet(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2) {
+    HuVecSubtract(arg2, arg1, arg0);
+    MBVecNormalize(arg2);
 }
 
-void func_8004CD08(s16 arg0, Vec3f* arg1) {
+void MBPlayerDirPosSet(s16 arg0, Vec3f* arg1) {
     Object* playerObject;
 
     playerObject = GetPlayerStruct(arg0)->player_obj;
-    func_8004CCD0(&playerObject->coords, arg1, &playerObject->unk_18);
+    MBVecDirGet(&playerObject->coords, arg1, &playerObject->rot);
 }
 
-void func_8004CD48(Object* arg0, s16 arg1) {
-    func_8004CCD0(&arg0->coords, &BoardSpaceGet(arg1)->coords, &arg0->unk_18);
+void MBModelDirMasuSet(Object* arg0, s16 arg1) {
+    MBVecDirGet(&arg0->coords, &BoardSpaceGet(arg1)->coords, &arg0->rot);
 }
 
-void func_8004CD84(Vec3f* arg0) {
+void MBVecForwardSet(Vec3f* arg0) {
     arg0->x = 0.0f;
     arg0->y = 0.0f;
     arg0->z = 1.0f;
 }
 
-void func_8004CDA0(s16 arg0) {
-    func_8004CD84(&GetPlayerStruct(arg0)->player_obj->unk_18);
+void MBPlayerForwardSet(s16 arg0) {
+    MBVecForwardSet(&GetPlayerStruct(arg0)->player_obj->rot);
 }
 
-void func_8004CDCC(Object* unk) {
+void MBModelCameraFace(Object* unk) {
     Vec3f sp10;
     Vec3f sp20;
     Vec3f* temp_s2;
 
     temp_s2 = &unk->coords;
-    func_800A0E80(&sp10, &D_800C3110->pos, temp_s2);
-    func_800A0D00(&sp20, sp10.x, 0.0f, sp10.z);
-    unk->unk_3C->unk_24 = -func_8003D8CC(&sp10, &sp20);
-    func_8004CCD0(temp_s2, &D_800C3110->pos, &sp10);
-    unk->unk_3C->unk28 = func_8003D2B0(&sp10);
-    unk->unk_3C->unk_2C = 0.0f;
+    HuVecSubtract(&sp10, &gCameraList->pos, temp_s2);
+    HuVecCopyXYZ(&sp20, sp10.x, 0.0f, sp10.z);
+    unk->omObj1->rot.x = -MBVecAngleBetweenGet(&sp10, &sp20);
+    MBVecDirGet(temp_s2, &gCameraList->pos, &sp10);
+    unk->omObj1->rot.y = MBVecAngleGet(&sp10);
+    unk->omObj1->rot.z = 0.0f;
 }
 
 void SwapPlayerLocationData(s16 arg0, s16 arg1) {
@@ -151,29 +151,29 @@ s16 GetTurnsElapsed(void) {
     return gameStatus->maxTurns - gameStatus->currentTurn + 1;
 }
 
-s32 func_8004D02C(s16 arg0, f32 arg1) {
+s32 MBPadStickTiltCheck(s16 arg0, f32 arg1) {
     Vec3f sp10;
 
     sp10.x = ContStkX[arg0];
     sp10.y = 0.0f;
     sp10.z = ContStkY[arg0];
     
-    if ((arg1 <= func_800A1200(&sp10))) {
+    if ((arg1 <= HuVecGetLength3F(&sp10))) {
         return 1;
     } else {
         return 0;
     }
 }
 
-void func_8004D0B0(s16 arg0) {
-    func_8004DB9C(D_800C5200[arg0]);
+void MBWinComWaitSpeedSet(s16 arg0) {
+    MBWinComWaitSet(mbWinComWaitTbl[arg0]);
 }
 
-void func_8004D0DC(void) {
+void sMBVecTurnProc(void) {
     unkProcessUserDataStruct *temp_s0 = HuPrcCurrentGet()->user_data;
     s32 temp_s1 = temp_s0->unk_1C.signed32Unk1C;
-    f32 temp_f20 = func_8003D2B0(&temp_s0->unk_00);
-    f32 new_var = func_8003D2B0(&temp_s0->unk_0C) - temp_f20;
+    f32 temp_f20 = MBVecAngleGet(&temp_s0->unk_00);
+    f32 new_var = MBVecAngleGet(&temp_s0->unk_0C) - temp_f20;
     f32 var_f2;
     
     
@@ -181,7 +181,7 @@ void func_8004D0DC(void) {
         new_var += 360.0f;
     }
     
-    var_f2 = func_8003D8CC(&temp_s0->unk_00, &temp_s0->unk_0C) / temp_s1;
+    var_f2 = MBVecAngleBetweenGet(&temp_s0->unk_00, &temp_s0->unk_0C) / temp_s1;
     
     if (!(new_var < 180.0f)) {
         var_f2 = -var_f2;
@@ -191,9 +191,9 @@ void func_8004D0DC(void) {
     temp_f20 = 0.0f;
     
     while (temp_s0->unk_1C.signed32Unk1C != 0) {
-        func_800A0D50(temp_s0->unk_18, &temp_s0->unk_00);
+        HuVecCopy3F(temp_s0->unk_18, &temp_s0->unk_00);
         temp_f20 += new_var;
-        func_8003D514(temp_s0->unk_18, temp_f20);
+        MBVecRotateY(temp_s0->unk_18, temp_f20);
         temp_s0->unk_1C.signed32Unk1C = temp_s0->unk_1C.signed32Unk1C - 1;
         HuPrcVSleep();
     }
@@ -201,51 +201,51 @@ void func_8004D0DC(void) {
     EndProcess(0);
 }
 
-Process* func_8004D1EC(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
+Process* MBVecTurnCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
     Process* temp_s1;
     unkProcessUserDataStruct* temp_s0;
 
-    temp_s1 = omAddPrcObj(func_8004D0DC, 0x4001, 0, 0x50);
+    temp_s1 = omAddPrcObj(sMBVecTurnProc, 0x4001, 0, 0x50);
     temp_s0 = HuMemMemoryAlloc(temp_s1->heap, sizeof(unkProcessUserDataStruct));
     temp_s1->user_data = temp_s0;
-    func_800A0D00(temp_s0, arg0->x, 0.0f, arg0->z);
-    func_800A0D00(&temp_s0->unk_0C, arg1->x, 0.0f, arg1->z);
+    HuVecCopyXYZ(temp_s0, arg0->x, 0.0f, arg0->z);
+    HuVecCopyXYZ(&temp_s0->unk_0C, arg1->x, 0.0f, arg1->z);
     temp_s0->unk_18 = arg2;
     temp_s0->unk_1C.signed32Unk1C = arg3;
     return temp_s1;
 }
 
-void func_8004D2A4(s16 arg0, s32 arg1, s16 arg2) {
+void MBPlayerTurnMasu(s16 arg0, s32 arg1, s16 arg2) {
     Vec3f sp10;
     Vec3f* temp_a2;
     GW_PLAYER* temp_s1;
 
     temp_s1 = GetPlayerStruct(arg0);
-    func_800A0E80(&sp10, &BoardSpaceGet(arg2)->coords, &temp_s1->player_obj->coords);
-    func_8003D408(&sp10);
-    temp_a2 = &temp_s1->player_obj->unk_18;
-    func_8004D1EC(temp_a2, &sp10, temp_a2, arg1);
+    HuVecSubtract(&sp10, &BoardSpaceGet(arg2)->coords, &temp_s1->player_obj->coords);
+    MBVecNormalize(&sp10);
+    temp_a2 = &temp_s1->player_obj->rot;
+    MBVecTurnCreate(temp_a2, &sp10, temp_a2, arg1);
 }
 
-void func_8004D328(void) {
+void MBPosMoveProc(void) {
     unkProcessUserDataStruct* temp_s0 = HuPrcCurrentGet()->user_data;
     s32 temp_s1 = temp_s0->unk_1C.signed32Unk1C;
 
     while (temp_s0->unk_1C.signed32Unk1C != 0) {
-        func_800A0E80(temp_s0->unk_18, &temp_s0->unk_0C, &temp_s0->unk_00);
-        func_800A0F00(temp_s0->unk_18, 1.0f - (1.0f / temp_s1) * (temp_s0->unk_1C.signed32Unk1C - 1), temp_s0->unk_18);
-        func_800A0E00(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
+        HuVecSubtract(temp_s0->unk_18, &temp_s0->unk_0C, &temp_s0->unk_00);
+        HuVecMulScalar(temp_s0->unk_18, 1.0f - (1.0f / temp_s1) * (temp_s0->unk_1C.signed32Unk1C - 1), temp_s0->unk_18);
+        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
         temp_s0->unk_1C.signed32Unk1C = temp_s0->unk_1C.signed32Unk1C - 1;
         HuPrcVSleep();        
     }
     EndProcess(NULL);
 }
 
-Process* func_8004D3F4(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
+Process* MBPlayerPosMoveCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
     Process* temp_s1;
     unkProcessUserDataStruct* temp_s0;
 
-    temp_s1 = omAddPrcObj(func_8004D328, 0x4001, 0, 0x50);
+    temp_s1 = omAddPrcObj(MBPosMoveProc, 0x4001, 0, 0x50);
     temp_s0 = HuMemMemoryAlloc(temp_s1->heap, 0x20);
     temp_s1->user_data = temp_s0;
     temp_s0->unk_00 = *arg0;
@@ -256,22 +256,22 @@ Process* func_8004D3F4(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
 }
 
 
-void func_8004D4A8(s16 arg0, s32 arg1) {
+void MBPlayerPosMoveSet(s16 arg0, s32 arg1) {
     Vec3f sp10;
     Vec3f sp20;
     GW_PLAYER* temp_v0;
     Process* process;
 
     temp_v0 = GetPlayerStruct(arg0);
-    func_8004CB70(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
-    func_8004CB70(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
-    func_8004CCD0(&sp10, &sp20, &temp_v0->player_obj->unk_18);
-    process = func_8004D3F4(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
+    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
+    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
+    MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
+    process = MBPlayerPosMoveCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
     HuPrcChildLink(HuPrcCurrentGet(), process);
     HuPrcChildWatch();
 }
 
-void func_8004D580(void) {
+void sMBPosStepProc(void) {
     unkProcessUserDataStruct* temp_s0 = HuPrcCurrentGet()->user_data;
     Vec3f* temp_s1;
     f32 temp_f20;
@@ -279,23 +279,23 @@ void func_8004D580(void) {
     temp_f20 = temp_s0->unk_1C.floatUnk1C;
     temp_s1 = &temp_s0->unk_0C;
     
-    while (!(func_800A13C0(&temp_s0->unk_00, temp_s1) < temp_f20)) {
-        func_800A0E80(temp_s0->unk_18, temp_s1, &temp_s0->unk_00);
-        func_8003D408(temp_s0->unk_18);
-        func_800A0F00(temp_s0->unk_18, temp_f20, temp_s0->unk_18);
-        func_800A0E00(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
-        func_800A0D50(&temp_s0->unk_00, temp_s0->unk_18);
+    while (!(HuVecDistance(&temp_s0->unk_00, temp_s1) < temp_f20)) {
+        HuVecSubtract(temp_s0->unk_18, temp_s1, &temp_s0->unk_00);
+        MBVecNormalize(temp_s0->unk_18);
+        HuVecMulScalar(temp_s0->unk_18, temp_f20, temp_s0->unk_18);
+        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
+        HuVecCopy3F(&temp_s0->unk_00, temp_s0->unk_18);
         HuPrcVSleep();
     }
-    func_800A0D50(temp_s0->unk_18, &temp_s0->unk_0C);
+    HuVecCopy3F(temp_s0->unk_18, &temp_s0->unk_0C);
     EndProcess(NULL);
 }
 
-Process* func_8004D648(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, f32 arg3) {
+Process* MBPosStepCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, f32 arg3) {
     Process* temp_s1;
     unkProcessUserDataStruct* temp_s0;
 
-    temp_s1 = omAddPrcObj(func_8004D580, 0x4001, 0, 0x50);
+    temp_s1 = omAddPrcObj(sMBPosStepProc, 0x4001, 0, 0x50);
     temp_s0 = HuMemMemoryAlloc(temp_s1->heap, 0x20);
     temp_s1->user_data = temp_s0;
     temp_s0->unk_00 = *arg0;
@@ -305,17 +305,17 @@ Process* func_8004D648(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, f32 arg3) {
     return temp_s1;
 }
 
-void func_8004D6FC(s16 arg0, f32 arg1) {
+void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
     Vec3f sp10;
     Vec3f sp20;
     GW_PLAYER* temp_v0;
     Process* process;
 
     temp_v0 = GetPlayerStruct(arg0);
-    func_8004CB70(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
-    func_8004CB70(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
-    func_8004CCD0(&sp10, &sp20, &temp_v0->player_obj->unk_18);
-    process = func_8004D648(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
+    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
+    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
+    MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
+    process = MBPosStepCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
     HuPrcChildLink(HuPrcCurrentGet(), process);
     HuPrcChildWatch();
 }
@@ -344,15 +344,15 @@ void SetNextChainAndSpace(s16 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-s32 func_8004D8A4(void) {
+s32 MBStarMoveOvlCall(void) {
     GW_SYSTEM* gameStatus = &GwSystem;
     s32 var_s0 = 0;
     
-    SetBoardFeatureFlag(GwSystem.unk_1A);
+    SetBoardFeatureFlag(GwSystem.starFlagNo);
     SetBoardFeatureFlag(0x4E);
     if (_CheckFlag(0x43) != 0) {
         if ((gameStatus->curBoardIndex != 7) || GwSystem.chosenStarSpaceIndex == 6) {
-            func_80056730(-2, 4, 0x92);
+            MBOvlCall(-2, 4, 0x92);
             var_s0 = 1;
         }
     }

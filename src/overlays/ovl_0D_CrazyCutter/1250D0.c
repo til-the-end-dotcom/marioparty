@@ -23,7 +23,7 @@ void func_800F68C4_CrazyCutter(omObjData* arg0) {
 }
 
 void func_800F6938_CrazyCutter(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    func_800178A0(1);
+    omCameraInit(1);
     CZoom = arg0;
     CRot.x = arg1;
     CRot.y = arg2;
@@ -31,7 +31,7 @@ void func_800F6938_CrazyCutter(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     Center.x = arg4;
     Center.y = arg5;
     Center.z = arg6;
-    func_8001D494(0, 10.0f, D_800C3110->unk_44, D_800C3110->unk_48);
+    Hu3DCamSetPerspective(0, 10.0f, gCameraList->near, gCameraList->far);
 }
 
 void func_800F69EC_CrazyCutter(Object* arg0) {
@@ -63,7 +63,7 @@ void func_800F7180_CrazyCutter(omObjData* arg0) {
         D_800FD460_CrazyCutter++;
         if (D_800FD544_CrazyCutter == 4) {
             if (D_800FD460_CrazyCutter == 15) {
-                func_80060128(55);
+                PlayMusic(55);
             }
             
             if (D_800FD460_CrazyCutter == 55) {
@@ -78,7 +78,7 @@ void func_800F7180_CrazyCutter(omObjData* arg0) {
             
         } else if (D_800FD544_CrazyCutter == 0) {
             if (D_800FD460_CrazyCutter == 1) {
-                func_80060128(52);
+                PlayMusic(52);
                 for (i = 0; i < 4; i++) {
                     func_800FAACC_CrazyCutter(i, 4, 1);
                 }
@@ -89,7 +89,7 @@ void func_800F7180_CrazyCutter(omObjData* arg0) {
             }
         } else {
             if (D_800FD460_CrazyCutter == 15) {
-                func_80060128(0x3C);
+                PlayMusic(0x3C);
             }
             if (D_800FD460_CrazyCutter == 0x37) {
                 for (i = 0; i < 4; i++) {
@@ -150,9 +150,9 @@ void func_800F9514_CrazyCutter(s32 arg0) {
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0D_CrazyCutter/1250D0", func_800F9530_CrazyCutter);
 
 void func_800F9654_CrazyCutter(s32 arg0) {
-    if (D_800F5144 != 0) {
-        func_8006071C(D_800FD5C6_CrazyCutter);
-        func_800601D4(40);
+    if (omSysExitReq != 0) {
+        HuAudFXStop(D_800FD5C6_CrazyCutter);
+        HuAudSeqFadeOut(40);
         omOvlReturnEx(1);
     }
 }
@@ -192,16 +192,16 @@ void func_800F97C8_CrazyCutter(omObjData* arg0) {
         D_800FD14E_CrazyCutter--;
     }
 
-    func_80079078(D_800FD14E_CrazyCutter);
+    GMesTimerValueSet(D_800FD14E_CrazyCutter);
     temp = 0;
     for (i = 0; i < 4; i++) {
         temp += func_800FAAB0_CrazyCutter(i, 1);
     }
 
     if ((D_800FD14E_CrazyCutter == 0) | (temp == 4)) {
-        func_800790C0();
-        func_800601D4(40);
-        func_8006071C(D_800FD5C6_CrazyCutter);
+        GMesTimerEnd();
+        HuAudSeqFadeOut(40);
+        HuAudFXStop(D_800FD5C6_CrazyCutter);
         arg0->func_ptr = &func_800FA56C_CrazyCutter;
     }
 }
@@ -259,13 +259,13 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0D_CrazyCutter/1250D0", func_800FA9D8
 void func_800FAA18_CrazyCutter(Object* arg0) {
     s32 i;
 
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         for (i = 0; i < 4; i++) {
             if (func_800FAAB0_CrazyCutter(i, 0x4000) == 0) {
                 GwPlayer[i].coins_mg += 10; 
             }
         }
-        func_800601D4(0x28);
+        HuAudSeqFadeOut(0x28);
         omOvlReturnEx(1);
         omDelObj(arg0);
     }
@@ -297,15 +297,15 @@ void func_800FB450_CrazyCutter(s32 arg0) {
     if (arg0 != D_800FD530_CrazyCutter) {
         D_800FD530_CrazyCutter = arg0;
         temp_s1 = InitSprite(arg0 | 0x1F0000);
-        temp_s0 = func_80064EF4(1, 0);
-        func_8006752C(temp_s0, 0, 0xFF);
-        func_80067480(temp_s0, 0, 0xFFFF);
-        func_800674BC(temp_s0, 0, 0x9000);
-        func_80067354(temp_s0, 0, 1.0f, 1.0f);
-        func_800672B0(temp_s0, 0, 1);
-        func_80067208(temp_s0, 0, temp_s1, 0);
+        temp_s0 = SprCreate(1, 0);
+        HuSprAlphaSet(temp_s0, 0, 0xFF);
+        SprAttrReset(temp_s0, 0, 0xFFFF);
+        SprAttrSet(temp_s0, 0, 0x9000);
+        SprScaleSet(temp_s0, 0, 1.0f, 1.0f);
+        HuSprAnmModeSet(temp_s0, 0, 1);
+        SprAnimSet(temp_s0, 0, temp_s1, 0);
         D_800FD518_CrazyCutter = func_800FC4F0_CrazyCutter(temp_s0, 0, &D_800FD520_CrazyCutter, &D_800FD524_CrazyCutter);
-        func_80064D38(temp_s0);
+        SprKill(temp_s0);
     }
 }
 
@@ -316,15 +316,15 @@ void func_800FB548_CrazyCutter(s32 arg0) {
     if (arg0 != D_800FD538_CrazyCutter) {
         D_800FD538_CrazyCutter = arg0;
         temp_s1 = InitSprite(arg0 | 0x1F0000);
-        temp_s0 = func_80064EF4(1, 0);
-        func_8006752C(temp_s0, 0, 0xFF);
-        func_80067480(temp_s0, 0, 0xFFFF);
-        func_800674BC(temp_s0, 0, 0x9000);
-        func_80067354(temp_s0, 0, 1.0f, 1.0f);
-        func_800672B0(temp_s0, 0, 1);
-        func_80067208(temp_s0, 0, temp_s1, 0);
+        temp_s0 = SprCreate(1, 0);
+        HuSprAlphaSet(temp_s0, 0, 0xFF);
+        SprAttrReset(temp_s0, 0, 0xFFFF);
+        SprAttrSet(temp_s0, 0, 0x9000);
+        SprScaleSet(temp_s0, 0, 1.0f, 1.0f);
+        HuSprAnmModeSet(temp_s0, 0, 1);
+        SprAnimSet(temp_s0, 0, temp_s1, 0);
         D_800FD51C_CrazyCutter = func_800FC4F0_CrazyCutter(temp_s0, 0, &D_800FD528_CrazyCutter, &D_800FD52C_CrazyCutter);
-        func_80064D38(temp_s0);
+        SprKill(temp_s0);
     }
 }
 
@@ -341,8 +341,8 @@ void func_800FBB2C_CrazyCutter(void) {
     s32* temp_v0;
 
     temp_s0 = omAddObj(0xC, 0, 0, -1, &func_800FBB94_CrazyCutter);
-    temp_v0 = func_80023684(sizeof(s32), 0x7918);
-    temp_s0->unk_50 = temp_v0;
+    temp_v0 = HuMemAllocTag(sizeof(s32), 0x7918);
+    temp_s0->data = temp_v0;
     *temp_v0 = 90;
     D_800FD5C0_CrazyCutter = PlaySound(0x1C0);
 }
@@ -359,7 +359,7 @@ void func_800FC240_CrazyCutter(s16 arg0) {
     s16 i;
     
     for (i = 0; i < 4; i++) {
-        func_800674BC(arg0, i, 0x8000);
+        SprAttrSet(arg0, i, 0x8000);
     }
 }
 
@@ -370,6 +370,6 @@ void func_800FC45C_CrazyCutter(s16 arg0, s16 arg1) {
     s16 i = 0;
     
     for (i = 0; i < 4; i++) {
-        func_80067354(arg0, i, arg1 / 10.0f, arg1 / 10.0f);
+        SprScaleSet(arg0, i, arg1 / 10.0f, arg1 / 10.0f);
     }
 }

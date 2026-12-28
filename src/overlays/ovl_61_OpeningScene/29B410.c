@@ -7,17 +7,17 @@ void func_800F65E0_OpeningScene(void) {
     Vec3s sp28;
     omObjData* temp_s0;
 
-    pfWinClose();
-    D_800C5972 = 0;
-    D_800C59A6 = -1;
+    pfWinCloseAll();
+    omdispinfo = 0;
+    omDbgWinNo = -1;
     omSysPauseEnableFlag = 1;
     InitCameras(1);
-    func_80029090(1);
-    func_8001DE70(25);
+    Hu3DAnimInit(1);
+    HmfSprInit(25);
     omInitObjMan(50, 20);
-    func_80060088();
-    func_8006CEA0();
-    func_8005AD18();
+    omSysObjInit();
+    HuWinInit();
+    SLInitMesCreate();
     
     sp18 = D_800FD4A0_OpeningScene;
     sp28 = D_800FD4AC_OpeningScene;
@@ -27,12 +27,12 @@ void func_800F65E0_OpeningScene(void) {
     temp_s0 = omAddObj(0x7FDA, 0, 0, -1, func_800FB810_OpeningScene);
     omSetStatBit(temp_s0, 0xA0);
     func_800FB810_OpeningScene(temp_s0);
-    func_80023448(3);
-    func_800234B8(0, 0x78, 0x78, 0x78);
-    func_800234B8(1, 0x40, 0x40, 0x60);
-    func_80023504(1, 50.0f, 50.0f, 100.0f);
-    func_800234B8(2, 0, 0, 0);
-    func_800234B8(3, 0, 0, 0);
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0, 0x78, 0x78, 0x78);
+    HmfLightColorSet(1, 0x40, 0x40, 0x60);
+    HmfLightDirSet(1, 50.0f, 50.0f, 100.0f);
+    HmfLightColorSet(2, 0, 0, 0);
+    HmfLightColorSet(3, 0, 0, 0);
     D_800FD730_OpeningScene[1] = omAddPrcObj(&func_800FB86C_OpeningScene, 0x300, 0x2000, 0);
 }
 
@@ -62,7 +62,7 @@ omObjData* func_800F6804_OpeningScene(unkGlobalStruct_00* arg0) {
     omSetTra(temp_s0, D_80110450_OpeningScene->unk_0C, D_80110450_OpeningScene->unk_10, D_80110450_OpeningScene->unk_14);
     temp_s0->work[0] = 2;
     temp_s0->work[1] = 48;
-    temp_s0->unk_50 = arg0;
+    temp_s0->data = arg0;
     return temp_s0;
 }
 
@@ -174,10 +174,10 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_61_OpeningScene/29B410", func_800FB91
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_61_OpeningScene/29B410", func_800FB97C_OpeningScene);
 
 s32 func_800FBAC0_OpeningScene(void) {
-    func_800178A0(1);
+    omCameraInit(1);
     func_800FC394_OpeningScene(0);
     LoadBackgroundData(FE2310_ROM_START);
-    func_8004B1B8();
+    MBBackScaleProcKill();
     return 1;
 }
 
@@ -191,19 +191,19 @@ Object* func_800FBCC0_OpeningScene(s32 arg0, void* arg1) {
     Object* temp_v0;
 
     temp_v0 = MBModelCreate(arg0, arg1);
-    func_80025F60(*temp_v0->unk_3C->unk_40, 0x800);
-    func_80025F60(*temp_v0->unk_40->unk_40, 0x400);
+    Hu3DModelTaskModeSet(*temp_v0->omObj1->model, 0x800);
+    Hu3DModelTaskModeSet(*temp_v0->omObj2->model, 0x400);
     return temp_v0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_61_OpeningScene/29B410", func_800FBD14_OpeningScene);
 
 void func_800FBD48_OpeningScene(Object* arg0, Vec3f* arg1, f32 arg2) {
-    func_8004EE14(0, arg1, arg2, arg0);
+    MBTweenTurnCreate(0, arg1, arg2, arg0);
 }
 
 void func_800FBD7C_OpeningScene(void) {
-    func_8004E184();
+    MBTweenStoppedKill();
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_61_OpeningScene/29B410", func_800FBD98_OpeningScene);
@@ -240,13 +240,13 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_61_OpeningScene/29B410", func_800FC52
 
 void func_800FC5CC_OpeningScene(void *arg0, s32 arg1) {
     D_800FD700_OpeningScene = func_800FC528_OpeningScene(0x18, 0xB4, 0x18, 2);
-    func_8006E2B8(D_800FD700_OpeningScene, 0, 0, 0);
-    func_800714F0(D_800FD700_OpeningScene, 0xFF, 0xFF, 0xFF);
-    func_8006E154(D_800FD700_OpeningScene, 0);
-    func_8006E288(D_800FD700_OpeningScene, 7);
+    HuWinMesPalFirstSet(D_800FD700_OpeningScene, 0, 0, 0);
+    HuWinBGColSet(D_800FD700_OpeningScene, 0xFF, 0xFF, 0xFF);
+    HuWinBGTPLvlSet(D_800FD700_OpeningScene, 0);
+    HuWinMesColSet(D_800FD700_OpeningScene, 7);
     LoadStringIntoWindow(D_800FD700_OpeningScene, arg0, -1, -1);
     if (arg1 == -1) {
-        while ((func_8006FCC0(D_800FD700_OpeningScene)) != 0) {
+        while ((HuWinStatGet(D_800FD700_OpeningScene)) != 0) {
             HuPrcVSleep();
         }
     } else if (arg1 > 0) {

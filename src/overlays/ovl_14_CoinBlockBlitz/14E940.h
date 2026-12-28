@@ -34,9 +34,9 @@ extern unkCoinBlockBlitzStruct1 D_800FAA80_CoinBlockBlitz;
 
 void func_800F6D08_CoinBlockBlitz(void);
 void func_800F6E1C_CoinBlockBlitz();
-extern omObjData* D_800F2AF8[];
-extern omObjData* D_800F3FB0[];
-extern omObjData* D_800EDE70[];
+extern omObjData* MgFloorObjs[];
+extern omObjData* MgPlayerObjs[];
+extern omObjData* MgObjs[];
 void func_800F6CB4_CoinBlockBlitz(void);
 void func_800F9208_CoinBlockBlitz(void);
 void func_800F9FB8_CoinBlockBlitz(void);
@@ -58,4 +58,4 @@ void func_800FA65C_CoinBlockBlitz(void);
 void func_800FA6B0_CoinBlockBlitz(void);
 void func_800FA704_CoinBlockBlitz(void);
 void func_800FA758_CoinBlockBlitz(void);
-extern u16 D_800EE984;
+extern u16 MgObjNum;

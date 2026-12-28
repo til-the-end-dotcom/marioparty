@@ -1,27 +1,45 @@
 #include "common.h"
 
-s32 func_8000B13C(void);
+typedef struct file_1ACF0_struct {
+/* 0x00 */ Addr* unk_00;
+/* 0x04 */ Addr* unk_04;
+/* 0x08 */ char unk_08[0x14];
+/* 0x1C */ s32 unk_1C;
+/* 0x20 */ s32 unk_20;
+/* 0x24 */ Addr* unk_24;
+/* 0x28 */ Addr* unk_28;
+/* 0x2C */ char unk_2C[0x14];
+/* 0x40 */ s32 unk_40;
+/* 0x44 */ s32 unk_44;
+/* 0x48 */ s32 unk_48;
+/* 0x4C */ s32 unk_4C;
+/* 0x50 */ s32 unk_50;
+/* 0x54 */ s32 unk_54;
+} file_1ACF0_struct;
+
+
+s32 HuSndStart(void);
 extern file_1ACF0_struct D_800C18A0;
-s32 func_8000B210(void);
-extern OSMesg D_800CD9C8;
-extern OSMesgQueue D_800CDA90;
-extern s8 D_800ECB2C;
-void func_800130A4(Addr*);
+s32 HuSndStartSub(void);
+extern OSMesg HuSndDmaMesg;
+extern OSMesgQueue HuSndDmaMesgQ;
+extern s8 HuSndMonoF;
+void HuAudMgrStop(Addr*);
 void alSeqpDelete(s32);
 void alSndpDelete(s32);
-extern s32 D_800C1870;
-extern Addr D_800C1874;
-extern s32 D_800CDAD4;
-extern s32 D_800CDAEC;
-extern s32 D_800CEA8C;
-extern s32 D_800CEAA0;
-extern s32 D_800CDACC;
-extern s32 D_800CDAEC;
-extern s32 D_800CDAF0;
-extern f32 D_800CDAF4;
-extern s32 D_800CDAF8;
-extern u16 D_800CDAFE;
-extern s16 D_800CDB02;
+extern s32 HuSndF;
+extern Addr HuSndSettings;
+extern s32 HuSndMusPlayer;
+extern s32 HuSndMusState;
+extern s32 HuSndSePlayer;
+extern s32 HuSndSePlayNum;
+extern s32 HuSndDmaBufUsed;
+extern s32 HuSndMusState;
+extern s32 HuSndMusF;
+extern f32 HuSndMusFadeSpeed;
+extern s32 HuSndMusFadePos;
+extern u16 HuSndMusVolLast;
+extern s16 HuSndMusMasterVol;
 
 //FXDO related
 typedef struct FXDO_Unk {
@@ -50,11 +68,11 @@ typedef struct unkB980Struct2 {
     /* 0x2A */ char unk_2A[2];
 } unkB980Struct2; //sizeof 0x2C
 
-extern FXDO_Unk* D_800CDAC8;
-extern unkB980Struct2* D_800CEA94;
-extern s32 D_800CEAA4;
-extern unkB980Struct1* D_800CEAC0;
-extern s32 D_800C1870;
+extern FXDO_Unk* HuSndFxd;
+extern unkB980Struct2* HuSndSeVoiceTbl;
+extern s32 HuSndSeF;
+extern unkB980Struct1* HuSndSeScriptTbl;
+extern s32 HuSndF;
 
 typedef struct FXD0_Unk2 {
     void* FXD0_header;
@@ -62,69 +80,69 @@ typedef struct FXD0_Unk2 {
     s32 unk_08;
 } FXD0_Unk2;
 
-extern FXD0_Unk2 D_800CDAA8;
+extern FXD0_Unk2 HuSndHeap;
 
-void func_8001249C(s16, u8);
-s32 func_8000AFF8(s32, s32, s32);
+void HuSndSePanSet(s16, u8);
+s32 HuSndStub(s32, s32, s32);
 s32 alHeapDBAlloc(s32, s32, FXD0_Unk2*, s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000AD80);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndRomRead);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000ADFC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndVolConv);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000AE20);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndClamp);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000AE50);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndFxdLoad);
 
-s32 func_8000AFA0(s32 arg0) {
-    s32 temp_v0 = alHeapDBAlloc(0, 0, &D_800CDAA8, 1, arg0);
+s32 HuSndAlloc(s32 arg0) {
+    s32 temp_v0 = alHeapDBAlloc(0, 0, &HuSndHeap, 1, arg0);
 
     if (temp_v0 == 0) {
-        func_8000AFF8(0, 0, 1);
+        HuSndStub(0, 0, 1);
     }
     return temp_v0;
 }
 
-s32 func_8000AFF8(s32 arg0, s32 arg1, s32 arg2) {
+s32 HuSndStub(s32 arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-void func_8000B000(s32 arg0) {
-    D_800CDACC = arg0;
+void HuSndDmaBufUsedSet(s32 arg0) {
+    HuSndDmaBufUsed = arg0;
 }
 
-s32 func_8000B00C(s32 arg0, s32 arg1, Addr* arg2, Addr* arg3) {
+s32 HuSndInit(s32 arg0, s32 arg1, Addr* arg2, Addr* arg3) {
     D_800C18A0.unk_48 = arg0;
     D_800C18A0.unk_4C = arg1;
     D_800C18A0.unk_50 = 1;
     D_800C18A0.unk_00 = arg2;
     D_800C18A0.unk_04 = arg3;
-    return func_8000B13C();
+    return HuSndStart();
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B044);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndConfigSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B0C0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndConfigGet);
 
-s32 func_8000B13C() {
-    osCreateMesgQueue(&D_800CDA90, &D_800CD9C8, 50);
-    D_800ECB2C = 0;
+s32 HuSndStart() {
+    osCreateMesgQueue(&HuSndDmaMesgQ, &HuSndDmaMesg, 50);
+    HuSndMonoF = 0;
     if (D_800C18A0.unk_00 != 0) {
         if (D_800C18A0.unk_04 != 0) {
-            return func_8000B210();
+            return HuSndStartSub();
         }
     }
     return 1;
 }
 
-s32 func_8000B198() {
-    if (D_800CDAEC == 0) {
-        if (D_800CEAA0 == 0) {
-            if (D_800C1870 & 0x8000) {
-                alSeqpDelete(D_800CDAD4);
-                alSndpDelete(D_800CEA8C);
-                func_800130A4(&D_800C1874);
-                D_800C1870 = 0;
+s32 HuSndClose() {
+    if (HuSndMusState == 0) {
+        if (HuSndSePlayNum == 0) {
+            if (HuSndF & 0x8000) {
+                alSeqpDelete(HuSndMusPlayer);
+                alSndpDelete(HuSndSePlayer);
+                HuAudMgrStop(&HuSndSettings);
+                HuSndF = 0;
                 return 0;
             }
         } else {
@@ -135,242 +153,242 @@ s32 func_8000B198() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B210);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStartSub);
 
-Addr* func_8000B2BC() {
-    return &D_800C1874;
+Addr* HuSndSettingsGet() {
+    return &HuSndSettings;
 }
 
-s32 func_8000B2C8() {
-    if (D_800C1870 & 0x8000) {
-        return D_800CDAC8->unk_04;
+s32 HuSndFxdNumGet() {
+    if (HuSndF & 0x8000) {
+        return HuSndFxd->unk_04;
     }
     return 0;
 }
 
-s32 func_8000B2F0() {
+s32 HuSndVersionGet() {
     return 0x610032;
 }
 
-s32 func_8000B2FC() {
-    return D_800CDAA8.unk_08 - (D_800CDAA8.unk_04 - D_800CDAA8.FXD0_header);
+s32 HuSndHeapRestGet() {
+    return HuSndHeap.unk_08 - (HuSndHeap.unk_04 - HuSndHeap.FXD0_header);
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B31C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStat0Get);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B328);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStat0Clear);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B334);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStat1Get);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B340);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStat2Get);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B34C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndStat3Get);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B358);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndDmaBufUsedGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B364);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMonoSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B3E0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndDummyGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B3E8);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusInit);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B7EC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusHeadLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000B844);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000BB30);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusMain);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000BE6C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusKill);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000BE98);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusRomSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000BEBC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusPlay);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000BEEC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusPlayEx);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C144);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusStateGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C184);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusNumGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C1AC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusNoGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C1B8);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusStop);
 
-void func_8000C250(s16 arg0) {
-    if ((D_800CDAEC == 1) && !(D_800CDAF0 & 2)) {
+void HuSndMusFadeOut(s16 arg0) {
+    if ((HuSndMusState == 1) && !(HuSndMusF & 2)) {
         if (arg0 < 0) {
             arg0 = 1;
         }
-        D_800CDAF8 = 0;
-        D_800CDAFE = D_800CDB02;
-        D_800CDAF4 = (f32) D_800CDB02 / arg0;
+        HuSndMusFadePos = 0;
+        HuSndMusVolLast = HuSndMusMasterVol;
+        HuSndMusFadeSpeed = (f32) HuSndMusMasterVol / arg0;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C2D4);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusFadeTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C390);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C414);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusMasterVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C4A0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusVolGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C4BC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusTempoSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C544);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusTempoGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C5C4);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusPause);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C64C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusResume);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C748);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndMusChannelGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000C808);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndOscInit);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000CCC0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndOscUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000D600);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndOscStop);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000D618);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndOscDepthCents);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000D65C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeInit);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DA04);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeHeadLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DA7C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeBankLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DB24);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeSoundLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DC44);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeExtraLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DCCC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptLoad);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DDEC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVolUpdateAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DE5C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceStart);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000DF98);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeInfoGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E21C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndBankSoundNumGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E2D0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndBankSoundGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E340);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndBankSoundIndexGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E448);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceFind);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E818);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSort);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000E92C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000EC14);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeMain);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F078);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePosInit);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F118);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoInit);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F198);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoVoiceKill);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F238);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoKillAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F294);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoCreate);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F4E0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoMain);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F780);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptStart);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8000F844);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptMain);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010040);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceNoGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010110);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptKill);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010148);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptPitch);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010734);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptPan);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8001085C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptVol);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800108C8);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeChildVolSet);
 
-void func_80010998(s16 arg0, u8 arg1) {
+void HuSndSeChildPanSet(s16 arg0, u8 arg1) {
     unkB980Struct1* temp_s1;
     s16 var_v0;
     s16 temp_a0;
 
-    temp_s1 = &D_800CEAC0[arg0];
+    temp_s1 = &HuSndSeScriptTbl[arg0];
     var_v0 = temp_s1->unk_1A;
 
     while (var_v0 > 0) {
         var_v0--;
         temp_a0 = temp_s1->unk_14[var_v0];
-        if (D_800CEAC0[temp_a0].unk_0A == arg0) {
-            func_8001249C(temp_a0, arg1);
+        if (HuSndSeScriptTbl[temp_a0].unk_0A == arg0) {
+            HuSndSePanSet(temp_a0, arg1);
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010A68);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeChildPitchSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010B38);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeChildFxMixSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010C08);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeKill);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010C30);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeRomSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010C4C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePlay);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010C78);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePlayEx);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80010ED4);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePlayPlayer);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011164);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceKill);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8001136C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeDopplerSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800113C4);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePosParamSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800114A4);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePlayPos);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011530);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVoiceSearch);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800115BC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePlayNumGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800115C8);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeStateGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011634);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeNumGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8001165C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeStopAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800117AC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeStop);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011A30);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeFadeOut);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011A80);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeFadeTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011B2C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePause);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011C04);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeResume);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80011D48);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePosSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012140);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePosVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012260);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePosPitchSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012394);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeSpeedSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800123DC);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVolSet);
 
-void func_8001249C(s16 arg0, u8 arg1) {
-    unkB980Struct2* temp_s0 = &D_800CEA94[arg0];
+void HuSndSePanSet(s16 arg0, u8 arg1) {
+    unkB980Struct2* temp_s0 = &HuSndSeVoiceTbl[arg0];
     u8 var_s1 = arg1;
 
     if (temp_s0->unk_0C != 1) {
         return;
     }
 
-    D_800CEAA4 |= 0x10;
+    HuSndSeF |= 0x10;
 
     if (var_s1 > 127) {
         var_s1 = 127;
@@ -379,38 +397,38 @@ void func_8001249C(s16 arg0, u8 arg1) {
     if (!(temp_s0->unk_08 & 0x1000)) {
         temp_s0->unk_08 |= 4;
         if (temp_s0->unk_29 == 2) {
-            func_80010998(arg0, var_s1);
+            HuSndSeChildPanSet(arg0, var_s1);
         }
     }
 
     temp_s0->unk_25 = var_s1;
-    D_800CEAA4 &= ~0x10;
+    HuSndSeF &= ~0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012574);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePitchSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012654);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeFxMixSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012738);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeMasterVolSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_800127A0);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVolSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8001286C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePanSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_8001293C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePitchSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012A18);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeFxMixSetAll);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012AF8);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeVolDefGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012B04);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePanDefGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012B10);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSePitchDefGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012B1C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeFxMixDefGet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012B28);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeEchoSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012C70);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeScriptSkipSet);
 
-INCLUDE_ASM("asm/nonmatchings/B980", func_80012C7C);
+INCLUDE_ASM("asm/nonmatchings/B980", HuSndSeGroupGet);

@@ -10,11 +10,11 @@ void func_800F9D70_MusicalMushroom(omObjData* arg0) {
     u32 phi_s2;
     u32 phi_s1;
 
-    arg0->model[0] = func_800174C0(0x1D0000, 0x299);
+    arg0->model[0] = ModelRead(0x1D0000, 0x299);
     arg0->trans.x = arg0->trans.y = arg0->trans.z = 0;
-    arg0->unk_50 = func_80023684(sizeof(unkGlobalStruct_02), 31000);
-    temp_v0 = arg0->unk_50;
-    func_8009B770(temp_v0, 0, sizeof(unkGlobalStruct_02));
+    arg0->data = HuMemAllocTag(sizeof(unkGlobalStruct_02), 31000);
+    temp_v0 = arg0->data;
+    memset(temp_v0, 0, sizeof(unkGlobalStruct_02));
     arg0->func_ptr = &func_800F9660_MusicalMushroom;
     temp_v1 = rand8() % 100;
     phi_s2 = 140;
@@ -36,8 +36,8 @@ void func_800F9D70_MusicalMushroom(omObjData* arg0) {
     
     D_800FB678_MusicalMushroom = temp_v1_2;
     temp_v0->unk_04 = 1;
-    func_80008FB8(arg0, 0.5f);
-    func_80008FC4(arg0, 20.0f);
+    MgFloorSlowdownSet(arg0, 0.5f);
+    MgFloorTiltScaleSet(arg0, 20.0f);
     temp_v0->unk_05 = 0;
 }
 

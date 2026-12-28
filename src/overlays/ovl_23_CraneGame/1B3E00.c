@@ -63,8 +63,8 @@ typedef struct Temp3 {
 /* 0x00 */ char unk_04[0x14];
 } Temp3; //sizeof 0x18
 
-extern Temp3* D_800ED554;
-extern u8 D_800F64F8;
+extern Temp3* Hu3DMotionData;
+extern u8 omAllPauseF;
 extern s32 D_800FF510_CraneGame[];
 extern s32 D_800FF550_CraneGame[];
 extern s16 D_800FF520_CraneGame;
@@ -92,16 +92,16 @@ extern u16 D_800FFEA8_CraneGame[];
 extern u16 D_800FFEB0_CraneGame[];
 extern omObjData* D_800FFEB8_CraneGame;
 
-extern omObjData* D_800EDE70[6];
-extern u16 D_800EE984;
-extern omObjData* D_800F2AF8[];
+extern omObjData* MgObjs[6];
+extern u16 MgObjNum;
+extern omObjData* MgFloorObjs[];
 extern Temp2* D_80100BC0_CraneGame[256];
 extern s16 D_80100FC0_CraneGame;
 extern omObjData* D_80100FD0_CraneGame;
 
 
-void func_80027E48(s16 arg0, f32 arg1, f32 arg2, u16 arg3, u16 arg4, char* arg5, u8 arg6);
-f64 func_8009B618(f64, f64);
+void Hu3DModelObjTexScrollSet(s16 arg0, f32 arg1, f32 arg2, u16 arg3, u16 arg4, char* arg5, u8 arg6);
+f64 fmod(f64, f64);
 void func_800FB9C4_CraneGame(s16);
 void func_800F7964_CraneGame(omObjData*);
 void func_800F77A8_CraneGame(omObjData* arg0);
@@ -127,7 +127,7 @@ void func_800F77A8_CraneGame(omObjData*);
 void func_800F7DD0_CraneGame(omObjData*);
 void func_800FA154_CraneGame(omObjData*);
 void func_800FB08C_CraneGame(omObjData*);
-void func_80060F04(s16, s32, s32, s32);
+void omVibrate(s16, s32, s32, s32);
 void* func_800F71B8_CraneGame(omObjData*);
 s32 func_800F71E4_CraneGame(omObjData*);
 s16 func_800F7290_CraneGame(f32);
@@ -142,20 +142,20 @@ void func_800F65E0_CraneGame(void) {
     u8 temp_s0;
     s16 i;
 
-    func_80029090(0x32);
-    func_8002ADF0(&D_800EDEC0, 0x40);
-    func_8001DE70(0x20);
+    Hu3DAnimInit(0x32);
+    Hu3DGridHitListInit(&MgHitList, 0x40);
+    HmfSprInit(0x20);
     omInitObjMan(0x32, 0);
-    func_80060088();
+    omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    func_800178A0(1);
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 30.0f, 80.0f, 8000.0f);
-    D_800EE984 = 0;
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
+    omCameraInit(1);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 30.0f, 80.0f, 8000.0f);
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     D_800FFE24_CraneGame = 0;
     D_800FFE26_CraneGame = 0;
     D_800FFE30_CraneGame = 0x78;
@@ -169,10 +169,10 @@ void func_800F65E0_CraneGame(void) {
     }
     D_800FFE2E_CraneGame = 0x384;
     D_80100FD0_CraneGame = omAddObj(3, 0, 0, -1, func_800F6B10_CraneGame);
-    D_800F2AF8[D_800ED440] = omAddObj(1, 2, 0, -1, func_800F77A8_CraneGame);
-    omSetStatBit(D_800F2AF8[D_800ED440], 0xA0);
-    D_800ED440++;
-    D_800F3FB0[D_800F2BC0++] = omAddObj(2, 2, 0x32, -1, func_800F7DD0_CraneGame);
+    MgFloorObjs[MgFloorObjNum] = omAddObj(1, 2, 0, -1, func_800F77A8_CraneGame);
+    omSetStatBit(MgFloorObjs[MgFloorObjNum], 0xA0);
+    MgFloorObjNum++;
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 2, 0x32, -1, func_800F7DD0_CraneGame);
     D_800FFE32_CraneGame = 0;
 
     for (i = 0; i < ARRAY_COUNT(D_800FFE72_CraneGame); i++) {
@@ -195,16 +195,16 @@ void func_800F65E0_CraneGame(void) {
         D_800FFE72_CraneGame[index2] = temp;
     }
 
-    for (i = 0; i < ARRAY_COUNT(D_800EDE70); i++) {
-        D_800EDE70[D_800EE984] = omAddObj(5, 1, 0, -1, func_800FA154_CraneGame);
-        omSetStatBit(D_800EDE70[D_800EE984], 0xA0);
-        D_800EE984++;       
+    for (i = 0; i < ARRAY_COUNT(MgObjs); i++) {
+        MgObjs[MgObjNum] = omAddObj(5, 1, 0, -1, func_800FA154_CraneGame);
+        omSetStatBit(MgObjs[MgObjNum], 0xA0);
+        MgObjNum++;       
     }
 
     omAddObj(4, 0, 0, -1, func_800FB08C_CraneGame);
-    func_800234B8(0, 0x80, 0x80, 0x80);
-    func_800234B8(1, 0xFF, 0xFF, 0xFF);
-    func_80023504(1, 0.0f, 64.0f, 192.0f);
+    HmfLightColorSet(0, 0x80, 0x80, 0x80);
+    HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
+    HmfLightDirSet(1, 0.0f, 64.0f, 192.0f);
     D_800FFE86_CraneGame[0] = D_800FFE86_CraneGame[1] = 0;
     CZoom = 2200.0f;
     CRot.x = -35.0f;
@@ -245,7 +245,7 @@ void func_800F6B3C_CraneGame(void) {
             D_800FFE20_CraneGame = omAddObj(7, 0U, 0U, -1, &func_800F6F54_CraneGame);
         }
         if (D_800FFE30_CraneGame == 0x38) {
-            func_80060128(0x1D);
+            PlayMusic(0x1D);
         }
         break;
     case 1:
@@ -276,7 +276,7 @@ void func_800F6B3C_CraneGame(void) {
                     func_800FE7AC_CraneGame(0);
                 }
             }
-            func_800601D4(0x28);
+            HuAudSeqFadeOut(0x28);
             func_800FB73C_CraneGame();
         }
         break;
@@ -284,10 +284,10 @@ void func_800F6B3C_CraneGame(void) {
         if (GMesStatAllGet() == 2) {
             D_800FFE24_CraneGame++;
             if (D_800FFE2A_CraneGame == 0) {
-                func_80060128(0x34);
+                PlayMusic(0x34);
                 D_800FFE30_CraneGame = 0x78;
             } else {
-                func_80060128(0x33);
+                PlayMusic(0x33);
                 D_800FFE30_CraneGame = 0x7D;
             }
         }
@@ -306,10 +306,10 @@ void func_800F6B3C_CraneGame(void) {
             D_800FFE24_CraneGame = -1;
             D_800FFE2C_CraneGame = -1;
             if (D_800FFE34_CraneGame == 0) {
-                func_80060398(0x28);
-                func_800601D4(0x28);
+                HuAudFXAllFadeOut(0x28);
+                HuAudSeqFadeOut(0x28);
             }
-            func_800726AC(0, 0x14);
+            InitFadeOut(0, 0x14);
         }
         break;
     case 5:
@@ -321,7 +321,7 @@ void func_800F6B3C_CraneGame(void) {
         break;
     }
     func_800FEB08_CraneGame();
-    if (D_800F5144 != 0) {
+    if (omSysExitReq != 0) {
         D_800FFE2C_CraneGame = -1;
     }
     func_800F6EF0_CraneGame();
@@ -337,12 +337,12 @@ void func_800F6EC4_CraneGame(void) {
 }
 
 void func_800F6EF0_CraneGame(void) {
-    if ((D_800FFE2C_CraneGame < 0) && (func_80072718() == 0)) {
+    if ((D_800FFE2C_CraneGame < 0) && (WipeStatGet() == 0)) {
         func_800FD278_CraneGame();
         func_800FB8E8_CraneGame();
         func_800F7138_CraneGame();
         func_800F6EC4_CraneGame();
-        func_80060198();
+        HuAudSeqStop();
         omOvlReturnEx(1);
     }
 }
@@ -353,10 +353,10 @@ void func_800F6F54_CraneGame(omObjData* arg0) {
 }
 
 void func_800F6FCC_CraneGame(omObjData* arg0) {
-    func_80079078((D_800FFE2E_CraneGame + 29) / 30);
+    GMesTimerValueSet((D_800FFE2E_CraneGame + 29) / 30);
     if ((D_800FFE2E_CraneGame == 0) || (D_800FFE2C_CraneGame != 0)) {
         arg0->func_ptr = NULL;
-        func_800790C0();
+        GMesTimerEnd();
     }
 }
 
@@ -404,10 +404,10 @@ void* func_800F71B8_CraneGame(omObjData* arg0) {
 s32 func_800F71E4_CraneGame(omObjData* arg0) {
     f32 temp_f12;
     s32 var_s0;
-    unk2C0C0Struct50* temp_v0;
+    HmfNodeData* temp_v0;
 
-    temp_v0 = D_800F2B7C[D_800FFE70_CraneGame].unk_6C->unk_A0;
-    temp_f12 = (temp_v0->unk_08.x - arg0->trans.x) * (temp_v0->unk_08.x - arg0->trans.x) + (temp_v0->unk_08.z - arg0->trans.z) * (temp_v0->unk_08.z - arg0->trans.z);
+    temp_v0 = HmfModelData[D_800FFE70_CraneGame].hmf->nodes;
+    temp_f12 = (temp_v0->basePos.x - arg0->trans.x) * (temp_v0->basePos.x - arg0->trans.x) + (temp_v0->basePos.z - arg0->trans.z) * (temp_v0->basePos.z - arg0->trans.z);
     var_s0 = 0;
     if (sqrtf(temp_f12) < 180.0) {
         var_s0 = 1;
@@ -419,30 +419,30 @@ s16 func_800F7290_CraneGame(f32 arg0) {
     f32 temp_f0;
     f32 var_f12;
     s16 var_s4;
-    unk2C0C0StructC0* temp_s2;
-    unk2C0C0StructE0* var_s0;
-    unk2C0C0StructE0* var_s1;
+    HmfData* temp_s2;
+    HmfVtx* var_s0;
+    HmfVtx* var_s1;
     s16 i;
 
     var_s4 = 0;
-    temp_s2 = D_800F2B7C[D_800FFE70_CraneGame].unk_6C;
-    var_s1 = temp_s2->unk_04;
-    var_s0 = temp_s2->unk_08[D_800F37F0];
+    temp_s2 = HmfModelData[D_800FFE70_CraneGame].hmf;
+    var_s1 = temp_s2->vtx;
+    var_s0 = temp_s2->vtxBuf[Hu3DBufNo];
 
-    for (i = 0; i < temp_s2->unk_72; i++) {
-        var_f12 = (temp_s2->unk_A0->unk_08.y + var_s0->unk_02 - arg0) / 4.0;
+    for (i = 0; i < temp_s2->vtxNum; i++) {
+        var_f12 = (temp_s2->nodes->basePos.y + var_s0->y - arg0) / 4.0;
         if (var_f12 < -90.0) {
             var_f12 = -90.0f;
         }
         if (var_f12 > 90.0) {
             var_f12 = 90.0f;
         }
-        temp_f0 = func_800AEFD0(var_f12);
+        temp_f0 = cosdf(var_f12);
         if (temp_f0 != 0.0) {
             var_s4 = 1;
         }
-        var_s0->unk_00 = (var_s1->unk_00 + (var_s1->unk_00 * 0.8 * temp_f0));
-        var_s0->unk_04 = (var_s1->unk_04 + (var_s1->unk_04 * 0.8 * temp_f0));
+        var_s0->x = (var_s1->x + (var_s1->x * 0.8 * temp_f0));
+        var_s0->z = (var_s1->z + (var_s1->z * 0.8 * temp_f0));
         var_s1++;
         var_s0++;        
     }
@@ -460,32 +460,32 @@ void func_800F77A8_CraneGame(omObjData* arg0) {
     arg0->scale.z = 1.0f;
     arg0->scale.y = 1.0f;
     arg0->scale.x = 1.0f;
-    arg0->model[0] = func_800174C0(0x360000, 0xDB);
-    func_80025798(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
-    func_80025830(arg0->model[0], arg0->scale.x, arg0->scale.y, arg0->scale.z);
-    temp_v0 = func_80023684(0x2C, 0x7918);
-    arg0->unk_50 = temp_v0;
-    func_8009B770(temp_v0, 0U, 0x2CU);
+    arg0->model[0] = ModelRead(0x360000, 0xDB);
+    Hu3DModelPosSet(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
+    Hu3DModelScaleSet(arg0->model[0], arg0->scale.x, arg0->scale.y, arg0->scale.z);
+    temp_v0 = HuMemAllocTag(0x2C, 0x7918);
+    arg0->data = temp_v0;
+    memset(temp_v0, 0U, 0x2CU);
     temp_v0->unk4 = 1;
     temp_v0->unk5 = 0;
-    func_80026040(arg0->model[0]);
-    func_80039C48("crgbg03_DEF", D_800FFE40_CraneGame[temp_v0->unk5]);
+    Hu3DModelVtxBufferCopy(arg0->model[0]);
+    HuTexSizeGet("crgbg03_DEF", D_800FFE40_CraneGame[temp_v0->unk5]);
     D_800FFE50_CraneGame[temp_v0->unk5] = D_800FFE60_CraneGame[temp_v0->unk5] = 0;
-    arg0->model[1] = D_800FFE70_CraneGame = func_800174C0(0x36000B, 0xA9);
-    func_80025798(arg0->model[1], 0.0f, 0.0f, 0.0f);
-    func_800257E4(arg0->model[1], 0.0f, 0.0f, 0.0f);
-    func_80025830(arg0->model[1], 1.0f, 1.0f, 1.0f);
-    func_80026040(arg0->model[1]);
+    arg0->model[1] = D_800FFE70_CraneGame = ModelRead(0x36000B, 0xA9);
+    Hu3DModelPosSet(arg0->model[1], 0.0f, 0.0f, 0.0f);
+    Hu3DModelRotSet(arg0->model[1], 0.0f, 0.0f, 0.0f);
+    Hu3DModelScaleSet(arg0->model[1], 1.0f, 1.0f, 1.0f);
+    Hu3DModelVtxBufferCopy(arg0->model[1]);
     func_800FB9C4_CraneGame(arg0->model[1]);
 }
 
 void func_800F7964_CraneGame(omObjData* arg0) {
     Temp* temp_s1;
 
-    temp_s1 = arg0->unk_50;
-    func_80027E48(arg0->model[0], D_800FFE50_CraneGame[temp_s1->unk5], D_800FFE60_CraneGame[temp_s1->unk5], D_800FFE40_CraneGame[temp_s1->unk5][0], D_800FFE40_CraneGame[temp_s1->unk5][1], "doom", 1);
-    if ((func_8005FD5C() + D_800F64F8) == 0) {
-        D_800FFE50_CraneGame[temp_s1->unk5] = func_8009B618(D_800FFE50_CraneGame[temp_s1->unk5] + 0.4, D_800FFE40_CraneGame[temp_s1->unk5][0]);
+    temp_s1 = arg0->data;
+    Hu3DModelObjTexScrollSet(arg0->model[0], D_800FFE50_CraneGame[temp_s1->unk5], D_800FFE60_CraneGame[temp_s1->unk5], D_800FFE40_CraneGame[temp_s1->unk5][0], D_800FFE40_CraneGame[temp_s1->unk5][1], "doom", 1);
+    if ((omPauseChk() + omAllPauseF) == 0) {
+        D_800FFE50_CraneGame[temp_s1->unk5] = fmod(D_800FFE50_CraneGame[temp_s1->unk5] + 0.4, D_800FFE40_CraneGame[temp_s1->unk5][0]);
         D_800FFE50_CraneGame[temp_s1->unk5] += 0.1;
     }
 }
@@ -499,7 +499,7 @@ s16 func_800F7CC8_CraneGame(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
     s16 ret;
     omObjData* temp_v0;
 
-    temp_v0 = D_800EDE70[arg3];
+    temp_v0 = MgObjs[arg3];
     distanceSquared = ((temp_v0->trans.x - arg0) * (temp_v0->trans.x - arg0)) + ((temp_v0->trans.z - arg1) * (temp_v0->trans.z - arg1));
     clampedDistance = sqrtf(distanceSquared);
 
@@ -551,14 +551,14 @@ void func_800FA770_CraneGame(omObjData* obj) {
     s32 var_s2;
     s8 var_s3;
     int new_var;
-    unk2C0C0StructC0* temp_v1_3;
+    HmfData* temp_v1_3;
     Temp* temp_s1;
     Temp2* temp_s4;
 
-    temp_s1 = obj->unk_50;
+    temp_s1 = obj->data;
     var_s3 = 0;
     
-    temp_s4 = func_800F71B8_CraneGame(*D_800F3FB0);
+    temp_s4 = func_800F71B8_CraneGame(*MgPlayerObjs);
     if ((obj->work[0] < 3U) && (D_800FFE28_CraneGame == 0)) {
         
         if (!(GwPlayer[D_800FFE80_CraneGame[obj->work[0]]].flags & 1)) {
@@ -574,15 +574,15 @@ void func_800FA770_CraneGame(omObjData* obj) {
             var_s3 = 1;
         }
         if (var_s3 != 0) {
-            if (D_800F2B7C[obj->model[0]].unk_48 == D_800ED554[D_800F2B7C[obj->model[0]].unk_08].unk_02) {
-                D_800F2B7C[obj->model[0]].unk_4C = 1.0f;
-                D_800F2B7C[*obj->model].unk_48 = 0.0f;
+            if (HmfModelData[obj->model[0]].motionTime == Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk_02) {
+                HmfModelData[obj->model[0]].motionSpeed = 1.0f;
+                HmfModelData[*obj->model].motionTime = 0.0f;
             }
         }
     }
     switch (temp_s1->unk50) {
     case 0:
-        if (((func_8005FD5C()) + D_800F64F8) == 0) {
+        if (((omPauseChk()) + omAllPauseF) == 0) {
             temp_s1->unkB4--;
             if (temp_s1->unkB4 == 0) {
                 temp_s1->unk50++;
@@ -591,7 +591,7 @@ void func_800FA770_CraneGame(omObjData* obj) {
         }
         return;
     case 1:
-        if (((func_8005FD5C()) + D_800F64F8) == 0) {
+        if (((omPauseChk()) + omAllPauseF) == 0) {
             temp_f4 = obj->trans.y;
             temp_s1->unk40 += -4.0;
             obj->trans.y += temp_s1->unk40;
@@ -611,30 +611,30 @@ void func_800FA770_CraneGame(omObjData* obj) {
                 }
             } else {
                 if (obj->trans.y < 300.0) {
-                    temp_v1_3 = D_800F2B7C[D_800FFE70_CraneGame].unk_6C;
-                    if (obj->trans.x != temp_v1_3->unk_A0->unk_08.x) {
-                        if (temp_v1_3->unk_A0->unk_08.x < obj->trans.x) {
+                    temp_v1_3 = HmfModelData[D_800FFE70_CraneGame].hmf;
+                    if (obj->trans.x != temp_v1_3->nodes->basePos.x) {
+                        if (temp_v1_3->nodes->basePos.x < obj->trans.x) {
                             obj->trans.x -= 20.0;
-                            if (obj->trans.x < temp_v1_3->unk_A0->unk_08.x) {
-                                obj->trans.x = temp_v1_3->unk_A0->unk_08.x;
+                            if (obj->trans.x < temp_v1_3->nodes->basePos.x) {
+                                obj->trans.x = temp_v1_3->nodes->basePos.x;
                             }
                         } else {
                             obj->trans.x += 20.0;
-                            if (temp_v1_3->unk_A0->unk_08.x < obj->trans.x) {
-                                obj->trans.x = temp_v1_3->unk_A0->unk_08.x;
+                            if (temp_v1_3->nodes->basePos.x < obj->trans.x) {
+                                obj->trans.x = temp_v1_3->nodes->basePos.x;
                             }
                         }
                     }
-                    if (obj->trans.z != temp_v1_3->unk_A0->unk_08.z) {
-                        if (temp_v1_3->unk_A0->unk_08.z < obj->trans.z) {
+                    if (obj->trans.z != temp_v1_3->nodes->basePos.z) {
+                        if (temp_v1_3->nodes->basePos.z < obj->trans.z) {
                             obj->trans.z -= 20.0;
-                            if (obj->trans.z < temp_v1_3->unk_A0->unk_08.z) {
-                                obj->trans.z = temp_v1_3->unk_A0->unk_08.z;
+                            if (obj->trans.z < temp_v1_3->nodes->basePos.z) {
+                                obj->trans.z = temp_v1_3->nodes->basePos.z;
                             }
                         } else {
                             obj->trans.z += 20.0;
-                            if (temp_v1_3->unk_A0->unk_08.z < obj->trans.z) {
-                                obj->trans.z = temp_v1_3->unk_A0->unk_08.z;
+                            if (temp_v1_3->nodes->basePos.z < obj->trans.z) {
+                                obj->trans.z = temp_v1_3->nodes->basePos.z;
                             }
                         }
                     }
@@ -642,7 +642,7 @@ void func_800FA770_CraneGame(omObjData* obj) {
 
                 if ((temp_f4 >= 300.0) && (obj->trans.y < 300.0)) {
                     PlaySound(0x2C9);
-                    func_80060F04(D_800FFE7E_CraneGame, 20, 0, 20);
+                    omVibrate(D_800FFE7E_CraneGame, 20, 0, 20);
                     switch (obj->work[0]) {
                     default: //captured a player
                         temp_a0 = GwPlayer[D_800FFE80_CraneGame[obj->work[0]]].coins / 3;
@@ -684,7 +684,7 @@ void func_800FA770_CraneGame(omObjData* obj) {
         func_800F746C_CraneGame(&obj->trans.x, &obj->trans.y, &obj->trans.z, 0.0f, 0, 0, temp_f4, temp_s1->unk52 + 1);
         return;
     case 2:
-        if (((func_8005FD5C()) + D_800F64F8) == 0) {
+        if (((omPauseChk()) + omAllPauseF) == 0) {
             if (obj->work[1] != 0) {
                 temp_s1->unk50 = 1;
                 temp_s1->unk52 = func_800F71E4_CraneGame(obj);
@@ -695,7 +695,7 @@ void func_800FA770_CraneGame(omObjData* obj) {
             //unsure what's up with the needed s16 casting
             if (var_s3 != 0) {
                 temp_s1->unkB0 = 30 / (s16)D_800FF550_CraneGame[temp_s4->unk40];
-                func_80060F04(D_800FFE7E_CraneGame, 5, 0, 5);
+                omVibrate(D_800FFE7E_CraneGame, 5, 0, 5);
             } else {
                 temp_s1->unkB0--;
             }
@@ -738,11 +738,11 @@ void func_800FB73C_CraneGame(void) {
 
     D_800FFEB8_CraneGame->work[1] = 0;
     for (i = 0; i < MAX_PLAYERS; i++) {
-        func_80018C90(D_800FFE90_CraneGame[i][0]);
-        func_80018C90(D_800FFE90_CraneGame[i][1]);
-        func_80018C90(D_800FFE90_CraneGame[i][2]);
-        func_80018C90(D_800FFEA8_CraneGame[i]);
-        func_80018C90(D_800FFEB0_CraneGame[i]);        
+        espDispOff(D_800FFE90_CraneGame[i][0]);
+        espDispOff(D_800FFE90_CraneGame[i][1]);
+        espDispOff(D_800FFE90_CraneGame[i][2]);
+        espDispOff(D_800FFEA8_CraneGame[i]);
+        espDispOff(D_800FFEB0_CraneGame[i]);        
     }
 }
 

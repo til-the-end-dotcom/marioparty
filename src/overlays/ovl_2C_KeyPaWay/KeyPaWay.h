@@ -17,10 +17,10 @@ typedef struct unkKeyPaWayStruct {
     /* 0x0C */ f32 unk_0C;
 } unkKeyPaWayStruct; //sizeof 0x10
 
-extern unk_ovl3C_struct D_800EE738;
+extern unk_ovl3C_struct omOutViewDataSingle;
 
-extern u8 D_800F64F8;
-extern s16 D_800EE984;
+extern u8 omAllPauseF;
+extern s16 MgObjNum;
 extern s32 D_800FF3B0_KeyPaWay;
 extern s16 D_800FF526_KeyPaWay;
 extern s16 D_800FF534_KeyPaWay;
@@ -50,7 +50,7 @@ extern s16 D_800FF580_KeyPaWay;
 extern s16 D_800FF530_KeyPaWay;
 extern omObjData* D_800FF55C_KeyPaWay;
 extern u16 D_800FF3A4_KeyPaWay;
-extern s16 D_800F3778;
+extern s16 gNumOfControllers;
 
 void func_800FA7F4_KeyPaWay(void);
 void func_800FE320_KeyPaWay(s32);

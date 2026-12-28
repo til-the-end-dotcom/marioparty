@@ -16,5 +16,5 @@ board_overlay_entrypoint D_800F7A80_PeachsBirthdayCake[] = {
 };
 
 void func_800F65E0_PeachsBirthdayCake(void) {
-    ExecBoardScene(D_800F7A80_PeachsBirthdayCake, D_800C597A);
+    ExecBoardScene(D_800F7A80_PeachsBirthdayCake, omovlevtno);
 }

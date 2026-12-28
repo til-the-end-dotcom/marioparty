@@ -12,11 +12,11 @@ void func_800F65E0_BowserToadSwapPlacesMarioBoard(void) {
     omInitObjMan(50, 10);
     func_800F6CE8_BowserToadSwapPlacesMarioBoard();
     func_800F6B1C_BowserToadSwapPlacesMarioBoard();
-    func_800544E4();
-    func_800546B4(0, GwPlayer[0].turn_status);
-    func_800546B4(1, GwPlayer[1].turn_status);
-    func_800546B4(2, GwPlayer[2].turn_status);
-    func_800546B4(3, GwPlayer[3].turn_status);
+    MBStatusInit();
+    MBStatusColorSet(0, GwPlayer[0].turn_status);
+    MBStatusColorSet(1, GwPlayer[1].turn_status);
+    MBStatusColorSet(2, GwPlayer[2].turn_status);
+    MBStatusColorSet(3, GwPlayer[3].turn_status);
     omAddPrcObj(func_800F692C_BowserToadSwapPlacesMarioBoard, 0x300, 0, 0);
     omAddObj(0x1000, 0, 0, -1, &func_800F6AC8_BowserToadSwapPlacesMarioBoard);
     SetFadeInTypeAndTime(4, 16);
@@ -35,21 +35,21 @@ void func_800F66AC_BowserToadSwapPlacesMarioBoard(f32 arg0) {
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.z = (cosf(arg0 * (M_PI/180)) * 200.0f) + D_800F6DBC_BowserToadSwapPlacesMarioBoard.z;
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.z = cosf(arg0 * (M_PI/180));
+        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.z = cosf(arg0 * (M_PI/180));
+        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.x = temp->x - (sinf(arg0 * (M_PI/180)) * 200.0f);
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.z = temp->z - (cosf(arg0 * (M_PI/180)) * 200.0f);
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = -sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = -sinf(arg0 * (M_PI/180));
         var_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        var_s0->unk_18.z = -cosf(arg0 * (M_PI/180));
+        var_s0->rot.z = -cosf(arg0 * (M_PI/180));
     } else {
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
         temp = &D_800F6DBC_BowserToadSwapPlacesMarioBoard;
@@ -57,21 +57,21 @@ void func_800F66AC_BowserToadSwapPlacesMarioBoard(f32 arg0) {
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.z = (cosf(arg0 * (M_PI/180)) * 200.0f) + D_800F6DBC_BowserToadSwapPlacesMarioBoard.z;
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DF8_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.z = cosf(arg0 * (M_PI/180));
+        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = sinf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DFC_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.z = cosf(arg0 * (M_PI/180));
+        temp_s0->rot.z = cosf(arg0 * (M_PI/180));
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.x = temp->x - (sinf(arg0 * (M_PI/180)) * 200.0f);
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
         temp_s0->coords.z = D_800F6DBC_BowserToadSwapPlacesMarioBoard.z - (cosf(arg0 * (M_PI/180)) * 200.0f);
         temp_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        temp_s0->unk_18.x = -sinf(arg0 * (M_PI/180));
+        temp_s0->rot.x = -sinf(arg0 * (M_PI/180));
         var_s0 = D_800F6DF4_BowserToadSwapPlacesMarioBoard;
-        var_s0->unk_18.z = -cosf(arg0 * (M_PI/180));
+        var_s0->rot.z = -cosf(arg0 * (M_PI/180));
     }
 }
 
@@ -102,8 +102,8 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
         MBMotionSet(D_800F6DF8_BowserToadSwapPlacesMarioBoard, 0, 2);
         
         for (i = 0; i < 2; i++) {
-            func_8004F00C(D_800F6DF8_BowserToadSwapPlacesMarioBoard, 40.0f, -5.0f);
-            func_8004F044(D_800F6DF8_BowserToadSwapPlacesMarioBoard);            
+            MBModelVelYZSet(D_800F6DF8_BowserToadSwapPlacesMarioBoard, 40.0f, -5.0f);
+            MBModelJumpWait(D_800F6DF8_BowserToadSwapPlacesMarioBoard);            
         }
 
     } else {
@@ -112,7 +112,7 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
         HuPrcSleep(40);
     }
     
-    D_800F5144 = 1;
+    omSysExitReq = 1;
     
     while(1) {
         HuPrcVSleep();
@@ -121,20 +121,20 @@ void func_800F692C_BowserToadSwapPlacesMarioBoard(void) {
 }
 
 void func_800F6A84_BowserToadSwapPlacesMarioBoard(void) {
-    if (func_80072718() == 0) {
+    if (WipeStatGet() == 0) {
         func_800F6D88_BowserToadSwapPlacesMarioBoard();
         func_800F6CB0_BowserToadSwapPlacesMarioBoard();
-        func_80054654();
+        MBStatusClose();
         omOvlReturnEx(1);
     }
 }
 
 void func_800F6AC8_BowserToadSwapPlacesMarioBoard(omObjData* arg0) {
-    if (D_800F5144 != 0) {
+    if (omSysExitReq != 0) {
         if (GwCommon.boardWork[0] != 0) {
-            func_800726AC(3, 16);
+            InitFadeOut(3, 16);
         } else {
-            func_800726AC(2, 16);
+            InitFadeOut(2, 16);
         }
         arg0->func_ptr = &func_800F6A84_BowserToadSwapPlacesMarioBoard;
     }
@@ -145,7 +145,7 @@ void func_800F6B1C_BowserToadSwapPlacesMarioBoard(void) {
     D_800F6DFC_BowserToadSwapPlacesMarioBoard = MBModelCreate(20, NULL);
     VEC3F_COPY_TO_OBJ(D_800F6DFC_BowserToadSwapPlacesMarioBoard, D_800F6DB0_BowserToadSwapPlacesMarioBoard);
     D_800F6DFC_BowserToadSwapPlacesMarioBoard->xScale = D_800F6DFC_BowserToadSwapPlacesMarioBoard->yScale = D_800F6DFC_BowserToadSwapPlacesMarioBoard->zScale = 1.5f;
-    func_80025F60(*D_800F6DFC_BowserToadSwapPlacesMarioBoard->unk_3C->unk_40, 0);
+    Hu3DModelTaskModeSet(*D_800F6DFC_BowserToadSwapPlacesMarioBoard->omObj1->model, 0);
     D_800F6DF4_BowserToadSwapPlacesMarioBoard = MBModelCreate(108, D_800F6DC8_BowserToadSwapPlacesMarioBoard);
     D_800F6DF4_BowserToadSwapPlacesMarioBoard->coords.x = D_800F6DBC_BowserToadSwapPlacesMarioBoard.x;
     D_800F6DF4_BowserToadSwapPlacesMarioBoard->coords.y = D_800F6DBC_BowserToadSwapPlacesMarioBoard.y;
@@ -155,10 +155,10 @@ void func_800F6B1C_BowserToadSwapPlacesMarioBoard(void) {
     D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.x = D_800F6DBC_BowserToadSwapPlacesMarioBoard.x;
     D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.y = D_800F6DBC_BowserToadSwapPlacesMarioBoard.y;
     D_800F6DF8_BowserToadSwapPlacesMarioBoard->coords.z = D_800F6DBC_BowserToadSwapPlacesMarioBoard.z + 200.0f;
-    func_800258EC(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->unk_40->unk_40, 0x180, 0x80);
-    func_800258EC(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->unk_40->unk_40, 0x180, 0x80);
-    func_80025AD4(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->unk_40->unk_40);
-    func_80025AD4(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->unk_40->unk_40);
+    Hu3DModelAttrChange(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->omObj2->model, 0x180, 0x80);
+    Hu3DModelAttrChange(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->omObj2->model, 0x180, 0x80);
+    Hu3DModelRemakeStatic(*D_800F6DF4_BowserToadSwapPlacesMarioBoard->omObj2->model);
+    Hu3DModelRemakeStatic(*D_800F6DF8_BowserToadSwapPlacesMarioBoard->omObj2->model);
     func_800F66AC_BowserToadSwapPlacesMarioBoard(0);
 }
 
@@ -170,15 +170,15 @@ void func_800F6CB0_BowserToadSwapPlacesMarioBoard(void) {
 
 
 void func_800F6CE8_BowserToadSwapPlacesMarioBoard(void) {
-    func_800178A0(1);
-    func_80017660(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    omCameraInit(1);
+    ScissorSet(0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     LoadBackgroundData(FE2310_ROM_START);
     LoadBackgroundIndex(51);
 }
 
 void func_800F6D88_BowserToadSwapPlacesMarioBoard(void) {
-    func_8004A140();
-    func_80049F0C();
+    MBBackKill();
+    MBBackClose();
 }
 

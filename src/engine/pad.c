@@ -1,155 +1,155 @@
 #include "engine/pad.h"
 
-s32 func_80013770(u16* arg0) {
+s32 _InitController(u16* arg0) {
     OSContStatus status[PAD_COUNT];
     u8 pattern;
     s16 index;
 
-    osContInit(&D_800EE960, &pattern, status);
-    D_800D12B4 = 0;
-    D_800D12B2 = 0;
-    D_800D12B0 = 0;
-    D_800F3778 = 0;
+    osContInit(&siEventMesgQ, &pattern, status);
+    HuPadReadNo = 0;
+    HuPadTakeNo = 0;
+    HuPadReadCnt = 0;
+    gNumOfControllers = 0;
     for (index = 0; index < PAD_COUNT; index++) {
         if ((pattern >> index) & 1) {
             if (!(status[index].errno & 8)) {
-                D_800F3778++;
-                if (D_800F3778 == arg0[0]) {
+                gNumOfControllers++;
+                if (gNumOfControllers == arg0[0]) {
                     break;
                 }
             }
         }
-        ContBtn[index] = ContBtnTrg[index] = D_800ECE08[index] = D_800F338C[index] = 0;
-        D_800F2CE2[index] = D_800F33CC[index] = 0;
+        ContBtn[index] = ContBtnTrg[index] = HuPadBtnPrev[index] = HuPadBtnRep[index] = 0;
+        HuPadStkXAccum[index] = HuPadStkYAccum[index] = 0;
         ContStkY[index] = 0;
         ContStkX[index] = 0;
-        D_800D12BA[index] = 0;
+        HuPadConnectedF[index] = 0;
     }
     osContSetCh(arg0[0]);
     return 0;
 }
 
-s16 func_800138DC(s16 arg0, s32 arg1) {
-    unkMesg sp10;
+s16 InitController(s16 arg0, s32 arg1) {
+    HuSiMessage sp10;
     s16 sp20;
 
     sp20 = arg0;
-    RequestSIFunction(&sp10, (void*)func_80013770, (void*)&sp20, 1);
-    D_800D12CC = 0;
+    RequestSIFunction(&sp10, (void*)_InitController, (void*)&sp20, 1);
+    HuPadAutoReadF = 0;
     if (arg1 & 1) {
-        func_80014174();
+        SetAutoReadController();
     }
-    func_80013AEC(0x46, 0x46);
-    osCreateMesgQueue(&D_800D12D0, &D_800D12E8, 1);
-    osSendMesg(&D_800D12D0, NULL, 1);
-    return D_800F3778;
+    SetStickValueLimit(0x46, 0x46);
+    osCreateMesgQueue(&HuPadSerialMesgQ, &HuPadSerialMesgBuf, 1);
+    osSendMesg(&HuPadSerialMesgQ, NULL, 1);
+    return gNumOfControllers;
 }
 
-s32 func_80013974(s32 arg0) {
-    osRecvMesg(&D_800D12D0, 0, 1);
-    if (D_800D12B0 < 8) {
-        osSendMesg(&D_800D12D0, 0, 1);
+s32 _ReadController(s32 arg0) {
+    osRecvMesg(&HuPadSerialMesgQ, 0, 1);
+    if (HuPadReadCnt < 8) {
+        osSendMesg(&HuPadSerialMesgQ, 0, 1);
 
-        osContStartReadData(&D_800EE960);
-        osRecvMesg(&D_800EE960, 0, 1);
+        osContStartReadData(&siEventMesgQ);
+        osRecvMesg(&siEventMesgQ, 0, 1);
 
-        osContGetReadData(&D_800D1170[D_800D12B4].pad);
+        osContGetReadData(&HuPadContData[HuPadReadNo].pad);
 
-        osRecvMesg(&D_800D12D0, 0, 1);
+        osRecvMesg(&HuPadSerialMesgQ, 0, 1);
 
-        D_800D12B0++;
-        D_800D12B4++;
-        if (D_800D12B4 >= 8) {
-            D_800D12B4 = 0;
+        HuPadReadCnt++;
+        HuPadReadNo++;
+        if (HuPadReadNo >= 8) {
+            HuPadReadNo = 0;
         }
     }
-    osSendMesg(&D_800D12D0, 0, 1);
+    osSendMesg(&HuPadSerialMesgQ, 0, 1);
 
     return 0;
 }
 
-void func_80013A74(void) {
-    osRecvMesg(&D_800D12D0, NULL, 1);
-    if (D_800D12B0 < 8) {
-        RequestSIFunction(&D_800D1230[D_800D12B4], (void*)&func_80013974, 0, 0);
+void ReadController(void) {
+    osRecvMesg(&HuPadSerialMesgQ, NULL, 1);
+    if (HuPadReadCnt < 8) {
+        RequestSIFunction(&HuPadReadSiMesgTbl[HuPadReadNo], (void*)&_ReadController, 0, 0);
     }
-    osSendMesg(&D_800D12D0, NULL, 1);
+    osSendMesg(&HuPadSerialMesgQ, NULL, 1);
 }
 
-void func_80013AEC(s8 arg0, s8 arg1) {
-    D_800D12BE = arg0;
-    D_800D12BF = arg1;
+void SetStickValueLimit(s8 arg0, s8 arg1) {
+    HuPadStkLimitX = arg0;
+    HuPadStkLimitY = arg1;
 }
 
 #ifdef NON_MATCHING
-s16 func_80013B00(void) {
+s16 UpdateController(void) {
     s16 var_a3;
     pad_unk_substruct* temp_v1_2;
 
-    osRecvMesg(&D_800D12D0, NULL, 1);
-    if (D_800D12B0 != 0) {
-        D_800D12B0--;
+    osRecvMesg(&HuPadSerialMesgQ, NULL, 1);
+    if (HuPadReadCnt != 0) {
+        HuPadReadCnt--;
 
-        D_800D12B2++;
-        if (D_800D12B2 >= 8) {
-            D_800D12B2 = 0;
+        HuPadTakeNo++;
+        if (HuPadTakeNo >= 8) {
+            HuPadTakeNo = 0;
         }
 
         for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
-            temp_v1_2 = &D_800D1170[D_800D12B2].unk6;
-            D_800D12BA[var_a3] = temp_v1_2->unk4 != 8;
+            temp_v1_2 = &HuPadContData[HuPadTakeNo].unk6;
+            HuPadConnectedF[var_a3] = temp_v1_2->unk4 != 8;
             ContBtn[var_a3] = temp_v1_2->unk0;
             ContStkX[var_a3] = temp_v1_2->unk2;
-            D_800F2CE2[var_a3] = temp_v1_2->unk2;
+            HuPadStkXAccum[var_a3] = temp_v1_2->unk2;
             ContStkY[var_a3] = temp_v1_2->unk3;
-            D_800F33CC[var_a3] = temp_v1_2->unk3;
-            ContBtnTrg[var_a3] = temp_v1_2->unk0 & (temp_v1_2->unk0 ^ D_800ECE08[var_a3]);
-            if (D_800ECE08[var_a3] != temp_v1_2->unk0) {
-                D_800F338C[var_a3] = ContBtnTrg[var_a3];
-                D_800D12B6[var_a3] = 0x1E;
+            HuPadStkYAccum[var_a3] = temp_v1_2->unk3;
+            ContBtnTrg[var_a3] = temp_v1_2->unk0 & (temp_v1_2->unk0 ^ HuPadBtnPrev[var_a3]);
+            if (HuPadBtnPrev[var_a3] != temp_v1_2->unk0) {
+                HuPadBtnRep[var_a3] = ContBtnTrg[var_a3];
+                HuPadRepTimer[var_a3] = 0x1E;
             }
             else {
-                D_800D12B6[var_a3] -= 1;
-                if (!(D_800D12B6[var_a3] & 0xFF)) {
-                    D_800F338C[var_a3] = temp_v1_2->unk0;
-                    D_800D12B6[var_a3] = 0xA;
+                HuPadRepTimer[var_a3] -= 1;
+                if (!(HuPadRepTimer[var_a3] & 0xFF)) {
+                    HuPadBtnRep[var_a3] = temp_v1_2->unk0;
+                    HuPadRepTimer[var_a3] = 0xA;
                 }
                 else {
-                    D_800F338C[var_a3] = 0;
+                    HuPadBtnRep[var_a3] = 0;
                 }
             }
             if (((ContStkX[var_a3] + 9) & 0xFF) < 0x13U) {
                 ContStkX[var_a3] = 0;
             }
-            else if (D_800D12BE < ContStkX[var_a3]) {
-                ContStkX[var_a3] = D_800D12BE;
+            else if (HuPadStkLimitX < ContStkX[var_a3]) {
+                ContStkX[var_a3] = HuPadStkLimitX;
             }
-            else if (ContStkX[var_a3] < -D_800D12BE) {
-                ContStkX[var_a3] = -D_800D12BE;
+            else if (ContStkX[var_a3] < -HuPadStkLimitX) {
+                ContStkX[var_a3] = -HuPadStkLimitX;
             }
             if (((ContStkY[var_a3] + 9) & 0xFF) < 0x13U) {
                 ContStkY[var_a3] = 0;
             }
-            else if (D_800D12BF < ContStkY[var_a3]) {
-                ContStkY[var_a3] = D_800D12BF;
+            else if (HuPadStkLimitY < ContStkY[var_a3]) {
+                ContStkY[var_a3] = HuPadStkLimitY;
             }
             else {
-                if (ContStkY[var_a3] < -D_800D12BF) {
-                    ContStkY[var_a3] = -D_800D12BF;
+                if (ContStkY[var_a3] < -HuPadStkLimitY) {
+                    ContStkY[var_a3] = -HuPadStkLimitY;
                 }
             }
-            D_800ECE08[var_a3] = temp_v1_2->unk0;
+            HuPadBtnPrev[var_a3] = temp_v1_2->unk0;
         }
     }
-    osSendMesg(&D_800D12D0, NULL, 1);
-    return D_800D12B0;
+    osSendMesg(&HuPadSerialMesgQ, NULL, 1);
+    return HuPadReadCnt;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/engine/pad", func_80013B00);
+INCLUDE_ASM("asm/nonmatchings/engine/pad", UpdateController);
 #endif
 
 #ifdef NON_MATCHING
-s16 func_80013E84(void) {
+s16 FlushController(void) {
     s16 var_a3;
     s16 var_s0;
     s16* temp_a1_2;
@@ -161,30 +161,30 @@ s16 func_80013E84(void) {
     void* temp_a0_6;
 
     var_s0 = 0;
-    if ((func_80013B00()) > 0) {
+    if ((UpdateController()) > 0) {
         for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
             temp_a0 = &(&sp10[0])[var_a3];
             temp_a0->unk0 = ContBtnTrg[var_a3];
-            temp_a0->unk8 = D_800F338C[var_a3];
-            D_800F2CE2[var_a3] = ContStkX[var_a3];
-            D_800F33CC[var_a3] = ContStkY[var_a3];
+            temp_a0->unk8 = HuPadBtnRep[var_a3];
+            HuPadStkXAccum[var_a3] = ContStkX[var_a3];
+            HuPadStkYAccum[var_a3] = ContStkY[var_a3];
             temp_a0_2 = var_a3 * 8;
-            *(temp_a0_2 + D_800F0A40) = ContStkX[var_a3];
-            *(temp_a0_2 + D_800F5258) = ContStkY[var_a3];
+            *(temp_a0_2 + HuPadStkXHist) = ContStkX[var_a3];
+            *(temp_a0_2 + HuPadStkYHist) = ContStkY[var_a3];
         }
         var_s0 = 1;
-        while ((func_80013B00()) != 0) {
+        while ((UpdateController()) != 0) {
             for (var_a3 = 0; var_a3 < PAD_COUNT; var_a3++) {
                 temp_a0_3 = &(&sp10[0])[var_a3];
                 temp_a0_3->unk0 |= ContBtnTrg[var_a3];
-                temp_a0_3->unk8 = (u16) (temp_a0_3->unk8 | D_800F338C[var_a3]);
-                temp_a0_4 = &D_800F2CE2[var_a3];
+                temp_a0_3->unk8 = (u16) (temp_a0_3->unk8 | HuPadBtnRep[var_a3]);
+                temp_a0_4 = &HuPadStkXAccum[var_a3];
                 *temp_a0_4 += (s8) (u8) ContStkX[var_a3];
-                temp_a1_2 = &D_800F33CC[var_a3];
+                temp_a1_2 = &HuPadStkYAccum[var_a3];
                 *temp_a1_2 = (s8) (u8) ContStkY[var_a3] + (u16) *temp_a1_2;
                 temp_a0_5 = var_a3 * 8;
-                *(temp_a0_5 + D_800F0A40 + var_s0) = (u8) ContStkX[var_a3];
-                *(temp_a0_5 + D_800F5258 + var_s0) = (u8) ContStkY[var_a3];
+                *(temp_a0_5 + HuPadStkXHist + var_s0) = (u8) ContStkX[var_a3];
+                *(temp_a0_5 + HuPadStkYHist + var_s0) = (u8) ContStkY[var_a3];
                 var_a3++;
             }
             var_s0 += 1;
@@ -192,39 +192,39 @@ s16 func_80013E84(void) {
         do {
             temp_a0_6 = var_a3 + &sp10[0];
             *(var_a3 + ContBtnTrg) = temp_a0_6->unk0;
-            *(var_a3 + D_800F338C) = temp_a0_6->unk8;
+            *(var_a3 + HuPadBtnRep) = temp_a0_6->unk8;
             var_a3++;
         } while (var_a3 < PAD_COUNT);
     }
-    D_800F5440 = var_s0;
+    HuPadReadCntLast = var_s0;
     return var_s0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/engine/pad", func_80013E84);
+INCLUDE_ASM("asm/nonmatchings/engine/pad", FlushController);
 #endif
 
-void func_80014158(void) {
-    func_80013974(0);
+void _AutoReadController(void) {
+    _ReadController(0);
 }
 
-extern void func_8006407C(functionListEntry * entry, s16 type, void * func);
-void func_80014174(void) {
-    if (D_800D12CC != 0) {
-        func_800141C4();
+extern void AddSIClient(functionListEntry * entry, s16 type, void * func);
+void SetAutoReadController(void) {
+    if (HuPadAutoReadF != 0) {
+        ResetAutoReadController();
     }
-    func_8006407C((functionListEntry*) &D_800D12C0, 0, func_80014158);
-    D_800D12CC = 1;
+    AddSIClient((functionListEntry*) &HuPadAutoReadClient, 0, _AutoReadController);
+    HuPadAutoReadF = 1;
 }
 
-extern void func_80064158(void *entry);
-void func_800141C4(void) {
-    if (D_800D12CC != 0) {
-        func_80064158(&D_800D12C0);
+extern void RemoveSIClient(void *entry);
+void ResetAutoReadController(void) {
+    if (HuPadAutoReadF != 0) {
+        RemoveSIClient(&HuPadAutoReadClient);
     }
-    D_800D12CC = 0;
+    HuPadAutoReadF = 0;
 }
 
-s32 func_800141FC(s16 arg0) {
-    return D_800D12BA[arg0];
+s32 HuGetPadInserted(s16 arg0) {
+    return HuPadConnectedF[arg0];
 }
 

@@ -1,26 +1,26 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C2D0);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullInit);
 
-void func_8003C30C(void) {
+void MBMapFullClose(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C314);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullIconAdd);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C350);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullStarGlowKill);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C3C4);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullStarGrow);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C528);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullStarGlowCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C594);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullLinePosFix);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C6C4);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullLineCreate);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C858);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullLineKill);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003C8A8);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullLineFlash);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003CAB4);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBMapFullMain);
 
-INCLUDE_ASM("asm/nonmatchings/3CED0", func_8003D20C);
+INCLUDE_ASM("asm/nonmatchings/3CED0", MBItemViewExec);

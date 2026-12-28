@@ -7,7 +7,7 @@ typedef struct unkStructGroundPound_00 {
 /* 0x08 */ u16 unk_0A;
 } unkStructGroundPound_00;
 
-s32 func_800184A8(unkGlobalStruct_00*, s32);
+s32 MgWorkMotionCheck(unkGlobalStruct_00*, s32);
 void func_800F9870_GroundPound(omObjData*);
 void func_800F9B18_GroundPound(omObjData*);
 extern s16 ContBtn[];
@@ -21,7 +21,7 @@ void func_800F67E0_GroundPound(omObjData* arg0);
 void func_800F6EE4_GroundPound(void);
 void func_800F8C20_GroundPound(omObjData*);
 void func_800F6814_GroundPound(void);
-void func_80079078(s16);
+void GMesTimerValueSet(s16);
 void func_800F6924_GroundPound(void);
 void func_800F6B0C_GroundPound(void);
 
@@ -35,10 +35,10 @@ extern s32 D_800FA2F4_GroundPound;
 extern s32 D_800FA1D0_GroundPound;
 extern s32 D_800FA2D8_GroundPound;
 extern f32 D_800FA2DC_GroundPound;
-extern u8 D_800C5982;
+extern u8 omOvlChangeF;
 extern s16 D_800FA264_GroundPound;
 extern s32 D_800FA310_GroundPound;
-extern s16 D_800EE984;
+extern s16 MgObjNum;
 extern s16 D_800FA262_GroundPound;
 extern u16 D_800FA260_GroundPound;
 extern u16 D_800FA266_GroundPound;

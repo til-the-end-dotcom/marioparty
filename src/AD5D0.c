@@ -1,6 +1,6 @@
 #include "common.h"
 
-// INCLUDE_ASM("asm/nonmatchings/AD5D0", func_800AC9D0);
+// INCLUDE_ASM("asm/nonmatchings/AD5D0", HuMtxCatRotL);
 
 // Works but need to know what the other functions are for consistency
 
@@ -10,13 +10,13 @@
 #define PACK_MTX4(mtx, i, j) (((((u16(*)[4])mtx)[i][j] << 0x10) | (((u16(*)[4])mtx)[4 + i][j])) * USHRT_MINV)
 
 
-void func_800AC9D0(s32 arg0, s32 arg1, s32 arg2) {
+void HuMtxCatRotL(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp10;
     s32 sp14;
     Matrix4f sp18;
     Matrix4f sp58;
 
-    func_800A0B90(&sp18, arg0);
+    HuMtxL2F(&sp18, arg0);
 
     for(sp10 = 0; sp10 < 3; sp10++) {
         for(sp14 = 0; sp14 < 3; sp14++) {
@@ -24,6 +24,6 @@ void func_800AC9D0(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
 
-    func_800AC780(&sp18, &sp58, &sp18);
-    func_800A0A20(&sp18, arg2);
+    HuMtxCatRotF(&sp18, &sp58, &sp18);
+    HuMtxF2L(&sp18, arg2);
 }

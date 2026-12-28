@@ -1,104 +1,104 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008DE0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerModelCreate);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008EF0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerSubModelCreate);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008F64);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerAngleSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008F94);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerSpeedSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FA0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerFallSpeedSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FAC);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerUnk44Set);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FB8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgFloorSlowdownSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FC4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgFloorTiltScaleSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FD0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerRadiusSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FDC);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerHeightSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FE8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerPunchReachSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80008FF4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerHitReachSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009000);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjFlagSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009028);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjBoxSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009058);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjBoxWallSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009090);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjNoBounceSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800090A4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjTiltStandSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800090B8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgStageObjSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800090C4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerHitFlagSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800090D8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerModelDispSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009138);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgWallBumpCheck);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800091BC);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjSpriteModelSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009238);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjAnimModelSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009340);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjSpriteModelAdd);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800093FC);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjTransSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000940C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjRotSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000941C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjScaleSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000942C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayStatInitSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009438);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayStatFinishSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009448);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayStatExitSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009458);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayStatGameSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009468);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayStatUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000947C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerIndexGet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800094DC);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgDummy);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009500);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPhysicsInit);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000960C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerModelTypeSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009618);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgShadowTypeSet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009624);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerSePlay2);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_800096B0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerSePlay);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009730);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgSeStopAll);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000979C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerCreate);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009C90);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgStickSmooth);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009D48);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgStickClamp);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009E20);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgStickSmoothReset);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_80009E4C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgStickRotateGet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A1C0);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgObjMtxInvGet);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A3E8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgMtxRotVec);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A464);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgMtxMultVec);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A4F8);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgMtxMultVecY);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A534);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerThrow);
 
 INCLUDE_RODATA("asm/nonmatchings/99E0", D_800C9F20);
 
@@ -112,20 +112,20 @@ INCLUDE_RODATA("asm/nonmatchings/99E0", D_800C9F60);
 
 INCLUDE_RODATA("asm/nonmatchings/99E0", D_800C9F70);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A634);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerGrab);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A6F4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerGrabEnd);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A72C);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgDirDot);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A798);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgAreaCheck);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A830);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgAreaCheckMargin);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A910);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerAreaCheck);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000A988);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerStumble);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000AC28);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerKnockback);
 
-INCLUDE_ASM("asm/nonmatchings/99E0", func_8000ACE4);
+INCLUDE_ASM("asm/nonmatchings/99E0", MgPlayerKnockbackPair);

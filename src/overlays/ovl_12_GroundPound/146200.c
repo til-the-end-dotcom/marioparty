@@ -2,19 +2,19 @@
 
 void func_800F65E0_GroundPound(void) {
     D_800FA26C_GroundPound = -1;
-    func_80029090(0x18);
-    func_8001DE70(0x40);
-    D_800EE984 = 0;
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
-    func_80009500();
+    Hu3DAnimInit(0x18);
+    HmfSprInit(0x40);
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgPhysicsInit();
     omInitObjMan(32, 0);
-    func_80060088();
+    omSysObjInit();
     func_800F9E80_GroundPound(2500.0f, 315.0f, 0.0f, 0.0f, -330.0f, 458.0f, 375.0f);
-    func_80017660(0, 0.0f, 0.0f, 320.0f, 240.0f);
-    func_800176C4(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 20.0f, 80.0f, 8000.0f);
-    func_8002578C(0);
+    ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
+    ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 20.0f, 80.0f, 8000.0f);
+    Hu3DBackClearSet(0);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, &omOutView), 160);
     omAddObj(0, 0, 0, -1, &func_800F67E0_GroundPound);
     func_800F7FEC_GroundPound();
@@ -29,12 +29,12 @@ void func_800F67E0_GroundPound(omObjData* arg0) {
     D_800FA260_GroundPound = 0;
     D_800FA266_GroundPound = 30;
     D_800FA268_GroundPound = 30;
-    D_800ED430 = 0;
+    mgPlayStat = 0;
     arg0->func_ptr = &func_800F6814_GroundPound;
 }
 
 void func_800F6814_GroundPound(void) {
-    if (D_800C5982 != 1) {
+    if (omOvlChangeF != 1) {
         switch (D_800FA260_GroundPound) {
         case 0:
             func_800F6924_GroundPound();
@@ -44,7 +44,7 @@ void func_800F6814_GroundPound(void) {
             if (D_800FA268_GroundPound == 0) {
                 if (D_800FA266_GroundPound != 0) {
                     D_800FA266_GroundPound--;
-                    func_80079078(D_800FA266_GroundPound);
+                    GMesTimerValueSet(D_800FA266_GroundPound);
                 }
                 D_800FA268_GroundPound = 30;
             }

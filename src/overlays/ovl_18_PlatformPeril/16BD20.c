@@ -2,27 +2,27 @@
 #include "PlatformPeril.h"
 
 void func_800F65E0_PlatformPeril(void) {
-    func_8001DE70(0x20);
+    HmfSprInit(0x20);
     omInitObjMan(0x32, 0);
-    func_80060088();
-    func_8000942C();
-    func_8007B168(&D_800FDF60_PlatformPeril, 1);
-    func_8007B168(&D_800FDF6C_PlatformPeril, 1);
-    func_8007B168(&D_800FDF78_PlatformPeril, 1);
+    omSysObjInit();
+    MgPlayStatInitSet();
+    GMesPreload(&D_800FDF60_PlatformPeril, 1);
+    GMesPreload(&D_800FDF6C_PlatformPeril, 1);
+    GMesPreload(&D_800FDF78_PlatformPeril, 1);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    D_800EE984 = 0;
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
+    MgObjNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     omAddObj(4, 0, 0, -1, &func_800F66E8_PlatformPeril);
     omAddObj(1, 0, 0, 1, &func_800F6720_PlatformPeril);
-    D_800B895C = 10.0f;
+    MgAccelDiv = 10.0f;
     SetFadeInTypeAndTime(0, 0x10);
 }
 
 
 void func_800F66E8_PlatformPeril(void) {
-    if (D_800F5144 == 1) {
-        func_800601D4(0x28);
+    if (omSysExitReq == 1) {
+        HuAudSeqFadeOut(0x28);
         omOvlReturnEx(1);
     }
 }
@@ -31,7 +31,7 @@ void func_800F6720_PlatformPeril(omObjData* arg0) {
     D_800FE2F8_PlatformPeril = 0;
     D_800FCD90_PlatformPeril = 0;
     func_800FC1DC_PlatformPeril();
-    func_80009468();
+    MgPlayStatUpdate();
     func_800F6F68_PlatformPeril();
     func_800F90C0_PlatformPeril();
     func_800F76E4_PlatformPeril();

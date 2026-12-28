@@ -11,5 +11,5 @@ board_overlay_entrypoint D_8010E4D0_MinigameInstructions[] = {
 };
 
 void func_800F65E0_MinigameInstructions(void) {
-    ExecBoardScene(D_8010E4D0_MinigameInstructions, D_800C597A);
+    ExecBoardScene(D_8010E4D0_MinigameInstructions, omovlevtno);
 }

@@ -38,58 +38,58 @@ typedef struct unkStruct_D_800E6EC8 {
 
 
 /* Globals*/
-extern s32 D_800E6F30[];
-extern u8 D_800E7730[];
+extern s32 sHvqReciprocalTable[];
+extern u8 sHvqColorClampTable[];
 
-extern s32 D_800E7A3C;
-extern s32 D_800E7A40;
-extern u8* D_800E7A54;
-extern s32 D_800E7A58;
-extern s32 D_800E7A5C;
+extern s32 sHvqLumaBlockColumns;
+extern s32 sHvqLumaBlockRows;
+extern u8* sHvqPatternTable;
+extern s32 sHvqPatternTableWidth;
+extern s32 sHvqPatternTableHeight;
 
-extern u8 D_800E4360; // unk type
-extern BitStream D_800E4DC8;
-extern BitStream D_800E4DD4;
-extern BitStream D_800E4DE0;
-extern BitStream D_800E4DEC;
-extern BitStream D_800E4DF8;
-extern BitStream D_800E4E04;
-extern BitStream D_800E4E10;
-extern BitStream D_800E4E20;
-extern BitStream D_800E4E2C;
-extern BitStream D_800E4E38;
-extern BitStream D_800E4E48;
-extern BitStream D_800E4E54;
-extern BitStream D_800E4E60;
-extern u8* D_800E4E6C[];
-extern Tree D_800E4E80;
-extern Tree D_800E5690;
-extern Tree D_800E5EA0;
-extern Tree D_800E66B0;
-extern s16 D_800E6EB2;
-extern s16 D_800E6EB4;
-extern s16 D_800E6EB6;
-extern u16* D_800E6EB8;
-extern u16* D_800E6EBC;
-extern u16* D_800E6EC0;
-extern u32 D_800E7A30;
-extern s32 D_800E7A34;
-extern s32 D_800E7A38;
-extern s32 D_800E7A3C;
-extern s32 D_800E7A40;
-extern s32 D_800E7A44;
-extern s32 D_800E7A48;
-extern s32 D_800E7A4C;
-extern s32 D_800E7A50;
-extern u8* D_800E7A54;
-extern s32 D_800E7A58;
-extern s32 D_800E7A5C;
-extern u8 D_800E7A60;
+extern u8 sHvqPatternTableBuffer; // unk type
+extern BitStream sHvqLumaModeStream;
+extern BitStream sHvqChromaModeStream;
+extern BitStream sHvqLumaModeRunStream;
+extern BitStream sHvqChromaModeRunStream;
+extern BitStream sHvqLumaMeanStream;
+extern BitStream sHvqCbMeanStream;
+extern BitStream sHvqCrMeanStream;
+extern BitStream sHvqLumaAmplitudeStream;
+extern BitStream sHvqCbAmplitudeStream;
+extern BitStream sHvqCrAmplitudeStream;
+extern BitStream sHvqLumaMeanRunStream;
+extern BitStream sHvqCbMeanRunStream;
+extern BitStream sHvqCrMeanRunStream;
+extern u8* sHvqRawStreams[];
+extern Tree sHvqMeanTree;
+extern Tree sHvqModeTree;
+extern Tree sHvqAmplitudeTree;
+extern Tree sHvqRunTree;
+extern s16 sHvqNextTreeNode;
+extern s16 sHvqMeanDeltaMax;
+extern s16 sHvqMeanDeltaMin;
+extern u16* sHvqLumaBlocks;
+extern u16* sHvqCbBlocks;
+extern u16* sHvqCrBlocks;
+extern u32 sHvqOutputStride;
+extern s32 sHvqOutputTileRowStep;
+extern s32 sHvqOutputBlockRowStep;
+extern s32 sHvqLumaBlockColumns;
+extern s32 sHvqLumaBlockRows;
+extern s32 sHvqLumaBlockCount;
+extern s32 sHvqChromaBlockColumns;
+extern s32 sHvqChromaBlockRows;
+extern s32 sHvqChromaBlockCount;
+extern u8* sHvqPatternTable;
+extern s32 sHvqPatternTableWidth;
+extern s32 sHvqPatternTableHeight;
+extern u8 sHvqPatternRowShift;
 
-extern unkStruct_D_800E6EC8 D_800E6EC8;
-extern unkStruct_D_800E6EC8 D_800E6EE0;
-extern unkStruct_D_800E6EC8 D_800E6EF8;
-extern unkStruct_D_800E6EC8 D_800E6F10;
+extern unkStruct_D_800E6EC8 sHvqLumaBlockState;
+extern unkStruct_D_800E6EC8 sHvqSecondLumaRowBlockState;
+extern unkStruct_D_800E6EC8 sHvqCbBlockState;
+extern unkStruct_D_800E6EC8 sHvqCrBlockState;
 /* Globals */
 
 
@@ -111,14 +111,14 @@ static inline s16 getByte(BitStream *buf)
     return (getBit(buf) << 7) | (getBit(buf) << 6) | (getBit(buf) << 5) | (getBit(buf) << 4) | (getBit(buf) << 3) | (getBit(buf) << 2) | (getBit(buf) << 1) | getBit(buf);
 }
 
-u32 func_8007C160(BitStream* arg0, Tree* arg1)
+u32 sHvqReadTree(BitStream* arg0, Tree* arg1)
 {
     if (getBit(arg0)) {
-        s32 pos = D_800E6EB2++;
+        s32 pos = sHvqNextTreeNode++;
         // read the 0 side of the tree
-        arg1->array[0][pos] = func_8007C160(arg0, arg1);
+        arg1->array[0][pos] = sHvqReadTree(arg0, arg1);
         // read the 1 side of the tree
-        arg1->array[1][pos] = func_8007C160(arg0, arg1);
+        arg1->array[1][pos] = sHvqReadTree(arg0, arg1);
 
         return pos;
     }
@@ -126,42 +126,42 @@ u32 func_8007C160(BitStream* arg0, Tree* arg1)
     return getByte(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007C434);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqReadModes);
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007C818);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqReadMean);
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007CA90);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqReadMeans);
 
 /* NEST */
-void func_8007CE28(u8* arg0) {
+void sHvqPatternTableMake(u8* arg0) {
     s32 i, j;
     s32 hNestBlocks, hMirror, hEmpty;
     s32 vNestBlocks, vMirror, vEmpty;
     u8  *nest, *nest2;
 
-    nest = D_800E7A54;
-    if (D_800E7A3C < D_800E7A58) {
-        hNestBlocks = D_800E7A3C;
-        hMirror = D_800E7A58 - hNestBlocks;
+    nest = sHvqPatternTable;
+    if (sHvqLumaBlockColumns < sHvqPatternTableWidth) {
+        hNestBlocks = sHvqLumaBlockColumns;
+        hMirror = sHvqPatternTableWidth - hNestBlocks;
         if (hNestBlocks < hMirror) {
             hMirror = hNestBlocks;
         }
-        hEmpty = D_800E7A58 - (hNestBlocks + hMirror);
+        hEmpty = sHvqPatternTableWidth - (hNestBlocks + hMirror);
     } else {
-        hNestBlocks = D_800E7A58;
+        hNestBlocks = sHvqPatternTableWidth;
         hMirror = 0;
         hEmpty = 0;
     }
 
-    vNestBlocks = D_800E7A40;
-    vMirror = D_800E7A5C - D_800E7A40;
-    if (D_800E7A40 < D_800E7A5C) {
-        if (D_800E7A40 < vMirror) {
-            vMirror = D_800E7A40;
+    vNestBlocks = sHvqLumaBlockRows;
+    vMirror = sHvqPatternTableHeight - sHvqLumaBlockRows;
+    if (sHvqLumaBlockRows < sHvqPatternTableHeight) {
+        if (sHvqLumaBlockRows < vMirror) {
+            vMirror = sHvqLumaBlockRows;
         }
-        vEmpty = D_800E7A5C - (D_800E7A40 + vMirror);
+        vEmpty = sHvqPatternTableHeight - (sHvqLumaBlockRows + vMirror);
     } else {
-        vNestBlocks = D_800E7A5C;
+        vNestBlocks = sHvqPatternTableHeight;
         vMirror = 0;
         vEmpty = 0;
     }
@@ -179,39 +179,39 @@ void func_8007CE28(u8* arg0) {
         for (j = hEmpty; j > 0; j--) {
             *nest++ = 0;
         }
-        arg0 += D_800E7A3C * 2;
+        arg0 += sHvqLumaBlockColumns * 2;
     }
 
-    nest2 = nest - D_800E7A58;
+    nest2 = nest - sHvqPatternTableWidth;
     for (i = vMirror; i > 0; i--) {
         u8* var_a0_2 = nest2;
-        for (j = D_800E7A58; j > 0; j--) {    
+        for (j = sHvqPatternTableWidth; j > 0; j--) {    
             *nest++ = *var_a0_2++;
         }
-        nest2 -= D_800E7A58;
+        nest2 -= sHvqPatternTableWidth;
     }
 
     for (i = vEmpty; i > 0; i--) {
-        for (j = D_800E7A58; j > 0; j--) {
+        for (j = sHvqPatternTableWidth; j > 0; j--) {
             *nest++ = 0;
         }
     }
     
 }
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007CFCC);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqDecodePattern);
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007D470);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqExpandBlock);
 
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007DA48);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqBlockDecode);
 
 /* color conversion */
-extern u8  D_800E7730[];
+extern u8  sHvqColorClampTable[];
 
 #define tempMacro(y, pixY1, outbuf) \
     do { \
         y = *pixY1++ << 6; \
-        outbuf += D_800E7A30; \
+        outbuf += sHvqOutputStride; \
     } while (0)
 
 #define UV_BASE ((s32)(16384*(513.0/512.0))) // 0x4020
@@ -224,12 +224,12 @@ extern u8  D_800E7730[];
 
 
 static inline u16 getRGB(s16 y, s16 ruv, s16 guv, s16 buv) {
-    return  (D_800E7730[(y + ruv) >> 6] << 8) | 
-            (D_800E7730[(y + guv) >> 6] << 3) |  
-            (D_800E7730[(y + buv) >> 6] >> 2);
+    return  (sHvqColorClampTable[(y + ruv) >> 6] << 8) | 
+            (sHvqColorClampTable[(y + guv) >> 6] << 3) |  
+            (sHvqColorClampTable[(y + buv) >> 6] >> 2);
 }
 
-void func_8007DC58(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
+void sHvqOutputTileFullChroma(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
     s32 i;
     u16* pixY0, *pixY1, *pixY2;
     s16 y, u, v;
@@ -261,7 +261,7 @@ void func_8007DC58(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
 
-        outbuf += D_800E7A30;
+        outbuf += sHvqOutputStride;
         curoutbuf = outbuf;
 
         *curoutbuf++ = getRGB(*pixY1++ << 6, ruv1, guv1, buv1);
@@ -273,7 +273,7 @@ void func_8007DC58(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         i-=2;
-        outbuf += D_800E7A30;
+        outbuf += sHvqOutputStride;
     }
 
     pixY = pixY + 16;
@@ -303,7 +303,7 @@ void func_8007DC58(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         
-        outbuf += D_800E7A30;
+        outbuf += sHvqOutputStride;
         curoutbuf = outbuf;
 
         *curoutbuf++ = getRGB(*pixY1++ << 6, ruv1, guv1, buv1);
@@ -316,75 +316,75 @@ void func_8007DC58(u16* outbuf, u16* pixY, u16* pixU, u16* pixV) {
         *curoutbuf++ = getRGB(*pixY2++ << 6, ruv4, guv4, buv4);
         
         i-=2;
-        outbuf += D_800E7A30;
+        outbuf += sHvqOutputStride;
     }
 }
 
-extern void func_8007EE54(u16*);
-INCLUDE_ASM("asm/nonmatchings/7CD60", func_8007EE54);
+extern void sHvqDecodeRow(u16*);
+INCLUDE_ASM("asm/nonmatchings/7CD60", sHvqDecodeRow);
 
 /* What is this? */
-void func_8007F2FC(u16* arg0) {
+void sHvqDecodeImage(u16* arg0) {
     s32 var_s2;
     u16* var_s3;
 
-    D_800E6EC8.unk0 = D_800E6EC8.unk4 = D_800E6EB8;
-    D_800E6EC8.unk8 = D_800E6EB8 + D_800E7A3C;
+    sHvqLumaBlockState.unk0 = sHvqLumaBlockState.unk4 = sHvqLumaBlocks;
+    sHvqLumaBlockState.unk8 = sHvqLumaBlocks + sHvqLumaBlockColumns;
 
-    D_800E6EF8.unk0 = D_800E6EF8.unk4 = D_800E6EBC;
-    D_800E6EF8.unk8 = D_800E6EBC + D_800E7A48;
+    sHvqCbBlockState.unk0 = sHvqCbBlockState.unk4 = sHvqCbBlocks;
+    sHvqCbBlockState.unk8 = sHvqCbBlocks + sHvqChromaBlockColumns;
     
-    D_800E6F10.unk0 = D_800E6F10.unk4 = D_800E6EC0;
-    D_800E6F10.unk8 = D_800E6EC0 + D_800E7A48;
+    sHvqCrBlockState.unk0 = sHvqCrBlockState.unk4 = sHvqCrBlocks;
+    sHvqCrBlockState.unk8 = sHvqCrBlocks + sHvqChromaBlockColumns;
 
-    D_800E6EE0.unk0 = D_800E6EB8;
-    D_800E6EE0.unk4 = D_800E6EB8 + D_800E7A3C;
-    D_800E6EE0.unk8 = D_800E6EB8 + D_800E7A3C + D_800E7A3C;
+    sHvqSecondLumaRowBlockState.unk0 = sHvqLumaBlocks;
+    sHvqSecondLumaRowBlockState.unk4 = sHvqLumaBlocks + sHvqLumaBlockColumns;
+    sHvqSecondLumaRowBlockState.unk8 = sHvqLumaBlocks + sHvqLumaBlockColumns + sHvqLumaBlockColumns;
 
-    func_8007EE54(arg0); // blocks width?
-    arg0 += D_800E7A34;
+    sHvqDecodeRow(arg0); // blocks width?
+    arg0 += sHvqOutputTileRowStep;
 
-    D_800E6EF8.unk0 = D_800E6EBC;
-    D_800E6F10.unk0 = D_800E6EC0;
+    sHvqCbBlockState.unk0 = sHvqCbBlocks;
+    sHvqCrBlockState.unk0 = sHvqCrBlocks;
 
-    D_800E6EC8.unk4 += D_800E7A3C;
-    D_800E6EC8.unk8 += D_800E7A3C;
+    sHvqLumaBlockState.unk4 += sHvqLumaBlockColumns;
+    sHvqLumaBlockState.unk8 += sHvqLumaBlockColumns;
     
-    D_800E6EE0.unk0 += D_800E7A3C;
-    D_800E6EE0.unk4 += D_800E7A3C;
-    D_800E6EE0.unk8 += D_800E7A3C;
+    sHvqSecondLumaRowBlockState.unk0 += sHvqLumaBlockColumns;
+    sHvqSecondLumaRowBlockState.unk4 += sHvqLumaBlockColumns;
+    sHvqSecondLumaRowBlockState.unk8 += sHvqLumaBlockColumns;
 
-    for (var_s2 = D_800E7A4C - 2;var_s2 > 0; var_s2--) {
-        func_8007EE54(arg0);
-        arg0 += D_800E7A34;
+    for (var_s2 = sHvqChromaBlockRows - 2;var_s2 > 0; var_s2--) {
+        sHvqDecodeRow(arg0);
+        arg0 += sHvqOutputTileRowStep;
         
-        D_800E6EC8.unk0 += D_800E7A3C;
-        D_800E6EC8.unk4 += D_800E7A3C;
-        D_800E6EC8.unk8 += D_800E7A3C;
+        sHvqLumaBlockState.unk0 += sHvqLumaBlockColumns;
+        sHvqLumaBlockState.unk4 += sHvqLumaBlockColumns;
+        sHvqLumaBlockState.unk8 += sHvqLumaBlockColumns;
         
-        D_800E6EE0.unk0 += D_800E7A3C;
-        D_800E6EE0.unk4 += D_800E7A3C;
-        D_800E6EE0.unk8 += D_800E7A3C;
+        sHvqSecondLumaRowBlockState.unk0 += sHvqLumaBlockColumns;
+        sHvqSecondLumaRowBlockState.unk4 += sHvqLumaBlockColumns;
+        sHvqSecondLumaRowBlockState.unk8 += sHvqLumaBlockColumns;
     }
     
-    D_800E6EE0.unk8 = D_800E6EE0.unk4;
-    D_800E6EF8.unk8 = D_800E6EF8.unk4;
-    D_800E6F10.unk8 = D_800E6F10.unk4;
-    func_8007EE54(arg0);
+    sHvqSecondLumaRowBlockState.unk8 = sHvqSecondLumaRowBlockState.unk4;
+    sHvqCbBlockState.unk8 = sHvqCbBlockState.unk4;
+    sHvqCrBlockState.unk8 = sHvqCrBlockState.unk4;
+    sHvqDecodeRow(arg0);
 }
 
 /* DECODE */
-extern u32 func_8007C160(BitStream*, Tree*);
-extern void func_8007C434(); 
-extern void func_8007CA90();
+extern u32 sHvqReadTree(BitStream*, Tree*);
+extern void sHvqReadModes(); 
+extern void sHvqReadMeans();
 
 static inline void ReadHufStream(BitStream *buf, Tree *tree, u32 *src) {
     if(*src) {
         buf->pos = &src[1];
         buf->bit = 0;
         if(tree) {
-            D_800E6EB2 = 256;
-            tree->root = func_8007C160(buf, tree);
+            sHvqNextTreeNode = 256;
+            tree->root = sHvqReadTree(buf, tree);
         }
     } else {
         buf->pos = NULL;
@@ -403,63 +403,63 @@ static inline void ReadStream(BitStream *buf, u32 *src) {
 }
 static inline void GenQuantizeData(int step) {
     int i, alt_i;
-    D_800E6EB4 = 0x7F << step;
-    D_800E6EB6 = -0x80 << step;
+    sHvqMeanDeltaMax = 0x7F << step;
+    sHvqMeanDeltaMin = -0x80 << step;
     for(alt_i = i = 0; i < 256; i++, alt_i++) {
-        D_800E5EA0.array[0][i] = (s8)alt_i << 3;
-        D_800E4E80.array[0][i] = (s8)alt_i << step;
+        sHvqAmplitudeTree.array[0][i] = (s8)alt_i << 3;
+        sHvqMeanTree.array[0][i] = (s8)alt_i << step;
     }
 }
 
 //decodes HVQ2 image to RGB
-void func_8007F54C(void* code, u16* outbuf, u32 outbufWidth, u16* workbuf) {
+void hvqMpsDecode1(void* code, u16* outbuf, u32 outbufWidth, u16* workbuf) {
     u16 blocks_h, blocks_w;
     u16 *dc_ptr, *scale_ptr;
     HVQ2Header *header = code;
     blocks_w = header->width >> 2;
     blocks_h = header->height >> 2;
-    D_800E7A30 = outbufWidth;
-    D_800E7A34 = outbufWidth * 8;
-    D_800E7A38 = outbufWidth * 4;
-    D_800E7A3C = blocks_w;
-    D_800E7A40 = blocks_h;
-    D_800E7A48 = D_800E7A3C >> 1;
-    D_800E7A4C = D_800E7A40 >> 1;
-    D_800E7A44 = D_800E7A3C * D_800E7A40;
-    D_800E7A50 = D_800E7A48 * D_800E7A4C;
-    D_800E7A60 = header->y_shiftnum;
-    if (D_800E7A60 == 8) {
-        D_800E7A58 = 0x46;
-        D_800E7A5C = 0x26;
+    sHvqOutputStride = outbufWidth;
+    sHvqOutputTileRowStep = outbufWidth * 8;
+    sHvqOutputBlockRowStep = outbufWidth * 4;
+    sHvqLumaBlockColumns = blocks_w;
+    sHvqLumaBlockRows = blocks_h;
+    sHvqChromaBlockColumns = sHvqLumaBlockColumns >> 1;
+    sHvqChromaBlockRows = sHvqLumaBlockRows >> 1;
+    sHvqLumaBlockCount = sHvqLumaBlockColumns * sHvqLumaBlockRows;
+    sHvqChromaBlockCount = sHvqChromaBlockColumns * sHvqChromaBlockRows;
+    sHvqPatternRowShift = header->y_shiftnum;
+    if (sHvqPatternRowShift == 8) {
+        sHvqPatternTableWidth = 0x46;
+        sHvqPatternTableHeight = 0x26;
     } else {
-        D_800E7A58 = 0x26;
-        D_800E7A5C = 0x46;
+        sHvqPatternTableWidth = 0x26;
+        sHvqPatternTableHeight = 0x46;
     }
-    D_800E4E6C[0] = code+header->fix_offset[0]+4;
-    D_800E4E6C[1] = code+header->fix_offset[1]+4;
-    D_800E4E6C[2] = code+header->fix_offset[2]+4;
-    ReadHufStream(&D_800E4DC8, &D_800E5690, code+header->basisnum_offset[0]);
-    ReadStream(&D_800E4DD4, code+header->basisnum_offset[1]);
-    ReadHufStream(&D_800E4DE0, &D_800E66B0, code+header->basnum_run_offset[0]);
-    ReadStream(&D_800E4DEC, code+header->basnum_run_offset[1]);
-    ReadStream(&D_800E4E48, code+header->dc_run_offset[0]);
-    ReadStream(&D_800E4E54, code+header->dc_run_offset[1]);
-    ReadStream(&D_800E4E60, code+header->dc_run_offset[2]);
-    ReadHufStream(&D_800E4E20, &D_800E5EA0, code+header->scale_offset[0]);
-    ReadStream(&D_800E4E2C, code+header->scale_offset[1]);
-    ReadStream(&D_800E4E38, code+header->scale_offset[2]);
-    ReadHufStream(&D_800E4DF8, &D_800E4E80, code+header->dc_offset[0]);
-    ReadStream(&D_800E4E04, code+header->dc_offset[1]);
-    ReadStream(&D_800E4E10, code+header->dc_offset[2]);
+    sHvqRawStreams[0] = code+header->fix_offset[0]+4;
+    sHvqRawStreams[1] = code+header->fix_offset[1]+4;
+    sHvqRawStreams[2] = code+header->fix_offset[2]+4;
+    ReadHufStream(&sHvqLumaModeStream, &sHvqModeTree, code+header->basisnum_offset[0]);
+    ReadStream(&sHvqChromaModeStream, code+header->basisnum_offset[1]);
+    ReadHufStream(&sHvqLumaModeRunStream, &sHvqRunTree, code+header->basnum_run_offset[0]);
+    ReadStream(&sHvqChromaModeRunStream, code+header->basnum_run_offset[1]);
+    ReadStream(&sHvqLumaMeanRunStream, code+header->dc_run_offset[0]);
+    ReadStream(&sHvqCbMeanRunStream, code+header->dc_run_offset[1]);
+    ReadStream(&sHvqCrMeanRunStream, code+header->dc_run_offset[2]);
+    ReadHufStream(&sHvqLumaAmplitudeStream, &sHvqAmplitudeTree, code+header->scale_offset[0]);
+    ReadStream(&sHvqCbAmplitudeStream, code+header->scale_offset[1]);
+    ReadStream(&sHvqCrAmplitudeStream, code+header->scale_offset[2]);
+    ReadHufStream(&sHvqLumaMeanStream, &sHvqMeanTree, code+header->dc_offset[0]);
+    ReadStream(&sHvqCbMeanStream, code+header->dc_offset[1]);
+    ReadStream(&sHvqCrMeanStream, code+header->dc_offset[2]);
     GenQuantizeData(header->quantize_step);
-    D_800E7A54 = &D_800E4360;
-    D_800E6EB8 = workbuf;
-    D_800E6EBC = D_800E6EB8+D_800E7A44;
-    D_800E6EC0 = D_800E6EBC+D_800E7A50;
-    func_8007C434();
-    func_8007CA90();
-    func_8007CE28((u8*) &D_800E6EB8[header->nest_start_x + (header->nest_start_y * D_800E7A3C)]);
-    func_8007F2FC(outbuf);
+    sHvqPatternTable = &sHvqPatternTableBuffer;
+    sHvqLumaBlocks = workbuf;
+    sHvqCbBlocks = sHvqLumaBlocks+sHvqLumaBlockCount;
+    sHvqCrBlocks = sHvqCbBlocks+sHvqChromaBlockCount;
+    sHvqReadModes();
+    sHvqReadMeans();
+    sHvqPatternTableMake((u8*) &sHvqLumaBlocks[header->nest_start_x + (header->nest_start_y * sHvqLumaBlockColumns)]);
+    sHvqDecodeImage(outbuf);
 }
 
 
@@ -476,17 +476,17 @@ static inline s32 calc_E7730val(s32 index){
     }
 }
 
-void func_8007FAC0() {
+void hvqMpsInit1() {
     s32 i;
     s32 var_v1;
     u8 var_v0;
 
     for (i = 0, var_v1 = -0x100; i < 0x300; i++, var_v1++) {
-        D_800E7730[i] = calc_E7730val(var_v1);
+        sHvqColorClampTable[i] = calc_E7730val(var_v1);
     }
 
-    D_800E6F30[0] = 0;
+    sHvqReciprocalTable[0] = 0;
     for (i = 1; i < 0x200; i++) {
-        D_800E6F30[i] = 0x1000 / i;
+        sHvqReciprocalTable[i] = 0x1000 / i;
     }
 }

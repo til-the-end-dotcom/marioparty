@@ -16,5 +16,5 @@ board_overlay_entrypoint D_800F7F60_MariosRainbowCastle[] = {
 };
 
 void func_800F65E0_MariosRainbowCastle(void) {
-    ExecBoardScene(D_800F7F60_MariosRainbowCastle, D_800C597A);
+    ExecBoardScene(D_800F7F60_MariosRainbowCastle, omovlevtno);
 }

@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern u8 *D_800D1320;
-extern u8 *D_800D1720;
+extern u8 *readBuffer;
+extern u8 *textBuffer;
 
 typedef struct DecodeStruct {
 /* 0x00 */ u16 chunk_len;
@@ -11,9 +11,9 @@ typedef struct DecodeStruct {
 /* 0x0C */ u32 len;
 } DecodeStruct;
 
-void func_800171EC(DecodeStruct*);
+void HuDecodeLZ(DecodeStruct*);
 
-void func_80017150(DecodeStruct* decode) { //DecodeNone
+void HuDecodeNone(DecodeStruct* decode) { //DecodeNone
     s32 copy_len;
 
     while(decode->len) {
@@ -31,7 +31,7 @@ void func_80017150(DecodeStruct* decode) { //DecodeNone
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/engine/decode", func_800171EC);
+INCLUDE_ASM("asm/nonmatchings/engine/decode", HuDecodeLZ);
 
 void DecodeFile(void* src, void* dest, s32 len, s32 decode_type) {
     DecodeStruct decode_struct;
@@ -42,11 +42,11 @@ void DecodeFile(void* src, void* dest, s32 len, s32 decode_type) {
     decode_struct.chunk_len = 1024;
     switch(decode_type) {
         case 0:
-            func_80017150(decode_ptr);
+            HuDecodeNone(decode_ptr);
             break;
 
         case 1:
-            func_800171EC(decode_ptr);
+            HuDecodeLZ(decode_ptr);
             break;
 
         default:

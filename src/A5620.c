@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/A5620", func_800A4A20);
+INCLUDE_ASM("asm/nonmatchings/A5620", HuMtxRotZSCL);

@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_8004DBD4(s32, u8);
-void func_80055994(u8, s32);
+void sMBWinInputExec(s32, u8);
+void MBStatusFaceReset(u8, s32);
 
 void func_800F66C4_BowservisitMagmaMountain(void);
 void func_800F7120_BowservisitMagmaMountain(void);

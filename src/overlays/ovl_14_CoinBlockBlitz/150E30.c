@@ -31,10 +31,9 @@ extern BlockData D_800FA950_CoinBlockBlitz[]; // Block data array
 
 extern void func_800F92A0_CoinBlockBlitz(omObjData*);
 
-void func_80025798(s16, f32, f32, f32);
-void func_80025830(s16, f32, f32, f32);
-void func_80008FB8(omObjData*, f32);
-s16 func_80023FC8(s16);
+void Hu3DModelPosSet(s16, f32, f32, f32);
+void Hu3DModelScaleSet(s16, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData*, f32);
 
 typedef struct TempBlock {
     /* 0x00 */ char unk_00[4];
@@ -55,31 +54,31 @@ void func_800F93E0_CoinBlockBlitz(omObjData* block, Vec* position, s32 blockInde
 
     // Initialize block model/graphics
     if (D_800FA804_CoinBlockBlitz == 0x80) {
-        block->model[0] = func_800174C0(0x260001, 0x899);
-        block->model[1] = func_800174C0(0x10, 0xA99);
+        block->model[0] = ModelRead(0x260001, 0x899);
+        block->model[1] = ModelRead(0x10, 0xA99);
         D_800FA804_CoinBlockBlitz = block->model[0];
         D_800FA808_CoinBlockBlitz = block->model[1];
     } else {
-        block->model[0] = func_80023FC8(D_800FA804_CoinBlockBlitz);
-        block->model[1] = func_80023FC8(D_800FA808_CoinBlockBlitz);
+        block->model[0] = Hu3DModelLink(D_800FA804_CoinBlockBlitz);
+        block->model[1] = Hu3DModelLink(D_800FA808_CoinBlockBlitz);
     }
 
     // Allocate and clear block data
-    temp = func_80023684(0x2C, 0x7918);
-    block->unk_50 = temp;
-    func_8009B770(temp, 0, 0x2C);
+    temp = HuMemAllocTag(0x2C, 0x7918);
+    block->data = temp;
+    memset(temp, 0, 0x2C);
 
     // Set position
     block->trans.x = position->x;
     block->trans.y = position->y;
     block->trans.z = position->z;
 
-    func_80025798(block->model[1], block->trans.x, 0, block->trans.z);
-    func_80025830(block->model[1], 0.6f, 1.0f, 0.6f);
+    Hu3DModelPosSet(block->model[1], block->trans.x, 0, block->trans.z);
+    Hu3DModelScaleSet(block->model[1], 0.6f, 1.0f, 0.6f);
 
     block->work[0] = blockIndex;
     temp->unk_04 = 1;
-    func_80008FB8(block, 0.5f);
+    MgFloorSlowdownSet(block, 0.5f);
     temp->unk_05 = blockIndex + 1;
 
     blockData = &D_800FA950_CoinBlockBlitz[blockIndex];
@@ -136,7 +135,7 @@ void func_800F93E0_CoinBlockBlitz(omObjData* block, Vec* position, s32 blockInde
     if (scale < 0.2f) {
         scale = 0.2f;
     }
-    func_80025830(block->model[1], scale, 1.0f, scale);
+    Hu3DModelScaleSet(block->model[1], scale, 1.0f, scale);
 
     block->func_ptr = func_800F92A0_CoinBlockBlitz;
 }

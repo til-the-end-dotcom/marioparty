@@ -105,8 +105,8 @@ void func_800FB7DC_HandcarHavoc(void) {
 void func_800FB7E4_HandcarHavoc(omObjData* arg0) {
     omObjData* temp_a0;
 
-    temp_a0 = D_800FF61C_HandcarHavoc[((unkGlobalStruct_00*) arg0->unk_50)->unk_B0];
-    ((unkGlobalStruct_00*) temp_a0->unk_50)->unk_02 = 30;
+    temp_a0 = D_800FF61C_HandcarHavoc[((unkGlobalStruct_00*) arg0->data)->unk_B0];
+    ((unkGlobalStruct_00*) temp_a0->data)->unk_02 = 30;
     temp_a0->func_ptr = &func_800FB81C_HandcarHavoc;
 }
 

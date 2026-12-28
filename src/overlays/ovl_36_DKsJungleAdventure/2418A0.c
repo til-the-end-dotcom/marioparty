@@ -16,5 +16,5 @@ board_overlay_entrypoint D_800F9890_DKsJungleAdventure[] = {
 };
 
 void func_800F65E0_DKsJungleAdventure(void) {
-    ExecBoardScene(D_800F9890_DKsJungleAdventure, D_800C597A);
+    ExecBoardScene(D_800F9890_DKsJungleAdventure, omovlevtno);
 }

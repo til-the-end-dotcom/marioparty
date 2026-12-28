@@ -76,13 +76,13 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_01_ChanceTime/D51E0", func_800F84B4_C
 void func_800F8700_ChanceTime(s16 arg0) {
     switch (arg0) {
     case 1:
-        D_800F3FB0[1] = omAddObj(0xA, 9, 0x2B, -1, &func_800F80D8_ChanceTime);
+        MgPlayerObjs[1] = omAddObj(0xA, 9, 0x2B, -1, &func_800F80D8_ChanceTime);
         return;
     case 2:
-        D_800F3FB0[2] = omAddObj(0xA, 9, 0x2B, -1, &func_800F8168_ChanceTime);
+        MgPlayerObjs[2] = omAddObj(0xA, 9, 0x2B, -1, &func_800F8168_ChanceTime);
         return;
     case 3:
-        D_800F3FB0[3] = omAddObj(0xA, 9, 0x2B, -1, &func_800F81F8_ChanceTime);
+        MgPlayerObjs[3] = omAddObj(0xA, 9, 0x2B, -1, &func_800F81F8_ChanceTime);
         return;
     }
 }
@@ -92,7 +92,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_01_ChanceTime/D51E0", func_800F87CC_C
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_01_ChanceTime/D51E0", func_800F8A6C_ChanceTime);
 
 void func_800F988C_ChanceTime(omObjData* arg0) {
-    func_800264F8(arg0->mdlcnt, arg0->mtncnt, (sinf(arg0->trans.x * (M_PI/180)) / 2.0f) + 0.5f, "030-hata1", "hata2", 0);
+    Hu3DModelObjVtxBlendEx(arg0->mdlcnt, arg0->mtncnt, (sinf(arg0->trans.x * (M_PI/180)) / 2.0f) + 0.5f, "030-hata1", "hata2", 0);
     arg0->trans.x += 20.0f;
     if (arg0->trans.x >= 360.0f) {
         arg0->trans.x -= 360.0f;
@@ -101,7 +101,7 @@ void func_800F988C_ChanceTime(omObjData* arg0) {
 
 void func_800F9948_ChanceTime(s32 arg0) {
     D_80101288_ChanceTime = LoadFormFile(0xA0076, 0x2AD);
-    func_80026040(arg0);
+    Hu3DModelVtxBufferCopy(arg0);
     D_80101284_ChanceTime = omAddObj(0x1000, 0, 0, -1, &func_800F988C_ChanceTime);
     D_80101284_ChanceTime->trans.x = 0.0f;
     D_80101284_ChanceTime->mdlcnt = arg0;
@@ -116,22 +116,22 @@ void func_800F99D8_ChanceTime(omObjData* arg0) {
     
 
     arg0->model[0] = LoadFormFile(0xA0072, 0x689);
-    arg0->model[1] = func_800174F4(0x20, 0x299);
-    func_80025830(arg0->model[1], 1.3f, 1.0f, 1.3f);
-    func_8001775C(arg0, 0, 0xA0072);
-    func_8001775C(arg0, 1, 0xA0073);
-    func_8001775C(arg0, 2, 0xA0074);
-    func_80025EB4(arg0->model[0], 2, 2);
-    func_800258EC(arg0->model[0], 4, 4);
-    func_800258EC(arg0->model[1], 4, 4);
+    arg0->model[1] = ModelRead2(0x20, 0x299);
+    Hu3DModelScaleSet(arg0->model[1], 1.3f, 1.0f, 1.3f);
+    MotionRead(arg0, 0, 0xA0072);
+    MotionRead(arg0, 1, 0xA0073);
+    MotionRead(arg0, 2, 0xA0074);
+    Hu3DMotionAttrChange(arg0->model[0], 2, 2);
+    Hu3DModelAttrChange(arg0->model[0], 4, 4);
+    Hu3DModelAttrChange(arg0->model[1], 4, 4);
     arg0->trans.x = temp_f20;
     arg0->trans.y = temp_f24;
     arg0->trans.z = temp_f22;
     arg0->rot.y = 0.0f;
-    func_80025798(arg0->model[1], temp_f20, arg0->rot.y, temp_f22);
+    Hu3DModelPosSet(arg0->model[1], temp_f20, arg0->rot.y, temp_f22);
     arg0->scale.x = arg0->scale.y = arg0->scale.z = 0.9f;
     func_800F9948_ChanceTime(arg0->model[0]);
-    func_80025B34(arg0->model[0]);
+    Hu3DModelDynamicFree(arg0->model[0]);
     arg0->func_ptr = &func_800F8A6C_ChanceTime;
 }
 
@@ -143,17 +143,17 @@ void func_800F9B50_ChanceTime(void) {
 
     ShowTextWindow(var_s0);
     if (D_8010175C_ChanceTime == 0) {
-        func_8006DA5C(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E0_ChanceTime].character], 0);
-        func_8006DA5C(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E1_ChanceTime].character], 1);
+        HuWinInsertMesSet(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E0_ChanceTime].character], 0);
+        HuWinInsertMesSet(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E1_ChanceTime].character], 1);
     } else {
-        func_8006DA5C(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E1_ChanceTime].character], 0);
-        func_8006DA5C(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E0_ChanceTime].character], 1);
+        HuWinInsertMesSet(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E1_ChanceTime].character], 0);
+        HuWinInsertMesSet(var_s0, D_80101330_ChanceTime[GwPlayer[D_801012E0_ChanceTime].character], 1);
     }
 
     if (D_801011F6_ChanceTime == 0) {
-        func_8006DA5C(var_s0, "Coins", 2);
+        HuWinInsertMesSet(var_s0, "Coins", 2);
     } else {
-        func_8006DA5C(var_s0, "Stars", 2);
+        HuWinInsertMesSet(var_s0, "Stars", 2);
     }
 
     tmp = D_801012E2_ChanceTime;
@@ -176,7 +176,7 @@ void func_800F9B50_ChanceTime(void) {
     }
     
     
-    func_8006E070(var_s0, 0);
+    HuWinMesSpeedSet(var_s0, 0);
     WaitForTextConfirmation(var_s0);
     HideTextWindow(var_s0);
     D_801011F5_ChanceTime = 1;

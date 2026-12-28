@@ -43,15 +43,15 @@ typedef struct UnkTeeteringTowers1 {
 
 extern s32 D_800FADC0_TeeteringTowers;
 extern ItemOnPlatform D_800FB1E0_TeeteringTowers[9];
-extern omObjData* D_800EDE70[];
-extern u16 D_800EE984; //obj count
+extern omObjData* MgObjs[];
+extern u16 MgObjNum; //obj count
 extern s32 D_800FA948_TeeteringTowers;
 extern UnkTeeteringTowers0 D_800FA958_TeeteringTowers[];
 extern s32 D_800FAD70_TeeteringTowers[]; //array for items on spaces
 
 void func_800F8DC0_TeeteringTowers(omObjData*);
-void func_800091BC(omObjData*, s32, s32, s32);
-void func_8002346C(s32, s32, s32);
+void MgObjSpriteModelSet(omObjData*, s32, s32, s32);
+void HmfLightStatSet(s32, s32, s32);
 void func_800F6C44_TeeteringTowers(s32*, s32*);
 void func_800F7A94_TeeteringTowers(omObjData*);
 void func_800F8AF4_TeeteringTowers(omObjData*);
@@ -101,26 +101,26 @@ void func_800F7864_TeeteringTowers(void) {
 
     D_800FA948_TeeteringTowers = 0;
 
-    func_800090B8(D_800ED440);
-    func_80023448(3);
-    func_800234B8(0, 0xFF, 0xFF, 0xFF);
-    func_8002346C(0, 1, 1);
-    func_800234B8(1, 0, 0, 0xC8);
-    func_8002346C(1, 1, 0);
-    func_80023504(1, 0.0f, 36.0f, -114.0f);
-    func_800234B8(2, 0, 0, 0);
-    func_80023504(2, 0.0f, 100.0f, 65.0f);
-    func_8002346C(2, 1, 0);
-    func_800234B8(3, 0, 0, 0);
-    func_80023504(3, 0.0f, -35.0f, 114.0f);
-    func_8002346C(3, 1, 0);
+    MgStageObjSet(MgFloorObjNum);
+    HmfLightMaxSet(3);
+    HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
+    HmfLightStatSet(0, 1, 1);
+    HmfLightColorSet(1, 0, 0, 0xC8);
+    HmfLightStatSet(1, 1, 0);
+    HmfLightDirSet(1, 0.0f, 36.0f, -114.0f);
+    HmfLightColorSet(2, 0, 0, 0);
+    HmfLightDirSet(2, 0.0f, 100.0f, 65.0f);
+    HmfLightStatSet(2, 1, 0);
+    HmfLightColorSet(3, 0, 0, 0);
+    HmfLightDirSet(3, 0.0f, -35.0f, 114.0f);
+    HmfLightStatSet(3, 1, 0);
     for (i = 0; D_800FA958_TeeteringTowers[i].unk_00 != 0; i++) {
         omAddObj(5, 3, 1, -1, &func_800F7A94_TeeteringTowers);
     }
 
     //only spawn 3 items? (coin/money bag)
     for (i = 0; i < 3; i++) {
-        D_800EDE70[D_800EE984++] = omAddObj(6, 3, 0, -1, &func_800F8AF4_TeeteringTowers);
+        MgObjs[MgObjNum++] = omAddObj(6, 3, 0, -1, &func_800F8AF4_TeeteringTowers);
     }
 
 }
@@ -151,29 +151,29 @@ void func_800F8AF4_TeeteringTowers(omObjData* arg0) {
     arg0->work[1] = 0;
     arg0->work[0] = 0;
     arg0->model[0] = -1;
-    temp_v0_2 = arg0->unk_50 = func_80023684(sizeof(UnkTeeteringTowers1), 0x7918);
-    func_8009B770(temp_v0_2, 0, 0x6C);
+    temp_v0_2 = arg0->data = HuMemAllocTag(sizeof(UnkTeeteringTowers1), 0x7918);
+    memset(temp_v0_2, 0, 0x6C);
     if (D_800FB1E0_TeeteringTowers[D_800FADC0_TeeteringTowers].type == PLATFORM_ITEM_MONEY_BAG) {
-        func_800091BC(arg0, 0x37, 0x289, 8);
-        func_80009340(arg0, 2, 0x25, 0x289, 8);
-        func_80009340(arg0, 3, 0x2A, 0x689, 8);
-        func_8001E360(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
-        func_8000941C(arg0, 4.5f, 4.5f, 4.5f);
-        func_80025830(arg0->model[3], 2.0f, 2.0f, 2.0f);
+        MgObjSpriteModelSet(arg0, 0x37, 0x289, 8);
+        MgObjSpriteModelAdd(arg0, 2, 0x25, 0x289, 8);
+        MgObjSpriteModelAdd(arg0, 3, 0x2A, 0x689, 8);
+        HmfSprColorSet(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
+        MgObjScaleSet(arg0, 4.5f, 4.5f, 4.5f);
+        Hu3DModelScaleSet(arg0->model[3], 2.0f, 2.0f, 2.0f);
         temp_v0_2->unk_52 = 6;
     } else {
-        func_800091BC(arg0, 0x21, 0x289, 8);
-        func_80009340(arg0, 2, 0x25, 0x289, 8);
-        func_80009340(arg0, 3, 0x2A, 0x689, 8);
-        func_8001E360(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
-        func_8000941C(arg0, 4.5f, 4.5f, 4.5f);
-        func_80025830(arg0->model[3], 2.0f, 2.0f, 2.0f);
+        MgObjSpriteModelSet(arg0, 0x21, 0x289, 8);
+        MgObjSpriteModelAdd(arg0, 2, 0x25, 0x289, 8);
+        MgObjSpriteModelAdd(arg0, 3, 0x2A, 0x689, 8);
+        HmfSprColorSet(temp_v0_2->unk_24, 0xFF, 0xFF, 0xBE);
+        MgObjScaleSet(arg0, 4.5f, 4.5f, 4.5f);
+        Hu3DModelScaleSet(arg0->model[3], 2.0f, 2.0f, 2.0f);
         temp_v0_2->unk_52 = 3;
     }
-    arg0->model[1] = func_800174F4(0x2B0004, 0xA99);
-    func_80025798(arg0->model[1], arg0->trans.x, arg0->trans.y - 35.0f, arg0->trans.z);
-    func_80025830(arg0->model[1], 1.5f, 1.5f, 1.5f);
-    func_800211BC(arg0->model[1], 0x32);
+    arg0->model[1] = ModelRead2(0x2B0004, 0xA99);
+    Hu3DModelPosSet(arg0->model[1], arg0->trans.x, arg0->trans.y - 35.0f, arg0->trans.z);
+    Hu3DModelScaleSet(arg0->model[1], 1.5f, 1.5f, 1.5f);
+    Hu3DModelTPLvlSet(arg0->model[1], 0x32);
     temp_v0_2->unk_5C = 0;
     temp_v0_2->unk_60 = 60;
     temp_v0_2->unk_44 = 0.1f;

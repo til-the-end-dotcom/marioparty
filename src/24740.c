@@ -1,20 +1,20 @@
 #include "common.h"
 #include "engine/mallocblock.h"
 
-extern Gfx D_800C3370[];
-extern Gfx D_800C32B8[];
+extern Gfx sHu3DRspInitDL[];
+extern Gfx sHu3DRdpInitDL[];
 
 #define qu016(x) ((int)((x) * 65536.0f))
 
-Gfx D_800C33B0[] = {
-    gsSPDisplayList(D_800C3370),
-    gsSPDisplayList(D_800C32B8),
+Gfx sHu3DInitDL[] = {
+    gsSPDisplayList(sHu3DRspInitDL),
+    gsSPDisplayList(sHu3DRdpInitDL),
     gsSPEndDisplayList()
 };
 
-Gfx D_800C33C8[] = {
+Gfx sHu3DCameraDL[] = {
     gsDPPipeSync(),
-    gsSPDisplayList(D_800C33B0),
+    gsSPDisplayList(sHu3DInitDL),
     gsDPSetCycleType(G_CYC_1CYCLE),
     gsSPSetGeometryMode(G_ZBUFFER | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
     gsDPSetBlendColor(0x00, 0x00, 0x00, 0x00),
@@ -25,8 +25,8 @@ Gfx D_800C33C8[] = {
 
 Gfx D_800C3408[] = {
     gsDPPipeSync(),
-    gsSPDisplayList(D_800C3370),
-    gsSPDisplayList(D_800C32B8),
+    gsSPDisplayList(sHu3DRspInitDL),
+    gsSPDisplayList(sHu3DRdpInitDL),
     gsDPFullSync(),
     gsSPEndDisplayList()
 };
@@ -51,24 +51,24 @@ Gfx D_800C3460[] = {
     gsSPEndDisplayList(),
 };
 
-s16 D_800C34A0 = 1;
-f32 D_800C34A4 = 0.0f;
+s16 Hu3DMotSpeedScale = 1;
+f32 Hu3DExplodeSpinAngle = 0.0f;
 //padding?
 f32 D_800C34A8[] = {0.0f, 0.0f};
 
 extern const char D_800CA8C4[];
-extern s32 D_800ECB14;
+extern s32 Hu3DModelAttrCur;
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80023B40);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DInit);
 
 s32 LoadFormBinary(u8* arg0, u32 arg1) {
-    unk2C0C0StructC0* temp_v0;
-    unk_ovl_2D_struct* temp_s0;
+    HmfData* temp_v0;
+    HmfModel* temp_s0;
     s16 i;
     s16 j;
 
     for (i = 0; i < 128; i++) {
-        if (D_800F2B7C[i].unk_6C == NULL) {
+        if (HmfModelData[i].hmf == NULL) {
             break;
         }
     }
@@ -78,240 +78,240 @@ s32 LoadFormBinary(u8* arg0, u32 arg1) {
         return -1;
     }
 
-    D_800F502C = i * 2 + 10000;
-    D_800EE32E = i * 2 + 10001;
+    Hu3DModelMemTag = i * 2 + 10000;
+    Hu3DMallocTag = i * 2 + 10001;
 
-    temp_s0 = &D_800F2B7C[i];
-    temp_v0 = temp_s0->unk_6C = func_80023668(sizeof(unk2C0C0StructC0));
-    temp_v0->unk_68 = D_800F502C;
+    temp_s0 = &HmfModelData[i];
+    temp_v0 = temp_s0->hmf = HuMemAlloc(sizeof(HmfData));
+    temp_v0->memTag = Hu3DModelMemTag;
 
     if (arg0[0] == 77 && arg0[1] == 84 && arg0[2] == 78 && arg0[3] == 88) {
-        temp_v0->unk_6E = 0;
-        temp_v0->unk_A4 = NULL;
-        temp_v0->unk_60 = NULL;
-        temp_s0->unk_08 = func_800342BC(arg0);
+        temp_v0->srcVtxNum = 0;
+        temp_v0->texAttrs = NULL;
+        temp_v0->gridData = NULL;
+        temp_s0->motionNo = Hu3DMotionFileEntry(arg0);
 
         arg1 &= ~(0x10 | 0x01);
-        if (temp_v0->unk_6E == 0) {
+        if (temp_v0->srcVtxNum == 0) {
             arg1 |= 4;
         }
     } else {
-        func_8001AC00(temp_v0, arg0, arg1);
+        Hmfload(temp_v0, arg0, arg1);
 
-        if (temp_v0->unk_60 != NULL) {
-            func_80023AF0(temp_v0->unk_78, D_800EE32E);
-            temp_s0->unk_04 = func_80029174(i);
+        if (temp_v0->gridData != NULL) {
+            HuMemSetTag(temp_v0->srcVtx, Hu3DMallocTag);
+            temp_s0->gridNo = Hu3DGridCreate(i);
         } else {
-            temp_s0->unk_04 = -1;
+            temp_s0->gridNo = -1;
         }
 
-        temp_v0->unk_28 = (arg1 >> 10) & 7;
-        temp_s0->unk_20 = arg1;
-        temp_s0->unk_08 = func_800341E8(arg0, temp_v0);
+        temp_v0->sortNo = (arg1 >> 10) & 7;
+        temp_s0->attr = arg1;
+        temp_s0->motionNo = Hu3DMotionEntry(arg0, temp_v0);
 
-        if (temp_s0->unk_08 != -1) {
-            if (temp_v0->unk_6E == 0) {
-                func_8001B1D4(temp_v0);
-                if (temp_v0->unk_6E == 0) {
+        if (temp_s0->motionNo != -1) {
+            if (temp_v0->srcVtxNum == 0) {
+                HmfFree(temp_v0);
+                if (temp_v0->srcVtxNum == 0) {
                     arg1 |= 4;
                 }
             }
         } else {
-            if (temp_v0->unk_6E == 0) {
+            if (temp_v0->srcVtxNum == 0) {
                 arg1 |= 4;
             }
         }
     }
 
-    temp_s0->unk_20 = arg1;
+    temp_s0->attr = arg1;
 
     if (arg1 & 8) {
-        D_800F33A4(arg0);
+        gFreeFunc(arg0);
     }
 
     if (arg1 & 1) {
-        D_800ECB14 = temp_s0->unk_20;
-        func_8002B890(temp_v0);
+        Hu3DModelAttrCur = temp_s0->attr;
+        Hu3DModelBuild(temp_v0);
     }
 
-    temp_v0->unk_66 = 1;
+    temp_v0->linkNum = 1;
 
     if (arg1 & 0x10) {
-        for (j = 0; j < temp_v0->unk_6A; j++) {
-            if (temp_v0->unk_80[j].unk_14 & 0x06000000) {
+        for (j = 0; j < temp_v0->objNum; j++) {
+            if (temp_v0->objs[j].attr & 0x06000000) {
                 break;
             }
         }
-        if (j == temp_v0->unk_6A) {
-            func_800237BC(D_800F502C);
+        if (j == temp_v0->objNum) {
+            HuMemFreeAllWithTag(Hu3DModelMemTag);
         }
     }
 
-    temp_s0->unk_48 = temp_s0->unk_0A = temp_s0->unk_50 =
-        temp_s0->unk_54 = temp_s0->unk_0E = temp_s0->unk_5C =
-        temp_s0->unk_60 = temp_s0->unk_16 = temp_s0->unk_68 = 0;
-    temp_s0->unk_4C = temp_s0->unk_58 = temp_s0->unk_64 = 1.0f;
-    temp_s0->unk_1A = temp_s0->unk_0C = temp_s0->unk_14 = -1;
-    temp_s0->unk_24 = temp_s0->unk_28 = temp_s0->unk_2C = 0.0f;
-    temp_s0->unk_30 = temp_s0->unk_34 = temp_s0->unk_38 = 0.0f;
-    temp_s0->unk_3C = temp_s0->unk_40 = temp_s0->unk_44 = 1.0f;
-    temp_s0->unk_02 = -1;
-    temp_s0->unk_00 = 0;
+    temp_s0->motionTime = temp_s0->motionAttr = temp_s0->motionStart =
+        temp_s0->nextMotionTime = temp_s0->nextMotionAttr = temp_s0->nextMotionStart =
+        temp_s0->layerMotionTime = temp_s0->layerMotionAttr = temp_s0->layerMotionStart = 0;
+    temp_s0->motionSpeed = temp_s0->nextMotionSpeed = temp_s0->layerMotionSpeed = 1.0f;
+    temp_s0->lodModelNo = temp_s0->nextMotionNo = temp_s0->layerMotionNo = -1;
+    temp_s0->posX = temp_s0->posY = temp_s0->posZ = 0.0f;
+    temp_s0->rotX = temp_s0->rotY = temp_s0->rotZ = 0.0f;
+    temp_s0->scaleX = temp_s0->scaleY = temp_s0->scaleZ = 1.0f;
+    temp_s0->cameraMask = -1;
+    temp_s0->layer = 0;
 
-    func_800A2A50(temp_s0->unk7C);
+    HuMtxIdentF(temp_s0->mtx);
     return i;
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80023FC8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelLink);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80024198);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DDisplayListModelCreate);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80024464);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelLinkLayer);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800244C4);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelLayerSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002451C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DHookFuncCreate);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002456C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelKill);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80024754);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelAllKill);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800247FC);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DExec);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800253EC);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DLayerDraw);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800255DC);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DReset);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025658);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DFrameBufferClear);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002578C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DBackClearSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025798);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelPosSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800257E4);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelRotSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025830);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelScaleSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002587C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelAllAttrChange);
 
-void func_800258EC(s16 arg0, s32 arg1, s32 arg2) {
-    unk_ovl_2D_struct* temp_a0 = &D_800F2B7C[arg0];
+void Hu3DModelAttrChange(s16 arg0, s32 arg1, s32 arg2) {
+    HmfModel* temp_a0 = &HmfModelData[arg0];
 
-    if (temp_a0->unk_6C != NULL) {
-        temp_a0->unk_20 &= ~arg1;
-        temp_a0->unk_20 |= arg2;
+    if (temp_a0->hmf != NULL) {
+        temp_a0->attr &= ~arg1;
+        temp_a0->attr |= arg2;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025930);
+INCLUDE_ASM("asm/nonmatchings/24740", HmfModelObjAttrSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800259D0);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelObjAttrChange);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025A7C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelObjReplace);
 
-void func_80025AD4(s16 arg0) {
-    func_800258EC(arg0, 1, 1);
-    D_800ECB14 = D_800F2B7C[arg0].unk_20;
-    func_8002C030(D_800F2B7C[arg0].unk_6C);
+void Hu3DModelRemakeStatic(s16 arg0) {
+    Hu3DModelAttrChange(arg0, 1, 1);
+    Hu3DModelAttrCur = HmfModelData[arg0].attr;
+    Hu3DModelRebuild(HmfModelData[arg0].hmf);
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025B34);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelDynamicFree);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025BB8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionCopy);
 
-void func_80025C20(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    unk_ovl_2D_struct* temp_a0 = &D_800F2B7C[arg0];
+void Hu3DMotionShiftSet(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+    HmfModel* temp_a0 = &HmfModelData[arg0];
 
-    if (temp_a0->unk_0C != -1) {
-        temp_a0->unk_08 = temp_a0->unk_0C;
-        temp_a0->unk_48 = temp_a0->unk_54;
-        temp_a0->unk_0A = temp_a0->unk_0E;
-        temp_a0->unk_50 = temp_a0->unk_5C;
+    if (temp_a0->nextMotionNo != -1) {
+        temp_a0->motionNo = temp_a0->nextMotionNo;
+        temp_a0->motionTime = temp_a0->nextMotionTime;
+        temp_a0->motionAttr = temp_a0->nextMotionAttr;
+        temp_a0->motionStart = temp_a0->nextMotionStart;
     }
 
-    temp_a0->unk_0C = arg1;
-    temp_a0->unk_54 = arg2;
-    temp_a0->unk_12 = 0;
-    temp_a0->unk_10 = arg3;
-    temp_a0->unk_0E = arg4;
-    temp_a0->unk_5C = 0.0f;
+    temp_a0->nextMotionNo = arg1;
+    temp_a0->nextMotionTime = arg2;
+    temp_a0->blendTime = 0;
+    temp_a0->blendLength = arg3;
+    temp_a0->nextMotionAttr = arg4;
+    temp_a0->nextMotionStart = 0.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025CA8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionTimeSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025D18);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025D40);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelMotionMaxTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025D90);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionOverlayTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025DD8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionOverlayMaxTimeGet);
 
-s16 func_80025E48(s16 arg0) {
-    return D_800F2B7C[arg0].unk_08;
+s16 Hu3DModelMotionGet(s16 arg0) {
+    return HmfModelData[arg0].motionNo;
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025E70);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionShiftTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025EB4);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionAttrChange);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025F10);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelCameraSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025F38);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelCameraGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025F60);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelTaskModeSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025FC8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionStartSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80025FF0);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionShiftStartSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026018);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionSpeedSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026040);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelVtxBufferCopy);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026174);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelVtxBlend);
 
-void func_80026404(s16 arg0, s16 arg1, f32 arg2, char* arg3, s32 arg4) {
+void Hu3DModelObjVtxBlend(s16 arg0, s16 arg1, f32 arg2, char* arg3, s32 arg4) {
     s16 temp_s0;
     s16 temp_v0;
-    unk2C0C0StructC0* temp_s2;
-    unk2C0C0StructC0* temp_s3;
+    HmfData* temp_s2;
+    HmfData* temp_s3;
 
-    temp_s3 = D_800F2B7C[arg0].unk_6C;
-    temp_s2 = D_800F2B7C[arg1].unk_6C;
-    temp_s0 = func_80033718(temp_s3, arg3);
-    temp_v0 = func_80033718(temp_s2, arg3);
+    temp_s3 = HmfModelData[arg0].hmf;
+    temp_s2 = HmfModelData[arg1].hmf;
+    temp_s0 = Hu3DObjIndexGet(temp_s3, arg3);
+    temp_v0 = Hu3DObjIndexGet(temp_s2, arg3);
 
     if (temp_s0 == -1 || temp_v0 == -1) {
         return;
     }
 
-    func_800265EC(temp_s3, temp_s2, arg2, temp_s0, temp_v0, arg4);
+    Hu3DObjVtxBlend(temp_s3, temp_s2, arg2, temp_s0, temp_v0, arg4);
 }
 
-void func_800264F8(s16 arg0, s16 arg1, f32 arg2, char* arg3, char* arg4, s32 arg5) { //arg4 is char array string ptr?
+void Hu3DModelObjVtxBlendEx(s16 arg0, s16 arg1, f32 arg2, char* arg3, char* arg4, s32 arg5) { //arg4 is char array string ptr?
     s16 temp_s0;
     s16 temp_v0;
-    unk2C0C0StructC0* temp_s2;
-    unk2C0C0StructC0* temp_s3;
+    HmfData* temp_s2;
+    HmfData* temp_s3;
 
-    temp_s3 = D_800F2B7C[arg0].unk_6C;
-    temp_s2 = D_800F2B7C[arg1].unk_6C;
-    temp_s0 = func_80033718(temp_s3, arg3);
-    temp_v0 = func_80033718(temp_s2, arg4);
+    temp_s3 = HmfModelData[arg0].hmf;
+    temp_s2 = HmfModelData[arg1].hmf;
+    temp_s0 = Hu3DObjIndexGet(temp_s3, arg3);
+    temp_v0 = Hu3DObjIndexGet(temp_s2, arg4);
 
     if (temp_s0 == -1 || temp_v0 == -1) {
         return;
     }
 
-    func_800265EC(temp_s3, temp_s2, arg2, temp_s0, temp_v0, arg5);
+    Hu3DObjVtxBlend(temp_s3, temp_s2, arg2, temp_s0, temp_v0, arg5);
 }
 
-void func_800265EC(unk2C0C0StructC0* arg0, unk2C0C0StructC0* arg1, f32 arg2, s16 arg3, s16 arg4, s32 arg5) {
-    unk2C0C0StructE0* var_a2;
-    unk2C0C0StructE0* var_a3;
-    unk2C0C0StructE0* var_t0;
+void Hu3DObjVtxBlend(HmfData* arg0, HmfData* arg1, f32 arg2, s16 arg3, s16 arg4, s32 arg5) {
+    HmfVtx* var_a2;
+    HmfVtx* var_a3;
+    HmfVtx* var_t0;
     s16 temp_v1;
     s16 temp_t3;
     s16 var_t4;
@@ -320,9 +320,9 @@ void func_800265EC(unk2C0C0StructC0* arg0, unk2C0C0StructC0* arg1, f32 arg2, s16
     var_t4 = 0;
 
     if (arg5 != 0) {
-        var_t0 = arg0->unk_04;
-        var_a2 = arg0->unk_08[D_800F37F0];
-        var_t4 = arg0->unk_80[arg3].unk_0A;
+        var_t0 = arg0->vtx;
+        var_a2 = arg0->vtxBuf[Hu3DBufNo];
+        var_t4 = arg0->objs[arg3].vtxStart;
 
         for (i = 0; i < var_t4; i++) {
             *var_a2 = *var_t0;
@@ -331,20 +331,20 @@ void func_800265EC(unk2C0C0StructC0* arg0, unk2C0C0StructC0* arg1, f32 arg2, s16
         }
     }
 
-    var_t0 = &arg0->unk_04[arg0->unk_80[arg3].unk_0A];
-    var_a3 = &arg1->unk_04[arg1->unk_80[arg4].unk_0A];
-    var_a2 = &arg0->unk_08[D_800F37F0][arg0->unk_80[arg3].unk_0A];
+    var_t0 = &arg0->vtx[arg0->objs[arg3].vtxStart];
+    var_a3 = &arg1->vtx[arg1->objs[arg4].vtxStart];
+    var_a2 = &arg0->vtxBuf[Hu3DBufNo][arg0->objs[arg3].vtxStart];
 
-    temp_t3 = arg0->unk_80[arg3].unk_0C;
+    temp_t3 = arg0->objs[arg3].vtxNum;
     for (i = 0; i < temp_t3; i++) {
         *var_a2 = *var_t0;
-        if (var_t0->unk_00 != var_a3->unk_00 || var_t0->unk_02 != var_a3->unk_02 || var_t0->unk_04 != var_a3->unk_04) {
-            var_a2->unk_00 = var_t0->unk_00 * arg2 + var_a3->unk_00 * (1.0f - arg2);
-            var_a2->unk_02 = var_t0->unk_02 * arg2 + var_a3->unk_02 * (1.0f - arg2);
-            var_a2->unk_04 = var_t0->unk_04 * arg2 + var_a3->unk_04 * (1.0f - arg2);
-            var_a2->unk_0C.r = (s32) ((s8) var_t0->unk_0C.r * arg2 + (s8) var_a3->unk_0C.r * (1.0f - arg2));
-            var_a2->unk_0C.g = (s32) ((s8) var_t0->unk_0C.g * arg2 + (s8) var_a3->unk_0C.g * (1.0f - arg2));
-            var_a2->unk_0C.b = (s32) ((s8) var_t0->unk_0C.b * arg2 + (s8) var_a3->unk_0C.b * (1.0f - arg2));
+        if (var_t0->x != var_a3->x || var_t0->y != var_a3->y || var_t0->z != var_a3->z) {
+            var_a2->x = var_t0->x * arg2 + var_a3->x * (1.0f - arg2);
+            var_a2->y = var_t0->y * arg2 + var_a3->y * (1.0f - arg2);
+            var_a2->z = var_t0->z * arg2 + var_a3->z * (1.0f - arg2);
+            var_a2->col.r = (s32) ((s8) var_t0->col.r * arg2 + (s8) var_a3->col.r * (1.0f - arg2));
+            var_a2->col.g = (s32) ((s8) var_t0->col.g * arg2 + (s8) var_a3->col.g * (1.0f - arg2));
+            var_a2->col.b = (s32) ((s8) var_t0->col.b * arg2 + (s8) var_a3->col.b * (1.0f - arg2));
         }
         var_t0++;
         var_a3++;
@@ -353,7 +353,7 @@ void func_800265EC(unk2C0C0StructC0* arg0, unk2C0C0StructC0* arg1, f32 arg2, s16
 
     if (arg5 != 0) {
         temp_v1 = var_t4 + temp_t3;
-        temp_t3 = arg0->unk_72;
+        temp_t3 = arg0->vtxNum;
         for (i = temp_v1; i < temp_t3; i++) {
             *var_a2 = *var_t0;
             var_t0++;
@@ -362,48 +362,48 @@ void func_800265EC(unk2C0C0StructC0* arg0, unk2C0C0StructC0* arg1, f32 arg2, s16
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026A00);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionSpeedScaleSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026A0C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelObjGroupGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026B8C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelExplodeSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026C6C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelObjExplodeSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80026EA8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DExplodeSimple);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80027100);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DExplodeScatter);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80027440);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DExplodeSpin);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80027AC8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelTexReplace);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80027C1C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelTexScrollSet);
 
-void func_80027E48(s16 arg0, f32 arg1, f32 arg2, u16 arg3, u16 arg4, char* arg5, u8 arg6) {
+void Hu3DModelObjTexScrollSet(s16 arg0, f32 arg1, f32 arg2, u16 arg3, u16 arg4, char* arg5, u8 arg6) {
     s16 i;
     u16 var_a0;
     u16 var_a0_2;
     s16 temp_t2;
-    unk2C0C0StructC0* temp_s0;
-    unk2C0C0StructE0* var_t0;
-    unk2C0C0StructE0* var_t1;
+    HmfData* temp_s0;
+    HmfVtx* var_t0;
+    HmfVtx* var_t1;
     s32 temp2;
 
-    temp_s0 = D_800F2B7C[arg0].unk_6C;
+    temp_s0 = HmfModelData[arg0].hmf;
     if (temp_s0 != NULL) {
         if (arg6 != 0) {
-            var_t0 = temp_s0->unk_04;
-            var_t1 = temp_s0->unk_08[D_800F37F0];
-            temp_t2 = temp_s0->unk_72;
+            var_t0 = temp_s0->vtx;
+            var_t1 = temp_s0->vtxBuf[Hu3DBufNo];
+            temp_t2 = temp_s0->vtxNum;
             for (i = 0; i < temp_t2; i++) {
                 *var_t1++ = *var_t0++;
             }
         }
-        temp2 = func_80033718(temp_s0, arg5);
-        temp_t2 = temp_s0->unk_80[temp2].unk_0C;
-        var_t0 = &temp_s0->unk_04[temp_s0->unk_80[temp2].unk_0A];
-        var_t1 = &temp_s0->unk_08[D_800F37F0][temp_s0->unk_80[temp2].unk_0A];
+        temp2 = Hu3DObjIndexGet(temp_s0, arg5);
+        temp_t2 = temp_s0->objs[temp2].vtxNum;
+        var_t0 = &temp_s0->vtx[temp_s0->objs[temp2].vtxStart];
+        var_t1 = &temp_s0->vtxBuf[Hu3DBufNo][temp_s0->objs[temp2].vtxStart];
         arg3 = (arg3 << 5);
         arg4 = (arg4 << 5);
         var_a0 = arg1 * 32.0f;
@@ -425,59 +425,59 @@ void func_80027E48(s16 arg0, f32 arg1, f32 arg2, u16 arg3, u16 arg4, char* arg5,
         }
 
         for (i = 0; i < temp_t2; i++) {
-            var_t1->unk_08 = var_a0 + var_t0->unk_08;
-            var_t1->unk_0A = var_a0_2 + var_t0->unk_0A;
+            var_t1->s = var_a0 + var_t0->s;
+            var_t1->t = var_a0_2 + var_t0->t;
             var_t0++;
             var_t1++;
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028180);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelObjVtxColorSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028314);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelFaceReverse);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028498);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionOverlaySet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800284E4);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionOverlayClear);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028510);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DFogSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002854C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DFogClear);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028558);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelDataShare);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002859C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelHookSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002861C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelExtraTexSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028668);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionNext);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028784);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionCreate);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002888C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800288D8);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionMaxTimeGet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_8002890C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DBGColorSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028928);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DMotionAttrSetMulti);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_800289D0);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelLodSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028A34);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelLodUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028BE0);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DClipRatioSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028BEC);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelPrimColorSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028C28);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelEnvColorSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028C64);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelColorSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028E8C);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DLayerHookSet);
 
-INCLUDE_ASM("asm/nonmatchings/24740", func_80028EA4);
+INCLUDE_ASM("asm/nonmatchings/24740", Hu3DModelTexRotSet);
 
 const char D_800CA810[] = "donky4_DEF";
 const char D_800CA81C[] = "wario_kao_DEF";

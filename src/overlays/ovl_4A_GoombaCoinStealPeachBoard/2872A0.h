@@ -15,7 +15,7 @@ extern s32 D_800F7BEC_GoombaCoinStealPeachBoard;
 extern s16 D_800F7BEE_GoombaCoinStealPeachBoard[1];
 extern s32 D_800F7BF0_GoombaCoinStealPeachBoard;
 extern s16 D_800F7BF2_GoombaCoinStealPeachBoard;
-void func_8004F548(void);
+void MBSprSlotInit(void);
 extern Vec3f D_800F7B04_GoombaCoinStealPeachBoard;
 extern Vec3f D_800F7B1C_GoombaCoinStealPeachBoard;
 extern s32* D_800F7B88_GoombaCoinStealPeachBoard[];

@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern f64 D_800C7ED0;
+extern f64 HuMathEpsilon;
 extern f64 D_800C8338[];
 
 // atan2_rad
-f64 func_800B03C0(f64 y, f64 x) {
+f64 atan2rad(f64 y, f64 x) {
     f64 ratio;
     f64 ratioSq;
     f64 sp20;
@@ -31,7 +31,7 @@ f64 func_800B03C0(f64 y, f64 x) {
     }
 
     if ((ratio > 1.0) || (ratio < -1.0)) {
-        sp38 = func_800B03C0(x, y);
+        sp38 = atan2rad(x, y);
         if (x > 0.0) {
             return (M_PI/2) - sp38;
         } else {
@@ -51,7 +51,7 @@ f64 func_800B03C0(f64 y, f64 x) {
         sp30 = sp28;
         sp38 += sp30;
 
-        if ((sp30 >= -D_800C7ED0) && (sp30 <= D_800C7ED0)) {
+        if ((sp30 >= -HuMathEpsilon) && (sp30 <= HuMathEpsilon)) {
             break;
         }
 
@@ -63,14 +63,14 @@ f64 func_800B03C0(f64 y, f64 x) {
 }
 
 // atan2d_deg
-f64 func_800B0804(f64 y, f64 x) {
-    return func_800B03C0(y, x) * (180/M_PI);
+f64 atan2d(f64 y, f64 x) {
+    return atan2rad(y, x) * (180/M_PI);
 }
 
 extern f32 D_800C8654[];
 
 // atan2f_rad
-f32 func_800B0850(f32 y, f32 x) {
+f32 atan2radf(f32 y, f32 x) {
     f32 ratio;
     f32 ratioSq;
     f32 sp18;
@@ -104,7 +104,7 @@ f32 func_800B0850(f32 y, f32 x) {
 
     // outside first/fourth double octants
     if ((ratio > 1.0f) || (ratio < -1.0f)) {
-            sp24 = func_800B0850(x, y);
+            sp24 = atan2radf(x, y);
         if (x > 0.0f) {
             return (PI_L/2) - sp24;
         } else {        
@@ -137,6 +137,6 @@ f32 func_800B0850(f32 y, f32 x) {
 }
 
 // atan2f_deg
-f32 func_800B0CD8(f32 y, f32 x) {
-    return func_800B0850(y, x) * (f32)(1.0f / M_DTOR);
+f32 atan2df(f32 y, f32 x) {
+    return atan2radf(y, x) * (f32)(1.0f / M_DTOR);
 }

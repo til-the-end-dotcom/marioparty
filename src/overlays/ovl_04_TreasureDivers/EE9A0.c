@@ -13,11 +13,11 @@ void func_800FA678_TreasureDivers(Matrix4f);
 void func_800FAA34_TreasureDivers(void*);
 void func_800FBB0C_TreasureDivers(void);
 
-s16 func_80076FF4(s16);
+s16 GMesSprLoad(s16);
 void guMtxL2F(Matrix4f, Mtx*);
 
-extern omObjData* D_800F2AF8[];
-extern omObjData* D_800F3FB0[];
+extern omObjData* MgFloorObjs[];
+extern omObjData* MgPlayerObjs[];
 extern s16 D_800FE6F2_TreasureDivers;
 extern s16 D_800FE6F4_TreasureDivers;
 extern s16 D_800FE6F6_TreasureDivers;
@@ -47,28 +47,28 @@ extern const f64 D_800FE470_TreasureDivers; // 2.0
 void func_800F65E0_TreasureDivers(void) {
     omObjData* temp_v0;
     omObjData* temp_v0_4;
-    unk_Struct00* temp_s0_2;
+    HuCamera* temp_s0_2;
     void* temp_v0_3;
     u8 temp_s0;
     s16 i;
 
-    func_80029090(50);
-    func_8001DE70(32);
+    Hu3DAnimInit(50);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_80060088();
+    omSysObjInit();
 
     temp_v0 = omAddObj(32730, 0, 0, -1, omOutView);
     omSetStatBit(temp_v0, 160);
 
-    func_800178A0(1);
+    omCameraInit(1);
 
-    temp_s0 = func_800178E8();
-    func_80017660(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
-    func_800176C4(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    func_8001D494(0, 45.0f, 80.0f, 8000.0f);
+    temp_s0 = omCameraViewAdd();
+    ScissorSet(temp_s0, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
 
-    D_800F2BC0 = 0;
-    D_800ED440 = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     D_800FE6F2_TreasureDivers = 0;
     D_800FE6F4_TreasureDivers = 45;
     D_800FE6F8_TreasureDivers = 0;
@@ -94,24 +94,24 @@ void func_800F65E0_TreasureDivers(void) {
     func_800FA440_TreasureDivers();
     omOutView(temp_v0);
 
-    temp_s0_2 = D_800C3110;
-    D_800FF258_TreasureDivers = func_800AEAC0(temp_s0_2->unk_40 / 2.0) / func_800AEFD0(temp_s0_2->unk_40 / 2.0);
+    temp_s0_2 = gCameraList;
+    D_800FF258_TreasureDivers = sindf(temp_s0_2->fov / 2.0) / cosdf(temp_s0_2->fov / 2.0);
 
-    guMtxL2F(D_800FF140_TreasureDivers, &temp_s0_2->unk_138);
-    guMtxL2F(D_800FFAE0_TreasureDivers, &temp_s0_2->unk_138);
+    guMtxL2F(D_800FF140_TreasureDivers, &temp_s0_2->mtxs[0].lookAtMtx);
+    guMtxL2F(D_800FFAE0_TreasureDivers, &temp_s0_2->mtxs[0].lookAtMtx);
     func_800FA678_TreasureDivers(D_800FFAE0_TreasureDivers);
     func_800FBB0C_TreasureDivers();
 
-    D_800FE768_TreasureDivers = func_80076FF4(124);
+    D_800FE768_TreasureDivers = GMesSprLoad(124);
     D_800FF248_TreasureDivers = omAddObj(10, 0, 0, -1, &func_800F6B2C_TreasureDivers);
 
-    D_800F2AF8[D_800ED440++] = temp_v0_4 = omAddObj(2, 9, 0, -1, &func_800F7010_TreasureDivers);
+    MgFloorObjs[MgFloorObjNum++] = temp_v0_4 = omAddObj(2, 9, 0, -1, &func_800F7010_TreasureDivers);
     omSetStatBit(temp_v0_4, 160);
 
-    D_800F2AF8[D_800ED440++] = omAddObj(2, 6, 0, -1, &func_800F7560_TreasureDivers);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(2, 6, 0, -1, &func_800F7560_TreasureDivers);
 
     for (i = 0; i < 4; i++) {
-        D_800F3FB0[D_800F2BC0++] = omAddObj(3, 1, 50, -1, &func_800F719C_TreasureDivers);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 1, 50, -1, &func_800F719C_TreasureDivers);
     }
 
     for (i = 0; i < 10; i++) {
@@ -126,9 +126,9 @@ void func_800F65E0_TreasureDivers(void) {
 
     D_800FE764_TreasureDivers = omAddObj(0, 0, 0, -1, &func_800F6F18_TreasureDivers);
 
-    func_800234B8(0, 128, 128, 128);
-    func_800234B8(1, 255, 255, 255);
-    func_80023504(1, 0.0f, 128.0f, 128.0f);
+    HmfLightColorSet(0, 128, 128, 128);
+    HmfLightColorSet(1, 255, 255, 255);
+    HmfLightDirSet(1, 0.0f, 128.0f, 128.0f);
 }
 
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_04_TreasureDivers/EE9A0", func_800F6B2C_TreasureDivers);

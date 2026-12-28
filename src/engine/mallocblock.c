@@ -1,168 +1,168 @@
 #include "common.h"
 #include "engine/mallocblock.h"
 
-void func_800235F0(void* (*arg0)(s32), void (*arg1)(void*)) {
-    unkMallocBlockStruct* temp_v0;
+void HuMemInit(void* (*arg0)(s32), void (*arg1)(void*)) {
+    HuMallocHeader* temp_v0;
 
-    D_800F546C = arg0;
-    D_800F33A4 = arg1;
+    gMallocFunc = arg0;
+    gFreeFunc = arg1;
 
-    if (D_800C32A0 != 0) {
-        func_80023974();
+    if (gHuMemIsDirty != 0) {
+        HuMemFreeAll();
     }
 
-    temp_v0 = (unkMallocBlockStruct*) D_800F546C(sizeof(unkMallocBlockStruct));
-    D_800F2B78 = temp_v0;
-    D_800F65DC = temp_v0;
+    temp_v0 = (HuMallocHeader*) gMallocFunc(sizeof(HuMallocHeader));
+    gLastMallocBlock = temp_v0;
+    gFirstMallocBlock = temp_v0;
 
-    temp_v0->unk_00 = NULL;
-    temp_v0->unk_06 = -1;
-    temp_v0->unk_10 = temp_v0;
-    temp_v0->unk_14 = temp_v0;
+    temp_v0->data = NULL;
+    temp_v0->tag = -1;
+    temp_v0->prev = temp_v0;
+    temp_v0->next = temp_v0;
 
-    D_800ECB10 = 0;
+    HuMemDelayedFreeNum = 0;
 }
 
-void* func_80023668(s32 size) {
-    return func_800236A4(size, 0);
+void* HuMemAlloc(s32 size) {
+    return HuMemAllocTagExec(size, 0);
 }
 
-void* func_80023684(s32 size, s16 arg1) {
-    return func_800236A4(size, arg1);
+void* HuMemAllocTag(s32 size, s16 arg1) {
+    return HuMemAllocTagExec(size, arg1);
 }
 
-void* func_800236A4(s32 size, s16 arg1) {
+void* HuMemAllocTagExec(s32 size, s16 arg1) {
     void* temp_v0;
-    unkMallocBlockStruct* temp_v1;
+    HuMallocHeader* temp_v1;
 
     size = (size + 7) & ~7;
 
-    temp_v0 = D_800F546C(size + sizeof(unkMallocBlockStruct));
-    temp_v1 = (unkMallocBlockStruct*) (temp_v0 + size);
+    temp_v0 = gMallocFunc(size + sizeof(HuMallocHeader));
+    temp_v1 = (HuMallocHeader*) (temp_v0 + size);
 
-    temp_v1->unk_10 = D_800F65DC;
-    temp_v1->unk_14 = D_800F65DC->unk_14;
+    temp_v1->prev = gFirstMallocBlock;
+    temp_v1->next = gFirstMallocBlock->next;
 
-    D_800F65DC->unk_14->unk_10 = temp_v1;
-    D_800F65DC->unk_14 = temp_v1;
+    gFirstMallocBlock->next->prev = temp_v1;
+    gFirstMallocBlock->next = temp_v1;
 
-    temp_v1->unk_06 = arg1;
-    temp_v1->unk_08 = size;
-    temp_v1->unk_00 = temp_v0;
-    temp_v1->unk_0C = D_800F3848;
+    temp_v1->tag = arg1;
+    temp_v1->size = size;
+    temp_v1->data = temp_v0;
+    temp_v1->creationFrame = Hu3DFrameCnt;
 
-    return temp_v1->unk_00;
+    return temp_v1->data;
 }
 
-void func_80023728(void* arg0) {
-    unkMallocBlockStruct* var_a0 = D_800F65DC->unk_14;
+void HuMemFree(void* arg0) {
+    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
 
-    while (arg0 != var_a0->unk_00) {
-        var_a0 = var_a0->unk_14;
+    while (arg0 != var_a0->data) {
+        var_a0 = var_a0->next;
 
-        if (var_a0 == D_800F2B78) {
+        if (var_a0 == gLastMallocBlock) {
             return;
         }
     }
 
-    func_80023780(var_a0);
+    HuMemBlockFree(var_a0);
 }
 
-void func_80023780(unkMallocBlockStruct* arg0) {
-    arg0->unk_14->unk_10 = arg0->unk_10;
-    arg0->unk_10->unk_14 = arg0->unk_14;
+void HuMemBlockFree(HuMallocHeader* arg0) {
+    arg0->next->prev = arg0->prev;
+    arg0->prev->next = arg0->next;
 
-    D_800F33A4(arg0->unk_00);
+    gFreeFunc(arg0->data);
 }
 
-void func_800237BC(s16 arg0) {
-    unkMallocBlockStruct* var_a0 = D_800F65DC->unk_14;
-    unkMallocBlockStruct* temp_s0;
+void HuMemFreeAllWithTag(s16 arg0) {
+    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
+    HuMallocHeader* temp_s0;
 
-    while (var_a0 != D_800F2B78) {
-        if (var_a0->unk_06 == arg0) {
-            if (var_a0->unk_06 != -1) {
-                temp_s0 = var_a0->unk_10;
-                func_80023780(var_a0);
+    while (var_a0 != gLastMallocBlock) {
+        if (var_a0->tag == arg0) {
+            if (var_a0->tag != -1) {
+                temp_s0 = var_a0->prev;
+                HuMemBlockFree(var_a0);
                 var_a0 = temp_s0;
             } else {
-                var_a0->unk_04--;
+                var_a0->framesLeft--;
 
-                if (!(var_a0->unk_04 & 0xFF)) {
-                    temp_s0 = var_a0->unk_10;
-                    func_80023780(var_a0);
+                if (!(var_a0->framesLeft & 0xFF)) {
+                    temp_s0 = var_a0->prev;
+                    HuMemBlockFree(var_a0);
                     var_a0 = temp_s0;
 
-                    D_800ECB10--;
-                    if (D_800ECB10 <= 0) {
+                    HuMemDelayedFreeNum--;
+                    if (HuMemDelayedFreeNum <= 0) {
                         break;
                     }
                 }
             }
         }
 
-        var_a0 = var_a0->unk_14;
+        var_a0 = var_a0->next;
     }
 }
 
-void func_80023888(void* arg0) {
-    unkMallocBlockStruct* var_v1 = D_800F65DC->unk_14;
+void HuMemDelayedFree(void* arg0) {
+    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
 
-    while (arg0 != var_v1->unk_00) {
-        var_v1 = var_v1->unk_14;
+    while (arg0 != var_v1->data) {
+        var_v1 = var_v1->next;
 
-        if (var_v1 == D_800F2B78) {
+        if (var_v1 == gLastMallocBlock) {
             return;
         }
     }
 
-    var_v1->unk_06 = -1;
-    var_v1->unk_04 = D_800F37DA + 1;
-    D_800ECB10++;
+    var_v1->tag = -1;
+    var_v1->framesLeft = Hu3DBufNum + 1;
+    HuMemDelayedFreeNum++;
 }
 
-void func_800238F0(s16 arg0) {
-    unkMallocBlockStruct* var_v1 = D_800F65DC->unk_14;
+void HuMemDelayedFreeAllWithTag(s16 arg0) {
+    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
 
-    while (var_v1 != D_800F2B78) {
-        if (var_v1->unk_06 == arg0) {
-            var_v1->unk_06 = -1;
-            var_v1->unk_04 = D_800F37DA + 1;
-            D_800ECB10++;
+    while (var_v1 != gLastMallocBlock) {
+        if (var_v1->tag == arg0) {
+            var_v1->tag = -1;
+            var_v1->framesLeft = Hu3DBufNum + 1;
+            HuMemDelayedFreeNum++;
         }
 
-        var_v1 = var_v1->unk_14;
+        var_v1 = var_v1->next;
     }
 }
 
-void func_80023964(void) {
-    D_800C32A0 = 1;
+void HuMemSetDirty(void) {
+    gHuMemIsDirty = 1;
 }
 
-void func_80023974(void) {
-    unkMallocBlockStruct* var_a0 = D_800F65DC->unk_14;
+void HuMemFreeAll(void) {
+    HuMallocHeader* var_a0 = gFirstMallocBlock->next;
 
-    while (var_a0 != D_800F2B78) {
-        unkMallocBlockStruct* temp_s0 = var_a0->unk_10;
-        func_80023780(var_a0);
-        var_a0 = temp_s0->unk_14;
+    while (var_a0 != gLastMallocBlock) {
+        HuMallocHeader* temp_s0 = var_a0->prev;
+        HuMemBlockFree(var_a0);
+        var_a0 = temp_s0->next;
     }
 
-    D_800F33A4(D_800F2B78);
+    gFreeFunc(gLastMallocBlock);
 
-    D_800ECB10 = 0;
-    D_800C32A0 = 0;
+    HuMemDelayedFreeNum = 0;
+    gHuMemIsDirty = 0;
 }
 
-void func_800239EC(void) {
-    if (D_800C32A0 != 0) {
-        func_80023974();
-    } else if (D_800ECB10 != 0) {
-        func_800237BC(-1);
+void HuMemCleanUp(void) {
+    if (gHuMemIsDirty != 0) {
+        HuMemFreeAll();
+    } else if (HuMemDelayedFreeNum != 0) {
+        HuMemFreeAllWithTag(-1);
     }
 }
 
-void func_80023A38(void* arg0, void* arg1, s32 arg2) {
+void HuMemCopy(void* arg0, void* arg1, s32 arg2) {
     for (; arg2 != 0; arg2--) {
         *((u8*) arg1) = *((u8*) arg0);
         arg0++;
@@ -170,43 +170,43 @@ void func_80023A38(void* arg0, void* arg1, s32 arg2) {
     }
 }
 
-s32 func_80023A60(s16 arg0) {
-    unkMallocBlockStruct* var_v1 = D_800F65DC->unk_14;
+s32 HuMemGetSizeTag(s16 arg0) {
+    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
     s32 var_a1 = 0;
 
-    while (var_v1 != D_800F2B78) {
-        if (var_v1->unk_06 == arg0) {
-            var_a1 += var_v1->unk_08;
+    while (var_v1 != gLastMallocBlock) {
+        if (var_v1->tag == arg0) {
+            var_a1 += var_v1->size;
         }
 
-        var_v1 = var_v1->unk_14;
+        var_v1 = var_v1->next;
     }
 
     return var_a1;
 }
 
-s32 func_80023AB4(void) {
-    unkMallocBlockStruct* var_v1 = D_800F65DC->unk_14;
+s32 HuMemGetSize(void) {
+    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
     s32 var_a0 = 0;
 
-    while (var_v1 != D_800F2B78) {
-        var_a0 += var_v1->unk_08;
-        var_v1 = var_v1->unk_14;
+    while (var_v1 != gLastMallocBlock) {
+        var_a0 += var_v1->size;
+        var_v1 = var_v1->next;
     }
 
     return var_a0;
 }
 
-void func_80023AF0(void* arg0, s16 arg1) {
-    unkMallocBlockStruct* var_v1 = D_800F65DC->unk_14;
+void HuMemSetTag(void* arg0, s16 arg1) {
+    HuMallocHeader* var_v1 = gFirstMallocBlock->next;
 
-    while (arg0 != var_v1->unk_00) {
-        var_v1 = var_v1->unk_14;
+    while (arg0 != var_v1->data) {
+        var_v1 = var_v1->next;
 
-        if (var_v1 == D_800F2B78) {
+        if (var_v1 == gLastMallocBlock) {
             return;
         }
     }
 
-    var_v1->unk_06 = arg1;
+    var_v1->tag = arg1;
 }

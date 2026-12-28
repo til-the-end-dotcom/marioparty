@@ -16,5 +16,5 @@ board_overlay_entrypoint D_800F8760_BowsersMagmaMountain[] = {
 };
 
 void func_800F65E0_BowsersMagmaMountain(void) {
-    ExecBoardScene(D_800F8760_BowsersMagmaMountain, D_800C597A);
+    ExecBoardScene(D_800F8760_BowsersMagmaMountain, omovlevtno);
 }

@@ -15,5 +15,6 @@ For this reason, a new repo was created and things have been copied over where a
 2. `./install.sh` will get the dependencies, and also create a virtual environment
 3. Take a vanilla US mario party 1 big-endian (`.z64`) rom named `baserom.us.z64` and place it in the root directory of the repo.
 4. Run `pip install -r requirements.txt` to get all of the dependencies
-5. Run `make setup`.
-6. Compile with `make`, with or without `-j` or `-j$(nproc)`.
+5. Put the static recompilation of IDO 5.3 (https://github.com/decompals/ido-static-recomp) in `tools/ido_recomp/linux/5.3`. The 64DD library (libleo) is compiled with it.
+6. Run `make setup`.
+7. Compile with `make`, with or without `-j` or `-j$(nproc)`.

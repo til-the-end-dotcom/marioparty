@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9AD00", func_8009A100);
+INCLUDE_ASM("asm/nonmatchings/9AD00", __osSiDeviceBusy);

@@ -11,7 +11,7 @@ typedef struct unkStruct6 {
 
 extern unkStruct6* D_80110448_YoshisTropicalIslandEndingScene[];
 
-extern Gfx* D_800F37DC;
+extern Gfx* gMainGfxPos;
 extern Gfx* D_8010ECB0_YoshisTropicalIslandEndingScene;
 extern Vec3f D_80110340_YoshisTropicalIslandEndingScene[];
 void func_8010AA38_YoshisTropicalIslandEndingScene(omObjData*);

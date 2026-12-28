@@ -5,15 +5,15 @@ s32 unk_00;
 char unk_04[0x1C];
 } unkStructTemp;
 
-void func_80059B48(s32);
+void GWItemHaveCheck(s32);
 extern unkStructTemp D_800F89C0_MushroomBank[];
 
-extern s16 D_800F384C;
+extern s16 townCameraPad;
 extern s32 D_800F89B8_MushroomBank;
 extern s32 D_800F8B90_MushroomBank;
 extern Process* D_800F8B98_MushroomBank;
-extern Vec3f* D_800ED610;
-extern Vec3f* D_800ED72C;
+extern Vec3f* townCameraPos;
+extern Vec3f* townCameraRot;
 extern Vec3f D_800F88C0_MushroomBank[];
 extern Vec3f D_800F8914_MushroomBank[];
 extern s32 D_800F89B8_MushroomBank;

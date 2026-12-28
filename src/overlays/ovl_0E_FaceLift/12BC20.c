@@ -72,13 +72,13 @@ void func_800F8DC8_FaceLift(omObjData* arg0) {
 
     func_800F80A4_FaceLift(arg0, 4);
     func_800FA374_FaceLift(arg0->model[0], arg0->model[1]);
-    func_800258EC(arg0->model[0], 4, 4);
-    func_800258EC(arg0->model[1], 4, 4);
-    func_800258EC(arg0->model[2], 4, 4);
-    func_800258EC(arg0->model[3], 4, 4);
+    Hu3DModelAttrChange(arg0->model[0], 4, 4);
+    Hu3DModelAttrChange(arg0->model[1], 4, 4);
+    Hu3DModelAttrChange(arg0->model[2], 4, 4);
+    Hu3DModelAttrChange(arg0->model[3], 4, 4);
     arg0->model[4] = LoadFormFile(0x200003, 0x219);
-    func_80025F10(arg0->model[4], 16);
-    func_80025830(arg0->model[4], 3.8f, 3.8f, 3.8f);
+    Hu3DModelCameraSet(arg0->model[4], 16);
+    Hu3DModelScaleSet(arg0->model[4], 3.8f, 3.8f, 3.8f);
     
     for (i = 0; i < ARRAY_COUNT(D_800FC980_FaceLift); i++) {
         D_800FC980_FaceLift[i].x = D_800FC4B0_FaceLift[i].unk_00;
@@ -86,10 +86,10 @@ void func_800F8DC8_FaceLift(omObjData* arg0) {
         D_800FC980_FaceLift[i].z = 0;
     }
     
-    func_80023504(1, 0.0f, 119.0f, 0.0f);
-    func_80023504(2, 0.0f, -117.0f, 22.0f);
-    func_800234B8(2, 0xFF, 0, 0);
-    func_80025F10(func_8002451C(0, &func_800F9988_FaceLift, 0), 16);
+    HmfLightDirSet(1, 0.0f, 119.0f, 0.0f);
+    HmfLightDirSet(2, 0.0f, -117.0f, 22.0f);
+    HmfLightColorSet(2, 0xFF, 0, 0);
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, &func_800F9988_FaceLift, 0), 16);
     D_800FC9F0_FaceLift.x = ((-17.25f - D_800FC500_FaceLift.unk_50) / (D_800FC500_FaceLift.unk_50 - D_800FC500_FaceLift.unk_00));
     D_800FC9F0_FaceLift.y = ((-17.25f - D_800FC500_FaceLift.unk_50) / (D_800FC500_FaceLift.unk_50 - D_800FC500_FaceLift.unk_28));
     arg0->work[0] = 0;
@@ -112,8 +112,8 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0E_FaceLift/12BC20", func_800F99E8_Fa
 void func_800F9AD4_FaceLift(omObjData* arg0) {
     s16 temp = InitSprite(0x20000B);
     
-    D_800FC960_FaceLift = func_80019060(temp, 0, 1);
-    func_80018C90(D_800FC960_FaceLift);
+    D_800FC960_FaceLift = InitEspriteSlot(temp, 0, 1);
+    espDispOff(D_800FC960_FaceLift);
     arg0->work[1] = 0;
     arg0->func_ptr = &func_800F9B38_FaceLift;
 }
@@ -133,10 +133,10 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0E_FaceLift/12BC20", func_800FA5B4_Fa
 INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0E_FaceLift/12BC20", func_800FA7D0_FaceLift);
 
 void func_800FA9DC_FaceLift(omObjData* arg0) {
-    if (D_800FC3D0_FaceLift != 0 || D_800F5144 != 0) {
-        func_800726AC(0, 0x14);
+    if (D_800FC3D0_FaceLift != 0 || omSysExitReq != 0) {
+        InitFadeOut(0, 0x14);
         arg0->func_ptr = &func_800FAA38_FaceLift;
-        func_800601D4(40);
+        HuAudSeqFadeOut(40);
     }
 }
 
@@ -172,10 +172,10 @@ void func_800FBE08_FaceLift(void) {
     void* fsData;
 
     fsData = DataRead(0x0000007E);
-    D_800FCA1E_FaceLift = func_800678A4(fsData);
+    D_800FCA1E_FaceLift = SprAnimRead(fsData);
     DataClose(fsData);
     fsData = DataRead(0x0020000C);
-    D_800FCA2A_FaceLift = func_800678A4(fsData);
+    D_800FCA2A_FaceLift = SprAnimRead(fsData);
     DataClose(fsData);
     D_800FCA28_FaceLift = 0;
 }
@@ -187,7 +187,7 @@ INCLUDE_ASM("asm/nonmatchings/overlays/ovl_0E_FaceLift/12BC20", func_800FC094_Fa
 void func_800FC0F0_FaceLift(s16 arg0) {
     s16 i;
     for (i = 0; i < 4; i++) {
-        func_80067480(arg0, i, 0x8000);
+        SprAttrReset(arg0, i, 0x8000);
     }
 }
 
@@ -197,10 +197,10 @@ void func_800FC30C_FaceLift(s16 arg0, s16 arg1) {
     s16 i;
     
     for (i = 0; i < 4; i++) {
-        func_80067354(arg0, i, arg1 / 10.0f, arg1 / 10.0f);
+        SprScaleSet(arg0, i, arg1 / 10.0f, arg1 / 10.0f);
     }
 }
 
 void func_800FC39C_FaceLift(s16 arg0, s16 arg1, s16 arg2) {
-    func_80066DC4(arg0, 0, arg1, arg2);
+    SprPosSet(arg0, 0, arg1, arg2);
 }

@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/9EF60", func_8009E360);
+INCLUDE_ASM("asm/nonmatchings/9EF60", HuMtxRotAxisL);

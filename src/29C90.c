@@ -1,47 +1,47 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029090);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DAnimInit);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029140);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridIsSquare);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029174);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridCreate);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029518);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuAngleWrap);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002956C);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuVecNormalizeCheck);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_800295FC);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuVecFaceNormal);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_800296FC);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuTriSideXZ);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029764);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuFaceHeightGet);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029874);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuFaceContainsXZ);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029AEC);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridMtxMake);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_80029DB8);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridDrawRange);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002A0E4);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridDrawView);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002A784);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuPointInTriXZ);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002A92C);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridDrawCircle);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002AD04);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridKillAll);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002AD30);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridKill);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002ADF0);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitListInit);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002AE24);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitCheck);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002B074);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitCircle);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002B1A8);
+INCLUDE_ASM("asm/nonmatchings/29C90", HuTriBoundCircle);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002B3A8);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitListNext);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002B3DC);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitListSeek);
 
-INCLUDE_ASM("asm/nonmatchings/29C90", func_8002B498);
+INCLUDE_ASM("asm/nonmatchings/29C90", Hu3DGridHitListKill);
