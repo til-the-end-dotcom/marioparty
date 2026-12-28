@@ -1,14 +1,17 @@
+// Eternal Star: start of the overlay.
+
 #include "EternalStar.h"
 
-static board_overlay_entrypoint D_800F8B80_EternalStar[] = {
-    {0, &func_800F6D30_EternalStar},
-    {1, &InitBoard},
-    {2, &func_800F6F68_EternalStar},
-    {3, &func_800F7070_EternalStar},
-    {4, &func_800F8B20_EternalStar},
+static board_overlay_entrypoint mb8_OvlEventTbl[] = {
+    {0, &mb8_StartOvl},
+    {1, &mb8_SaveInitOvl},
+    {2, &mb8_MainOvl},
+    {3, &mb8_ReturnOvl},
+    {4, &mb8_NextStarOvl},
     {-1, 0},
 };
 
-void func_800F65E0_EternalStar(void) {
-    ExecBoardScene(D_800F8B80_EternalStar, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mb8_OvlEntry(void) {
+    ExecBoardScene(mb8_OvlEventTbl, omovlevtno);
 }

@@ -1570,7 +1570,7 @@ segments:
       - [0x2418A0, c]
       - [0x2418D0, c]
       - [0x244B50, .data, 2418A0]
-      - [0x244B80, data, 2418D0]
+      - [0x244B80, .data, 2418D0]
       - [0x245500, .rodata, 2418D0]
       - {0x2455C0, type: bss, vram: 0x800FA300, name: ovl_36_bss}
   - type: code
@@ -1586,7 +1586,7 @@ segments:
       - [0x2455C0, c]
       - [0x2455F0, c]
       - [0x246A60, .data, 2455C0]
-      - [0x246A90, data, 2455F0]
+      - [0x246A90, .data, 2455F0]
       - [0x246D10, .rodata, 2455F0]
       - {0x246DF0, type: bss, vram: 0x800F7E10, name: ovl_37_bss}
   - type: code
@@ -1601,8 +1601,9 @@ segments:
     subsegments:
       - [0x246DF0, c]
       - [0x246E20, c]
-      - [0x248820, data, 246DF0]
-      - [0x248850, data, 246E20]
+      - [0x248820, .data, 246DF0]
+      - [0x248850, .data, 246E20]
+      - [0x248EF0, .rodata, 246E20]
       - {0x248F00, type: bss, vram: 0x800F86F0, name: ovl_38_bss}
   - type: code
     start: 0x248F00
@@ -1616,8 +1617,8 @@ segments:
     subsegments:
       - [0x248F00, c]
       - [0x248F30, c]
-      - [0x24C0D0, data, 248F00]
-      - [0x24C100, data, 248F30]
+      - [0x24C0D0, .data, 248F00]
+      - [0x24C100, .data, 248F30]
       - {0x24C390, type: bss, vram: 0x800F9A70, name: ovl_39_bss}
   - type: code
     start: 0x24C390
@@ -1631,8 +1632,8 @@ segments:
     subsegments:
       - [0x24C390, c]
       - [0x24C3C0, c]
-      - [0x24F280, data, 24C390]
-      - [0x24F2B0, data, 24C3C0]
+      - [0x24F280, .data, 24C390]
+      - [0x24F2B0, .data, 24C3C0]
       - [0x24FA70, .rodata, 24C3C0]
       - {0x24FA80, type: bss, vram: 0x800F9CD0, name: ovl_3A_bss}
   - type: code
@@ -1648,7 +1649,7 @@ segments:
       - [0x24FA80, c]
       - [0x24FAB0, c]
       - [0x251400, .data, 24FA80]
-      - [0x251430, data, 24FAB0]
+      - [0x251430, .data, 24FAB0]
       - {0x2518D0, type: bss, vram: 0x800F8430, name: ovl_3B_bss}
   - type: code
     start: 0x2518D0
@@ -1663,7 +1664,7 @@ segments:
       - [0x2518D0, c]
       - [0x251900, c]
       - [0x253A50, .data, 2518D0]
-      - [0x253A80, data, 251900]
+      - [0x253A80, .data, 251900]
       - {0x254450, type: bss, vram: 0x800F9160, name: ovl_3C_bss}
   - type: code
     start: 0x254450
@@ -1693,7 +1694,7 @@ segments:
       - [0x256FF0, c]
       - [0x257020, c]
       - [0x259140, .data, 256FF0]
-      - [0x259160, data, 257020]
+      - [0x259160, .data, 257020]
       - [0x259220, .rodata, 257020]
       - {0x2592A0, type: bss, vram: 0x800F8890, name: ovl_3E_bss}
   - type: code

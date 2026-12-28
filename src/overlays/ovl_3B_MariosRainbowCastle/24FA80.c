@@ -1,20 +1,23 @@
+// Mario's Rainbow Castle: start of the overlay.
+
 #include "common.h"
 
-extern void func_800F6A80_MariosRainbowCastle(void);
-extern void func_800F6ABC_MariosRainbowCastle(void);
-extern void func_800F6C50_MariosRainbowCastle(void);
-extern void func_800F6CE8_MariosRainbowCastle(void);
-extern void func_800F7F00_MariosRainbowCastle(void);
+extern void mb6_StartOvl(void);
+extern void mb6_SaveInitOvl(void);
+extern void mb6_MainOvl(void);
+extern void mb6_ReturnOvl(void);
+extern void mb6_NextStarOvl(void);
 
-board_overlay_entrypoint D_800F7F60_MariosRainbowCastle[] = {
-{0, func_800F6A80_MariosRainbowCastle},
-{1, func_800F6ABC_MariosRainbowCastle},
-{2, func_800F6C50_MariosRainbowCastle},
-{3, func_800F6CE8_MariosRainbowCastle},
-{4, func_800F7F00_MariosRainbowCastle},
+board_overlay_entrypoint mb6_OvlEventTbl[] = {
+{0, mb6_StartOvl},
+{1, mb6_SaveInitOvl},
+{2, mb6_MainOvl},
+{3, mb6_ReturnOvl},
+{4, mb6_NextStarOvl},
 {-1, 0}
 };
 
-void func_800F65E0_MariosRainbowCastle(void) {
-    ExecBoardScene(D_800F7F60_MariosRainbowCastle, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mb6_OvlEntry(void) {
+    ExecBoardScene(mb6_OvlEventTbl, omovlevtno);
 }

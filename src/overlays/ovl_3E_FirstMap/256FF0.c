@@ -1,30 +1,19 @@
+// First map: start of the overlay.
+
 #include "common.h"
 
-void func_800F6610_FirstMap(void);
-void func_800F664C_FirstMap(void);
-void func_800F852C_FirstMap(void);
+void mbFirst_StartOvl(void);
+void mbFirst_SaveInitOvl(void);
+void mbFirst_MainOvl(void);
 
-board_overlay_entrypoint D_800F8730_FirstMap[] = {
-    {0, func_800F6610_FirstMap},
-    {1, func_800F664C_FirstMap},
-    {2, func_800F852C_FirstMap},
+board_overlay_entrypoint mbFirst_OvlEventTbl[] = {
+    {0, mbFirst_StartOvl},
+    {1, mbFirst_SaveInitOvl},
+    {2, mbFirst_MainOvl},
     {-1, 0}
 };
 
-void func_800F65E0_FirstMap(void) {
-    ExecBoardScene(D_800F8730_FirstMap, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mbFirst_OvlEntry(void) {
+    ExecBoardScene(mbFirst_OvlEventTbl, omovlevtno);
 }
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F8750_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F8788_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F8790_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F87A8_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F87D8_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F87F8_FirstMap);
-
-// INCLUDE_RODATA("asm/nonmatchings/overlays/ovl_3E_FirstMap/256FF0", D_800F8808_FirstMap);

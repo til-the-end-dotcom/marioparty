@@ -1,20 +1,23 @@
+// DK's Jungle Adventure: start of the overlay.
+
 #include "common.h"
 
-void func_800F6F0C_DKsJungleAdventure(void);
-void func_800F6F44_DKsJungleAdventure(void);
-void func_800F7190_DKsJungleAdventure(void);
-void func_800F7224_DKsJungleAdventure(void);
-void func_800F983C_DKsJungleAdventure(void);
+void mb1_StartOvl(void);
+void mb1_SaveInitOvl(void);
+void mb1_MainOvl(void);
+void mb1_ReturnOvl(void);
+void mb1_NextStarOvl(void);
 
-board_overlay_entrypoint D_800F9890_DKsJungleAdventure[] = {
-    {0, func_800F6F0C_DKsJungleAdventure},
-    {1, func_800F6F44_DKsJungleAdventure},
-    {2, func_800F7190_DKsJungleAdventure},
-    {3, func_800F7224_DKsJungleAdventure},
-    {4, func_800F983C_DKsJungleAdventure},
+board_overlay_entrypoint mb1_OvlEventTbl[] = {
+    {0, mb1_StartOvl},
+    {1, mb1_SaveInitOvl},
+    {2, mb1_MainOvl},
+    {3, mb1_ReturnOvl},
+    {4, mb1_NextStarOvl},
     {-1, 0}
 };
 
-void func_800F65E0_DKsJungleAdventure(void) {
-    ExecBoardScene(D_800F9890_DKsJungleAdventure, omovlevtno);
+// Start of the overlay: calls the function for the current event.
+void mb1_OvlEntry(void) {
+    ExecBoardScene(mb1_OvlEventTbl, omovlevtno);
 }
