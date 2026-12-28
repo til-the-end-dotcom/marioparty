@@ -1,31 +1,36 @@
+// The number that shows how many coins a player gets or loses on the board.
+// Mario Party 2: the MBCoinChange functions.
+
 #include "common.h"
 
 extern s16 mbCoinChangeSprGrp;
 extern s16 mbCoinChangeSprRes[];
 extern omObjData* mbCoinChangeObj;
 
-void sMBCoinChangeMain(omObjData* arg0) {
-    Vec3f sp10;
-    Vec2f sp20;
+// Bob the number up or down, then squash it flat and remove it after 30 frames.
+void sMBCoinChangeMain(omObjData* obj) {
+    Vec3f pos;
+    Vec2f screen;
 
-    sp10.x = (GwPlayer[arg0->work[3]].player_obj)->coords.x;
-    sp10.y = (GwPlayer[arg0->work[3]].player_obj)->coords.y + 250.0f;
-    sp10.z = (GwPlayer[arg0->work[3]].player_obj)->coords.z;
-    MBCamera3Dto2D(&sp10, &sp20);
-    if (arg0->work[0] < 30) {
-        if (arg0->rot.x > 0.0f) {
-            arg0->trans.y -= 0.5f;
+    pos.x = (GwPlayer[obj->work[3]].player_obj)->coords.x;
+    pos.y = (GwPlayer[obj->work[3]].player_obj)->coords.y + 250.0f;
+    pos.z = (GwPlayer[obj->work[3]].player_obj)->coords.z;
+    MBCamera3Dto2D(&pos, &screen);
+    if (obj->work[0] < 30) {
+        if (obj->rot.x > 0.0f) {
+            obj->trans.y -= 0.5f;
         } else {
-            arg0->trans.y += 0.5f;
+            obj->trans.y += 0.5f;
         }
-        SprPosSet(mbCoinChangeSprGrp, 0, (sp20.x - 16.0f), (sp20.y + arg0->trans.y));
+        SprPosSet(mbCoinChangeSprGrp, 0, (screen.x - 16.0f), (screen.y + obj->trans.y));
     } else {
         MBCoinChangeKill();
         return;
     }
-    arg0->work[0]++;
+    obj->work[0]++;
 }
 
+// Forget the sprites and the object of the coin number.
 void MBCoinChangeInit(void) {
     s32 i;
 
@@ -38,6 +43,7 @@ void MBCoinChangeInit(void) {
     mbCoinChangeObj = 0;
 }
 
+// Remove the coin number.
 void MBCoinChangeKill(void) {
     s32 i;
 
@@ -59,77 +65,78 @@ void MBCoinChangeKill(void) {
     }
 }
 
-void ShowPlayerCoinChange(s32 arg0, s32 arg1) {
-    Vec3f sp18;
-    Vec2f sp28;
-    void* temp_s0;
-    s16 temp_s5;
-    s32 var_s4 = 0;
+// Show the number of coins a player gets or loses above the model.
+void ShowPlayerCoinChange(s32 playerNo, s32 coinNum) {
+    Vec3f pos;
+    Vec2f screenPos;
+    void* data;
+    s16 sprGrp;
+    s32 sprNo = 0;
 
     if (mbCoinChangeSprGrp == -1) {
-        sp18.x = (GwPlayer[arg0].player_obj)->coords.x;
-        sp18.y = (GwPlayer[arg0].player_obj)->coords.y + 250.0f;
-        sp18.z = (GwPlayer[arg0].player_obj)->coords.z;
-        MBCamera3Dto2D(&sp18, &sp28);
+        pos.x = (GwPlayer[playerNo].player_obj)->coords.x;
+        pos.y = (GwPlayer[playerNo].player_obj)->coords.y + 250.0f;
+        pos.z = (GwPlayer[playerNo].player_obj)->coords.z;
+        MBCamera3Dto2D(&pos, &screenPos);
         mbCoinChangeObj = omAddObj(-0x8000, 0, 0, -1, &sMBCoinChangeMain);
         mbCoinChangeObj->work[0] = 0;
-        mbCoinChangeObj->rot.x = arg1;
-        mbCoinChangeObj->trans.x = sp28.x - 16.0f;
+        mbCoinChangeObj->rot.x = coinNum;
+        mbCoinChangeObj->trans.x = screenPos.x - 16.0f;
         mbCoinChangeObj->trans.y = 0.0f;
-        mbCoinChangeObj->work[3] = arg0;
-        temp_s5 = SprCreate(4, 5);
-        mbCoinChangeSprGrp = temp_s5;
-        temp_s0 = DataRead(0xA0013);
-        mbCoinChangeSprRes[0] = SprAnimRead(temp_s0);
-        DataClose(temp_s0);
+        mbCoinChangeObj->work[3] = playerNo;
+        sprGrp = SprCreate(4, 5);
+        mbCoinChangeSprGrp = sprGrp;
+        data = DataRead(0xA0013);
+        mbCoinChangeSprRes[0] = SprAnimRead(data);
+        DataClose(data);
         
-        if (arg1 > 0) {
-            temp_s0 = DataRead(0xA0035);
+        if (coinNum > 0) {
+            data = DataRead(0xA0035);
         } else {
-            temp_s0 = DataRead(0xA0036);
+            data = DataRead(0xA0036);
         }
         
-        mbCoinChangeSprRes[1] = SprAnimRead(temp_s0);
-        DataClose(temp_s0);
-        SprAnimSet(temp_s5, var_s4, mbCoinChangeSprRes[0], 0);
-        SprPrioSet(temp_s5, var_s4, 0x2010);
-        SprAttrSet(temp_s5, var_s4, 0x1000);
-        SprPosSet(temp_s5, var_s4, (sp28.x - 16.0f), sp28.y);
-        SprScaleSet(temp_s5, var_s4, 0.5f, 0.5f);
-        var_s4++;
-        SprAnimSet(temp_s5, var_s4, mbCoinChangeSprRes[1], 0);
-        HuSprAnmModeSet(temp_s5, var_s4, 1);
-        if (arg1 > 0) {
-            HuSprAnmSet(temp_s5, var_s4, 10, 0);
+        mbCoinChangeSprRes[1] = SprAnimRead(data);
+        DataClose(data);
+        SprAnimSet(sprGrp, sprNo, mbCoinChangeSprRes[0], 0);
+        SprPrioSet(sprGrp, sprNo, 0x2010);
+        SprAttrSet(sprGrp, sprNo, 0x1000);
+        SprPosSet(sprGrp, sprNo, (screenPos.x - 16.0f), screenPos.y);
+        SprScaleSet(sprGrp, sprNo, 0.5f, 0.5f);
+        sprNo++;
+        SprAnimSet(sprGrp, sprNo, mbCoinChangeSprRes[1], 0);
+        HuSprAnmModeSet(sprGrp, sprNo, 1);
+        if (coinNum > 0) {
+            HuSprAnmSet(sprGrp, sprNo, 10, 0);
         } else {
-            HuSprAnmSet(temp_s5, var_s4, 11, 0);
+            HuSprAnmSet(sprGrp, sprNo, 11, 0);
         }
         
-        SprPrioSet(temp_s5, var_s4, 0x2010);
-        SprAttrSet(temp_s5, var_s4, 0x1000);
-        SprPosSet(temp_s5, var_s4, 0x10, 0);
+        SprPrioSet(sprGrp, sprNo, 0x2010);
+        SprAttrSet(sprGrp, sprNo, 0x1000);
+        SprPosSet(sprGrp, sprNo, 0x10, 0);
         
-        var_s4++;
+        sprNo++;
         
-        arg1 = (arg1 < 0) ? -arg1 : arg1;
+        coinNum = (coinNum < 0) ? -coinNum : coinNum;
         
-        if (arg1 >= 10) {
-            SprAnimSet(temp_s5, var_s4, mbCoinChangeSprRes[1], 0);
-            HuSprAnmModeSet(temp_s5, var_s4, 1);
-            HuSprAnmSet(temp_s5, var_s4, (arg1 / 10), 0);
-            SprPrioSet(temp_s5, var_s4, 0x2010);
-            SprAttrSet(temp_s5, var_s4, 0x1000);
-            SprPosSet(temp_s5, var_s4, 0x20, 0);
-            var_s4++;
+        if (coinNum >= 10) {
+            SprAnimSet(sprGrp, sprNo, mbCoinChangeSprRes[1], 0);
+            HuSprAnmModeSet(sprGrp, sprNo, 1);
+            HuSprAnmSet(sprGrp, sprNo, (coinNum / 10), 0);
+            SprPrioSet(sprGrp, sprNo, 0x2010);
+            SprAttrSet(sprGrp, sprNo, 0x1000);
+            SprPosSet(sprGrp, sprNo, 0x20, 0);
+            sprNo++;
         }
         
-        arg1 -= ((arg1 / 10) * 10);
+        coinNum -= ((coinNum / 10) * 10);
         
-        SprAnimSet(temp_s5, var_s4, mbCoinChangeSprRes[1], 0);
-        HuSprAnmModeSet(temp_s5, var_s4, 1);
-        HuSprAnmSet(temp_s5, var_s4, arg1, 0);
-        SprPrioSet(temp_s5, var_s4, 0x2010);
-        SprAttrSet(temp_s5, var_s4, 0x1000);
-        SprPosSet(temp_s5, var_s4, var_s4 * 16, 0);
+        SprAnimSet(sprGrp, sprNo, mbCoinChangeSprRes[1], 0);
+        HuSprAnmModeSet(sprGrp, sprNo, 1);
+        HuSprAnmSet(sprGrp, sprNo, coinNum, 0);
+        SprPrioSet(sprGrp, sprNo, 0x2010);
+        SprAttrSet(sprGrp, sprNo, 0x1000);
+        SprPosSet(sprGrp, sprNo, sprNo * 16, 0);
     }
 }

@@ -208,6 +208,8 @@ MAIN_MUL_OBJECTS := \
     $(BUILD_DIR)/src/29C90.c.o \
     $(BUILD_DIR)/src/2C0C0.c.o \
     $(BUILD_DIR)/src/34D80.c.o \
+    $(BUILD_DIR)/src/3DEB0.c.o \
+    $(BUILD_DIR)/src/59E80.c.o \
     $(BUILD_DIR)/src/69010.c.o \
     $(BUILD_DIR)/src/6C470.c.o \
     $(BUILD_DIR)/src/6D4E0.c.o \

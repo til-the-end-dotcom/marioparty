@@ -1,94 +1,112 @@
+// Where players stand on a space, moves from space to space, turning, and small helpers of the board.
+
 #include "common.h"
 #include "engine/process.h"
 #include "spaces.h"
 
-typedef struct unkProcessUserDataStruct {
-    Vec3f unk_00;
-    Vec3f unk_0C;
-    Vec3f* unk_18;
-    union {
-        f32 floatUnk1C;
-        s32 signed32Unk1C;
-    } unk_1C;
-} unkProcessUserDataStruct;
+// Data of the processes that change a vector
+typedef struct MBVecMoveWork {
+    /* 0x00 */ Vec3f start; // in the process with a speed: where it is now
+    /* 0x0C */ Vec3f end;
+    /* 0x18 */ Vec3f* out;
+    /* 0x1C */ union {
+        f32 speed;
+        s32 time; // frames that are left
+    } param;
+} MBVecMoveWork; //sizeof 0x20
 
 extern s8 ContStkY[];
 
-void MBMasuPlayerPosGet(s16 arg0, s16 arg1, Vec3f* arg2) {
-    BoardSpace* temp_v0;
+Vec2f mbMasuPlayerOfsTbl[] = { { -60.0f, -60.0f }, { 60.0f, -60.0f }, { -60.0f, 60.0f }, { 60.0f, 60.0f } };
+Vec2f mbMasuCornerOfsTbl[] = { { -40.0f, -40.0f }, { 40.0f, -40.0f }, { -40.0f, 40.0f }, { 40.0f, 40.0f } };
+s32 mbWinComWaitTbl[] = { 60, 25, 10 };
 
-    temp_v0 = BoardSpaceGet(arg1);
-    arg2->x = temp_v0->coords.x;
-    arg2->y = temp_v0->coords.y;
-    arg2->z = temp_v0->coords.z;
-    if (arg0 != -1) {
-        if (PlayerIsCurrent(arg0) == 0) {
-            arg2->x = arg2->x + mbMasuPlayerOfsTbl[arg0].x;
-            arg2->z = arg2->z + mbMasuPlayerOfsTbl[arg0].y;
+// Position of a player on a space. Everyone but the current player stands off its middle.
+void MBMasuPlayerPosGet(s16 playerNo, s16 masuNo, Vec3f* pos) {
+    BoardSpace* space;
+
+    space = BoardSpaceGet(masuNo);
+    pos->x = space->coords.x;
+    pos->y = space->coords.y;
+    pos->z = space->coords.z;
+    if (playerNo != -1) {
+        if (PlayerIsCurrent(playerNo) == 0) {
+            pos->x = pos->x + mbMasuPlayerOfsTbl[playerNo].x;
+            pos->z = pos->z + mbMasuPlayerOfsTbl[playerNo].y;
         }
     }
 }
 
-void MBMasuCornerPosGet(s16 arg0, s16 arg1, Vec3f* arg2) {
+// Position of one of the corners of a space, where a player stands who shares it.
+void MBMasuCornerPosGet(s16 corner, s16 spaceIdx, Vec3f* out) {
     BoardSpace* space;
 
-    space = BoardSpaceGet(arg1);
-    arg2->x = (space->coords.x + mbMasuCornerOfsTbl[arg0].x);
-    arg2->y = space->coords.y;
-    arg2->z = (space->coords.z + mbMasuCornerOfsTbl[arg0].y);
+    space = BoardSpaceGet(spaceIdx);
+    out->x = (space->coords.x + mbMasuCornerOfsTbl[corner].x);
+    out->y = space->coords.y;
+    out->z = (space->coords.z + mbMasuCornerOfsTbl[corner].y);
 }
 
-void MBPlayerPosMasuSet(s16 arg0, s16 arg1) {
-    MBMasuPlayerPosGet(arg0, arg1, &GwPlayer[arg0].player_obj->coords);
+// Put a player's model on a space. Used when a board starts and when players swap places.
+void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx) {
+    MBMasuPlayerPosGet(playerNo, spaceIdx, &GwPlayer[playerNo].player_obj->coords);
 }
 
-void MBVecDirGet(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2) {
-    HuVecSubtract(arg2, arg1, arg0);
-    MBVecNormalize(arg2);
+// Unit vector pointing from the first point to the second.
+void MBVecDirGet(Vec3f* from, Vec3f* to, Vec3f* dir) {
+    HuVecSubtract(dir, to, from);
+    MBVecNormalize(dir);
 }
 
-void MBPlayerDirPosSet(s16 arg0, Vec3f* arg1) {
+// Make a player face a point.
+void MBPlayerDirPosSet(s16 playerIdx, Vec3f* pos) {
     Object* playerObject;
 
-    playerObject = GetPlayerStruct(arg0)->player_obj;
-    MBVecDirGet(&playerObject->coords, arg1, &playerObject->rot);
+    playerObject = GetPlayerStruct(playerIdx)->player_obj;
+    MBVecDirGet(&playerObject->coords, pos, &playerObject->rot);
 }
 
-void MBModelDirMasuSet(Object* arg0, s16 arg1) {
-    MBVecDirGet(&arg0->coords, &BoardSpaceGet(arg1)->coords, &arg0->rot);
+// Make a model face a space.
+void MBModelDirMasuSet(Object* model, s16 masuNo) {
+    MBVecDirGet(&model->coords, &BoardSpaceGet(masuNo)->coords, &model->rot);
 }
 
-void MBVecForwardSet(Vec3f* arg0) {
-    arg0->x = 0.0f;
-    arg0->y = 0.0f;
-    arg0->z = 1.0f;
+// Set a vector to (0, 0, 1), the forward direction. Callers turn models toward it.
+void MBVecForwardSet(Vec3f* out) {
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 1.0f;
 }
 
-void MBPlayerForwardSet(s16 arg0) {
-    MBVecForwardSet(&GetPlayerStruct(arg0)->player_obj->rot);
+// Turn a player's model to face forward.
+void MBPlayerForwardSet(s16 playerNo) {
+    MBVecForwardSet(&GetPlayerStruct(playerNo)->player_obj->rot);
 }
 
+// Tilt and turn a model toward the camera.
 void MBModelCameraFace(Object* unk) {
-    Vec3f sp10;
-    Vec3f sp20;
-    Vec3f* temp_s2;
+    Vec3f dir;
+    Vec3f flatDir;
+    Vec3f* obj;
 
-    temp_s2 = &unk->coords;
-    HuVecSubtract(&sp10, &gCameraList->pos, temp_s2);
-    HuVecCopyXYZ(&sp20, sp10.x, 0.0f, sp10.z);
-    unk->omObj1->rot.x = -MBVecAngleBetweenGet(&sp10, &sp20);
-    MBVecDirGet(temp_s2, &gCameraList->pos, &sp10);
-    unk->omObj1->rot.y = MBVecAngleGet(&sp10);
+    obj = &unk->coords;
+    HuVecSubtract(&dir, &gCameraList->pos, obj);
+    HuVecCopyXYZ(&flatDir, dir.x, 0.0f, dir.z);
+    unk->omObj1->rot.x = -MBVecAngleBetweenGet(&dir, &flatDir);
+    MBVecDirGet(obj, &gCameraList->pos, &dir);
+    unk->omObj1->rot.y = MBVecAngleGet(&dir);
     unk->omObj1->rot.z = 0.0f;
 }
 
-void SwapPlayerLocationData(s16 arg0, s16 arg1) {
+// Swap the board positions of two players.
+// Mario Party 2: MBPlayerMasuSwap
+void SwapPlayerLocationData(s16 playerNo1, s16 playerNo2) {
     GW_PLAYER* player1;
     GW_PLAYER* player2;
     u16 temp;
 
-    player1 = GetPlayerStruct(arg0);
-    player2 = GetPlayerStruct(arg1);
+    player1 = GetPlayerStruct(playerNo1);
+    player2 = GetPlayerStruct(playerNo2);
     temp = player1->cur_chain;
     player1->cur_chain = player2->cur_chain;
     player2->cur_chain = temp;
@@ -103,6 +121,8 @@ void SwapPlayerLocationData(s16 arg0, s16 arg1) {
     player2->next_space = temp;
 }
 
+// Set the color the player's box shows for the kind of space landed on.
+// Mario Party 2: MBPlayerMasuColorSet
 void SetPlayerLandedSpaceType(s16 playerIndex, s16 spaceType) {
     GW_PLAYER* player = GetPlayerStruct(playerIndex);
     s32 spaceTemp;
@@ -131,6 +151,8 @@ void SetPlayerLandedSpaceType(s16 playerIndex, s16 spaceType) {
     player->turn_status = spaceTemp;
 }
 
+// Return the stars of all players added together.
+// Mario Party 2: MBTotalStarGet
 s16 GetSumOfPlayerStars(void) {
     s32 starTotal = 0;
     s32 i;
@@ -142,221 +164,240 @@ s16 GetSumOfPlayerStars(void) {
     return starTotal;
 }
 
-s16 RNGPercentChance(s8 arg0) {
-    return arg0 > ((rand8() * 99) >> 8);
+// True with roughly the given percent chance.
+// Mario Party 2: MBRandCheck100
+s16 RNGPercentChance(s8 percent) {
+    return percent > ((rand8() * 99) >> 8);
 }
 
+// Number of turns that are left, with the current one. The name is wrong, but was there before.
 s16 GetTurnsElapsed(void) {
     GW_SYSTEM* gameStatus = &GwSystem;
     return gameStatus->maxTurns - gameStatus->currentTurn + 1;
 }
 
-s32 MBPadStickTiltCheck(s16 arg0, f32 arg1) {
-    Vec3f sp10;
+// 1 if the stick is pushed at least this far.
+s32 MBPadStickTiltCheck(s16 padNo, f32 min) {
+    Vec3f stick;
 
-    sp10.x = ContStkX[arg0];
-    sp10.y = 0.0f;
-    sp10.z = ContStkY[arg0];
+    stick.x = ContStkX[padNo];
+    stick.y = 0.0f;
+    stick.z = ContStkY[padNo];
     
-    if ((arg1 <= HuVecGetLength3F(&sp10))) {
+    if ((min <= HuVecGetLength3F(&stick))) {
         return 1;
     } else {
         return 0;
     }
 }
 
-void MBWinComWaitSpeedSet(s16 arg0) {
-    MBWinComWaitSet(mbWinComWaitTbl[arg0]);
+// Set the computer player's message wait from a small table.
+void MBWinComWaitSpeedSet(s16 index) {
+    MBWinComWaitSet(mbWinComWaitTbl[index]);
 }
 
+// Rotate a direction from one heading to another over a number of frames, the shorter way round.
 void sMBVecTurnProc(void) {
-    unkProcessUserDataStruct *temp_s0 = HuPrcCurrentGet()->user_data;
-    s32 temp_s1 = temp_s0->unk_1C.signed32Unk1C;
-    f32 temp_f20 = MBVecAngleGet(&temp_s0->unk_00);
-    f32 new_var = MBVecAngleGet(&temp_s0->unk_0C) - temp_f20;
-    f32 var_f2;
+    MBVecMoveWork *work = HuPrcCurrentGet()->user_data;
+    s32 time = work->param.time;
+    f32 angle = MBVecAngleGet(&work->start);
+    f32 diff = MBVecAngleGet(&work->end) - angle;
+    f32 step;
     
     
-    if (new_var < 0.0f) {
-        new_var += 360.0f;
+    if (diff < 0.0f) {
+        diff += 360.0f;
     }
     
-    var_f2 = MBVecAngleBetweenGet(&temp_s0->unk_00, &temp_s0->unk_0C) / temp_s1;
+    step = MBVecAngleBetweenGet(&work->start, &work->end) / time;
     
-    if (!(new_var < 180.0f)) {
-        var_f2 = -var_f2;
+    if (!(diff < 180.0f)) {
+        step = -step;
     }
     
-    new_var = var_f2;
-    temp_f20 = 0.0f;
+    diff = step;
+    angle = 0.0f;
     
-    while (temp_s0->unk_1C.signed32Unk1C != 0) {
-        HuVecCopy3F(temp_s0->unk_18, &temp_s0->unk_00);
-        temp_f20 += new_var;
-        MBVecRotateY(temp_s0->unk_18, temp_f20);
-        temp_s0->unk_1C.signed32Unk1C = temp_s0->unk_1C.signed32Unk1C - 1;
+    while (work->param.time != 0) {
+        HuVecCopy3F(work->out, &work->start);
+        angle += diff;
+        MBVecRotateY(work->out, angle);
+        work->param.time = work->param.time - 1;
         HuPrcVSleep();
     }
     
     EndProcess(0);
 }
 
-Process* MBVecTurnCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
-    Process* temp_s1;
-    unkProcessUserDataStruct* temp_s0;
+// Start turning a direction from one heading to another over some frames.
+Process* MBVecTurnCreate(Vec3f* from, Vec3f* to, Vec3f* out, s32 frames) {
+    Process* proc;
+    MBVecMoveWork* work;
 
-    temp_s1 = omAddPrcObj(sMBVecTurnProc, 0x4001, 0, 0x50);
-    temp_s0 = HuMemMemoryAlloc(temp_s1->heap, sizeof(unkProcessUserDataStruct));
-    temp_s1->user_data = temp_s0;
-    HuVecCopyXYZ(temp_s0, arg0->x, 0.0f, arg0->z);
-    HuVecCopyXYZ(&temp_s0->unk_0C, arg1->x, 0.0f, arg1->z);
-    temp_s0->unk_18 = arg2;
-    temp_s0->unk_1C.signed32Unk1C = arg3;
-    return temp_s1;
+    proc = omAddPrcObj(sMBVecTurnProc, 0x4001, 0, 0x50);
+    work = HuMemMemoryAlloc(proc->heap, sizeof(MBVecMoveWork));
+    proc->user_data = work;
+    HuVecCopyXYZ(work, from->x, 0.0f, from->z);
+    HuVecCopyXYZ(&work->end, to->x, 0.0f, to->z);
+    work->out = out;
+    work->param.time = frames;
+    return proc;
 }
 
-void MBPlayerTurnMasu(s16 arg0, s32 arg1, s16 arg2) {
-    Vec3f sp10;
-    Vec3f* temp_a2;
-    GW_PLAYER* temp_s1;
+// Turn a player toward a space over a number of frames.
+void MBPlayerTurnMasu(s16 playerNo, s32 frames, s16 masuAbsIndex) {
+    Vec3f dir;
+    Vec3f* rot;
+    GW_PLAYER* player;
 
-    temp_s1 = GetPlayerStruct(arg0);
-    HuVecSubtract(&sp10, &BoardSpaceGet(arg2)->coords, &temp_s1->player_obj->coords);
-    MBVecNormalize(&sp10);
-    temp_a2 = &temp_s1->player_obj->rot;
-    MBVecTurnCreate(temp_a2, &sp10, temp_a2, arg1);
+    player = GetPlayerStruct(playerNo);
+    HuVecSubtract(&dir, &BoardSpaceGet(masuAbsIndex)->coords, &player->player_obj->coords);
+    MBVecNormalize(&dir);
+    rot = &player->player_obj->rot;
+    MBVecTurnCreate(rot, &dir, rot, frames);
 }
 
+// Move a position in a straight line over a fixed number of frames.
 void MBPosMoveProc(void) {
-    unkProcessUserDataStruct* temp_s0 = HuPrcCurrentGet()->user_data;
-    s32 temp_s1 = temp_s0->unk_1C.signed32Unk1C;
+    MBVecMoveWork* work = HuPrcCurrentGet()->user_data;
+    s32 interpolationTime = work->param.time;
 
-    while (temp_s0->unk_1C.signed32Unk1C != 0) {
-        HuVecSubtract(temp_s0->unk_18, &temp_s0->unk_0C, &temp_s0->unk_00);
-        HuVecMulScalar(temp_s0->unk_18, 1.0f - (1.0f / temp_s1) * (temp_s0->unk_1C.signed32Unk1C - 1), temp_s0->unk_18);
-        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
-        temp_s0->unk_1C.signed32Unk1C = temp_s0->unk_1C.signed32Unk1C - 1;
+    while (work->param.time != 0) {
+        HuVecSubtract(work->out, &work->end, &work->start);
+        HuVecMulScalar(work->out, 1.0f - (1.0f / interpolationTime) * (work->param.time - 1), work->out);
+        HuVecAdd(work->out, work->out, &work->start);
+        work->param.time = work->param.time - 1;
         HuPrcVSleep();        
     }
     EndProcess(NULL);
 }
 
-Process* MBPlayerPosMoveCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, s32 arg3) {
-    Process* temp_s1;
-    unkProcessUserDataStruct* temp_s0;
+// Start a straight move from one point to another over a number of frames.
+Process* MBPlayerPosMoveCreate(Vec3f* from, Vec3f* to, Vec3f* outVec, s32 interpolationTime) {
+    Process* interpolationProcess;
+    MBVecMoveWork* work;
 
-    temp_s1 = omAddPrcObj(MBPosMoveProc, 0x4001, 0, 0x50);
-    temp_s0 = HuMemMemoryAlloc(temp_s1->heap, 0x20);
-    temp_s1->user_data = temp_s0;
-    temp_s0->unk_00 = *arg0;
-    temp_s0->unk_0C = *arg1;
-    temp_s0->unk_18 = arg2;
-    temp_s0->unk_1C.signed32Unk1C = arg3;
-    return temp_s1;
+    interpolationProcess = omAddPrcObj(MBPosMoveProc, 0x4001, 0, 0x50);
+    work = HuMemMemoryAlloc(interpolationProcess->heap, 0x20);
+    interpolationProcess->user_data = work;
+    work->start = *from;
+    work->end = *to;
+    work->out = outVec;
+    work->param.time = interpolationTime;
+    return interpolationProcess;
 }
 
 
-void MBPlayerPosMoveSet(s16 arg0, s32 arg1) {
-    Vec3f sp10;
-    Vec3f sp20;
-    GW_PLAYER* temp_v0;
+// Walk a player to the next space in the given number of frames and wait.
+void MBPlayerPosMoveSet(s16 playerNo, s32 interpolationFrameTotal) {
+    Vec3f from;
+    Vec3f to;
+    GW_PLAYER* player;
     Process* process;
 
-    temp_v0 = GetPlayerStruct(arg0);
-    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
-    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
-    MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
-    process = MBPlayerPosMoveCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
+    player = GetPlayerStruct(playerNo);
+    MBMasuPlayerPosGet(playerNo, GetAbsSpaceIndexFromChainSpaceIndex(player->cur_chain, player->cur_space), &from);
+    MBMasuPlayerPosGet(playerNo, GetAbsSpaceIndexFromChainSpaceIndex(player->next_chain, player->next_space), &to);
+    MBVecDirGet(&from, &to, &player->player_obj->rot);
+    process = MBPlayerPosMoveCreate(&from, &to, &player->player_obj->coords, interpolationFrameTotal);
     HuPrcChildLink(HuPrcCurrentGet(), process);
     HuPrcChildWatch();
 }
 
+// Move a position toward a target at a fixed speed, ending exactly on it.
 void sMBPosStepProc(void) {
-    unkProcessUserDataStruct* temp_s0 = HuPrcCurrentGet()->user_data;
-    Vec3f* temp_s1;
-    f32 temp_f20;
+    MBVecMoveWork* work = HuPrcCurrentGet()->user_data;
+    Vec3f* target;
+    f32 speed;
     
-    temp_f20 = temp_s0->unk_1C.floatUnk1C;
-    temp_s1 = &temp_s0->unk_0C;
+    speed = work->param.speed;
+    target = &work->end;
     
-    while (!(HuVecDistance(&temp_s0->unk_00, temp_s1) < temp_f20)) {
-        HuVecSubtract(temp_s0->unk_18, temp_s1, &temp_s0->unk_00);
-        MBVecNormalize(temp_s0->unk_18);
-        HuVecMulScalar(temp_s0->unk_18, temp_f20, temp_s0->unk_18);
-        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
-        HuVecCopy3F(&temp_s0->unk_00, temp_s0->unk_18);
+    while (!(HuVecDistance(&work->start, target) < speed)) {
+        HuVecSubtract(work->out, target, &work->start);
+        MBVecNormalize(work->out);
+        HuVecMulScalar(work->out, speed, work->out);
+        HuVecAdd(work->out, work->out, &work->start);
+        HuVecCopy3F(&work->start, work->out);
         HuPrcVSleep();
     }
-    HuVecCopy3F(temp_s0->unk_18, &temp_s0->unk_0C);
+    HuVecCopy3F(work->out, &work->end);
     EndProcess(NULL);
 }
 
-Process* MBPosStepCreate(Vec3f* arg0, Vec3f* arg1, Vec3f* arg2, f32 arg3) {
-    Process* temp_s1;
-    unkProcessUserDataStruct* temp_s0;
+// Start a move toward a target at a fixed speed.
+Process* MBPosStepCreate(Vec3f* from, Vec3f* to, Vec3f* out, f32 speed) {
+    Process* proc;
+    MBVecMoveWork* work;
 
-    temp_s1 = omAddPrcObj(sMBPosStepProc, 0x4001, 0, 0x50);
-    temp_s0 = HuMemMemoryAlloc(temp_s1->heap, 0x20);
-    temp_s1->user_data = temp_s0;
-    temp_s0->unk_00 = *arg0;
-    temp_s0->unk_0C = *arg1;
-    temp_s0->unk_18 = arg2;
-    temp_s0->unk_1C.floatUnk1C = arg3;
-    return temp_s1;
+    proc = omAddPrcObj(sMBPosStepProc, 0x4001, 0, 0x50);
+    work = HuMemMemoryAlloc(proc->heap, 0x20);
+    proc->user_data = work;
+    work->start = *from;
+    work->end = *to;
+    work->out = out;
+    work->param.speed = speed;
+    return proc;
 }
 
-void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
-    Vec3f sp10;
-    Vec3f sp20;
-    GW_PLAYER* temp_v0;
+// Walk a player to the next space at a fixed speed and wait.
+void MBPlayerPosStepSet(s16 playerNo, f32 speed) {
+    Vec3f from;
+    Vec3f to;
+    GW_PLAYER* player;
     Process* process;
 
-    temp_v0 = GetPlayerStruct(arg0);
-    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->cur_chain, temp_v0->cur_space), &sp10);
-    MBMasuPlayerPosGet(arg0, GetAbsSpaceIndexFromChainSpaceIndex(temp_v0->next_chain, temp_v0->next_space), &sp20);
-    MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
-    process = MBPosStepCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
+    player = GetPlayerStruct(playerNo);
+    MBMasuPlayerPosGet(playerNo, GetAbsSpaceIndexFromChainSpaceIndex(player->cur_chain, player->cur_space), &from);
+    MBMasuPlayerPosGet(playerNo, GetAbsSpaceIndexFromChainSpaceIndex(player->next_chain, player->next_space), &to);
+    MBVecDirGet(&from, &to, &player->player_obj->rot);
+    process = MBPosStepCreate(&from, &to, &player->player_obj->coords, speed);
     HuPrcChildLink(HuPrcCurrentGet(), process);
     HuPrcChildWatch();
 }
 
+// Put a player on a space of a path; the space after it becomes the next one. -1 keeps the old value.
+// Mario Party 2: MBMoveMasuSet
 void SetPlayerOntoChain(s16 player, s16 chain_index, s16 space_index) {
-    GW_PLAYER* temp_v1 = GetPlayerStruct(player);
+    GW_PLAYER* playerP = GetPlayerStruct(player);
 
     if (chain_index >= 0) {
-        temp_v1->cur_chain = chain_index;
-        temp_v1->next_chain = chain_index;
+        playerP->cur_chain = chain_index;
+        playerP->next_chain = chain_index;
     }
     if (space_index >= 0) {
-        temp_v1->cur_space = space_index;
-        temp_v1->next_space = space_index + 1;
+        playerP->cur_space = space_index;
+        playerP->next_space = space_index + 1;
     }
 }
 
-void SetNextChainAndSpace(s16 arg0, s16 arg1, s16 arg2) {
-    GW_PLAYER* temp_v0 = GetPlayerStruct(arg0);
+// Set the link and space a player moves to next; -1 keeps the old value. Board events use it.
+// Mario Party 2: MBMoveNextMasuSet
+void SetNextChainAndSpace(s16 playerNo, s16 link, s16 idx) {
+    GW_PLAYER* player = GetPlayerStruct(playerNo);
 
-    if (arg1 >= 0) {
-        temp_v0->next_chain = arg1;
+    if (link >= 0) {
+        player->next_chain = link;
     }
-    if (arg2 >= 0) {
-        temp_v0->next_space = arg2;
+    if (idx >= 0) {
+        player->next_space = idx;
     }
 }
 
+// After a star was bought: remember its space, and on some boards go back to the board to show what happens to the star. Returns 1 in that case.
 s32 MBStarMoveOvlCall(void) {
     GW_SYSTEM* gameStatus = &GwSystem;
-    s32 var_s0 = 0;
+    s32 ret = 0;
     
     SetBoardFeatureFlag(GwSystem.starFlagNo);
-    SetBoardFeatureFlag(0x4E);
-    if (_CheckFlag(0x43) != 0) {
+    SetBoardFeatureFlag(FLAG_STAR_BOUGHT);
+    if (_CheckFlag(FLAG_STAR_MOVES) != 0) {
         if ((gameStatus->curBoardIndex != 7) || GwSystem.chosenStarSpaceIndex == 6) {
             MBOvlCall(-2, 4, 0x92);
-            var_s0 = 1;
+            ret = 1;
         }
     }
-    return var_s0;
+    return ret;
 }
 
 const char pad_4d770[] = "\0\0\0\0\0\0\0"; //TODO: this is required likely because of a bad split
