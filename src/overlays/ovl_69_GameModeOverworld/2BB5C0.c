@@ -1,12 +1,15 @@
+// Entry of Mushroom Village, the main menu of the game.
+
 #include "common.h"
 
-void func_800F6610_GameModeOverworld(void);
+void gameModeOverworld_VillageInit(void);
 
-board_overlay_entrypoint D_800F9930_GameModeOverworld[] = {
-    {0, &func_800F6610_GameModeOverworld},
+board_overlay_entrypoint gameModeOverworld_EntryTbl[] = {
+    {0, &gameModeOverworld_VillageInit},
     {-1, NULL},
 };
 
-void func_800F65E0_GameModeOverworld(void) {
-    ExecBoardScene(D_800F9930_GameModeOverworld, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void gameModeOverworld_OvlEntry(void) {
+    ExecBoardScene(gameModeOverworld_EntryTbl, omovlevtno);
 }

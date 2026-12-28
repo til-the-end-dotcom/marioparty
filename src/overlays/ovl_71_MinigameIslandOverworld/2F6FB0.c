@@ -1,15 +1,17 @@
+// Entry of the overlay from which Minigame Island is started and continued.
+
 #include "common.h"
 
-void func_800F6610_MinigameIslandOverworld(void);
-void func_800F6668_MinigameIslandOverworld(void);
+void minigameIslandOverworld_Init(void);
+void minigameIslandOverworld_CallExec(void);
 
-board_overlay_entrypoint D_800F6690_MinigameIslandOverworld[] = {
-    {0, func_800F6610_MinigameIslandOverworld},
-    {1, func_800F6668_MinigameIslandOverworld},
+board_overlay_entrypoint minigameIslandOverworld_EntryTbl[] = {
+    {0, minigameIslandOverworld_Init},
+    {1, minigameIslandOverworld_CallExec},
     {-1, 0},
 };
 
-void func_800F65E0_MinigameIslandOverworld(void) {
-    ExecBoardScene(D_800F6690_MinigameIslandOverworld, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void minigameIslandOverworld_OvlEntry(void) {
+    ExecBoardScene(minigameIslandOverworld_EntryTbl, omovlevtno);
 }
-

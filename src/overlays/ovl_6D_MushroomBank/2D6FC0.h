@@ -1,32 +1,38 @@
 #include "common.h"
 
-typedef struct unkStructTemp {
-s32 unk_00;
-char unk_04[0x1C];
-} unkStructTemp;
+// One item on the shelf. useNo >= 0 is the flag of an item that is in use; -1 to -3 stand for GwCommon.boardItem 2 to
+// 0.
+typedef struct BankItem {
+s32 ownFlag;
+s32 file;
+Vec pos;
+s32 useNo;
+s32 explainMes;
+s32 nameMes;
+} BankItem;
 
-void GWItemHaveCheck(s32);
-extern unkStructTemp D_800F89C0_MushroomBank[];
+s32 GWItemHaveCheck(s32);
+extern BankItem mushroomBank_ItemTbl[];
 
 extern s16 townCameraPad;
-extern s32 D_800F89B8_MushroomBank;
-extern s32 D_800F8B90_MushroomBank;
-extern Process* D_800F8B98_MushroomBank;
+extern s32 mushroomBank_RobbedF;
+extern s32 mushroomBank_DustEff;
+extern Process* mushroomBank_MainProcess;
 extern Vec3f* townCameraPos;
 extern Vec3f* townCameraRot;
-extern Vec3f D_800F88C0_MushroomBank[];
-extern Vec3f D_800F8914_MushroomBank[];
-extern s32 D_800F89B8_MushroomBank;
-extern s32 D_800F89BC_MushroomBank;
-extern s32 D_800F89BC_MushroomBank;
-extern s32 D_800F89B8_MushroomBank;
+extern Vec3f mushroomBank_CameraPosTbl[];
+extern Vec3f mushroomBank_CameraRotTbl[];
+extern s32 mushroomBank_RobbedF;
+extern s32 mushroomBank_CreditsF;
+extern s32 mushroomBank_CreditsF;
+extern s32 mushroomBank_RobbedF;
 extern char D_800F8B58_MushroomBank[];
-extern omObjData* D_800F8B9C_MushroomBank;
-void func_800F66DC_MushroomBank(s32);
-void func_800F7308_MushroomBank(omObjData*);
-void func_800F722C_MushroomBank(omObjData*);
-void func_800F72A8_MushroomBank(void);
-void func_800F67B0_MushroomBank(void);
-void func_800F6E38_MushroomBank(void);
-void func_800F7528_MushroomBank(void);
-void func_800F7754_MushroomBank(void);
+extern omObjData* mushroomBank_RoomObj;
+void mushroomBank_CameraSet(s32);
+void mushroomBank_RoomObjInit(omObjData*);
+void mushroomBank_ExitWatch(omObjData*);
+void mushroomBank_ExitMain(void);
+void mushroomBank_MenuMain(void);
+void mushroomBank_RobbedMain(void);
+void mushroomBank_RoomInit(void);
+void mushroomBank_ObjInit(void);

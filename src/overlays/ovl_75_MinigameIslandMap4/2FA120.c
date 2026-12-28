@@ -1,16 +1,19 @@
+// Entry of the fourth map of Minigame Island, the 2nd floor of the castle.
+
 #include "common.h"
 
-void func_800F6748_MinigameIslandMap4(void);
-void func_800F6764_MinigameIslandMap4(void);
-void func_800F6790_MinigameIslandMap4(void);
+void minigameIslandMap4_Enter(void);
+void minigameIslandMap4_EnterFront(void);
+void minigameIslandMap4_EnterBack(void);
 
-board_overlay_entrypoint D_800F6C20_MinigameIslandMap4[] = {
-    {2, func_800F6748_MinigameIslandMap4},
-    {5, func_800F6764_MinigameIslandMap4},
-    {6, func_800F6790_MinigameIslandMap4},
+board_overlay_entrypoint minigameIslandMap4_EntryTbl[] = {
+    {2, minigameIslandMap4_Enter},
+    {5, minigameIslandMap4_EnterFront},
+    {6, minigameIslandMap4_EnterBack},
     {-1, 0}
 };
 
-void func_800F65E0_MinigameIslandMap4(void) {
-    ExecBoardScene(D_800F6C20_MinigameIslandMap4, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void minigameIslandMap4_OvlEntry(void) {
+    ExecBoardScene(minigameIslandMap4_EntryTbl, omovlevtno);
 }

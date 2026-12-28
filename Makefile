@@ -367,7 +367,25 @@ MINIGAME_OBJECTS := \
     $(BUILD_DIR)/src/overlays/ovl_57_BowserVisitMarioBoard/293A70.c.o \
     $(BUILD_DIR)/src/overlays/ovl_59_BowserVisitMagmaMountain/295450.c.o \
     $(BUILD_DIR)/src/overlays/ovl_65_UnknownBooStealScene/2B74A0.c.o \
-    $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o
+    $(BUILD_DIR)/src/overlays/ovl_69_GameModeOverworld/2BB5F0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_6B_MinigameHouse/2CAA00.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DB2D0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2DF200.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_6F_MinigameInstructions/2E8220.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F7080.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_72_MinigameIslandMap1/2F70B0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_73_MinigameIslandMap2/2F9040.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_73_MinigameIslandMap2/2F9070.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_74_MinigameIslandMap3/2F9710.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_77_MinigameIslandFinish/2FADB0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_78_MinigameIslandStart/2FD940.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_79_MinigameIslandMenu/3005B0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7B_MinigameStadiumMinigameResultsScreen/303E70.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7D_MinigameIslandMISS/30C540.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_47_WhompTollDKBoard/285230.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_7F_MinigameStadiumStart/311EC0.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_80_MinigameStadiumResults/312850.c.o \
+    $(BUILD_DIR)/src/overlays/ovl_82_MiniGameStadiumStartCopy/316440.c.o
 $(MINIGAME_OBJECTS): CFLAGS = -finhibit-size-directive -G0 -mips3 -mgp32 -mfp32 -D_LANGUAGE_C
 # The rodata of most of these files is filled up to 16 bytes. In these the next file follows directly.
 $(MINIGAME_OBJECTS): RODATA_PAD = 16

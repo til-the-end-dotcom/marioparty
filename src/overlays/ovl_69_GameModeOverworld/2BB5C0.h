@@ -1,29 +1,37 @@
 #include "common.h"
 
-extern s32 D_800FA1FC_GameModeOverworld;
-extern u8 D_800FA202_GameModeOverworld;
-extern s16 D_800FA1C0_GameModeOverworld;
-extern s16 D_800FA1C2_GameModeOverworld;
-extern u8 D_800FA204_GameModeOverworld;
+// Overlay that is called next, -1 = back.
+extern s32 gameModeOverworld_NextOvl;
+extern u8 gameModeOverworld_NextOvlEvt;
+// 0 = start, 1 = the player can choose, 2 = the camera moves, 3 = a question is open, 4 = the overlay ends.
+extern s16 gameModeOverworld_Mode;
+// Always 0.
+extern s16 gameModeOverworld_ExitF;
+// This is the first visit after that.
+extern u8 gameModeOverworld_StarStealF;
 extern f32 D_800FA1D8_GameModeOverworld;
 extern s8 ContStkY[];
 extern s16 ContBtn[];
+extern u8 HuWinPauseF;
 extern s16 D_800ED144;
 extern s8 omSysPauseEnableFlag;
-extern s16 D_800FA1C0_GameModeOverworld;
-extern s16 D_800FA1C2_GameModeOverworld;
-extern Vec3f D_800FA1C4_GameModeOverworld;
-extern Vec3f D_800FA1D0_GameModeOverworld;
-extern f32 D_800FA1DC_ovl_69;
-extern s16 D_800FA1E2_GameModeOverworld;
-extern s32 D_800FA1FC_GameModeOverworld;
-extern s8 D_800FA200_GameModeOverworld;
-extern u8 D_800FA202_GameModeOverworld;
-extern s8 D_800FA203_GameModeOverworld;
-extern u8 D_800FA204_GameModeOverworld;
-extern s8 D_800FA205_GameModeOverworld;
+extern s16 gameModeOverworld_Mode;
+extern s16 gameModeOverworld_ExitF;
+// Second camera.
+extern Vec3f gameModeOverworld_SubCenter;
+extern Vec3f gameModeOverworld_SubCRot;
+extern f32 gameModeOverworld_SubCZoom;
+extern s16 gameModeOverworld_SelPlace;
+extern s32 gameModeOverworld_NextOvl;
+extern u8 gameModeOverworld_CursorOnF;
+extern u8 gameModeOverworld_NextOvlEvt;
+// Bowser has stolen the stars.
+extern u8 gameModeOverworld_StarStolenF;
+extern u8 gameModeOverworld_StarStealF;
+// The player has got the stars back.
+extern u8 gameModeOverworld_EternalStarF;
 
-void func_800F8AB8_GameModeOverworld(omObjData*);
-void func_800F6968_GameModeOverworld(void);
-void func_800F884C_GameModeOverworld(omObjData*);
-void func_800F8B38_GameModeOverworld(void);
+void gameModeOverworld_ExitWatch(omObjData*);
+void gameModeOverworld_VillageMain(void);
+void gameModeOverworld_OutView(omObjData*);
+void gameModeOverworld_ExitMain(void);

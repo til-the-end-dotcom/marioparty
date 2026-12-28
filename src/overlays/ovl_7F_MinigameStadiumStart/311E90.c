@@ -1,15 +1,18 @@
+// Entry of the Minigame Stadium board. Mario Party 2 has the same board as "stadium".
+
 #include "common.h"
 #include "311E90.h"
 
-board_overlay_entrypoint D_800F6F10_MinigameStadiumStart[] = {
-    {0, func_800F6610_MinigameStadiumStart},
-    {1, func_800F6654_MinigameStadiumStart},
-    {2, func_800F67B8_MinigameStadiumStart},
-    {3, func_800F67F8_MinigameStadiumStart},
+board_overlay_entrypoint minigameStadiumStart_EntryTbl[] = {
+    {0, minigameStadiumStart_Init},
+    {1, minigameStadiumStart_PlayerPosInit},
+    {2, minigameStadiumStart_OvlEntry1},
+    {3, minigameStadiumStart_OvlEntry2},
     {-1, 0}
 };
 
 
-void func_800F65E0_MinigameStadiumStart(void) {
-    ExecBoardScene(D_800F6F10_MinigameStadiumStart, omovlevtno);
+// Starts the scene for the event number the overlay was called with.
+void minigameStadiumStart_OvlEntry(void) {
+    ExecBoardScene(minigameStadiumStart_EntryTbl, omovlevtno);
 }
